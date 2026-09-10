@@ -5,6 +5,7 @@ import 'package:norday_flutter_core/norday_flutter_core.dart';
 import '../models/pildora_preview.dart';
 import '../screens/detalle_pildora_screen.dart';
 import '../services/api_service_conocimiento.dart';
+import '../theme/conocimiento_theme.dart';
 import 'error_carga.dart';
 import 'tarjeta_pildora.dart';
 
@@ -132,26 +133,27 @@ class _SinContenido extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = tokens(context);
-
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(LucideIcons.coffee, size: 48, color: t.textMuted),
+            const Icon(LucideIcons.coffee,
+                size: 48, color: ConocimientoColors.azul),
             const SizedBox(height: AppSpacing.md),
             Text(
               'Has visto todo por ahora.',
-              style: TextStyle(
-                  fontSize: 18, fontWeight: FontWeight.w700, color: t.text),
+              style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                  color: ConocimientoColors.azulProfundo),
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
               'Vuelve más tarde para más píldoras.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: t.textMuted),
+              style: const TextStyle(color: ConocimientoColors.tintaSuave),
             ),
           ],
         ),

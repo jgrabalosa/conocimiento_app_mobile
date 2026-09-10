@@ -5,6 +5,7 @@ import 'package:norday_flutter_core/norday_flutter_core.dart';
 import '../models/categoria_conocimiento.dart';
 import '../models/pildora_coleccion_item.dart';
 import '../services/api_service_conocimiento.dart';
+import '../theme/conocimiento_theme.dart';
 import '../widgets/error_carga.dart';
 import 'detalle_pildora_screen.dart';
 
@@ -238,8 +239,9 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
   Widget _fila(TokensContextuales t, PildoraColeccionItem item) {
     final guardada = item.estado == _guardada;
 
-    return Card(
+    return Container(
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+      decoration: marcoEditorial(sombra: false),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.md, vertical: AppSpacing.sm),
@@ -249,17 +251,22 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-              fontSize: 15, fontWeight: FontWeight.w700, color: t.text),
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: ConocimientoColors.tinta),
         ),
         subtitle: item.categoriaPrincipal == null
             ? null
             : Text(item.categoriaPrincipal!,
-                style: TextStyle(fontSize: 12, color: t.textMuted)),
+                style: const TextStyle(
+                    fontSize: 12, color: ConocimientoColors.tintaSuave)),
         trailing: IconButton(
           tooltip: guardada ? 'Quitar de guardados' : 'Guardar',
           icon: Icon(
             guardada ? LucideIcons.bookmarkCheck : LucideIcons.eye,
-            color: guardada ? t.primary : t.textMuted,
+              color: guardada
+                  ? ConocimientoColors.azul
+                  : ConocimientoColors.tintaSuave,
           ),
           onPressed: () => _alternarGuardado(item),
         ),
@@ -272,16 +279,14 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
   /// o con la URL rota, color e icono, nunca un hueco.
   Widget _miniatura(TokensContextuales t, String? url) {
     final respaldo = ColoredBox(
-      color: t.surface2,
+      color: ConocimientoColors.papelProfundo,
       child: Center(
         child: Icon(LucideIcons.bookOpen,
-            size: 24, color: t.textMuted.withValues(alpha: 0.35)),
+            size: 24, color: ConocimientoColors.azul.withValues(alpha: 0.35)),
       ),
     );
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(AppRadius.sm),
-      child: SizedBox(
+    return SizedBox(
         width: _ladoMiniatura,
         height: _ladoMiniatura,
         child: url == null || url.isEmpty
@@ -291,8 +296,7 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, pila) => respaldo,
               ),
-      ),
-    );
+      );
   }
 
   Widget _vacio(TokensContextuales t) {
@@ -304,18 +308,21 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(LucideIcons.libraryBig, size: 48, color: t.textMuted),
+            const Icon(LucideIcons.libraryBig,
+                size: 48, color: ConocimientoColors.azul),
             const SizedBox(height: AppSpacing.md),
             Text(
               titulo,
               textAlign: TextAlign.center,
-              style: TextStyle(
-                  fontSize: 18, fontWeight: FontWeight.w700, color: t.text),
+              style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                  color: ConocimientoColors.azulProfundo),
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(ayuda,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: t.textMuted)),
+                style: const TextStyle(color: ConocimientoColors.tintaSuave)),
           ],
         ),
       ),

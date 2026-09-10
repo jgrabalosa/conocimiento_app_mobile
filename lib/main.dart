@@ -5,6 +5,7 @@ import 'package:norday_flutter_core/norday_flutter_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'widgets/portal_conocimiento.dart';
 import 'widgets/splash_conocimiento.dart';
+import 'theme/conocimiento_theme.dart';
 
 void main() {
   // El motor manda esto en la cabecera X-Norday-App: es lo que le dice al
@@ -30,7 +31,7 @@ class ConocimientoApp extends StatelessWidget {
           navigatorKey: nordayNavigatorKey,
           title: 'Norday Conocimiento',
           debugShowCheckedModeBanner: false,
-          theme: AppTheme.deTema(tema),
+          theme: temaConocimiento(tema),
           // Español fijo: esta app no tiene selector de idioma. El delegate del
           // motor sigue haciendo falta porque sus pantallas compartidas
           // (LoginScreen y compañía) sacan de ahí sus textos.

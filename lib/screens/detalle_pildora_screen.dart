@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../models/pildora_detalle.dart';
 import '../services/api_service_conocimiento.dart';
+import '../theme/conocimiento_theme.dart';
 
 /// Altura de la cabecera. Fija a propósito: las píldoras traen imágenes de
 /// proporciones cualesquiera, y una cabecera que cambia de alto en cada una
@@ -17,10 +18,6 @@ const double _altoCabecera = 220;
 /// a partir del recuento de palabras. No hay campo de backend para esto: se
 /// calcula en cliente a partir de `contenidoCompleto`.
 const int _palabrasPorMinuto = 200;
-
-/// El capitular siempre en Alba, sea cual sea el tema equipado: es un rasgo
-/// editorial de la lectura, no de la identidad de marca del usuario.
-final TokensContextuales _tokensAlba = catalogoIdentidades['TEMA_ALBA']!.tokens;
 
 /// La píldora ya destapada: el contenido en Markdown, y las tres cosas que se
 /// pueden hacer con ella — valorarla, guardarla y compartirla.
@@ -168,8 +165,8 @@ class _DetallePildoraScreenState extends State<DetallePildoraScreen> {
           child: LinearProgressIndicator(
             value: _progresoLectura,
             minHeight: 3,
-            backgroundColor: t.surface2,
-            valueColor: AlwaysStoppedAnimation(t.primary),
+            backgroundColor: ConocimientoColors.papelProfundo,
+            valueColor: const AlwaysStoppedAnimation(ConocimientoColors.azul),
           ),
         ),
       ),
@@ -186,7 +183,7 @@ class _DetallePildoraScreenState extends State<DetallePildoraScreen> {
                 children: [
                   _metaLinea(t, d),
                   const SizedBox(height: AppSpacing.md),
-                  ..._cuerpo(t, d.contenidoCompleto),
+                  ..._cuerpo(d.contenidoCompleto),
                 ],
               ),
             ),
@@ -202,10 +199,10 @@ class _DetallePildoraScreenState extends State<DetallePildoraScreen> {
   /// o no, y el título se ancla abajo a la izquierda en el mismo estilo.
   Widget _cabecera(TokensContextuales t, PildoraDetalle d) {
     final respaldo = ColoredBox(
-      color: t.surface2,
+      color: ConocimientoColors.papelProfundo,
       child: Center(
         child: Icon(LucideIcons.bookOpen,
-            size: 64, color: t.textMuted.withValues(alpha: 0.35)),
+            size: 64, color: ConocimientoColors.azul.withValues(alpha: 0.35)),
       ),
     );
 
@@ -219,18 +216,23 @@ class _DetallePildoraScreenState extends State<DetallePildoraScreen> {
             loadingBuilder: (context, hijo, progreso) => progreso == null
                 ? hijo
                 : ColoredBox(
-                    color: t.surface2,
+                    color: ConocimientoColors.papelProfundo,
                     child: const Center(child: CircularProgressIndicator()),
                   ),
           );
 
-    return SizedBox(
+    return Container(
       height: _altoCabecera,
       width: double.infinity,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          fondo,
+      decoration: marcoEditorial(
+        color: ConocimientoColors.papelProfundo,
+        borderColor: ConocimientoColors.azul,
+      ),
+      child: ClipRect(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            fondo,
           const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -240,22 +242,23 @@ class _DetallePildoraScreenState extends State<DetallePildoraScreen> {
               ),
             ),
           ),
-          Align(
-            alignment: Alignment.bottomLeft,
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Text(
-                d.titulo,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white,
-                  height: 1.35,
+            Align(
+              alignment: Alignment.bottomLeft,
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: Text(
+                  d.titulo,
+                  style: GoogleFonts.fraunces(
+                    fontSize: 26,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                    height: 1.2,
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -272,7 +275,7 @@ class _DetallePildoraScreenState extends State<DetallePildoraScreen> {
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w700,
-              color: t.primary,
+              color: ConocimientoColors.azul,
             ),
           ),
         if (d.libroOrigen != null)
@@ -280,7 +283,8 @@ class _DetallePildoraScreenState extends State<DetallePildoraScreen> {
             padding: const EdgeInsets.only(top: AppSpacing.xs),
             child: Text(
               'De: ${d.libroOrigen}',
-              style: TextStyle(fontSize: 13, color: t.textMuted),
+              style: const TextStyle(
+                  fontSize: 13, color: ConocimientoColors.tintaSuave),
             ),
           ),
         Padding(
@@ -288,11 +292,13 @@ class _DetallePildoraScreenState extends State<DetallePildoraScreen> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(LucideIcons.clock, size: 14, color: t.textMuted),
+              const Icon(LucideIcons.clock,
+                  size: 14, color: ConocimientoColors.tintaSuave),
               const SizedBox(width: 4),
               Text(
                 '${_minutosDeLectura(d.contenidoCompleto)} min de lectura',
-                style: TextStyle(fontSize: 13, color: t.textMuted),
+                style: const TextStyle(
+                    fontSize: 13, color: ConocimientoColors.tintaSuave),
               ),
             ],
           ),
@@ -317,15 +323,17 @@ class _DetallePildoraScreenState extends State<DetallePildoraScreen> {
   /// Partir en tres en vez de en un único `MarkdownBody` es lo que permite
   /// que el capitular sea grande sólo en la primera línea y no arrastre a
   /// todo el artículo: Flutter no tiene un equivalente a `float` de CSS.
-  List<Widget> _cuerpo(TokensContextuales t, String contenido) {
+  List<Widget> _cuerpo(String contenido) {
     final bloques = contenido.split(RegExp(r'\n\s*\n'));
     final indice = bloques.indexWhere(
         (b) => !b.trim().startsWith('#') && b.trim().isNotEmpty);
 
     final estiloParrafo = MarkdownStyleSheet.fromTheme(Theme.of(context))
         .copyWith(
-      p: TextStyle(fontSize: 16, height: 1.55, color: t.text),
-      listBullet: TextStyle(fontSize: 16, height: 1.55, color: t.text),
+      p: GoogleFonts.ibmPlexSans(
+          fontSize: 17, height: 1.65, color: ConocimientoColors.tinta),
+      listBullet: GoogleFonts.ibmPlexSans(
+          fontSize: 17, height: 1.65, color: ConocimientoColors.tinta),
     );
 
     // Ni una palabra que capitular: se pinta todo tal cual, sin capitular.
@@ -376,22 +384,24 @@ class _DetallePildoraScreenState extends State<DetallePildoraScreen> {
             baseline: TextBaseline.alphabetic,
             child: Padding(
               padding: const EdgeInsets.only(right: 4),
-              child: Text(
-                letra,
-                style: GoogleFonts.getFont(
-                  'Fraunces',
-                  fontSize: 52,
+            child: Text(
+              letra,
+              style: GoogleFonts.fraunces(
+                fontSize: 52,
                   fontWeight: FontWeight.w600,
                   fontStyle: FontStyle.italic,
                   height: 1,
-                  color: _tokensAlba.primary,
+                  color: ConocimientoColors.azul,
                 ),
               ),
             ),
           ),
           TextSpan(
             text: resto,
-            style: TextStyle(fontSize: 16, height: 1.55, color: tokens(context).text),
+            style: GoogleFonts.ibmPlexSans(
+                fontSize: 17,
+                height: 1.65,
+                color: ConocimientoColors.tinta),
           ),
         ],
       ),

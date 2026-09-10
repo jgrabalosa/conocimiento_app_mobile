@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 import '../models/pildora_preview.dart';
+import '../theme/conocimiento_theme.dart';
 
 /// Desplazamiento horizontal a partir del cual soltar cuenta como decisión.
 /// Por debajo, la tarjeta vuelve al centro.
@@ -140,41 +142,84 @@ class _TarjetaPildoraState extends State<TarjetaPildora>
   }
 
   Widget _tarjeta(TokensContextuales t, double intencion) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(AppRadius.lg),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          _fondo(t),
-          // El degradado va siempre, haya foto o no: es lo que garantiza que
-          // el texto se lea igual sobre una imagen clara que sobre el color
-          // de respaldo, sin tener que decidir el color del texto por caso.
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.center,
-                end: Alignment.bottomCenter,
-                colors: [Colors.transparent, Colors.black87],
-              ),
-            ),
-          ),
-          Align(
-            alignment: Alignment.bottomLeft,
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Text(
-                widget.pildora.previewCorto,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white,
-                  height: 1.35,
+    return Container(
+      decoration: marcoEditorial(),
+      child: ClipRect(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            _fondo(t),
+            // El azul sustituye al degradado negro y mantiene la lectura sobre
+            // imágenes claras u oscuras dentro de la paleta de Conocimiento.
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0x33174DA0), Color(0xE6103C82)],
                 ),
               ),
             ),
-          ),
-          _sello(t, intencion),
-        ],
+            // Segunda línea: una lámina editorial, no una tarjeta Material.
+            Positioned.fill(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.sm),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: Border.all(color: Colors.white54),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              top: AppSpacing.md,
+              left: AppSpacing.md,
+              right: AppSpacing.md,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'PÍLDORA',
+                    style: GoogleFonts.ibmPlexSans(
+                      color: Colors.white,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 1.8,
+                    ),
+                  ),
+                  Text(
+                    'N° ${widget.pildora.pildoraId}',
+                    style: GoogleFonts.ibmPlexSans(
+                      color: Colors.white70,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w500,
+                      letterSpacing: 1.1,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Align(
+              alignment: Alignment.bottomLeft,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, 28),
+                child: Text(
+                  widget.pildora.previewCorto,
+                  maxLines: 4,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.fraunces(
+                    fontSize: 25,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                    height: 1.2,
+                  ),
+                ),
+              ),
+            ),
+            _sello(t, intencion),
+          ],
+        ),
       ),
     );
   }
@@ -184,10 +229,10 @@ class _TarjetaPildoraState extends State<TarjetaPildora>
   /// dejar la tarjeta en blanco.
   Widget _fondo(TokensContextuales t) {
     final respaldo = ColoredBox(
-      color: t.surface2,
+      color: ConocimientoColors.papelProfundo,
       child: Center(
         child: Icon(LucideIcons.bookOpen,
-            size: 64, color: t.textMuted.withValues(alpha: 0.35)),
+            size: 64, color: ConocimientoColors.azul.withValues(alpha: 0.35)),
       ),
     );
 
@@ -201,7 +246,7 @@ class _TarjetaPildoraState extends State<TarjetaPildora>
       loadingBuilder: (context, hijo, progreso) => progreso == null
           ? hijo
           : ColoredBox(
-              color: t.surface2,
+              color: ConocimientoColors.papelProfundo,
               child: const Center(child: CircularProgressIndicator()),
             ),
     );
@@ -220,13 +265,13 @@ class _TarjetaPildoraState extends State<TarjetaPildora>
       child: Opacity(
         opacity: intencion.abs(),
         child: Container(
-          padding: const EdgeInsets.all(AppSpacing.sm),
+          padding: const EdgeInsets.all(9),
           decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.85),
-            shape: BoxShape.circle,
+            color: color.withValues(alpha: 0.92),
+            border: Border.all(color: Colors.white70),
           ),
           child: Icon(esMatch ? LucideIcons.check : LucideIcons.x,
-              color: Colors.white, size: 28),
+              color: Colors.white, size: 24),
         ),
       ),
     );
@@ -246,7 +291,8 @@ class _TarjetaPildoraState extends State<TarjetaPildora>
               foregroundColor: rojo,
               side: BorderSide(color: rojo.withValues(alpha: 0.5)),
               padding: const EdgeInsets.symmetric(vertical: 14),
-              textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+              textStyle: GoogleFonts.ibmPlexSans(
+                  fontSize: 14, fontWeight: FontWeight.w600),
             ),
           ),
         ),
@@ -257,9 +303,10 @@ class _TarjetaPildoraState extends State<TarjetaPildora>
             icon: const Icon(LucideIcons.bookOpen, size: 18),
             label: const Text('Ábrela'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: t.success,
+              backgroundColor: ConocimientoColors.azul,
               padding: const EdgeInsets.symmetric(vertical: 14),
-              textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+              textStyle: GoogleFonts.ibmPlexSans(
+                  fontSize: 14, fontWeight: FontWeight.w700),
             ),
           ),
         ),
