@@ -29,13 +29,11 @@ PildoraDetalle _detalle({
   );
 }
 
-/// El capitular se pinta como un `Text` suelto en cuerpo 52 (la primera letra
-/// en Fraunces). Su presencia o ausencia es lo que distingue una píldora
-/// capitulada de una que se pinta entera tal cual, sin tener que fisgar la
-/// estructura interna del widget.
-final Finder _capitular = find.byWidgetPredicate(
-  (w) => w is Text && w.style?.fontSize == 52,
-);
+/// El capitular es un `Text` suelto con [claveCapitular]. Su presencia o
+/// ausencia es lo que distingue una píldora capitulada de una que se pinta
+/// entera tal cual. Se busca por clave y no por tamaño: el tamaño sale de la
+/// escala de la identidad.
+final Finder _capitular = find.byKey(claveCapitular);
 
 Widget _app(PildoraDetalle detalle) => MaterialApp(
   locale: const Locale('es'),
@@ -209,7 +207,7 @@ void main() {
     );
 
     expect(_capitular, findsOneWidget);
-    // La primera letra es la que sube a cuerpo 52; el resto sigue normal.
+    // La primera letra es la que se agranda; el resto sigue normal.
     expect(tester.widget<Text>(_capitular).data, 'U');
   });
 }

@@ -5,7 +5,6 @@ import 'package:norday_flutter_core/norday_flutter_core.dart';
 import '../models/categoria_conocimiento.dart';
 import '../models/pildora_coleccion_item.dart';
 import '../services/api_service_conocimiento.dart';
-import '../theme/conocimiento_theme.dart';
 import '../widgets/error_carga.dart';
 import 'detalle_pildora_screen.dart';
 
@@ -143,10 +142,8 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Biblioteca',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-        ),
+        // El estilo lo pone el `appBarTheme` de la identidad.
+        title: const Text('Biblioteca'),
       ),
       body: Column(
         children: [
@@ -258,45 +255,49 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
   Widget _fila(TokensContextuales t, PildoraColeccionItem item) {
     final guardada = item.estado == _guardada;
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-      decoration: marcoEditorial(sombra: false),
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
-        leading: _miniatura(t, item.imagenUrl),
-        title: Text(
-          item.titulo,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: ConocimientoColors.tinta,
-          ),
-        ),
-        subtitle: item.categoriaPrincipal == null
-            ? null
-            : Text(
-                item.categoriaPrincipal!,
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: ConocimientoColors.tintaSuave,
+    final texto = Theme.of(context).textTheme;
+
+    // La superficie de la identidad, nunca una caja a mano. Ya no es un
+    // `ListTile` dentro de un `Container` con borde: así fallaba la aserción
+    // de Material («ListTile is wrapped in a DecoratedBox»).
+    return SuperficieIdentidad(
+      margen: const EdgeInsets.only(bottom: AppSpacing.sm),
+      relleno: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
+      onTap: () => _abrirDetalle(item),
+      child: Row(
+        children: [
+          _miniatura(t, item.imagenUrl),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item.titulo,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: texto.titleMedium?.copyWith(color: t.text),
                 ),
-              ),
-        trailing: IconButton(
-          tooltip: guardada ? 'Quitar de guardados' : 'Guardar',
-          icon: Icon(
-            guardada ? LucideIcons.bookmarkCheck : LucideIcons.eye,
-            color: guardada
-                ? ConocimientoColors.azul
-                : ConocimientoColors.tintaSuave,
+                if (item.categoriaPrincipal != null)
+                  Text(
+                    item.categoriaPrincipal!,
+                    style: texto.bodySmall?.copyWith(color: t.textMuted),
+                  ),
+              ],
+            ),
           ),
-          onPressed: () => _alternarGuardado(item),
-        ),
-        onTap: () => _abrirDetalle(item),
+          IconButton(
+            tooltip: guardada ? 'Quitar de guardados' : 'Guardar',
+            icon: Icon(
+              guardada ? LucideIcons.bookmarkCheck : LucideIcons.eye,
+              color: guardada ? t.primary : t.textMuted,
+            ),
+            onPressed: () => _alternarGuardado(item),
+          ),
+        ],
       ),
     );
   }
@@ -305,12 +306,12 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
   /// o con la URL rota, color e icono, nunca un hueco.
   Widget _miniatura(TokensContextuales t, String? url) {
     final respaldo = ColoredBox(
-      color: ConocimientoColors.papelProfundo,
+      color: t.surface2,
       child: Center(
         child: Icon(
           LucideIcons.bookOpen,
           size: 24,
-          color: ConocimientoColors.azul.withValues(alpha: 0.35),
+          color: t.primary.withValues(alpha: 0.35),
         ),
       ),
     );
@@ -330,6 +331,7 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
 
   Widget _vacio(TokensContextuales t) {
     final (titulo, ayuda) = _textosVacio();
+    final texto = Theme.of(context).textTheme;
 
     return Center(
       child: Padding(
@@ -337,26 +339,18 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              LucideIcons.libraryBig,
-              size: 48,
-              color: ConocimientoColors.azul,
-            ),
+            Icon(LucideIcons.libraryBig, size: 48, color: t.primary),
             const SizedBox(height: AppSpacing.md),
             Text(
               titulo,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w600,
-                color: ConocimientoColors.azulProfundo,
-              ),
+              style: texto.titleLarge?.copyWith(color: t.text),
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
               ayuda,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: ConocimientoColors.tintaSuave),
+              style: texto.bodyMedium?.copyWith(color: t.textMuted),
             ),
           ],
         ),

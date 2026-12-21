@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 import '../models/pildora_preview.dart';
-import '../theme/conocimiento_theme.dart';
 
 /// Desplazamiento horizontal a partir del cual soltar cuenta como decisión.
 /// Por debajo, la tarjeta vuelve al centro.
@@ -146,32 +144,35 @@ class _TarjetaPildoraState extends State<TarjetaPildora>
   }
 
   Widget _tarjeta(TokensContextuales t, double intencion) {
-    return Container(
-      decoration: marcoEditorial(),
-      child: ClipRect(
+    final id = identidad(context);
+    final texto = Theme.of(context).textTheme;
+    // Antetítulo: `titleSmall` ya trae su tracking.
+    final etiqueta = texto.titleSmall?.copyWith(color: Colors.white);
+
+    // La superficie protagonista de la identidad; la imagen se recorta con
+    // su misma forma (cristal, chaflán o píldora).
+    return SuperficieIdentidad(
+      protagonista: true,
+      relleno: EdgeInsets.zero,
+      child: ClipPath(
+        clipper: ShapeBorderClipper(
+          shape: formaIdentidad(id, radio: id.radioHero),
+        ),
         child: Stack(
           fit: StackFit.expand,
           children: [
             _fondo(t),
-            // El azul sustituye al degradado negro y mantiene la lectura sobre
-            // imágenes claras u oscuras dentro de la paleta de Conocimiento.
-            const DecoratedBox(
+            // Un velo oscuro de arriba abajo: el texto blanco se lee sobre
+            // imágenes claras u oscuras en las tres identidades.
+            DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [Color(0x33174DA0), Color(0xE6103C82)],
-                ),
-              ),
-            ),
-            // Segunda línea: una lámina editorial, no una tarjeta Material.
-            Positioned.fill(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.sm),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Colors.white54),
-                  ),
+                  colors: [
+                    Colors.black.withValues(alpha: 0.15),
+                    Colors.black.withValues(alpha: 0.75),
+                  ],
                 ),
               ),
             ),
@@ -182,23 +183,10 @@ class _TarjetaPildoraState extends State<TarjetaPildora>
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'PÍLDORA',
-                    style: GoogleFonts.ibmPlexSans(
-                      color: Colors.white,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 1.8,
-                    ),
-                  ),
+                  Text('PÍLDORA', style: etiqueta),
                   Text(
                     'N° ${widget.pildora.pildoraId}',
-                    style: GoogleFonts.ibmPlexSans(
-                      color: Colors.white70,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w500,
-                      letterSpacing: 1.1,
-                    ),
+                    style: etiqueta?.copyWith(color: Colors.white70),
                   ),
                 ],
               ),
@@ -210,15 +198,13 @@ class _TarjetaPildoraState extends State<TarjetaPildora>
                   AppSpacing.lg,
                   AppSpacing.lg,
                   AppSpacing.lg,
-                  28,
+                  AppSpacing.xl,
                 ),
                 child: Text(
                   widget.pildora.previewCorto,
                   maxLines: 4,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.fraunces(
-                    fontSize: 25,
-                    fontWeight: FontWeight.w600,
+                  style: texto.headlineSmall?.copyWith(
                     color: Colors.white,
                     height: 1.2,
                   ),
@@ -237,12 +223,12 @@ class _TarjetaPildoraState extends State<TarjetaPildora>
   /// dejar la tarjeta en blanco.
   Widget _fondo(TokensContextuales t) {
     final respaldo = ColoredBox(
-      color: ConocimientoColors.papelProfundo,
+      color: t.surface2,
       child: Center(
         child: Icon(
           LucideIcons.bookOpen,
           size: 64,
-          color: ConocimientoColors.azul.withValues(alpha: 0.35),
+          color: t.primary.withValues(alpha: 0.35),
         ),
       ),
     );
@@ -257,7 +243,7 @@ class _TarjetaPildoraState extends State<TarjetaPildora>
       loadingBuilder: (context, hijo, progreso) => progreso == null
           ? hijo
           : ColoredBox(
-              color: ConocimientoColors.papelProfundo,
+              color: t.surface2,
               child: const Center(child: CircularProgressIndicator()),
             ),
     );
@@ -276,7 +262,7 @@ class _TarjetaPildoraState extends State<TarjetaPildora>
       child: Opacity(
         opacity: intencion.abs(),
         child: Container(
-          padding: const EdgeInsets.all(9),
+          padding: const EdgeInsets.all(AppSpacing.sm),
           decoration: BoxDecoration(
             color: color.withValues(alpha: 0.92),
             border: Border.all(color: Colors.white70),
@@ -306,11 +292,7 @@ class _TarjetaPildoraState extends State<TarjetaPildora>
             style: OutlinedButton.styleFrom(
               foregroundColor: rojo,
               side: BorderSide(color: rojo.withValues(alpha: 0.5)),
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              textStyle: GoogleFonts.ibmPlexSans(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-              ),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.ms),
             ),
           ),
         ),
@@ -323,12 +305,7 @@ class _TarjetaPildoraState extends State<TarjetaPildora>
             icon: const Icon(LucideIcons.bookOpen, size: 18),
             label: const Text('Ábrela'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: ConocimientoColors.azul,
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              textStyle: GoogleFonts.ibmPlexSans(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-              ),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.ms),
             ),
           ),
         ),

@@ -6,8 +6,6 @@ import 'package:norday_flutter_core/norday_flutter_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'entorno.dart';
 import 'widgets/portal_conocimiento.dart';
-import 'widgets/splash_conocimiento.dart';
-import 'theme/conocimiento_theme.dart';
 
 void main() {
   // Antes que nada: si el flavor y la URL del backend no van juntos, no se
@@ -24,7 +22,7 @@ void main() {
   // El motor manda esto en la cabecera X-Norday-App: es lo que le dice al
   // backend de qué app son los catálogos que pide.
   ApiServiceCore.appId = 'conocimiento';
-  // Las nueve familias van empaquetadas en google_fonts/. Sin esto el paquete
+  // Las siete familias van empaquetadas en google_fonts/. Sin esto el paquete
   // se las baja por HTTP en el primer arranque: la app se ve con la fuente por
   // defecto hasta que llegan, y sin red no llegan nunca.
   GoogleFonts.config.allowRuntimeFetching = false;
@@ -44,7 +42,9 @@ class ConocimientoApp extends StatelessWidget {
           navigatorKey: nordayNavigatorKey,
           title: 'Norday Conocimiento',
           debugShowCheckedModeBanner: false,
-          theme: temaConocimiento(tema),
+          // Las identidades del ecosistema, como Habits y Focus (decisión 10
+          // de la especificación): fuera el tema propio de papel y Fraunces.
+          theme: AppTheme.deTema(tema),
           // Español fijo: esta app no tiene selector de idioma. El delegate del
           // motor sigue haciendo falta porque sus pantallas compartidas
           // (LoginScreen y compañía) sacan de ahí sus textos.
@@ -84,7 +84,9 @@ class SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SplashConocimiento<String?>(
+    // El del core: sin `rutaImagen` pinta a Nori (D-133). El icono y el
+    // arranque propios de Conocimiento llegan con su arte.
+    return SplashGenerico<String?>(
       colorFondo: const Color(0xFF0A1628),
       wordmark: 'Norday Conocimiento',
       tarea: _checkSession,

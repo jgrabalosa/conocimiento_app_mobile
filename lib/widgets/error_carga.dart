@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 
-import '../theme/conocimiento_theme.dart';
-
 /// Estado de error de una carga inicial, con botón de reintentar.
 ///
 /// Lo usan el portal y el onboarding: los dos arrancan pidiendo algo al
@@ -23,6 +21,7 @@ class ErrorCarga extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = tokens(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
@@ -32,16 +31,15 @@ class ErrorCarga extends StatelessWidget {
             Icon(
               LucideIcons.cloudOff,
               size: 48,
-              color: ConocimientoColors.azul.withValues(alpha: 0.7),
+              color: t.primary.withValues(alpha: 0.7),
             ),
             const SizedBox(height: AppSpacing.md),
             Text(
               MensajesError.de(context, error),
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: ConocimientoColors.tintaSuave,
-                fontSize: 15,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyLarge?.copyWith(color: t.textMuted),
             ),
             const SizedBox(height: AppSpacing.lg),
             OutlinedButton.icon(

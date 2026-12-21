@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../models/pildora_detalle.dart';
 import '../services/api_service_conocimiento.dart';
-import '../theme/conocimiento_theme.dart';
 
 /// Altura de la cabecera. Fija a propósito: las píldoras traen imágenes de
 /// proporciones cualesquiera, y una cabecera que cambia de alto en cada una
@@ -18,6 +16,9 @@ const double _altoCabecera = 220;
 /// a partir del recuento de palabras. No hay campo de backend para esto: se
 /// calcula en cliente a partir de `contenidoCompleto`.
 const int _palabrasPorMinuto = 200;
+
+/// La clave de la letra capitular, para encontrarla sin depender de su tamaño.
+const Key claveCapitular = ValueKey('capitular');
 
 /// La píldora ya destapada: el contenido en Markdown, y las tres cosas que se
 /// pueden hacer con ella — valorarla, guardarla y compartirla.
@@ -178,8 +179,8 @@ class _DetallePildoraScreenState extends State<DetallePildoraScreen> {
           child: LinearProgressIndicator(
             value: _progresoLectura,
             minHeight: 3,
-            backgroundColor: ConocimientoColors.papelProfundo,
-            valueColor: const AlwaysStoppedAnimation(ConocimientoColors.azul),
+            backgroundColor: t.surface2,
+            valueColor: AlwaysStoppedAnimation(t.primary),
           ),
         ),
       ),
@@ -212,12 +213,12 @@ class _DetallePildoraScreenState extends State<DetallePildoraScreen> {
   /// o no, y el título se ancla abajo a la izquierda en el mismo estilo.
   Widget _cabecera(TokensContextuales t, PildoraDetalle d) {
     final respaldo = ColoredBox(
-      color: ConocimientoColors.papelProfundo,
+      color: t.surface2,
       child: Center(
         child: Icon(
           LucideIcons.bookOpen,
           size: 64,
-          color: ConocimientoColors.azul.withValues(alpha: 0.35),
+          color: t.primary.withValues(alpha: 0.35),
         ),
       ),
     );
@@ -232,18 +233,15 @@ class _DetallePildoraScreenState extends State<DetallePildoraScreen> {
             loadingBuilder: (context, hijo, progreso) => progreso == null
                 ? hijo
                 : ColoredBox(
-                    color: ConocimientoColors.papelProfundo,
+                    color: t.surface2,
                     child: const Center(child: CircularProgressIndicator()),
                   ),
           );
 
-    return Container(
+    // Sin marco: la cabecera va a sangre, de borde a borde.
+    return SizedBox(
       height: _altoCabecera,
       width: double.infinity,
-      decoration: marcoEditorial(
-        color: ConocimientoColors.papelProfundo,
-        borderColor: ConocimientoColors.azul,
-      ),
       child: ClipRect(
         child: Stack(
           fit: StackFit.expand,
@@ -264,9 +262,7 @@ class _DetallePildoraScreenState extends State<DetallePildoraScreen> {
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 child: Text(
                   d.titulo,
-                  style: GoogleFonts.fraunces(
-                    fontSize: 26,
-                    fontWeight: FontWeight.w600,
+                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                     color: Colors.white,
                     height: 1.2,
                   ),
@@ -282,46 +278,31 @@ class _DetallePildoraScreenState extends State<DetallePildoraScreen> {
   /// Categorías, libro de origen y tiempo de lectura estimado, en ese orden y
   /// sólo las líneas que haya.
   Widget _metaLinea(TokensContextuales t, PildoraDetalle d) {
+    final texto = Theme.of(context).textTheme;
+    final meta = texto.bodySmall?.copyWith(color: t.textMuted);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (d.categorias.isNotEmpty)
           Text(
             d.categorias.join(' · '),
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: ConocimientoColors.azul,
-            ),
+            style: texto.titleSmall?.copyWith(color: t.primary),
           ),
         if (d.libroOrigen != null)
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.xs),
-            child: Text(
-              'De: ${d.libroOrigen}',
-              style: const TextStyle(
-                fontSize: 13,
-                color: ConocimientoColors.tintaSuave,
-              ),
-            ),
+            child: Text('De: ${d.libroOrigen}', style: meta),
           ),
         Padding(
           padding: const EdgeInsets.only(top: AppSpacing.xs),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
-                LucideIcons.clock,
-                size: 14,
-                color: ConocimientoColors.tintaSuave,
-              ),
-              const SizedBox(width: 4),
+              Icon(LucideIcons.clock, size: 14, color: t.textMuted),
+              const SizedBox(width: AppSpacing.xs),
               Text(
                 '${_minutosDeLectura(d.contenidoCompleto)} min de lectura',
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: ConocimientoColors.tintaSuave,
-                ),
+                style: meta,
               ),
             ],
           ),
@@ -352,24 +333,15 @@ class _DetallePildoraScreenState extends State<DetallePildoraScreen> {
       (b) => !b.trim().startsWith('#') && b.trim().isNotEmpty,
     );
 
-    final estiloParrafo = MarkdownStyleSheet.fromTheme(Theme.of(context))
-        .copyWith(
-          p: GoogleFonts.ibmPlexSans(
-            fontSize: 17,
-            height: 1.65,
-            color: ConocimientoColors.tinta,
-          ),
-          listBullet: GoogleFonts.ibmPlexSans(
-            fontSize: 17,
-            height: 1.65,
-            color: ConocimientoColors.tinta,
-          ),
-        );
+    final lectura = _estiloLectura(tokens(context));
+    final estiloParrafo = MarkdownStyleSheet.fromTheme(
+      Theme.of(context),
+    ).copyWith(p: lectura, listBullet: lectura);
 
     // Ni una palabra que capitular, o el primer bloque de contenido no es
     // prosa (una lista, una cita, una lista numerada): se pinta todo tal cual,
     // sin capitular. El capitular es un lujo editorial para prosa; sobre una
-    // viñeta pintaría el guion a cuerpo 52 y aplanaría el bloque a texto plano.
+    // viñeta pintaría el guion en grande y aplanaría el bloque a texto plano.
     if (indice == -1 || !_esParrafoDeProsa(bloques[indice])) {
       return [MarkdownBody(data: contenido, styleSheet: estiloParrafo)];
     }
@@ -396,16 +368,21 @@ class _DetallePildoraScreenState extends State<DetallePildoraScreen> {
   /// Un bloque cuenta como prosa capitulable si su primera línea no abre una
   /// lista (`-`, `*`, `+`), una cita (`>`) ni una lista numerada (`1.`, `1)`).
   /// El capitular sólo tiene sentido sobre prosa: sobre cualquiera de esos
-  /// bloques pintaría el símbolo de apertura a cuerpo 52 y, al pasar por
+  /// bloques pintaría el símbolo de apertura en grande y, al pasar por
   /// `_capitular`, aplanaría el bloque a texto plano perdiendo su formato.
   bool _esParrafoDeProsa(String bloque) {
     final noProsa = RegExp(r'^([-*+]\s|>\s?|\d+[.)]\s)');
     return !noProsa.hasMatch(bloque.trimLeft());
   }
 
-  /// La primera letra del párrafo, grande, en Fraunces itálica y en la
-  /// paleta Alba — siempre esa paleta, aunque el usuario lleve equipada
-  /// otra: es un rasgo editorial de la lectura, no de su identidad.
+  /// El texto largo: `bodyLarge` de la identidad, con más interlineado.
+  TextStyle? _estiloLectura(TokensContextuales t) => Theme.of(
+    context,
+  ).textTheme.bodyLarge?.copyWith(height: 1.65, color: t.text);
+
+  /// La primera letra del párrafo, grande, con la cifra de la identidad
+  /// (`displaySmall`) y su color primario. Sin cursiva: las fuentes
+  /// empaquetadas no traen itálicas.
   ///
   /// El resto del párrafo pierde el énfasis en negrita/cursiva que pudiera
   /// llevar: para volver a mostrarlo tal cual habría que reconstruir el
@@ -417,6 +394,7 @@ class _DetallePildoraScreenState extends State<DetallePildoraScreen> {
 
     final letra = limpio[0];
     final resto = limpio.substring(1);
+    final t = tokens(context);
 
     return RichText(
       text: TextSpan(
@@ -425,27 +403,18 @@ class _DetallePildoraScreenState extends State<DetallePildoraScreen> {
             alignment: PlaceholderAlignment.baseline,
             baseline: TextBaseline.alphabetic,
             child: Padding(
-              padding: const EdgeInsets.only(right: 4),
+              padding: const EdgeInsets.only(right: AppSpacing.xs),
               child: Text(
                 letra,
-                style: GoogleFonts.fraunces(
-                  fontSize: 52,
-                  fontWeight: FontWeight.w600,
-                  fontStyle: FontStyle.italic,
-                  height: 1,
-                  color: ConocimientoColors.azul,
-                ),
+                // Lo que buscan los tests: el tamaño depende de la identidad.
+                key: claveCapitular,
+                style: Theme.of(
+                  context,
+                ).textTheme.displaySmall?.copyWith(height: 1, color: t.primary),
               ),
             ),
           ),
-          TextSpan(
-            text: resto,
-            style: GoogleFonts.ibmPlexSans(
-              fontSize: 17,
-              height: 1.65,
-              color: ConocimientoColors.tinta,
-            ),
-          ),
+          TextSpan(text: resto, style: _estiloLectura(t)),
         ],
       ),
     );

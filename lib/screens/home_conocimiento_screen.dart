@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 import '../main.dart';
-import '../theme/conocimiento_theme.dart';
 import '../widgets/bucle_pildoras.dart';
 import 'biblioteca_screen.dart';
 import 'perfil_usuario_lector_screen.dart';
@@ -37,19 +35,25 @@ class HomeConocimientoScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // El fondo de la identidad detrás de todo, como las pantallas de Focus.
     return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            _CabeceraPortada(
-              onBiblioteca: () => _abrir(context, const BibliotecaScreen()),
-              onPerfil: () =>
-                  _abrir(context, const PerfilUsuarioLectorScreen()),
-              onCerrarSesion: () => _cerrarSesion(context),
+      body: Stack(
+        children: [
+          const Positioned.fill(child: FondoIdentidad()),
+          SafeArea(
+            child: Column(
+              children: [
+                _CabeceraPortada(
+                  onBiblioteca: () => _abrir(context, const BibliotecaScreen()),
+                  onPerfil: () =>
+                      _abrir(context, const PerfilUsuarioLectorScreen()),
+                  onCerrarSesion: () => _cerrarSesion(context),
+                ),
+                const Expanded(child: BuclePildoras()),
+              ],
             ),
-            const Expanded(child: BuclePildoras()),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -68,6 +72,10 @@ class _CabeceraPortada extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = tokens(context);
+    final texto = Theme.of(context).textTheme;
+    // Antetítulo: `titleSmall` ya trae su tracking.
+    final etiqueta = texto.titleSmall?.copyWith(color: t.textMuted);
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.md,
@@ -75,9 +83,9 @@ class _CabeceraPortada extends StatelessWidget {
         AppSpacing.md,
         0,
       ),
-      child: Container(
-        decoration: marcoEditorial(sombra: false),
-        padding: const EdgeInsets.fromLTRB(
+      child: SuperficieIdentidad(
+        protagonista: true,
+        relleno: const EdgeInsets.fromLTRB(
           AppSpacing.md,
           AppSpacing.sm,
           AppSpacing.xs,
@@ -94,12 +102,7 @@ class _CabeceraPortada extends StatelessWidget {
                     'NORDAY · CONOCIMIENTO',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.ibmPlexSans(
-                      color: ConocimientoColors.tintaSuave,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 1.4,
-                    ),
+                    style: etiqueta,
                   ),
                 ),
                 _IconoCabecera(
@@ -114,10 +117,7 @@ class _CabeceraPortada extends StatelessWidget {
                 ),
                 PopupMenuButton<String>(
                   tooltip: 'Menú',
-                  icon: const Icon(
-                    LucideIcons.menu,
-                    color: ConocimientoColors.azul,
-                  ),
+                  icon: Icon(LucideIcons.menu, color: t.primary),
                   onSelected: (valor) {
                     if (valor == 'logout') onCerrarSesion();
                   },
@@ -139,33 +139,16 @@ class _CabeceraPortada extends StatelessWidget {
             const SizedBox(height: AppSpacing.md),
             Text(
               'Conocimiento',
-              style: GoogleFonts.fraunces(
-                color: ConocimientoColors.azulProfundo,
-                fontSize: 36,
-                fontWeight: FontWeight.w600,
-                height: 1,
-              ),
+              style: texto.headlineMedium?.copyWith(color: t.text, height: 1),
             ),
             const SizedBox(height: AppSpacing.xs),
             Row(
               children: [
-                const Expanded(
-                  child: Divider(
-                    color: ConocimientoColors.azul,
-                    thickness: 1,
-                    height: 1,
-                  ),
+                Expanded(
+                  child: Divider(color: t.primary, thickness: 1, height: 1),
                 ),
                 const SizedBox(width: AppSpacing.sm),
-                Text(
-                  'CUADERNO DE IDEAS',
-                  style: GoogleFonts.ibmPlexSans(
-                    color: ConocimientoColors.tintaSuave,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 1.6,
-                  ),
-                ),
+                Text('CUADERNO DE IDEAS', style: etiqueta),
               ],
             ),
           ],
@@ -191,7 +174,7 @@ class _IconoCabecera extends StatelessWidget {
     return IconButton(
       tooltip: tooltip,
       visualDensity: VisualDensity.compact,
-      icon: Icon(icon, color: ConocimientoColors.azul, size: 20),
+      icon: Icon(icon, color: tokens(context).primary, size: 20),
       onPressed: onPressed,
     );
   }
