@@ -1,0 +1,218 @@
+import 'package:conocimiento_app_mobile/models/aviso.dart';
+import 'package:conocimiento_app_mobile/models/categoria_conocimiento.dart';
+import 'package:conocimiento_app_mobile/models/hoy.dart';
+import 'package:conocimiento_app_mobile/models/lectura.dart';
+import 'package:conocimiento_app_mobile/models/pildora.dart';
+import 'package:conocimiento_app_mobile/models/premio.dart';
+import 'package:conocimiento_app_mobile/models/preferencia_categoria.dart';
+import 'package:conocimiento_app_mobile/models/reto.dart';
+import 'package:conocimiento_app_mobile/models/ruta.dart';
+import 'package:conocimiento_app_mobile/models/siguiente_match.dart';
+import 'package:conocimiento_app_mobile/services/api_conocimiento.dart';
+import 'package:norday_flutter_core/norday_flutter_core.dart';
+
+/// Sin red: lo que lanzan los métodos cuando el móvil no llega al servidor.
+const sinRed = ApiException(TipoErrorApi.sinConexion);
+
+/// Un error del backend con su motivo (409 por defecto).
+ErrorConocimiento errorApi(
+  MotivoError motivo, {
+  int codigo = 409,
+  int? pendientes,
+  int? limite,
+}) => ErrorConocimiento(
+  motivo,
+  codigo: codigo,
+  pendientes: pendientes,
+  limite: limite,
+);
+
+/// La API de los tests: responde con lo que se le deje en los campos, apunta
+/// lo que recibe y lanza lo que haya en [errores] (por nombre de método).
+class ApiFalsa implements ApiConocimiento {
+  List<CategoriaConocimiento> categoriasDadas = [];
+  List<PreferenciaCategoria> preferenciasDadas = [];
+  Hoy hoyDado = const Hoy();
+
+  /// Un id que no está lanza un 404.
+  Map<int, PildoraCompleta> pildorasDadas = {};
+  Bandeja bandejaDada = const Bandeja();
+  RespuestaReto? respuestaDada;
+  List<RutaResumen> rutasDadas = [];
+  RutaDetalle? rutaDada;
+  List<PildoraResumen> matchDados = [];
+  List<PildoraResumen> colaDada = [];
+  List<PildoraResumen> coleccionDada = [];
+  AvisoDiario avisoDado = const AvisoDiario();
+
+  /// Por nombre de método: si hay, el método lanza eso.
+  final Map<String, Object> errores = {};
+
+  /// El método y sus argumentos separados por espacios; `null` es `-`.
+  final List<String> llamadas = [];
+  final List<PeticionLectura> lecturas = [];
+
+  /// Se gastan en orden; agotados, una lectura aceptada con premio.
+  final List<ResultadoEnvioLectura> envios = [];
+  final List<({int retoId, String clave, int opcion})> respuestas = [];
+  final List<List<PreferenciaCategoria>> preferenciasGuardadas = [];
+  final List<AvisoDiario> avisosGuardados = [];
+
+  Future<void> _entrar(String metodo, [List<Object?> args = const []]) async {
+    llamadas.add([metodo, ...args.map((a) => a ?? '-')].join(' '));
+    final error = errores[metodo];
+    if (error != null) throw error;
+  }
+
+  @override
+  Future<List<CategoriaConocimiento>> categorias() async {
+    await _entrar('categorias');
+    return categoriasDadas;
+  }
+
+  @override
+  Future<List<PreferenciaCategoria>> preferencias() async {
+    await _entrar('preferencias');
+    return preferenciasDadas;
+  }
+
+  @override
+  Future<List<PreferenciaCategoria>> guardarPreferencias(
+    List<PreferenciaCategoria> nuevas,
+  ) async {
+    await _entrar('guardarPreferencias');
+    preferenciasGuardadas.add(nuevas);
+    preferenciasDadas = nuevas;
+    return nuevas;
+  }
+
+  @override
+  Future<Hoy> hoy() async {
+    await _entrar('hoy');
+    return hoyDado;
+  }
+
+  @override
+  Future<PildoraCompleta> pildora(int id) async {
+    await _entrar('pildora', [id]);
+    final p = pildorasDadas[id];
+    if (p == null) throw errorApi(MotivoError.otro, codigo: 404);
+    return p;
+  }
+
+  @override
+  Future<ResultadoEnvioLectura> enviarLectura(PeticionLectura peticion) async {
+    llamadas.add('enviarLectura ${peticion.pildoraId}');
+    lecturas.add(peticion);
+    if (envios.isNotEmpty) return envios.removeAt(0);
+    return const LecturaAceptada(
+      ResultadoLectura(
+        premio: Premio(monedas: 5, xp: 1),
+        retosProgramados: 2,
+        estado: EstadoPildora.faltaReto,
+      ),
+      nueva: true,
+    );
+  }
+
+  @override
+  Future<Bandeja> bandeja() async {
+    await _entrar('bandeja');
+    return bandejaDada;
+  }
+
+  @override
+  Future<RespuestaReto> responder(
+    int retoId, {
+    required String clave,
+    required int opcion,
+  }) async {
+    await _entrar('responder', [retoId, opcion]);
+    respuestas.add((retoId: retoId, clave: clave, opcion: opcion));
+    return respuestaDada ??
+        RespuestaReto(
+          acierto: opcion == 1,
+          correcta: 1,
+          premio: const Premio(monedas: 5, xp: 1),
+          vuelveEnDias: 3,
+        );
+  }
+
+  @override
+  Future<List<RutaResumen>> rutas({int? ramaId}) async {
+    await _entrar('rutas', [ramaId]);
+    return rutasDadas;
+  }
+
+  @override
+  Future<RutaDetalle> ruta(int id) async {
+    await _entrar('ruta', [id]);
+    final r = rutaDada;
+    if (r == null) throw errorApi(MotivoError.otro, codigo: 404);
+    return r;
+  }
+
+  @override
+  Future<SiguienteMatch> siguienteMatch() async {
+    await _entrar('siguienteMatch');
+    return matchDados.isEmpty
+        ? const SiguienteMatch()
+        : SiguienteMatch(pildora: matchDados.first, hayContenido: true);
+  }
+
+  @override
+  Future<void> ponerEnCola(int id) async {
+    await _entrar('ponerEnCola', [id]);
+    matchDados.removeWhere((p) => p.id == id);
+  }
+
+  @override
+  Future<void> quitarDeCola(int id) async {
+    await _entrar('quitarDeCola', [id]);
+  }
+
+  @override
+  Future<List<PildoraResumen>> cola() async {
+    await _entrar('cola');
+    return colaDada;
+  }
+
+  @override
+  Future<void> descartar(int id) async {
+    await _entrar('descartar', [id]);
+    matchDados.removeWhere((p) => p.id == id);
+  }
+
+  @override
+  Future<void> guardar(int id, bool guardar) async {
+    await _entrar('guardar', [id, guardar]);
+  }
+
+  @override
+  Future<void> valorar(int id, int puntuacion, {String? nota}) async {
+    await _entrar('valorar', [id, puntuacion, nota]);
+  }
+
+  @override
+  Future<List<PildoraResumen>> coleccion({
+    int? categoriaId,
+    EstadoColeccion? estado,
+  }) async {
+    await _entrar('coleccion', [categoriaId, estado?.name]);
+    return coleccionDada;
+  }
+
+  @override
+  Future<AvisoDiario> aviso() async {
+    await _entrar('aviso');
+    return avisoDado;
+  }
+
+  @override
+  Future<AvisoDiario> guardarAviso(AvisoDiario aviso) async {
+    await _entrar('guardarAviso');
+    avisosGuardados.add(aviso);
+    avisoDado = aviso;
+    return aviso;
+  }
+}

@@ -1,0 +1,105 @@
+import 'package:conocimiento_app_mobile/l10n/app_localizations.dart';
+import 'package:conocimiento_app_mobile/services/servicios_conocimiento.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:norday_flutter_core/norday_flutter_core.dart';
+
+import 'falsos.dart';
+
+export 'datos_prueba.dart';
+export 'falsos.dart';
+
+/// Los servicios de la app, con falsos, y lo que las pantallas les piden
+/// apuntado. `usuario` y `ahora` se leen en cada llamada: se pueden cambiar
+/// a mitad de un test.
+class Montaje {
+  Montaje({int? usuarioId = 7}) : usuario = usuarioId {
+    var n = 0;
+    servicios = ServiciosConocimiento(
+      api: api,
+      usuarioActual: () async => usuario,
+      cargarMascota: (id) async => mascotasPedidas.add(id),
+      celebrar: (codigos) async => celebrados.addAll(codigos),
+      compartir: (texto) async => compartidos.add(texto),
+      preguntarComoNosConociste: (_) async => preguntasComoNosConociste++,
+      ahora: () => ahora,
+      nuevaClave: () => 'clave-${++n}',
+      barajar: (indices) {
+        final alReves = indices.reversed.toList();
+        indices
+          ..clear()
+          ..addAll(alReves);
+      },
+    );
+  }
+
+  int? usuario;
+  final ApiFalsa api = ApiFalsa();
+  late ServiciosConocimiento servicios;
+  DateTime ahora = DateTime.utc(2026, 11, 18, 9);
+  final List<String> celebrados = [];
+  final List<String> compartidos = [];
+  final List<int> mascotasPedidas = [];
+  int preguntasComoNosConociste = 0;
+
+  /// Los servicios por encima de un `MaterialApp` en español con las
+  /// identidades, como en la app.
+  Widget app(Widget hijo) => AmbitoConocimiento(
+    servicios: servicios,
+    child: MaterialApp(
+      navigatorKey: nordayNavigatorKey,
+      locale: const Locale('es'),
+      supportedLocales: const [Locale('es')],
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        NordayCoreLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      theme: AppTheme.deTema(temaEquipadoNotifier.value),
+      home: hijo,
+    ),
+  );
+
+  /// Lo que se monta dentro de una pestaña del shell.
+  Widget pestana(Widget hijo) => app(Scaffold(body: hijo));
+}
+
+/// Deja pasar el tiempo sin esperar a que se calme: Nori y el fondo de la
+/// identidad se animan sin fin, `pumpAndSettle` no volvería.
+Future<void> asentar(WidgetTester tester) async {
+  for (var i = 0; i < 8; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+const identidadesPrueba = [
+  'TEMA_PROFUNDIDAD',
+  'TEMA_NEOTOKYO_PLUS',
+  'TEMA_DULCE',
+];
+
+Future<AppLocalizations> textos() =>
+    AppLocalizations.delegate.load(const Locale('es'));
+
+/// Identidad, tamaño de letra y de pantalla para este test; al acabar lo
+/// deja todo como estaba.
+void pantalla(
+  WidgetTester tester, {
+  String identidad = 'TEMA_PROFUNDIDAD',
+  double letra = 1,
+  Size tamano = const Size(320, 640),
+}) {
+  aplicarIdentidadEquipada(identidad);
+  tester.view.physicalSize = tamano;
+  tester.view.devicePixelRatio = 1;
+  tester.platformDispatcher.textScaleFactorTestValue = letra;
+  addTearDown(() {
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+    tester.platformDispatcher.clearTextScaleFactorTestValue();
+    aplicarIdentidadEquipada(null);
+  });
+}
