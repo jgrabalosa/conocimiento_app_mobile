@@ -6,6 +6,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../models/pildora_detalle.dart';
 import '../services/api_service_conocimiento.dart';
+import '../l10n/app_localizations.dart';
 
 /// Altura de la cabecera. Fija a propósito: las píldoras traen imágenes de
 /// proporciones cualesquiera, y una cabecera que cambia de alto en cada una
@@ -106,7 +107,7 @@ class _DetallePildoraScreenState extends State<DetallePildoraScreen> {
         MensajesError.de(
           context,
           e,
-          generico: 'No se pudo guardar tu valoración.',
+          generico: AppLocalizations.of(context)!.detalleErrorValorar,
         ),
       );
     }
@@ -124,7 +125,7 @@ class _DetallePildoraScreenState extends State<DetallePildoraScreen> {
         MensajesError.de(
           context,
           e,
-          generico: 'No se pudo cambiar el guardado.',
+          generico: AppLocalizations.of(context)!.guardadoError,
         ),
       );
     }
@@ -133,12 +134,9 @@ class _DetallePildoraScreenState extends State<DetallePildoraScreen> {
   /// Texto plano, sin enlace: no hay vista web de las píldoras a la que
   /// apuntar, y sacar un fragmento del Markdown no compensa parsearlo.
   Future<void> _compartir() async {
+    final firma = AppLocalizations.of(context)!.compartirFirma;
     await SharePlus.instance.share(
-      ShareParams(
-        text:
-            '${widget.detalle.titulo}\n\n'
-            'Descubierto en Norday Conocimiento 📚',
-      ),
+      ShareParams(text: '${widget.detalle.titulo}\n\n$firma'),
     );
   }
 
@@ -153,7 +151,7 @@ class _DetallePildoraScreenState extends State<DetallePildoraScreen> {
         // aquí sólo le quitaría sitio a las acciones.
         actions: [
           IconButton(
-            tooltip: 'Valorar',
+            tooltip: AppLocalizations.of(context)!.detalleValorar,
             icon: Icon(
               LucideIcons.star,
               color: _valoracionActual != null ? Colors.amber : t.textMuted,
@@ -161,7 +159,9 @@ class _DetallePildoraScreenState extends State<DetallePildoraScreen> {
             onPressed: _valorar,
           ),
           IconButton(
-            tooltip: _guardada ? 'Quitar de guardados' : 'Guardar',
+            tooltip: _guardada
+                ? AppLocalizations.of(context)!.guardadoQuitar
+                : AppLocalizations.of(context)!.guardadoPoner,
             icon: Icon(
               _guardada ? LucideIcons.bookmarkCheck : LucideIcons.bookmark,
               color: _guardada ? t.primary : t.textMuted,
@@ -169,7 +169,7 @@ class _DetallePildoraScreenState extends State<DetallePildoraScreen> {
             onPressed: _alternarGuardado,
           ),
           IconButton(
-            tooltip: 'Compartir',
+            tooltip: AppLocalizations.of(context)!.detalleCompartir,
             icon: Icon(LucideIcons.share2, color: t.textMuted),
             onPressed: _compartir,
           ),
@@ -291,7 +291,10 @@ class _DetallePildoraScreenState extends State<DetallePildoraScreen> {
         if (d.libroOrigen != null)
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.xs),
-            child: Text('De: ${d.libroOrigen}', style: meta),
+            child: Text(
+              AppLocalizations.of(context)!.detalleDe(d.libroOrigen!),
+              style: meta,
+            ),
           ),
         Padding(
           padding: const EdgeInsets.only(top: AppSpacing.xs),
@@ -301,7 +304,9 @@ class _DetallePildoraScreenState extends State<DetallePildoraScreen> {
               Icon(LucideIcons.clock, size: 14, color: t.textMuted),
               const SizedBox(width: AppSpacing.xs),
               Text(
-                '${_minutosDeLectura(d.contenidoCompleto)} min de lectura',
+                AppLocalizations.of(
+                  context,
+                )!.detalleMinutos(_minutosDeLectura(d.contenidoCompleto)),
                 style: meta,
               ),
             ],

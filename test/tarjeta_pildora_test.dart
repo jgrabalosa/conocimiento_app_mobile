@@ -1,3 +1,4 @@
+import 'package:conocimiento_app_mobile/l10n/app_localizations.dart';
 import 'package:conocimiento_app_mobile/models/pildora_preview.dart';
 import 'package:conocimiento_app_mobile/widgets/tarjeta_pildora.dart';
 import 'package:flutter/material.dart';
@@ -20,6 +21,9 @@ void main() {
   });
 
   Widget app() => MaterialApp(
+    locale: const Locale('es'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
       body: TarjetaPildora(
         pildora: _pildora,

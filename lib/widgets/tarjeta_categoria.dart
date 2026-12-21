@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
+import '../l10n/app_localizations.dart';
 
 /// Los tres estados, literales y no un enum: es exactamente lo que viaja en
 /// `PreferenciaCategoria.estado`, y duplicarlo en un enum paralelo sólo
@@ -82,10 +83,19 @@ class TarjetaCategoria extends StatelessWidget {
               width: double.infinity,
               child: SegmentedButton<String>(
                 showSelectedIcon: false,
-                segments: const [
-                  ButtonSegment(value: estadoQuiere, label: Text('Sí')),
-                  ButtonSegment(value: estadoNeutral, label: Text('Neutral')),
-                  ButtonSegment(value: estadoNoQuiere, label: Text('No')),
+                segments: [
+                  ButtonSegment(
+                    value: estadoQuiere,
+                    label: Text(AppLocalizations.of(context)!.categoriaSi),
+                  ),
+                  ButtonSegment(
+                    value: estadoNeutral,
+                    label: Text(AppLocalizations.of(context)!.categoriaNeutral),
+                  ),
+                  ButtonSegment(
+                    value: estadoNoQuiere,
+                    label: Text(AppLocalizations.of(context)!.categoriaNo),
+                  ),
                 ],
                 selected: {estado},
                 onSelectionChanged: (seleccion) => onCambio(seleccion.first),

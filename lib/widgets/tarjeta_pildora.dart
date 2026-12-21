@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 import '../models/pildora_preview.dart';
+import '../l10n/app_localizations.dart';
 
 /// Desplazamiento horizontal a partir del cual soltar cuenta como decisión.
 /// Por debajo, la tarjeta vuelve al centro.
@@ -183,7 +184,10 @@ class _TarjetaPildoraState extends State<TarjetaPildora>
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('PÍLDORA', style: etiqueta),
+                  Text(
+                    AppLocalizations.of(context)!.tarjetaPildora,
+                    style: etiqueta,
+                  ),
                   Text(
                     'N° ${widget.pildora.pildoraId}',
                     style: etiqueta?.copyWith(color: Colors.white70),
@@ -288,7 +292,7 @@ class _TarjetaPildoraState extends State<TarjetaPildora>
                 ? null
                 : () => _lanzarFuera(haciaDerecha: false),
             icon: const Icon(LucideIcons.x, size: 18),
-            label: const Text('No me interesa'),
+            label: Text(AppLocalizations.of(context)!.tarjetaDescartar),
             style: OutlinedButton.styleFrom(
               foregroundColor: rojo,
               side: BorderSide(color: rojo.withValues(alpha: 0.5)),
@@ -303,7 +307,7 @@ class _TarjetaPildoraState extends State<TarjetaPildora>
                 ? null
                 : () => _lanzarFuera(haciaDerecha: true),
             icon: const Icon(LucideIcons.bookOpen, size: 18),
-            label: const Text('Ábrela'),
+            label: Text(AppLocalizations.of(context)!.tarjetaAbrir),
             style: ElevatedButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.ms),
             ),

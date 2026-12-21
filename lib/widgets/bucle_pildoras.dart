@@ -7,6 +7,7 @@ import '../screens/detalle_pildora_screen.dart';
 import '../services/api_service_conocimiento.dart';
 import 'error_carga.dart';
 import 'tarjeta_pildora.dart';
+import '../l10n/app_localizations.dart';
 
 /// El bucle: pide la siguiente píldora, la muestra, y en cuanto el usuario
 /// decide vuelve a pedir. Aquí está toda la red; [TarjetaPildora] no sabe nada
@@ -83,7 +84,7 @@ class _BuclePildorasState extends State<BuclePildoras> {
             MensajesError.de(
               context,
               e,
-              generico: 'No se pudo abrir la píldora.',
+              generico: AppLocalizations.of(context)!.pildoraErrorAbrir,
             ),
           ),
         ),
@@ -150,12 +151,12 @@ class _SinContenido extends StatelessWidget {
             Icon(LucideIcons.coffee, size: 48, color: t.primary),
             const SizedBox(height: AppSpacing.md),
             Text(
-              'Has visto todo por ahora.',
+              AppLocalizations.of(context)!.bucleVacioTitulo,
               style: texto.titleLarge?.copyWith(color: t.text),
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              'Vuelve más tarde para más píldoras.',
+              AppLocalizations.of(context)!.bucleVacioAyuda,
               textAlign: TextAlign.center,
               style: texto.bodyMedium?.copyWith(color: t.textMuted),
             ),

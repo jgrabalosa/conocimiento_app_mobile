@@ -6,6 +6,7 @@ import '../main.dart';
 import '../widgets/bucle_pildoras.dart';
 import 'biblioteca_screen.dart';
 import 'perfil_usuario_lector_screen.dart';
+import '../l10n/app_localizations.dart';
 
 /// La pantalla principal: el bucle de píldoras y nada más.
 ///
@@ -106,29 +107,29 @@ class _CabeceraPortada extends StatelessWidget {
                   ),
                 ),
                 _IconoCabecera(
-                  tooltip: 'Biblioteca',
+                  tooltip: AppLocalizations.of(context)!.bibliotecaTitulo,
                   icon: LucideIcons.library,
                   onPressed: onBiblioteca,
                 ),
                 _IconoCabecera(
-                  tooltip: 'Perfil',
+                  tooltip: AppLocalizations.of(context)!.perfilTitulo,
                   icon: LucideIcons.userRound,
                   onPressed: onPerfil,
                 ),
                 PopupMenuButton<String>(
-                  tooltip: 'Menú',
+                  tooltip: AppLocalizations.of(context)!.menuTooltip,
                   icon: Icon(LucideIcons.menu, color: t.primary),
                   onSelected: (valor) {
                     if (valor == 'logout') onCerrarSesion();
                   },
-                  itemBuilder: (context) => const [
+                  itemBuilder: (context) => [
                     PopupMenuItem(
                       value: 'logout',
                       child: Row(
                         children: [
-                          Icon(LucideIcons.logOut, size: 20),
-                          SizedBox(width: 12),
-                          Text('Cerrar sesión'),
+                          const Icon(LucideIcons.logOut, size: 20),
+                          const SizedBox(width: 12),
+                          Text(AppLocalizations.of(context)!.menuCerrarSesion),
                         ],
                       ),
                     ),
@@ -148,7 +149,10 @@ class _CabeceraPortada extends StatelessWidget {
                   child: Divider(color: t.primary, thickness: 1, height: 1),
                 ),
                 const SizedBox(width: AppSpacing.sm),
-                Text('CUADERNO DE IDEAS', style: etiqueta),
+                Text(
+                  AppLocalizations.of(context)!.portadaLema,
+                  style: etiqueta,
+                ),
               ],
             ),
           ],

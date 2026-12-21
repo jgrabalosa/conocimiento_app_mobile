@@ -1,3 +1,4 @@
+import 'package:conocimiento_app_mobile/l10n/app_localizations.dart';
 import 'package:conocimiento_app_mobile/models/categoria_conocimiento.dart';
 import 'package:conocimiento_app_mobile/screens/onboarding_categorias_screen.dart';
 import 'package:flutter/material.dart';
@@ -26,6 +27,7 @@ Widget _app() => MaterialApp(
   locale: const Locale('es'),
   supportedLocales: const [Locale('es')],
   localizationsDelegates: const [
+    AppLocalizations.delegate,
     NordayCoreLocalizations.delegate,
     GlobalMaterialLocalizations.delegate,
     GlobalWidgetsLocalizations.delegate,

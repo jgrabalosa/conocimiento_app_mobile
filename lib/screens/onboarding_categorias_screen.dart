@@ -7,6 +7,7 @@ import '../services/api_service_conocimiento.dart';
 import '../widgets/error_carga.dart';
 import '../widgets/tarjeta_categoria.dart';
 import 'home_conocimiento_screen.dart';
+import '../l10n/app_localizations.dart';
 
 /// Primera pantalla de la app: el usuario dice de qué quiere recibir píldoras.
 ///
@@ -86,7 +87,7 @@ class _OnboardingCategoriasScreenState
             MensajesError.de(
               context,
               e,
-              generico: 'No se pudieron guardar tus intereses.',
+              generico: AppLocalizations.of(context)!.onboardingErrorGuardar,
             ),
           ),
         ),
@@ -134,7 +135,7 @@ class _OnboardingCategoriasScreenState
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '¿Qué te interesa?',
+                AppLocalizations.of(context)!.onboardingTitulo,
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w800,
@@ -143,8 +144,7 @@ class _OnboardingCategoriasScreenState
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                'Elige de qué quieres recibir píldoras. Marca al menos una '
-                'categoría como «Sí»; podrás cambiarlo más adelante.',
+                AppLocalizations.of(context)!.onboardingAyuda,
                 style: TextStyle(fontSize: 13, color: t.textMuted, height: 1.4),
               ),
             ],
@@ -194,7 +194,7 @@ class _OnboardingCategoriasScreenState
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.sm),
               child: Text(
-                'Marca «Sí» en al menos una categoría para continuar.',
+                AppLocalizations.of(context)!.onboardingFaltaUna,
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 12, color: t.textMuted),
               ),

@@ -7,6 +7,7 @@ import '../models/pildora_coleccion_item.dart';
 import '../services/api_service_conocimiento.dart';
 import '../widgets/error_carga.dart';
 import 'detalle_pildora_screen.dart';
+import '../l10n/app_localizations.dart';
 
 /// Los dos estados que llegan a la Biblioteca. Lo descartado no es de nadie y
 /// no aparece nunca, así que aquí no hay un tercer valor.
@@ -101,7 +102,7 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
         MensajesError.de(
           context,
           e,
-          generico: 'No se pudo cambiar el guardado.',
+          generico: AppLocalizations.of(context)!.guardadoError,
         ),
       );
     }
@@ -131,7 +132,11 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
     } catch (e) {
       if (!mounted) return;
       _avisar(
-        MensajesError.de(context, e, generico: 'No se pudo abrir la píldora.'),
+        MensajesError.de(
+          context,
+          e,
+          generico: AppLocalizations.of(context)!.pildoraErrorAbrir,
+        ),
       );
     }
   }
@@ -143,7 +148,7 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
     return Scaffold(
       appBar: AppBar(
         // El estilo lo pone el `appBarTheme` de la identidad.
-        title: const Text('Biblioteca'),
+        title: Text(AppLocalizations.of(context)!.bibliotecaTitulo),
       ),
       body: Column(
         children: [
@@ -168,10 +173,19 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
         width: double.infinity,
         child: SegmentedButton<String?>(
           showSelectedIcon: false,
-          segments: const [
-            ButtonSegment(value: null, label: Text('Todas')),
-            ButtonSegment(value: _vista, label: Text('Vistas')),
-            ButtonSegment(value: _guardada, label: Text('Guardadas')),
+          segments: [
+            ButtonSegment(
+              value: null,
+              label: Text(AppLocalizations.of(context)!.bibliotecaTodas),
+            ),
+            ButtonSegment(
+              value: _vista,
+              label: Text(AppLocalizations.of(context)!.bibliotecaVistas),
+            ),
+            ButtonSegment(
+              value: _guardada,
+              label: Text(AppLocalizations.of(context)!.bibliotecaGuardadas),
+            ),
           ],
           selected: {_estado},
           onSelectionChanged: (seleccion) => _cambiarEstado(seleccion.first),
@@ -201,7 +215,11 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
             children: [
-              _chipCategoria(t, null, 'Todas'),
+              _chipCategoria(
+                t,
+                null,
+                AppLocalizations.of(context)!.bibliotecaTodas,
+              ),
               for (final c in categorias)
                 _chipCategoria(t, c.categoriaId, c.nombre),
             ],
@@ -290,7 +308,9 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
             ),
           ),
           IconButton(
-            tooltip: guardada ? 'Quitar de guardados' : 'Guardar',
+            tooltip: guardada
+                ? AppLocalizations.of(context)!.guardadoQuitar
+                : AppLocalizations.of(context)!.guardadoPoner,
             icon: Icon(
               guardada ? LucideIcons.bookmarkCheck : LucideIcons.eye,
               color: guardada ? t.primary : t.textMuted,
@@ -364,16 +384,19 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
   (String, String) _textosVacio() {
     if (_estado == null && _categoriaId == null) {
       return (
-        'Aún no has visto ninguna píldora',
-        'Las que abras desde la pantalla principal aparecerán aquí.',
+        AppLocalizations.of(context)!.bibliotecaVaciaTitulo,
+        AppLocalizations.of(context)!.bibliotecaVaciaAyuda,
       );
     }
     if (_estado == _guardada && _categoriaId == null) {
       return (
-        'Aún no tienes píldoras guardadas',
-        'Guarda las que quieras releer y las encontrarás aquí.',
+        AppLocalizations.of(context)!.bibliotecaSinGuardadasTitulo,
+        AppLocalizations.of(context)!.bibliotecaSinGuardadasAyuda,
       );
     }
-    return ('Nada con estos filtros', 'Prueba a quitar alguno.');
+    return (
+      AppLocalizations.of(context)!.bibliotecaFiltrosTitulo,
+      AppLocalizations.of(context)!.bibliotecaFiltrosAyuda,
+    );
   }
 }

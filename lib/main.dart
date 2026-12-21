@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'entorno.dart';
+import 'l10n/app_localizations.dart';
 import 'widgets/portal_conocimiento.dart';
 
 void main() {
@@ -51,6 +52,7 @@ class ConocimientoApp extends StatelessWidget {
           locale: const Locale('es'),
           supportedLocales: const [Locale('es')],
           localizationsDelegates: const [
+            AppLocalizations.delegate,
             NordayCoreLocalizations.delegate,
             GlobalMaterialLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,

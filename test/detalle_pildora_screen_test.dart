@@ -1,3 +1,4 @@
+import 'package:conocimiento_app_mobile/l10n/app_localizations.dart';
 import 'package:conocimiento_app_mobile/models/pildora_detalle.dart';
 import 'package:conocimiento_app_mobile/screens/detalle_pildora_screen.dart';
 import 'package:flutter/material.dart';
@@ -39,6 +40,7 @@ Widget _app(PildoraDetalle detalle) => MaterialApp(
   locale: const Locale('es'),
   supportedLocales: const [Locale('es')],
   localizationsDelegates: const [
+    AppLocalizations.delegate,
     NordayCoreLocalizations.delegate,
     GlobalMaterialLocalizations.delegate,
     GlobalWidgetsLocalizations.delegate,

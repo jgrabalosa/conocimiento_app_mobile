@@ -1,0 +1,65 @@
+{
+  "@@locale": "es",
+  "onboardingAyuda": "Elige de qué quieres recibir píldoras. Marca al menos una categoría como «Sí»; podrás cambiarlo más adelante.",
+  "onboardingTitulo": "¿Qué te interesa?",
+  "onboardingErrorGuardar": "No se pudieron guardar tus intereses.",
+  "onboardingFaltaUna": "Marca «Sí» en al menos una categoría para continuar.",
+  "perfilAlMenosUna": "Debes mantener al menos una categoría en «Sí»",
+  "perfilErrorGuardar": "No se pudo guardar el cambio.",
+  "perfilErrorCuenta": "No se pudo abrir tu cuenta. Vuelve a iniciar sesión.",
+  "perfilTitulo": "Perfil",
+  "perfilIntereses": "Tus intereses",
+  "perfilInteresesAyuda": "Cada cambio se guarda solo. Tiene que quedar al menos una en «Sí».",
+  "perfilCuenta": "Cuenta",
+  "perfilCuentaAyuda": "Datos, idioma, zona horaria y contraseña",
+  "perfilTienda": "Tienda",
+  "perfilMascota": "Mascota",
+  "perfilLogros": "Logros",
+  "perfilProximamente": "Próximamente",
+  "pildoraErrorAbrir": "No se pudo abrir la píldora.",
+  "bucleVacioTitulo": "Has visto todo por ahora.",
+  "bucleVacioAyuda": "Vuelve más tarde para más píldoras.",
+  "tarjetaPildora": "PÍLDORA",
+  "tarjetaDescartar": "No me interesa",
+  "tarjetaAbrir": "Ábrela",
+  "categoriaSi": "Sí",
+  "categoriaNeutral": "Neutral",
+  "categoriaNo": "No",
+  "menuTooltip": "Menú",
+  "menuCerrarSesion": "Cerrar sesión",
+  "portadaLema": "CUADERNO DE IDEAS",
+  "detalleErrorValorar": "No se pudo guardar tu valoración.",
+  "guardadoError": "No se pudo cambiar el guardado.",
+  "compartirFirma": "Descubierto en Norday Conocimiento 📚",
+  "detalleValorar": "Valorar",
+  "guardadoQuitar": "Quitar de guardados",
+  "guardadoPoner": "Guardar",
+  "detalleCompartir": "Compartir",
+  "bibliotecaTitulo": "Biblioteca",
+  "bibliotecaTodas": "Todas",
+  "bibliotecaVistas": "Vistas",
+  "bibliotecaGuardadas": "Guardadas",
+  "bibliotecaVaciaTitulo": "Aún no has visto ninguna píldora",
+  "bibliotecaVaciaAyuda": "Las que abras desde la pantalla principal aparecerán aquí.",
+  "bibliotecaSinGuardadasTitulo": "Aún no tienes píldoras guardadas",
+  "bibliotecaSinGuardadasAyuda": "Guarda las que quieras releer y las encontrarás aquí.",
+  "bibliotecaFiltrosTitulo": "Nada con estos filtros",
+  "bibliotecaFiltrosAyuda": "Prueba a quitar alguno.",
+  "errorReintentar": "Reintentar",
+  "detalleDe": "De: {libro}",
+  "@detalleDe": {
+    "placeholders": {
+      "libro": {
+        "type": "String"
+      }
+    }
+  },
+  "detalleMinutos": "{minutos} min de lectura",
+  "@detalleMinutos": {
+    "placeholders": {
+      "minutos": {
+        "type": "int"
+      }
+    }
+  }
+}

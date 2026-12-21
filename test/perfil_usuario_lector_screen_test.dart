@@ -1,3 +1,4 @@
+import 'package:conocimiento_app_mobile/l10n/app_localizations.dart';
 import 'package:conocimiento_app_mobile/models/preferencia_categoria.dart';
 import 'package:conocimiento_app_mobile/screens/perfil_usuario_lector_screen.dart';
 import 'package:flutter/material.dart';
@@ -55,6 +56,7 @@ Widget _app(List<PreferenciaCategoria> iniciales, _EspiaGuardado espia) =>
       locale: const Locale('es'),
       supportedLocales: const [Locale('es')],
       localizationsDelegates: const [
+        AppLocalizations.delegate,
         NordayCoreLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
@@ -116,6 +118,7 @@ void main() {
         locale: const Locale('es'),
         supportedLocales: const [Locale('es')],
         localizationsDelegates: const [
+          AppLocalizations.delegate,
           NordayCoreLocalizations.delegate,
           GlobalMaterialLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate,

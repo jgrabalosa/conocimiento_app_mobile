@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
+import '../l10n/app_localizations.dart';
 
 /// Estado de error de una carga inicial, con botón de reintentar.
 ///
@@ -45,7 +46,7 @@ class ErrorCarga extends StatelessWidget {
             OutlinedButton.icon(
               onPressed: onReintentar,
               icon: const Icon(LucideIcons.rotateCw, size: 16),
-              label: const Text('Reintentar'),
+              label: Text(AppLocalizations.of(context)!.errorReintentar),
             ),
           ],
         ),

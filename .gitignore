@@ -47,3 +47,6 @@ app.*.map.json
 # Salida de Gradle. El /build/ de arriba solo cubre la raíz, no esta: sin
 # esta línea se cuela el informe de problemas de Gradle en cada commit.
 /android/build/
+
+# Los genera flutter gen-l10n a partir de lib/l10n/*.arb
+/lib/l10n/app_localizations*.dart

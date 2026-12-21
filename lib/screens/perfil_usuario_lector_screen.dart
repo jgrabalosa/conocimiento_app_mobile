@@ -8,6 +8,7 @@ import '../models/preferencia_categoria.dart';
 import '../services/api_service_conocimiento.dart';
 import '../widgets/error_carga.dart';
 import '../widgets/tarjeta_categoria.dart';
+import '../l10n/app_localizations.dart';
 
 /// El perfil del lector: arriba lo de dominio —qué categorías le interesan—,
 /// abajo los accesos a lo demás.
@@ -96,7 +97,7 @@ class _PerfilUsuarioLectorScreenState extends State<PerfilUsuarioLectorScreen> {
     ];
 
     if (!resultante.any((p) => p.estado == estadoQuiere)) {
-      _avisar('Debes mantener al menos una categoría en «Sí»');
+      _avisar(AppLocalizations.of(context)!.perfilAlMenosUna);
       return;
     }
 
@@ -109,7 +110,11 @@ class _PerfilUsuarioLectorScreenState extends State<PerfilUsuarioLectorScreen> {
       // Se revierte: nadie debe quedarse viendo un cambio que no se guardó.
       setState(() => _preferencias = anteriores);
       _avisar(
-        MensajesError.de(context, e, generico: 'No se pudo guardar el cambio.'),
+        MensajesError.de(
+          context,
+          e,
+          generico: AppLocalizations.of(context)!.perfilErrorGuardar,
+        ),
       );
     }
   }
@@ -121,7 +126,7 @@ class _PerfilUsuarioLectorScreenState extends State<PerfilUsuarioLectorScreen> {
     final usuarioId = prefs.getInt('usuarioId');
     if (!mounted) return;
     if (usuarioId == null) {
-      _avisar('No se pudo abrir tu cuenta. Vuelve a iniciar sesión.');
+      _avisar(AppLocalizations.of(context)!.perfilErrorCuenta);
       return;
     }
     Navigator.push(
@@ -141,8 +146,8 @@ class _PerfilUsuarioLectorScreenState extends State<PerfilUsuarioLectorScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Perfil',
+        title: Text(
+          AppLocalizations.of(context)!.perfilTitulo,
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
       ),
@@ -172,7 +177,7 @@ class _PerfilUsuarioLectorScreenState extends State<PerfilUsuarioLectorScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Tus intereses',
+                AppLocalizations.of(context)!.perfilIntereses,
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
@@ -181,7 +186,7 @@ class _PerfilUsuarioLectorScreenState extends State<PerfilUsuarioLectorScreen> {
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                'Cada cambio se guarda solo. Tiene que quedar al menos una en «Sí».',
+                AppLocalizations.of(context)!.perfilInteresesAyuda,
                 style: TextStyle(fontSize: 12, color: t.textMuted, height: 1.4),
               ),
             ],
@@ -205,9 +210,12 @@ class _PerfilUsuarioLectorScreenState extends State<PerfilUsuarioLectorScreen> {
             children: [
               ListTile(
                 leading: Icon(LucideIcons.userRound, color: t.text),
-                title: Text('Cuenta', style: TextStyle(color: t.text)),
+                title: Text(
+                  AppLocalizations.of(context)!.perfilCuenta,
+                  style: TextStyle(color: t.text),
+                ),
                 subtitle: Text(
-                  'Datos, idioma, zona horaria y contraseña',
+                  AppLocalizations.of(context)!.perfilCuentaAyuda,
                   style: TextStyle(fontSize: 12, color: t.textMuted),
                 ),
                 trailing: Icon(
@@ -220,17 +228,17 @@ class _PerfilUsuarioLectorScreenState extends State<PerfilUsuarioLectorScreen> {
               // El hueco de lo que viene. Sin flecha ni nada que insinúe que
               // se puede entrar: `enabled: false` ya los deja atenuados y sin
               // onTap.
-              const _FilaProximamente(
+              _FilaProximamente(
                 icono: LucideIcons.store,
-                titulo: 'Tienda',
+                titulo: AppLocalizations.of(context)!.perfilTienda,
               ),
-              const _FilaProximamente(
+              _FilaProximamente(
                 icono: LucideIcons.pawPrint,
-                titulo: 'Mascota',
+                titulo: AppLocalizations.of(context)!.perfilMascota,
               ),
-              const _FilaProximamente(
+              _FilaProximamente(
                 icono: LucideIcons.medal,
-                titulo: 'Logros',
+                titulo: AppLocalizations.of(context)!.perfilLogros,
               ),
             ],
           ),
@@ -255,7 +263,7 @@ class _FilaProximamente extends StatelessWidget {
       leading: Icon(icono, color: t.textMuted),
       title: Text(titulo, style: TextStyle(color: t.textMuted)),
       trailing: Chip(
-        label: const Text('Próximamente'),
+        label: Text(AppLocalizations.of(context)!.perfilProximamente),
         labelStyle: TextStyle(fontSize: 11, color: t.textMuted),
         padding: EdgeInsets.zero,
         visualDensity: VisualDensity.compact,

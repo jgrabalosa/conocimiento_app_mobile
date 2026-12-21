@@ -1,17 +1,40 @@
-# conocimiento_app_mobile
+# conocimiento_app_mobile — Norday Conocimiento
 
-A new Flutter project.
+App Android de **Norday Conocimiento**, las píldoras de divulgación del
+ecosistema **Norday** (`com.norday.conocimiento`). En construcción, sin
+publicar.
 
-## Getting Started
+Flutter 3.44.4 (Dart 3.12) y Lucide Icons. Backend:
+[`habitos-app`](https://github.com/jgrabalosa/habitos-app) (módulo
+`conocimiento`, `/api/conocimiento`); lo genérico, en
+[`norday_flutter_core`](https://github.com/jgrabalosa/norday_flutter_core),
+por tag.
 
-This project is a starting point for a Flutter application.
+## Compilar
 
-A few resources to get you started if this is your first Flutter project:
+Dos variantes, y siempre se indica una con `--flavor`: `produccion`
+(`com.norday.conocimiento`, contra producción) y `prueba`
+(`com.norday.conocimiento.prueba`, «Conocimiento PRUEBA», contra staging).
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```powershell
+flutter pub get --enforce-lockfile
+flutter gen-l10n
+flutter run --flavor prueba --dart-define=NORDAY_API_URL=https://staging-api.norday.app/api
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+En release (hace falta `android/key.properties`, fuera de Git):
+
+```powershell
+flutter build apk --release --flavor prueba --dart-define=NORDAY_API_URL=https://staging-api.norday.app/api
+```
+
+## Comprobar
+
+```powershell
+dart format lib test
+flutter analyze
+flutter test
+```
+
+Las reglas de trabajo, en `CLAUDE.md`. Copyright (c) 2026 Joaquim Grabalosa
+(Norday). Todos los derechos reservados.
