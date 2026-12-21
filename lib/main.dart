@@ -1,13 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show appFlavor;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'entorno.dart';
 import 'widgets/portal_conocimiento.dart';
 import 'widgets/splash_conocimiento.dart';
 import 'theme/conocimiento_theme.dart';
 
 void main() {
+  // Antes que nada: si el flavor y la URL del backend no van juntos, no se
+  // arranca. Así la app de prueba no escribe en producción ni un AAB de Play
+  // sale apuntando a staging (lib/entorno.dart, copiado de Focus).
+  final motivoEntorno = errorDeEntorno(
+    flavor: appFlavor,
+    url: ApiServiceCore.baseUrl,
+  );
+  if (motivoEntorno != null) {
+    runApp(PantallaEntornoIncorrecto(motivo: motivoEntorno));
+    return;
+  }
   // El motor manda esto en la cabecera X-Norday-App: es lo que le dice al
   // backend de qué app son los catálogos que pide.
   ApiServiceCore.appId = 'conocimiento';
@@ -43,6 +56,9 @@ class ConocimientoApp extends StatelessWidget {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
+          // La cinta «PRUEBA» en la de staging, encima de todo.
+          builder: (context, child) =>
+              conCintaDeEntorno(appFlavor, child ?? const SizedBox.shrink()),
           home: const SplashScreen(),
         );
       },

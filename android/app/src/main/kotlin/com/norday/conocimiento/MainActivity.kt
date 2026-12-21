@@ -1,4 +1,4 @@
-package com.norday.conocimiento_app_mobile
+package com.norday.conocimiento
 
 import io.flutter.embedding.android.FlutterActivity
 

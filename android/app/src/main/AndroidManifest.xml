@@ -7,7 +7,7 @@
          de Flutter, y esos no llegan a release. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="conocimiento_app_mobile"
+        android:label="${appLabel}"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
