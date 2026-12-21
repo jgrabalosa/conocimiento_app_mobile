@@ -16,6 +16,9 @@ se consume por tag. **Nunca publicada y en construcción.** Este repo es
 - **No conoce ni hábitos ni sesiones de Focus**, y funciona sin las otras apps.
 - **El servidor manda**: el freno, los candados, qué reto vence y si una
   respuesta acierta los decide el backend. La app no los calcula.
+- Las pantallas cogen todo de `AmbitoConocimiento.de(context)`
+  (`ServiciosConocimiento`); en los tests, `Montaje` y `ApiFalsa`
+  (`test/montaje.dart`).
 
 ## Marca (en toda UI nueva)
 
