@@ -3,9 +3,13 @@ import 'package:flutter/services.dart' show appFlavor;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'entorno.dart';
 import 'l10n/app_localizations.dart';
+import 'services/api_conocimiento.dart';
+import 'services/servicios_conocimiento.dart';
+import 'services/usuario_actual.dart';
 import 'widgets/portal_conocimiento.dart';
 
 void main() {
@@ -27,14 +31,37 @@ void main() {
   // se las baja por HTTP en el primer arranque: la app se ve con la fuente por
   // defecto hasta que llegan, y sin red no llegan nunca.
   GoogleFonts.config.allowRuntimeFetching = false;
-  runApp(const ConocimientoApp());
+  runApp(
+    ConocimientoApp(
+      servicios: ServiciosConocimiento(
+        api: ApiConocimientoHttp(),
+        usuarioActual: usuarioIdActual,
+        cargarMascota: cargarMascotaDelBackend,
+        celebrar: CelebracionService.mostrar,
+        compartir: (texto) async {
+          await SharePlus.instance.share(ShareParams(text: texto));
+        },
+        preguntarComoNosConociste: ComoNosConociste.preguntarSiToca,
+        flavor: appFlavor,
+      ),
+    ),
+  );
 }
 
 class ConocimientoApp extends StatelessWidget {
-  const ConocimientoApp({super.key});
+  const ConocimientoApp({super.key, required this.servicios, this.home});
+
+  final ServiciosConocimiento servicios;
+
+  /// Para los tests; si es `null`, el [SplashScreen].
+  final Widget? home;
 
   @override
   Widget build(BuildContext context) {
+    return AmbitoConocimiento(servicios: servicios, child: _app());
+  }
+
+  Widget _app() {
     return ValueListenableBuilder<TokensContextuales>(
       valueListenable: temaEquipadoNotifier,
       builder: (context, tema, _) {
@@ -61,7 +88,7 @@ class ConocimientoApp extends StatelessWidget {
           // La cinta «PRUEBA» en la de staging, encima de todo.
           builder: (context, child) =>
               conCintaDeEntorno(appFlavor, child ?? const SizedBox.shrink()),
-          home: const SplashScreen(),
+          home: home ?? const SplashScreen(),
         );
       },
     );

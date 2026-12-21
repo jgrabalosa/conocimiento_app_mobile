@@ -1,0 +1,97 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:norday_flutter_core/norday_flutter_core.dart' show generarClave;
+
+import '../models/pestana.dart';
+import 'api_conocimiento.dart';
+
+/// Todo lo que las pantallas necesitan de fuera. En la app se monta en
+/// `main()`; en los tests, con falsos.
+class ServiciosConocimiento {
+  ServiciosConocimiento({
+    required this.api,
+    required this.usuarioActual,
+    required this.cargarMascota,
+    required this.celebrar,
+    required this.compartir,
+    required this.preguntarComoNosConociste,
+    this.flavor,
+    DateTime Function()? ahora,
+    String Function()? nuevaClave,
+    void Function(List<int> indices)? barajar,
+  }) : ahora = ahora ?? DateTime.now,
+       nuevaClave = nuevaClave ?? generarClave,
+       barajar = barajar ?? ((indices) => indices.shuffle());
+
+  final ApiConocimiento api;
+
+  /// El usuario con la sesión abierta, o `null`.
+  final Future<int?> Function() usuarioActual;
+
+  /// Lee a Nori del backend para que las pantallas la pinten con su fase.
+  final Future<void> Function(int usuarioId) cargarMascota;
+
+  /// Celebra logros (en la app, `CelebracionService.mostrar`).
+  final Future<void> Function(List<String> codigos) celebrar;
+
+  /// Abre el diálogo de compartir del sistema.
+  final Future<void> Function(String texto) compartir;
+
+  /// «¿Cómo nos conociste?» del core, una vez por móvil.
+  final Future<void> Function(BuildContext context) preguntarComoNosConociste;
+
+  final String? flavor;
+  final DateTime Function() ahora;
+
+  /// Un UUID nuevo: la clave de una lectura o de una respuesta.
+  final String Function() nuevaClave;
+
+  /// Desordena los índices de las opciones de un reto.
+  final void Function(List<int> indices) barajar;
+
+  final ValueNotifier<int> _cambios = ValueNotifier(0);
+
+  /// Sube cuando cambia algo del usuario (una lectura, una respuesta, guardar,
+  /// la cola): Hoy y las listas recargan al oírlo.
+  ValueListenable<int> get cambios => _cambios;
+  void avisarCambio() => _cambios.value++;
+
+  final ValueNotifier<PestanaConocimiento?> _pestanaPedida = ValueNotifier(
+    null,
+  );
+
+  /// La pestaña que alguien pide desde cualquier sitio. El shell cierra lo que
+  /// haya encima, va a ella y la suelta.
+  ValueListenable<PestanaConocimiento?> get pestanaPedida => _pestanaPedida;
+  void pedirPestana(PestanaConocimiento p) => _pestanaPedida.value = p;
+  void soltarPestanaPedida() => _pestanaPedida.value = null;
+
+  final ValueNotifier<int> _cuentaGuardada = ValueNotifier(0);
+
+  /// Sube cuando el invitado guarda su cuenta: el shell relee el usuario.
+  ValueListenable<int> get cuentaGuardada => _cuentaGuardada;
+  void avisarCuentaGuardada() => _cuentaGuardada.value++;
+}
+
+/// Pone [ServiciosConocimiento] al alcance de toda la app. Va por encima del
+/// `MaterialApp`, así que lo ven también las rutas que empuja el core.
+class AmbitoConocimiento extends InheritedWidget {
+  const AmbitoConocimiento({
+    super.key,
+    required this.servicios,
+    required super.child,
+  });
+
+  final ServiciosConocimiento servicios;
+
+  static ServiciosConocimiento de(BuildContext context) {
+    final ambito = context
+        .dependOnInheritedWidgetOfExactType<AmbitoConocimiento>();
+    assert(ambito != null, 'Falta AmbitoConocimiento por encima');
+    return ambito!.servicios;
+  }
+
+  @override
+  bool updateShouldNotify(AmbitoConocimiento oldWidget) =>
+      oldWidget.servicios != servicios;
+}
