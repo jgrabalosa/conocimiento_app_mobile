@@ -16,19 +16,20 @@ abstract final class ConocimientoColors {
 
 ThemeData temaConocimiento(TokensContextuales equipado) {
   final base = AppTheme.deTema(equipado);
-  final esquema = ColorScheme.fromSeed(
-    seedColor: ConocimientoColors.azul,
-    brightness: Brightness.light,
-  ).copyWith(
-    primary: ConocimientoColors.azul,
-    onPrimary: Colors.white,
-    secondary: ConocimientoColors.dorado,
-    onSecondary: ConocimientoColors.tinta,
-    surface: ConocimientoColors.papel,
-    onSurface: ConocimientoColors.tinta,
-    error: ConocimientoColors.terracota,
-    onError: Colors.white,
-  );
+  final esquema =
+      ColorScheme.fromSeed(
+        seedColor: ConocimientoColors.azul,
+        brightness: Brightness.light,
+      ).copyWith(
+        primary: ConocimientoColors.azul,
+        onPrimary: Colors.white,
+        secondary: ConocimientoColors.dorado,
+        onSecondary: ConocimientoColors.tinta,
+        surface: ConocimientoColors.papel,
+        onSurface: ConocimientoColors.tinta,
+        error: ConocimientoColors.terracota,
+        onError: Colors.white,
+      );
   final sans = GoogleFonts.ibmPlexSansTextTheme(base.textTheme);
 
   return base.copyWith(

@@ -29,7 +29,8 @@ class BibliotecaScreen extends StatefulWidget {
   final Future<List<PildoraColeccionItem>> Function({
     int? categoriaId,
     String? estado,
-  })? cargarColeccion;
+  })?
+  cargarColeccion;
 
   const BibliotecaScreen({
     super.key,
@@ -84,17 +85,26 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
   }
 
   void _avisar(String mensaje) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(mensaje)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(mensaje)));
   }
 
   Future<void> _alternarGuardado(PildoraColeccionItem item) async {
     try {
       await ApiServiceConocimiento.guardar(
-          item.pildoraId, item.estado != _guardada);
+        item.pildoraId,
+        item.estado != _guardada,
+      );
     } catch (e) {
       if (!mounted) return;
-      _avisar(MensajesError.de(context, e,
-          generico: 'No se pudo cambiar el guardado.'));
+      _avisar(
+        MensajesError.de(
+          context,
+          e,
+          generico: 'No se pudo cambiar el guardado.',
+        ),
+      );
     }
     if (!mounted) return;
     // Salga bien o mal: recargar entera sale más simple que mutar un elemento
@@ -112,15 +122,18 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
       if (!mounted) return;
       await Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => DetallePildoraScreen(detalle: detalle)),
+        MaterialPageRoute(
+          builder: (_) => DetallePildoraScreen(detalle: detalle),
+        ),
       );
       if (!mounted) return;
       // Desde el detalle se puede guardar o dejar de guardar.
       _recargar();
     } catch (e) {
       if (!mounted) return;
-      _avisar(MensajesError.de(context, e,
-          generico: 'No se pudo abrir la píldora.'));
+      _avisar(
+        MensajesError.de(context, e, generico: 'No se pudo abrir la píldora.'),
+      );
     }
   }
 
@@ -130,8 +143,10 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Biblioteca',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+        title: const Text(
+          'Biblioteca',
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        ),
       ),
       body: Column(
         children: [
@@ -147,7 +162,11 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
   Widget _filtroEstado(TokensContextuales t) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-          AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.sm),
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.sm,
+      ),
       child: SizedBox(
         width: double.infinity,
         child: SegmentedButton<String?>(
@@ -244,29 +263,36 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
       decoration: marcoEditorial(sombra: false),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.sm,
+        ),
         leading: _miniatura(t, item.imagenUrl),
         title: Text(
           item.titulo,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: ConocimientoColors.tinta),
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: ConocimientoColors.tinta,
+          ),
         ),
         subtitle: item.categoriaPrincipal == null
             ? null
-            : Text(item.categoriaPrincipal!,
+            : Text(
+                item.categoriaPrincipal!,
                 style: const TextStyle(
-                    fontSize: 12, color: ConocimientoColors.tintaSuave)),
+                  fontSize: 12,
+                  color: ConocimientoColors.tintaSuave,
+                ),
+              ),
         trailing: IconButton(
           tooltip: guardada ? 'Quitar de guardados' : 'Guardar',
           icon: Icon(
             guardada ? LucideIcons.bookmarkCheck : LucideIcons.eye,
-              color: guardada
-                  ? ConocimientoColors.azul
-                  : ConocimientoColors.tintaSuave,
+            color: guardada
+                ? ConocimientoColors.azul
+                : ConocimientoColors.tintaSuave,
           ),
           onPressed: () => _alternarGuardado(item),
         ),
@@ -281,22 +307,25 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
     final respaldo = ColoredBox(
       color: ConocimientoColors.papelProfundo,
       child: Center(
-        child: Icon(LucideIcons.bookOpen,
-            size: 24, color: ConocimientoColors.azul.withValues(alpha: 0.35)),
+        child: Icon(
+          LucideIcons.bookOpen,
+          size: 24,
+          color: ConocimientoColors.azul.withValues(alpha: 0.35),
+        ),
       ),
     );
 
     return SizedBox(
-        width: _ladoMiniatura,
-        height: _ladoMiniatura,
-        child: url == null || url.isEmpty
-            ? respaldo
-            : Image.network(
-                url,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, pila) => respaldo,
-              ),
-      );
+      width: _ladoMiniatura,
+      height: _ladoMiniatura,
+      child: url == null || url.isEmpty
+          ? respaldo
+          : Image.network(
+              url,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, pila) => respaldo,
+            ),
+    );
   }
 
   Widget _vacio(TokensContextuales t) {
@@ -308,21 +337,27 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(LucideIcons.libraryBig,
-                size: 48, color: ConocimientoColors.azul),
+            const Icon(
+              LucideIcons.libraryBig,
+              size: 48,
+              color: ConocimientoColors.azul,
+            ),
             const SizedBox(height: AppSpacing.md),
             Text(
               titulo,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w600,
-                  color: ConocimientoColors.azulProfundo),
+                fontSize: 20,
+                fontWeight: FontWeight.w600,
+                color: ConocimientoColors.azulProfundo,
+              ),
             ),
             const SizedBox(height: AppSpacing.xs),
-            Text(ayuda,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: ConocimientoColors.tintaSuave)),
+            Text(
+              ayuda,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: ConocimientoColors.tintaSuave),
+            ),
           ],
         ),
       ),

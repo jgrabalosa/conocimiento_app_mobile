@@ -70,11 +70,19 @@ class _CabeceraPortada extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-          AppSpacing.md, AppSpacing.sm, AppSpacing.md, 0),
+        AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.md,
+        0,
+      ),
       child: Container(
         decoration: marcoEditorial(sombra: false),
         padding: const EdgeInsets.fromLTRB(
-            AppSpacing.md, AppSpacing.sm, AppSpacing.xs, AppSpacing.md),
+          AppSpacing.md,
+          AppSpacing.sm,
+          AppSpacing.xs,
+          AppSpacing.md,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -106,8 +114,10 @@ class _CabeceraPortada extends StatelessWidget {
                 ),
                 PopupMenuButton<String>(
                   tooltip: 'Menú',
-                  icon: const Icon(LucideIcons.menu,
-                      color: ConocimientoColors.azul),
+                  icon: const Icon(
+                    LucideIcons.menu,
+                    color: ConocimientoColors.azul,
+                  ),
                   onSelected: (valor) {
                     if (valor == 'logout') onCerrarSesion();
                   },

@@ -74,7 +74,11 @@ class _TarjetaPildoraState extends State<TarjetaPildora>
     super.dispose();
   }
 
-  void _animarHasta(double destino, Duration duracion, {VoidCallback? alTerminar}) {
+  void _animarHasta(
+    double destino,
+    Duration duracion, {
+    VoidCallback? alTerminar,
+  }) {
     _desde = _desplazamiento;
     _hasta = destino;
     _controlador
@@ -203,7 +207,11 @@ class _TarjetaPildoraState extends State<TarjetaPildora>
               alignment: Alignment.bottomLeft,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, 28),
+                  AppSpacing.lg,
+                  AppSpacing.lg,
+                  AppSpacing.lg,
+                  28,
+                ),
                 child: Text(
                   widget.pildora.previewCorto,
                   maxLines: 4,
@@ -231,8 +239,11 @@ class _TarjetaPildoraState extends State<TarjetaPildora>
     final respaldo = ColoredBox(
       color: ConocimientoColors.papelProfundo,
       child: Center(
-        child: Icon(LucideIcons.bookOpen,
-            size: 64, color: ConocimientoColors.azul.withValues(alpha: 0.35)),
+        child: Icon(
+          LucideIcons.bookOpen,
+          size: 64,
+          color: ConocimientoColors.azul.withValues(alpha: 0.35),
+        ),
       ),
     );
 
@@ -270,8 +281,11 @@ class _TarjetaPildoraState extends State<TarjetaPildora>
             color: color.withValues(alpha: 0.92),
             border: Border.all(color: Colors.white70),
           ),
-          child: Icon(esMatch ? LucideIcons.check : LucideIcons.x,
-              color: Colors.white, size: 24),
+          child: Icon(
+            esMatch ? LucideIcons.check : LucideIcons.x,
+            color: Colors.white,
+            size: 24,
+          ),
         ),
       ),
     );
@@ -284,7 +298,9 @@ class _TarjetaPildoraState extends State<TarjetaPildora>
       children: [
         Expanded(
           child: OutlinedButton.icon(
-            onPressed: _decidido ? null : () => _lanzarFuera(haciaDerecha: false),
+            onPressed: _decidido
+                ? null
+                : () => _lanzarFuera(haciaDerecha: false),
             icon: const Icon(LucideIcons.x, size: 18),
             label: const Text('No me interesa'),
             style: OutlinedButton.styleFrom(
@@ -292,21 +308,27 @@ class _TarjetaPildoraState extends State<TarjetaPildora>
               side: BorderSide(color: rojo.withValues(alpha: 0.5)),
               padding: const EdgeInsets.symmetric(vertical: 14),
               textStyle: GoogleFonts.ibmPlexSans(
-                  fontSize: 14, fontWeight: FontWeight.w600),
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ),
         const SizedBox(width: AppSpacing.md),
         Expanded(
           child: ElevatedButton.icon(
-            onPressed: _decidido ? null : () => _lanzarFuera(haciaDerecha: true),
+            onPressed: _decidido
+                ? null
+                : () => _lanzarFuera(haciaDerecha: true),
             icon: const Icon(LucideIcons.bookOpen, size: 18),
             label: const Text('Ábrela'),
             style: ElevatedButton.styleFrom(
               backgroundColor: ConocimientoColors.azul,
               padding: const EdgeInsets.symmetric(vertical: 14),
               textStyle: GoogleFonts.ibmPlexSans(
-                  fontSize: 14, fontWeight: FontWeight.w700),
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ),

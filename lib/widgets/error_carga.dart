@@ -15,7 +15,11 @@ class ErrorCarga extends StatelessWidget {
   final Object error;
   final VoidCallback onReintentar;
 
-  const ErrorCarga({super.key, required this.error, required this.onReintentar});
+  const ErrorCarga({
+    super.key,
+    required this.error,
+    required this.onReintentar,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -25,14 +29,19 @@ class ErrorCarga extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(LucideIcons.cloudOff,
-                size: 48, color: ConocimientoColors.azul.withValues(alpha: 0.7)),
+            Icon(
+              LucideIcons.cloudOff,
+              size: 48,
+              color: ConocimientoColors.azul.withValues(alpha: 0.7),
+            ),
             const SizedBox(height: AppSpacing.md),
             Text(
               MensajesError.de(context, error),
               textAlign: TextAlign.center,
               style: const TextStyle(
-                  color: ConocimientoColors.tintaSuave, fontSize: 15),
+                color: ConocimientoColors.tintaSuave,
+                fontSize: 15,
+              ),
             ),
             const SizedBox(height: AppSpacing.lg),
             OutlinedButton.icon(

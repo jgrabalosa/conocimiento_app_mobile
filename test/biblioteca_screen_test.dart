@@ -16,15 +16,17 @@ final _categorias = [
 /// miniatura no es lo que se prueba aquí.
 final _items = [
   PildoraColeccionItem(
-      pildoraId: 10,
-      titulo: 'El efecto Zeigarnik',
-      estado: 'VISTA',
-      categoriaPrincipal: 'Psicología'),
+    pildoraId: 10,
+    titulo: 'El efecto Zeigarnik',
+    estado: 'VISTA',
+    categoriaPrincipal: 'Psicología',
+  ),
   PildoraColeccionItem(
-      pildoraId: 11,
-      titulo: 'La biblioteca de Alejandría',
-      estado: 'GUARDADA',
-      categoriaPrincipal: 'Historia'),
+    pildoraId: 11,
+    titulo: 'La biblioteca de Alejandría',
+    estado: 'GUARDADA',
+    categoriaPrincipal: 'Historia',
+  ),
 ];
 
 /// Registra con qué filtros se pidió la colección cada vez. Es lo que permite
@@ -34,33 +36,36 @@ class _EspiaColeccion {
   final List<PildoraColeccionItem> devuelve;
 
   _EspiaColeccion({List<PildoraColeccionItem>? devuelve})
-      : devuelve = devuelve ?? _items;
+    : devuelve = devuelve ?? _items;
 
-  Future<List<PildoraColeccionItem>> cargar(
-      {int? categoriaId, String? estado}) async {
+  Future<List<PildoraColeccionItem>> cargar({
+    int? categoriaId,
+    String? estado,
+  }) async {
     llamadas.add((categoriaId: categoriaId, estado: estado));
     return devuelve;
   }
 }
 
 Widget _app(_EspiaColeccion espia) => MaterialApp(
-      locale: const Locale('es'),
-      supportedLocales: const [Locale('es')],
-      localizationsDelegates: const [
-        NordayCoreLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      home: BibliotecaScreen(
-        cargarCategorias: () async => _categorias,
-        cargarColeccion: espia.cargar,
-      ),
-    );
+  locale: const Locale('es'),
+  supportedLocales: const [Locale('es')],
+  localizationsDelegates: const [
+    NordayCoreLocalizations.delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+  ],
+  home: BibliotecaScreen(
+    cargarCategorias: () async => _categorias,
+    cargarColeccion: espia.cargar,
+  ),
+);
 
 void main() {
-  testWidgets('al entrar pide la colección una vez y sin filtros',
-      (tester) async {
+  testWidgets('al entrar pide la colección una vez y sin filtros', (
+    tester,
+  ) async {
     final espia = _EspiaColeccion();
     await tester.pumpWidget(_app(espia));
     await tester.pumpAndSettle();
@@ -70,8 +75,9 @@ void main() {
     expect(find.text('La biblioteca de Alejandría'), findsOneWidget);
   });
 
-  testWidgets('cambiar el filtro de estado vuelve a pedir la colección',
-      (tester) async {
+  testWidgets('cambiar el filtro de estado vuelve a pedir la colección', (
+    tester,
+  ) async {
     final espia = _EspiaColeccion();
     await tester.pumpWidget(_app(espia));
     await tester.pumpAndSettle();
@@ -83,8 +89,9 @@ void main() {
     expect(espia.llamadas.last, (categoriaId: null, estado: 'GUARDADA'));
   });
 
-  testWidgets('cambiar el filtro de categoría vuelve a pedir la colección',
-      (tester) async {
+  testWidgets('cambiar el filtro de categoría vuelve a pedir la colección', (
+    tester,
+  ) async {
     final espia = _EspiaColeccion();
     await tester.pumpWidget(_app(espia));
     await tester.pumpAndSettle();
@@ -96,8 +103,9 @@ void main() {
     expect(espia.llamadas.last, (categoriaId: 2, estado: null));
   });
 
-  testWidgets('los dos filtros son independientes y viajan juntos',
-      (tester) async {
+  testWidgets('los dos filtros son independientes y viajan juntos', (
+    tester,
+  ) async {
     final espia = _EspiaColeccion();
     await tester.pumpWidget(_app(espia));
     await tester.pumpAndSettle();
@@ -111,8 +119,9 @@ void main() {
     expect(espia.llamadas.last, (categoriaId: 1, estado: 'VISTA'));
   });
 
-  testWidgets('el icono de estado distingue guardada de vista y es tocable',
-      (tester) async {
+  testWidgets('el icono de estado distingue guardada de vista y es tocable', (
+    tester,
+  ) async {
     final espia = _EspiaColeccion();
     await tester.pumpWidget(_app(espia));
     await tester.pumpAndSettle();
@@ -125,16 +134,19 @@ void main() {
     // es que no lleguen desactivados, que es lo que los dejaría inertes sin
     // que nada lo delatara.
     for (final icono in [LucideIcons.eye, LucideIcons.bookmarkCheck]) {
-      final boton = tester.widget<IconButton>(find.ancestor(
-        of: find.byIcon(icono),
-        matching: find.byType(IconButton),
-      ));
+      final boton = tester.widget<IconButton>(
+        find.ancestor(
+          of: find.byIcon(icono),
+          matching: find.byType(IconButton),
+        ),
+      );
       expect(boton.onPressed, isNotNull);
     }
   });
 
-  testWidgets('sin nada visto todavía, el vacío explica cómo se llena',
-      (tester) async {
+  testWidgets('sin nada visto todavía, el vacío explica cómo se llena', (
+    tester,
+  ) async {
     final espia = _EspiaColeccion(devuelve: []);
     await tester.pumpWidget(_app(espia));
     await tester.pumpAndSettle();
@@ -142,7 +154,9 @@ void main() {
     expect(find.text('Aún no has visto ninguna píldora'), findsOneWidget);
   });
 
-  testWidgets('vacío por el filtro de guardadas dice otra cosa', (tester) async {
+  testWidgets('vacío por el filtro de guardadas dice otra cosa', (
+    tester,
+  ) async {
     final espia = _EspiaColeccion(devuelve: []);
     await tester.pumpWidget(_app(espia));
     await tester.pumpAndSettle();

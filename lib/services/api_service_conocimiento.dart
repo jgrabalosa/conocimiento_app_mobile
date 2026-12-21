@@ -22,10 +22,12 @@ class ApiServiceConocimiento {
   // ── Categorías y preferencias ──────────────────────────
   static Future<List<CategoriaConocimiento>> getCategorias() async {
     final headers = await ApiServiceCore.getHeaders();
-    final response = await ApiServiceCore.enviar(() => ApiServiceCore.cliente.get(
-          Uri.parse('$_baseUrl/conocimiento/categorias'),
-          headers: headers,
-        ));
+    final response = await ApiServiceCore.enviar(
+      () => ApiServiceCore.cliente.get(
+        Uri.parse('$_baseUrl/conocimiento/categorias'),
+        headers: headers,
+      ),
+    );
     ApiServiceCore.verificar(response);
     return ApiServiceCore.parsear(() {
       final List<dynamic> data = jsonDecode(response.body);
@@ -35,10 +37,12 @@ class ApiServiceConocimiento {
 
   static Future<List<PreferenciaCategoria>> getPreferencias() async {
     final headers = await ApiServiceCore.getHeaders();
-    final response = await ApiServiceCore.enviar(() => ApiServiceCore.cliente.get(
-          Uri.parse('$_baseUrl/conocimiento/preferencias'),
-          headers: headers,
-        ));
+    final response = await ApiServiceCore.enviar(
+      () => ApiServiceCore.cliente.get(
+        Uri.parse('$_baseUrl/conocimiento/preferencias'),
+        headers: headers,
+      ),
+    );
     ApiServiceCore.verificar(response);
     return ApiServiceCore.parsear(() {
       final List<dynamic> data = jsonDecode(response.body);
@@ -50,13 +54,16 @@ class ApiServiceConocimiento {
   /// queda al menos una categoría en QUIERE. Devuelve la lista ya actualizada,
   /// así que no hace falta un GET detrás.
   static Future<List<PreferenciaCategoria>> actualizarPreferencias(
-      List<PreferenciaCategoria> nuevas) async {
+    List<PreferenciaCategoria> nuevas,
+  ) async {
     final headers = await ApiServiceCore.getHeaders();
-    final response = await ApiServiceCore.enviar(() => ApiServiceCore.cliente.put(
-          Uri.parse('$_baseUrl/conocimiento/preferencias'),
-          headers: headers,
-          body: jsonEncode(nuevas.map((p) => p.toJson()).toList()),
-        ));
+    final response = await ApiServiceCore.enviar(
+      () => ApiServiceCore.cliente.put(
+        Uri.parse('$_baseUrl/conocimiento/preferencias'),
+        headers: headers,
+        body: jsonEncode(nuevas.map((p) => p.toJson()).toList()),
+      ),
+    );
     ApiServiceCore.verificar(response);
     return ApiServiceCore.parsear(() {
       final List<dynamic> data = jsonDecode(response.body);
@@ -67,79 +74,98 @@ class ApiServiceConocimiento {
   // ── El bucle ───────────────────────────────────────────
   static Future<SiguientePildora> getSiguientePildora() async {
     final headers = await ApiServiceCore.getHeaders();
-    final response = await ApiServiceCore.enviar(() => ApiServiceCore.cliente.get(
-          Uri.parse('$_baseUrl/conocimiento/pildoras/siguiente'),
-          headers: headers,
-        ));
+    final response = await ApiServiceCore.enviar(
+      () => ApiServiceCore.cliente.get(
+        Uri.parse('$_baseUrl/conocimiento/pildoras/siguiente'),
+        headers: headers,
+      ),
+    );
     ApiServiceCore.verificar(response);
     return ApiServiceCore.parsear(
-        () => SiguientePildora.fromJson(jsonDecode(response.body)));
+      () => SiguientePildora.fromJson(jsonDecode(response.body)),
+    );
   }
 
   /// El usuario destapa la píldora. Es la única llamada que devuelve el
   /// contenido completo.
   static Future<PildoraDetalle> match(int pildoraId) async {
     final headers = await ApiServiceCore.getHeaders();
-    final response = await ApiServiceCore.enviar(() => ApiServiceCore.cliente.post(
-          Uri.parse('$_baseUrl/conocimiento/pildoras/$pildoraId/match'),
-          headers: headers,
-        ));
+    final response = await ApiServiceCore.enviar(
+      () => ApiServiceCore.cliente.post(
+        Uri.parse('$_baseUrl/conocimiento/pildoras/$pildoraId/match'),
+        headers: headers,
+      ),
+    );
     ApiServiceCore.verificar(response);
     return ApiServiceCore.parsear(
-        () => PildoraDetalle.fromJson(jsonDecode(response.body)));
+      () => PildoraDetalle.fromJson(jsonDecode(response.body)),
+    );
   }
 
   static Future<void> descartar(int pildoraId) async {
     final headers = await ApiServiceCore.getHeaders();
-    final response = await ApiServiceCore.enviar(() => ApiServiceCore.cliente.post(
-          Uri.parse('$_baseUrl/conocimiento/pildoras/$pildoraId/descartar'),
-          headers: headers,
-        ));
+    final response = await ApiServiceCore.enviar(
+      () => ApiServiceCore.cliente.post(
+        Uri.parse('$_baseUrl/conocimiento/pildoras/$pildoraId/descartar'),
+        headers: headers,
+      ),
+    );
     ApiServiceCore.verificar(response);
   }
 
   static Future<void> guardar(int pildoraId, bool guardar) async {
     final headers = await ApiServiceCore.getHeaders();
-    final response = await ApiServiceCore.enviar(() => ApiServiceCore.cliente.put(
-          Uri.parse('$_baseUrl/conocimiento/pildoras/$pildoraId/guardar'),
-          headers: headers,
-          body: jsonEncode({'guardar': guardar}),
-        ));
+    final response = await ApiServiceCore.enviar(
+      () => ApiServiceCore.cliente.put(
+        Uri.parse('$_baseUrl/conocimiento/pildoras/$pildoraId/guardar'),
+        headers: headers,
+        body: jsonEncode({'guardar': guardar}),
+      ),
+    );
     ApiServiceCore.verificar(response);
   }
 
   /// La nota es privada del usuario, no una reseña pública. Si viene a null la
   /// clave se omite: mandar `null` literal borraría una nota ya escrita.
-  static Future<void> valorar(int pildoraId, int puntuacion,
-      {String? notaPersonal}) async {
+  static Future<void> valorar(
+    int pildoraId,
+    int puntuacion, {
+    String? notaPersonal,
+  }) async {
     final headers = await ApiServiceCore.getHeaders();
     final body = <String, dynamic>{'puntuacion': puntuacion};
     if (notaPersonal != null) {
       body['notaPersonal'] = notaPersonal;
     }
-    final response = await ApiServiceCore.enviar(() => ApiServiceCore.cliente.post(
-          Uri.parse('$_baseUrl/conocimiento/pildoras/$pildoraId/valoracion'),
-          headers: headers,
-          body: jsonEncode(body),
-        ));
+    final response = await ApiServiceCore.enviar(
+      () => ApiServiceCore.cliente.post(
+        Uri.parse('$_baseUrl/conocimiento/pildoras/$pildoraId/valoracion'),
+        headers: headers,
+        body: jsonEncode(body),
+      ),
+    );
     ApiServiceCore.verificar(response);
   }
 
   // ── Colección ──────────────────────────────────────────
   /// Los dos filtros son opcionales. Los que vengan a null no se mandan: el
   /// backend distingue "sin filtrar" de un filtro vacío.
-  static Future<List<PildoraColeccionItem>> getColeccion(
-      {int? categoriaId, String? estado}) async {
+  static Future<List<PildoraColeccionItem>> getColeccion({
+    int? categoriaId,
+    String? estado,
+  }) async {
     final headers = await ApiServiceCore.getHeaders();
     final query = <String, String>{};
     if (categoriaId != null) query['categoriaId'] = categoriaId.toString();
     if (estado != null) query['estado'] = estado;
 
-    final uri = Uri.parse('$_baseUrl/conocimiento/pildoras/coleccion')
-        .replace(queryParameters: query.isEmpty ? null : query);
+    final uri = Uri.parse(
+      '$_baseUrl/conocimiento/pildoras/coleccion',
+    ).replace(queryParameters: query.isEmpty ? null : query);
 
     final response = await ApiServiceCore.enviar(
-        () => ApiServiceCore.cliente.get(uri, headers: headers));
+      () => ApiServiceCore.cliente.get(uri, headers: headers),
+    );
     ApiServiceCore.verificar(response);
     return ApiServiceCore.parsear(() {
       final List<dynamic> data = jsonDecode(response.body);

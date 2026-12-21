@@ -69,7 +69,9 @@ class _DetallePildoraScreenState extends State<DetallePildoraScreen> {
   }
 
   void _avisar(String mensaje) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(mensaje)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(mensaje)));
   }
 
   Future<void> _valorar() async {
@@ -99,8 +101,13 @@ class _DetallePildoraScreenState extends State<DetallePildoraScreen> {
       });
     } catch (e) {
       if (!mounted) return;
-      _avisar(MensajesError.de(context, e,
-          generico: 'No se pudo guardar tu valoración.'));
+      _avisar(
+        MensajesError.de(
+          context,
+          e,
+          generico: 'No se pudo guardar tu valoración.',
+        ),
+      );
     }
   }
 
@@ -112,8 +119,13 @@ class _DetallePildoraScreenState extends State<DetallePildoraScreen> {
       setState(() => _guardada = nuevo);
     } catch (e) {
       if (!mounted) return;
-      _avisar(MensajesError.de(context, e,
-          generico: 'No se pudo cambiar el guardado.'));
+      _avisar(
+        MensajesError.de(
+          context,
+          e,
+          generico: 'No se pudo cambiar el guardado.',
+        ),
+      );
     }
   }
 
@@ -122,7 +134,8 @@ class _DetallePildoraScreenState extends State<DetallePildoraScreen> {
   Future<void> _compartir() async {
     await SharePlus.instance.share(
       ShareParams(
-        text: '${widget.detalle.titulo}\n\n'
+        text:
+            '${widget.detalle.titulo}\n\n'
             'Descubierto en Norday Conocimiento 📚',
       ),
     );
@@ -201,8 +214,11 @@ class _DetallePildoraScreenState extends State<DetallePildoraScreen> {
     final respaldo = ColoredBox(
       color: ConocimientoColors.papelProfundo,
       child: Center(
-        child: Icon(LucideIcons.bookOpen,
-            size: 64, color: ConocimientoColors.azul.withValues(alpha: 0.35)),
+        child: Icon(
+          LucideIcons.bookOpen,
+          size: 64,
+          color: ConocimientoColors.azul.withValues(alpha: 0.35),
+        ),
       ),
     );
 
@@ -233,15 +249,15 @@ class _DetallePildoraScreenState extends State<DetallePildoraScreen> {
           fit: StackFit.expand,
           children: [
             fondo,
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.center,
-                end: Alignment.bottomCenter,
-                colors: [Colors.transparent, Colors.black87],
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.center,
+                  end: Alignment.bottomCenter,
+                  colors: [Colors.transparent, Colors.black87],
+                ),
               ),
             ),
-          ),
             Align(
               alignment: Alignment.bottomLeft,
               child: Padding(
@@ -284,7 +300,9 @@ class _DetallePildoraScreenState extends State<DetallePildoraScreen> {
             child: Text(
               'De: ${d.libroOrigen}',
               style: const TextStyle(
-                  fontSize: 13, color: ConocimientoColors.tintaSuave),
+                fontSize: 13,
+                color: ConocimientoColors.tintaSuave,
+              ),
             ),
           ),
         Padding(
@@ -292,13 +310,18 @@ class _DetallePildoraScreenState extends State<DetallePildoraScreen> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(LucideIcons.clock,
-                  size: 14, color: ConocimientoColors.tintaSuave),
+              const Icon(
+                LucideIcons.clock,
+                size: 14,
+                color: ConocimientoColors.tintaSuave,
+              ),
               const SizedBox(width: 4),
               Text(
                 '${_minutosDeLectura(d.contenidoCompleto)} min de lectura',
                 style: const TextStyle(
-                    fontSize: 13, color: ConocimientoColors.tintaSuave),
+                  fontSize: 13,
+                  color: ConocimientoColors.tintaSuave,
+                ),
               ),
             ],
           ),
@@ -326,15 +349,22 @@ class _DetallePildoraScreenState extends State<DetallePildoraScreen> {
   List<Widget> _cuerpo(String contenido) {
     final bloques = contenido.split(RegExp(r'\n\s*\n'));
     final indice = bloques.indexWhere(
-        (b) => !b.trim().startsWith('#') && b.trim().isNotEmpty);
+      (b) => !b.trim().startsWith('#') && b.trim().isNotEmpty,
+    );
 
     final estiloParrafo = MarkdownStyleSheet.fromTheme(Theme.of(context))
         .copyWith(
-      p: GoogleFonts.ibmPlexSans(
-          fontSize: 17, height: 1.65, color: ConocimientoColors.tinta),
-      listBullet: GoogleFonts.ibmPlexSans(
-          fontSize: 17, height: 1.65, color: ConocimientoColors.tinta),
-    );
+          p: GoogleFonts.ibmPlexSans(
+            fontSize: 17,
+            height: 1.65,
+            color: ConocimientoColors.tinta,
+          ),
+          listBullet: GoogleFonts.ibmPlexSans(
+            fontSize: 17,
+            height: 1.65,
+            color: ConocimientoColors.tinta,
+          ),
+        );
 
     // Ni una palabra que capitular, o el primer bloque de contenido no es
     // prosa (una lista, una cita, una lista numerada): se pinta todo tal cual,
@@ -355,8 +385,7 @@ class _DetallePildoraScreenState extends State<DetallePildoraScreen> {
         MarkdownBody(data: antes, styleSheet: estiloParrafo),
         const SizedBox(height: AppSpacing.md),
       ],
-      capitular ??
-          MarkdownBody(data: primerParrafo, styleSheet: estiloParrafo),
+      capitular ?? MarkdownBody(data: primerParrafo, styleSheet: estiloParrafo),
       if (despues.isNotEmpty) ...[
         const SizedBox(height: AppSpacing.md),
         MarkdownBody(data: despues, styleSheet: estiloParrafo),
@@ -397,10 +426,10 @@ class _DetallePildoraScreenState extends State<DetallePildoraScreen> {
             baseline: TextBaseline.alphabetic,
             child: Padding(
               padding: const EdgeInsets.only(right: 4),
-            child: Text(
-              letra,
-              style: GoogleFonts.fraunces(
-                fontSize: 52,
+              child: Text(
+                letra,
+                style: GoogleFonts.fraunces(
+                  fontSize: 52,
                   fontWeight: FontWeight.w600,
                   fontStyle: FontStyle.italic,
                   height: 1,
@@ -412,9 +441,10 @@ class _DetallePildoraScreenState extends State<DetallePildoraScreen> {
           TextSpan(
             text: resto,
             style: GoogleFonts.ibmPlexSans(
-                fontSize: 17,
-                height: 1.65,
-                color: ConocimientoColors.tinta),
+              fontSize: 17,
+              height: 1.65,
+              color: ConocimientoColors.tinta,
+            ),
           ),
         ],
       ),
@@ -427,7 +457,9 @@ class _DetallePildoraScreenState extends State<DetallePildoraScreen> {
   /// no enseñe asteriscos ni backticks sueltos.
   String _sinFormatoMarkdown(String texto) {
     var limpio = texto.replaceAllMapped(
-        RegExp(r'\[([^\]]+)\]\([^)]+\)'), (m) => m.group(1)!);
+      RegExp(r'\[([^\]]+)\]\([^)]+\)'),
+      (m) => m.group(1)!,
+    );
     limpio = limpio.replaceAll(RegExp(r'(\*\*|__|\*|_|`|#)'), '');
     return limpio.trim();
   }

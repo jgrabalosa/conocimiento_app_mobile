@@ -8,43 +8,55 @@ import 'package:norday_flutter_core/norday_flutter_core.dart';
 /// Catálogo falso: el test no toca la red, sólo la regla de "al menos una en
 /// QUIERE" que decide si Continuar está activo.
 final _categorias = [
-  CategoriaConocimiento(categoriaId: 1, nombre: 'Ciencia', icono: '🔬', color: '#27C76F'),
-  CategoriaConocimiento(categoriaId: 2, nombre: 'Historia', icono: '🏛️', color: '#23395D'),
+  CategoriaConocimiento(
+    categoriaId: 1,
+    nombre: 'Ciencia',
+    icono: '🔬',
+    color: '#27C76F',
+  ),
+  CategoriaConocimiento(
+    categoriaId: 2,
+    nombre: 'Historia',
+    icono: '🏛️',
+    color: '#23395D',
+  ),
 ];
 
 Widget _app() => MaterialApp(
-      locale: const Locale('es'),
-      supportedLocales: const [Locale('es')],
-      localizationsDelegates: const [
-        NordayCoreLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      home: OnboardingCategoriasScreen(
-        cargarCategorias: () async => _categorias,
-      ),
-    );
+  locale: const Locale('es'),
+  supportedLocales: const [Locale('es')],
+  localizationsDelegates: const [
+    NordayCoreLocalizations.delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+  ],
+  home: OnboardingCategoriasScreen(cargarCategorias: () async => _categorias),
+);
 
 /// El botón de Continuar es el único `ElevatedButton` de la pantalla.
 bool _continuarActivo(WidgetTester tester) =>
-    tester.widget<ElevatedButton>(find.byType(ElevatedButton)).onPressed != null;
+    tester.widget<ElevatedButton>(find.byType(ElevatedButton)).onPressed !=
+    null;
 
 void main() {
-  testWidgets('arranca todo en NEUTRAL y con Continuar desactivado',
-      (tester) async {
+  testWidgets('arranca todo en NEUTRAL y con Continuar desactivado', (
+    tester,
+  ) async {
     await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
 
     for (final boton in tester.widgetList<SegmentedButton<String>>(
-        find.byType(SegmentedButton<String>))) {
+      find.byType(SegmentedButton<String>),
+    )) {
       expect(boton.selected, {'NEUTRAL'});
     }
     expect(_continuarActivo(tester), isFalse);
   });
 
-  testWidgets('marcar una categoría como QUIERE activa Continuar',
-      (tester) async {
+  testWidgets('marcar una categoría como QUIERE activa Continuar', (
+    tester,
+  ) async {
     await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
 
@@ -54,8 +66,9 @@ void main() {
     expect(_continuarActivo(tester), isTrue);
   });
 
-  testWidgets('quitar el único QUIERE vuelve a desactivar Continuar',
-      (tester) async {
+  testWidgets('quitar el único QUIERE vuelve a desactivar Continuar', (
+    tester,
+  ) async {
     await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
 

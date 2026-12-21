@@ -47,7 +47,9 @@ class _PortalConocimientoState extends State<PortalConocimiento> {
       future: _futuro,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Scaffold(body: Center(child: CircularProgressIndicator()));
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
         }
         if (snapshot.hasError) {
           // Sin conexión al arrancar: no se puede decidir nada, pero tampoco

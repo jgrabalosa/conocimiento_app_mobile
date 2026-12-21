@@ -22,7 +22,7 @@ class PerfilUsuarioLectorScreen extends StatefulWidget {
   /// falso sin tocar el paquete. En producción nadie pasa esto.
   final Future<List<PreferenciaCategoria>> Function()? cargarPreferencias;
   final Future<List<PreferenciaCategoria>> Function(List<PreferenciaCategoria>)?
-      guardarPreferencias;
+  guardarPreferencias;
 
   const PerfilUsuarioLectorScreen({
     super.key,
@@ -57,7 +57,8 @@ class _PerfilUsuarioLectorScreenState extends State<PerfilUsuarioLectorScreen> {
     });
     try {
       final p =
-          await (widget.cargarPreferencias ?? ApiServiceConocimiento.getPreferencias)();
+          await (widget.cargarPreferencias ??
+              ApiServiceConocimiento.getPreferencias)();
       if (!mounted) return;
       setState(() {
         _preferencias = p;
@@ -73,7 +74,9 @@ class _PerfilUsuarioLectorScreenState extends State<PerfilUsuarioLectorScreen> {
   }
 
   void _avisar(String mensaje) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(mensaje)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(mensaje)));
   }
 
   /// Aquí no hay botón de Continuar: cada cambio se guarda al momento.
@@ -82,7 +85,10 @@ class _PerfilUsuarioLectorScreenState extends State<PerfilUsuarioLectorScreen> {
   /// nada, sobre la lista que quedaría. Bloquear el cambio es distinto de
   /// dejar que el backend lo rechace con un 400: así el selector nunca llega
   /// a enseñar un estado que no existe.
-  Future<void> _cambiar(PreferenciaCategoria categoria, String nuevoEstado) async {
+  Future<void> _cambiar(
+    PreferenciaCategoria categoria,
+    String nuevoEstado,
+  ) async {
     final anteriores = _preferencias!;
     final resultante = [
       for (final p in anteriores)
@@ -102,8 +108,9 @@ class _PerfilUsuarioLectorScreenState extends State<PerfilUsuarioLectorScreen> {
       if (!mounted) return;
       // Se revierte: nadie debe quedarse viendo un cambio que no se guardó.
       setState(() => _preferencias = anteriores);
-      _avisar(MensajesError.de(context, e,
-          generico: 'No se pudo guardar el cambio.'));
+      _avisar(
+        MensajesError.de(context, e, generico: 'No se pudo guardar el cambio.'),
+      );
     }
   }
 
@@ -134,8 +141,10 @@ class _PerfilUsuarioLectorScreenState extends State<PerfilUsuarioLectorScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Perfil',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+        title: const Text(
+          'Perfil',
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        ),
       ),
       body: _cuerpo(t),
     );
@@ -154,15 +163,22 @@ class _PerfilUsuarioLectorScreenState extends State<PerfilUsuarioLectorScreen> {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(
-              AppSpacing.xs, AppSpacing.xs, AppSpacing.xs, AppSpacing.sm),
+            AppSpacing.xs,
+            AppSpacing.xs,
+            AppSpacing.xs,
+            AppSpacing.sm,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Tus intereses',
-                  style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      color: t.text)),
+              Text(
+                'Tus intereses',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  color: t.text,
+                ),
+              ),
               const SizedBox(height: AppSpacing.xs),
               Text(
                 'Cada cambio se guarda solo. Tiene que quedar al menos una en «Sí».',
@@ -190,21 +206,32 @@ class _PerfilUsuarioLectorScreenState extends State<PerfilUsuarioLectorScreen> {
               ListTile(
                 leading: Icon(LucideIcons.userRound, color: t.text),
                 title: Text('Cuenta', style: TextStyle(color: t.text)),
-                subtitle: Text('Datos, idioma, zona horaria y contraseña',
-                    style: TextStyle(fontSize: 12, color: t.textMuted)),
-                trailing:
-                    Icon(LucideIcons.chevronRight, size: 18, color: t.textMuted),
+                subtitle: Text(
+                  'Datos, idioma, zona horaria y contraseña',
+                  style: TextStyle(fontSize: 12, color: t.textMuted),
+                ),
+                trailing: Icon(
+                  LucideIcons.chevronRight,
+                  size: 18,
+                  color: t.textMuted,
+                ),
                 onTap: _abrirCuenta,
               ),
               // El hueco de lo que viene. Sin flecha ni nada que insinúe que
               // se puede entrar: `enabled: false` ya los deja atenuados y sin
               // onTap.
               const _FilaProximamente(
-                  icono: LucideIcons.store, titulo: 'Tienda'),
+                icono: LucideIcons.store,
+                titulo: 'Tienda',
+              ),
               const _FilaProximamente(
-                  icono: LucideIcons.pawPrint, titulo: 'Mascota'),
+                icono: LucideIcons.pawPrint,
+                titulo: 'Mascota',
+              ),
               const _FilaProximamente(
-                  icono: LucideIcons.medal, titulo: 'Logros'),
+                icono: LucideIcons.medal,
+                titulo: 'Logros',
+              ),
             ],
           ),
         ),

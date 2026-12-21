@@ -69,7 +69,10 @@ class TarjetaCategoria extends StatelessWidget {
                   child: Text(
                     nombre,
                     style: TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.w700, color: t.text),
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: t.text,
+                    ),
                   ),
                 ),
               ],
@@ -106,7 +109,10 @@ class TarjetaCategoria extends StatelessWidget {
 Color colorDeCategoria(String? hex, TokensContextuales t) {
   if (hex == null) return t.primary;
   final limpio = hex.replaceFirst('#', '').trim();
-  final valor = int.tryParse(limpio.length == 6 ? 'FF$limpio' : limpio, radix: 16);
+  final valor = int.tryParse(
+    limpio.length == 6 ? 'FF$limpio' : limpio,
+    radix: 16,
+  );
   return valor == null ? t.primary : Color(valor);
 }
 

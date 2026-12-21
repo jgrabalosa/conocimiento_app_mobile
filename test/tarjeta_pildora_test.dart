@@ -20,14 +20,14 @@ void main() {
   });
 
   Widget app() => MaterialApp(
-        home: Scaffold(
-          body: TarjetaPildora(
-            pildora: _pildora,
-            onMatch: () => matches++,
-            onDescartar: () => descartes++,
-          ),
-        ),
-      );
+    home: Scaffold(
+      body: TarjetaPildora(
+        pildora: _pildora,
+        onMatch: () => matches++,
+        onDescartar: () => descartes++,
+      ),
+    ),
+  );
 
   testWidgets('«Ábrela» dispara onMatch y sólo onMatch', (tester) async {
     await tester.pumpWidget(app());
@@ -39,8 +39,9 @@ void main() {
     expect(descartes, 0);
   });
 
-  testWidgets('«No me interesa» dispara onDescartar y sólo onDescartar',
-      (tester) async {
+  testWidgets('«No me interesa» dispara onDescartar y sólo onDescartar', (
+    tester,
+  ) async {
     await tester.pumpWidget(app());
 
     await tester.tap(find.text('No me interesa'));
@@ -50,8 +51,9 @@ void main() {
     expect(matches, 0);
   });
 
-  testWidgets('el callback espera a que la tarjeta salga de pantalla',
-      (tester) async {
+  testWidgets('el callback espera a que la tarjeta salga de pantalla', (
+    tester,
+  ) async {
     await tester.pumpWidget(app());
 
     await tester.tap(find.text('Ábrela'));

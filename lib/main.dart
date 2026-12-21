@@ -96,4 +96,3 @@ class SplashScreen extends StatelessWidget {
 /// se queda porque la firma la exige `LoginScreen`.
 Widget destinoTrasLogin(BuildContext context, bool mostrarOnboarding) =>
     const PortalConocimiento();
-

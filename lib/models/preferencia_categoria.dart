@@ -29,20 +29,20 @@ class PreferenciaCategoria {
   }
 
   Map<String, dynamic> toJson() => {
-        'categoriaId': categoriaId,
-        'nombre': nombre,
-        'icono': icono,
-        'color': color,
-        'estado': estado,
-      };
+    'categoriaId': categoriaId,
+    'nombre': nombre,
+    'icono': icono,
+    'color': color,
+    'estado': estado,
+  };
 
   /// El usuario cambia el estado desde la lista; el resto de campos son del
   /// catálogo y no se tocan.
   PreferenciaCategoria conEstado(String nuevoEstado) => PreferenciaCategoria(
-        categoriaId: categoriaId,
-        nombre: nombre,
-        icono: icono,
-        color: color,
-        estado: nuevoEstado,
-      );
+    categoriaId: categoriaId,
+    nombre: nombre,
+    icono: icono,
+    color: color,
+    estado: nuevoEstado,
+  );
 }

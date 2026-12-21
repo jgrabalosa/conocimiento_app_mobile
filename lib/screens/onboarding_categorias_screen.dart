@@ -27,7 +27,8 @@ class OnboardingCategoriasScreen extends StatefulWidget {
       _OnboardingCategoriasScreenState();
 }
 
-class _OnboardingCategoriasScreenState extends State<OnboardingCategoriasScreen> {
+class _OnboardingCategoriasScreenState
+    extends State<OnboardingCategoriasScreen> {
   late Future<List<CategoriaConocimiento>> _futuro;
 
   /// Sólo lo que el usuario ha tocado. Lo que no está aquí es NEUTRAL, así no
@@ -81,8 +82,13 @@ class _OnboardingCategoriasScreenState extends State<OnboardingCategoriasScreen>
       setState(() => _guardando = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(MensajesError.de(context, e,
-              generico: 'No se pudieron guardar tus intereses.')),
+          content: Text(
+            MensajesError.de(
+              context,
+              e,
+              generico: 'No se pudieron guardar tus intereses.',
+            ),
+          ),
         ),
       );
     }
@@ -99,7 +105,10 @@ class _OnboardingCategoriasScreenState extends State<OnboardingCategoriasScreen>
               return const Center(child: CircularProgressIndicator());
             }
             if (snapshot.hasError) {
-              return ErrorCarga(error: snapshot.error!, onReintentar: _reintentar);
+              return ErrorCarga(
+                error: snapshot.error!,
+                onReintentar: _reintentar,
+              );
             }
             return _contenido(snapshot.data!);
           },
@@ -116,14 +125,21 @@ class _OnboardingCategoriasScreenState extends State<OnboardingCategoriasScreen>
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.md),
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.md,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 '¿Qué te interesa?',
                 style: TextStyle(
-                    fontSize: 24, fontWeight: FontWeight.w800, color: t.text),
+                  fontSize: 24,
+                  fontWeight: FontWeight.w800,
+                  color: t.text,
+                ),
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
@@ -156,14 +172,21 @@ class _OnboardingCategoriasScreenState extends State<OnboardingCategoriasScreen>
     );
   }
 
-  Widget _barraInferior(List<CategoriaConocimiento> categorias,
-      TokensContextuales t, NordayCoreLocalizations l) {
+  Widget _barraInferior(
+    List<CategoriaConocimiento> categorias,
+    TokensContextuales t,
+    NordayCoreLocalizations l,
+  ) {
     final puede = _hayAlgunQuiere && !_guardando;
 
     return Container(
       color: t.surface,
       padding: const EdgeInsets.fromLTRB(
-          AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.md),
+        AppSpacing.lg,
+        AppSpacing.md,
+        AppSpacing.lg,
+        AppSpacing.md,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -186,7 +209,9 @@ class _OnboardingCategoriasScreenState extends State<OnboardingCategoriasScreen>
                       width: 20,
                       height: 20,
                       child: CircularProgressIndicator(
-                          strokeWidth: 2, color: Colors.white),
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
                     )
                   : Text(l.comunContinuar),
             ),

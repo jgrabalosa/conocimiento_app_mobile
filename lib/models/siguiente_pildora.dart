@@ -14,7 +14,9 @@ class SiguientePildora {
   factory SiguientePildora.fromJson(Map<String, dynamic> json) {
     final pildoraJson = json['pildora'];
     return SiguientePildora(
-      pildora: pildoraJson != null ? PildoraPreview.fromJson(pildoraJson) : null,
+      pildora: pildoraJson != null
+          ? PildoraPreview.fromJson(pildoraJson)
+          : null,
       hayContenido: json['hayContenido'] ?? false,
     );
   }

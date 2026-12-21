@@ -34,34 +34,35 @@ PildoraDetalle _detalle({
 /// capitulada de una que se pinta entera tal cual, sin tener que fisgar la
 /// estructura interna del widget.
 final Finder _capitular = find.byWidgetPredicate(
-    (w) => w is Text && w.style?.fontSize == 52);
+  (w) => w is Text && w.style?.fontSize == 52,
+);
 
 Widget _app(PildoraDetalle detalle) => MaterialApp(
-      locale: const Locale('es'),
-      supportedLocales: const [Locale('es')],
-      localizationsDelegates: const [
-        NordayCoreLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      home: DetallePildoraScreen(detalle: detalle),
-    );
+  locale: const Locale('es'),
+  supportedLocales: const [Locale('es')],
+  localizationsDelegates: const [
+    NordayCoreLocalizations.delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+  ],
+  home: DetallePildoraScreen(detalle: detalle),
+);
 
 /// Los iconos no se pulsan en los tests: los tres disparan red o el diálogo
 /// nativo de compartir. Lo que sí se comprueba es que estén y que no lleguen
 /// desactivados, que es lo que rompería la pantalla en silencio.
 bool _activo(WidgetTester tester, IconData icono) {
-  final boton = tester.widget<IconButton>(find.ancestor(
-    of: find.byIcon(icono),
-    matching: find.byType(IconButton),
-  ));
+  final boton = tester.widget<IconButton>(
+    find.ancestor(of: find.byIcon(icono), matching: find.byType(IconButton)),
+  );
   return boton.onPressed != null;
 }
 
 void main() {
-  testWidgets('las tres acciones están y ninguna llega desactivada',
-      (tester) async {
+  testWidgets('las tres acciones están y ninguna llega desactivada', (
+    tester,
+  ) async {
     await tester.pumpWidget(_app(_detalle()));
 
     expect(find.byIcon(LucideIcons.star), findsOneWidget);
@@ -78,57 +79,77 @@ void main() {
   // que repintar no la recrearía. En producción no hay tal caso — cada
   // píldora llega como una ruta nueva.
 
-  testWidgets('sin valoración previa, la estrella está apagada',
-      (tester) async {
+  testWidgets('sin valoración previa, la estrella está apagada', (
+    tester,
+  ) async {
     await tester.pumpWidget(_app(_detalle()));
 
-    expect(tester.widget<Icon>(find.byIcon(LucideIcons.star)).color,
-        isNot(Colors.amber));
+    expect(
+      tester.widget<Icon>(find.byIcon(LucideIcons.star)).color,
+      isNot(Colors.amber),
+    );
   });
 
-  testWidgets('con valoración previa, la estrella está encendida',
-      (tester) async {
+  testWidgets('con valoración previa, la estrella está encendida', (
+    tester,
+  ) async {
     await tester.pumpWidget(_app(_detalle(valoracion: 4)));
 
     expect(
-        tester.widget<Icon>(find.byIcon(LucideIcons.star)).color, Colors.amber);
+      tester.widget<Icon>(find.byIcon(LucideIcons.star)).color,
+      Colors.amber,
+    );
   });
 
-  testWidgets('una píldora sólo vista enseña el marcador vacío', (tester) async {
+  testWidgets('una píldora sólo vista enseña el marcador vacío', (
+    tester,
+  ) async {
     await tester.pumpWidget(_app(_detalle()));
 
     expect(find.byIcon(LucideIcons.bookmark), findsOneWidget);
     expect(find.byIcon(LucideIcons.bookmarkCheck), findsNothing);
   });
 
-  testWidgets('una píldora guardada enseña el marcador marcado', (tester) async {
+  testWidgets('una píldora guardada enseña el marcador marcado', (
+    tester,
+  ) async {
     await tester.pumpWidget(_app(_detalle(estado: 'GUARDADA')));
 
     expect(find.byIcon(LucideIcons.bookmarkCheck), findsOneWidget);
     expect(find.byIcon(LucideIcons.bookmark), findsNothing);
   });
 
-  testWidgets('pinta el Markdown, las categorías y el libro de origen',
-      (tester) async {
-    await tester.pumpWidget(_app(_detalle(
-      libro: 'Psicología de lo inacabado',
-      categorias: ['Psicología', 'Productividad'],
-    )));
+  testWidgets('pinta el Markdown, las categorías y el libro de origen', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        _detalle(
+          libro: 'Psicología de lo inacabado',
+          categorias: ['Psicología', 'Productividad'],
+        ),
+      ),
+    );
 
     // El Markdown se renderiza: el encabezado y el párrafo salen como texto,
     // sin las almohadillas ni los asteriscos.
-    expect(find.textContaining('Tareas abiertas', findRichText: true),
-        findsOneWidget);
-    expect(find.textContaining('se recuerda', findRichText: true),
-        findsOneWidget);
+    expect(
+      find.textContaining('Tareas abiertas', findRichText: true),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('se recuerda', findRichText: true),
+      findsOneWidget,
+    );
     expect(find.textContaining('**', findRichText: true), findsNothing);
 
     expect(find.text('Psicología · Productividad'), findsOneWidget);
     expect(find.text('De: Psicología de lo inacabado'), findsOneWidget);
   });
 
-  testWidgets('sin categorías ni libro no se cuela ninguna línea vacía',
-      (tester) async {
+  testWidgets('sin categorías ni libro no se cuela ninguna línea vacía', (
+    tester,
+  ) async {
     await tester.pumpWidget(_app(_detalle()));
 
     expect(find.textContaining('De:'), findsNothing);
@@ -138,44 +159,54 @@ void main() {
   // numerada no debe traer un guion/símbolo/dígito gigante ni perder su
   // formato: se pinta entero tal cual y el capitular se omite en esa píldora.
 
-  testWidgets('si abre con lista, no hay capitular y la lista se pinta',
-      (tester) async {
-    await tester.pumpWidget(_app(_detalle(
-      contenido: '- Primera viñeta\n- Segunda viñeta',
-    )));
-
-    expect(_capitular, findsNothing);
-    expect(find.textContaining('Primera viñeta', findRichText: true),
-        findsOneWidget);
-  });
-
-  testWidgets('si abre con cita, no hay capitular y la cita se pinta',
-      (tester) async {
-    await tester.pumpWidget(_app(_detalle(
-      contenido: '> Lo inacabado tira de nosotros.',
-    )));
-
-    expect(_capitular, findsNothing);
-    expect(find.textContaining('Lo inacabado tira', findRichText: true),
-        findsOneWidget);
-  });
-
-  testWidgets('si abre con lista numerada, no hay capitular y se pinta',
-      (tester) async {
-    await tester.pumpWidget(_app(_detalle(
-      contenido: '1. Primer paso\n2. Segundo paso',
-    )));
+  testWidgets('si abre con lista, no hay capitular y la lista se pinta', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(_detalle(contenido: '- Primera viñeta\n- Segunda viñeta')),
+    );
 
     expect(_capitular, findsNothing);
     expect(
-        find.textContaining('Primer paso', findRichText: true), findsOneWidget);
+      find.textContaining('Primera viñeta', findRichText: true),
+      findsOneWidget,
+    );
   });
 
-  testWidgets('si abre con párrafo de prosa, el capitular sí aparece',
-      (tester) async {
-    await tester.pumpWidget(_app(_detalle(
-      contenido: 'Un párrafo de prosa que sí lleva capitular.',
-    )));
+  testWidgets('si abre con cita, no hay capitular y la cita se pinta', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(_detalle(contenido: '> Lo inacabado tira de nosotros.')),
+    );
+
+    expect(_capitular, findsNothing);
+    expect(
+      find.textContaining('Lo inacabado tira', findRichText: true),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('si abre con lista numerada, no hay capitular y se pinta', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(_detalle(contenido: '1. Primer paso\n2. Segundo paso')),
+    );
+
+    expect(_capitular, findsNothing);
+    expect(
+      find.textContaining('Primer paso', findRichText: true),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('si abre con párrafo de prosa, el capitular sí aparece', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(_detalle(contenido: 'Un párrafo de prosa que sí lleva capitular.')),
+    );
 
     expect(_capitular, findsOneWidget);
     // La primera letra es la que sube a cuerpo 52; el resto sigue normal.

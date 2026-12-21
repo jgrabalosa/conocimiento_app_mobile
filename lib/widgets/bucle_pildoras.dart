@@ -65,7 +65,9 @@ class _BuclePildorasState extends State<BuclePildoras> {
       // Push y no replace: desde el detalle se vuelve al bucle.
       await Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => DetallePildoraScreen(detalle: detalle)),
+        MaterialPageRoute(
+          builder: (_) => DetallePildoraScreen(detalle: detalle),
+        ),
       );
       if (!mounted) return;
       // Y al volver, la siguiente: quedarse en la píldora ya leída sería un
@@ -78,8 +80,13 @@ class _BuclePildorasState extends State<BuclePildoras> {
       setState(() => _cargando = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(MensajesError.de(context, e,
-              generico: 'No se pudo abrir la píldora.')),
+          content: Text(
+            MensajesError.de(
+              context,
+              e,
+              generico: 'No se pudo abrir la píldora.',
+            ),
+          ),
         ),
       );
     }
@@ -139,15 +146,19 @@ class _SinContenido extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(LucideIcons.coffee,
-                size: 48, color: ConocimientoColors.azul),
+            const Icon(
+              LucideIcons.coffee,
+              size: 48,
+              color: ConocimientoColors.azul,
+            ),
             const SizedBox(height: AppSpacing.md),
             Text(
               'Has visto todo por ahora.',
               style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w600,
-                  color: ConocimientoColors.azulProfundo),
+                fontSize: 20,
+                fontWeight: FontWeight.w600,
+                color: ConocimientoColors.azulProfundo,
+              ),
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
