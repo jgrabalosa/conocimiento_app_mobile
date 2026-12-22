@@ -176,7 +176,8 @@ void main() {
 
   testWidgets('a 360 × 740 con letra ×2 sale «Hay más»', (tester) async {
     pantalla(tester, tamano: const Size(360, 740), letra: 2);
-    await abrir(tester);
+    await abrir(tester, antes: (m) => m.api.respuestaDada = conExplicacion(45));
+    await contestarSinMover(tester, 'Alumbra');
     expect(find.byKey(ConMas.claveBoton), findsOneWidget);
   });
 
