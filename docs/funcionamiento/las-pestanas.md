@@ -77,6 +77,34 @@ que devuelve `GET /cola`) que abre `ParaLeerScreen`.
 - Sin tarjetas, `EstadoVacio`, con un botón a «Para leer» si la cola tiene algo.
 - Sin red, no se decide: nada se guarda en el móvil para mandarlo luego.
 
+## Biblioteca
+
+Tres pestañas (`PestanasBotones`, prefijo `biblioteca_`): **Para leer**,
+**Leídas** y **Guardadas**, y debajo una fila de ramas (`Todas` y una por rama
+de `categorias()`, por `orden`). La pestaña y la rama elegidas se quedan al
+cambiar de pestaña del shell; la rama vale para las tres.
+
+- **Con cuál abre**: se decide una sola vez, al montarse, con `cola()`: vacía,
+  `Leídas`; con algo o con error, `Para leer` (que ya enseña su error). Si la
+  persona toca una pestaña antes de que conteste, manda la persona. Después no
+  salta sola, aunque la cola se vacíe.
+- **Ramas**: se piden una vez; si fallan, solo «Todas», y se reintentan al
+  volver a la pestaña (`activa` de `false` a `true`).
+- **Filtro de rama**: lo aplica el servidor (`coleccion?categoriaId=`) en
+  Leídas y Guardadas; solo en «Para leer» se filtra en la app, sin pedir otra
+  vez (`ListaParaLeer`).
+- **`ListaColeccion`** (Leídas y Guardadas, con clave por pestaña y rama):
+  rueda solo la primera vez; luego recarga sin rueda cuando sube `cambios` y
+  cuando `activa` pasa a `true`; con `activa: false` no pide nada. Un contador
+  descarta la respuesta vieja, así que la de la pestaña anterior no pisa la
+  nueva. Si recargar falla, se queda lo de antes.
+- **Guardar es una marca aparte de leer**: una píldora puede estar leída,
+  guardada, las dos o ninguna. Guardar **no la abre ni la marca como leída**; si
+  toca el freno, tocará igual (lo decide el servidor). `PUT …/guardar` lleva el
+  valor, no «cambia»; el icono no cambia hasta que contesta, y mientras tanto
+  ese botón no hace nada. Si falla, aviso y todo como estaba.
+- **Con el freno puesto** lo leído se puede releer: el freno manda aquí.
+
 ## `ListaParaLeer`
 
 Lo que se mandó a la derecha, la más antigua primero (`GET /cola`, al montarse
