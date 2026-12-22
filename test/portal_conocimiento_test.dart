@@ -21,14 +21,60 @@ void main() {
     expect(m.api.llamadas.where((l) => l == 'preferencias'), hasLength(1));
   });
 
-  testWidgets('sin ninguna en QUIERE abre tus ramas', (tester) async {
+  testWidgets('la primera vez activa todas las ramas sin preguntar y abre la '
+      'primera píldora', (tester) async {
     final m = Montaje();
-    m.api.preferenciasDadas = [_pref('NEUTRAL')];
+    m.api.preferenciasDadas = [
+      _pref('NEUTRAL'),
+      PreferenciaCategoria(categoriaId: 2, nombre: 'Otra', estado: 'NEUTRAL'),
+    ];
     await tester.pumpWidget(m.app(const PortalConocimiento()));
     await asentar(tester);
 
-    expect(find.byType(RamasScreen), findsOneWidget);
+    expect(find.byType(RamasScreen), findsNothing);
+    expect(tester.widget<HomeShell>(find.byType(HomeShell)).abrirPrimera, true);
+    expect(m.api.preferenciasGuardadas.single.map((p) => p.estado), [
+      'QUIERE',
+      'QUIERE',
+    ]);
+  });
+
+  testWidgets('quien ya las tiene no las vuelve a guardar', (tester) async {
+    final m = Montaje();
+    m.api.preferenciasDadas = [
+      _pref('QUIERE'),
+      PreferenciaCategoria(categoriaId: 2, nombre: 'Otra', estado: 'NO_QUIERE'),
+    ];
+    await tester.pumpWidget(m.app(const PortalConocimiento()));
+    await asentar(tester);
+    expect(m.api.preferenciasGuardadas, isEmpty);
+    expect(
+      tester.widget<HomeShell>(find.byType(HomeShell)).abrirPrimera,
+      false,
+    );
+  });
+
+  testWidgets('sin ramas en el servidor entra igual, sin guardar nada', (
+    tester,
+  ) async {
+    final m = Montaje();
+    await tester.pumpWidget(m.app(const PortalConocimiento()));
+    await asentar(tester);
+    expect(find.byType(HomeShell), findsOneWidget);
+    expect(m.api.preferenciasGuardadas, isEmpty);
+  });
+
+  testWidgets('si falla al activarlas, Reintentar lo arregla', (tester) async {
+    final m = Montaje();
+    m.api.preferenciasDadas = [_pref('NEUTRAL')];
+    m.api.errores['guardarPreferencias'] = sinRed;
+    await tester.pumpWidget(m.app(const PortalConocimiento()));
+    await asentar(tester);
     expect(find.byType(HomeShell), findsNothing);
+    m.api.errores.remove('guardarPreferencias');
+    await tester.tap(find.text((await textos()).errorReintentar));
+    await asentar(tester);
+    expect(find.byType(HomeShell), findsOneWidget);
   });
 
   testWidgets('sin red enseña el error y Reintentar lo arregla', (

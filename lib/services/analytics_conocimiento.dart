@@ -38,9 +38,9 @@ class AnalyticsConocimiento {
     }
   }
 
-  /// Se guardó «Tus ramas» al entrar, con [si] marcadas.
-  static Future<void> ramasElegidas(int si) =>
-      _medir('ramas_elegidas', {'si': si});
+  /// Se encendió o se apagó una rama; [activas], las que quedan.
+  static Future<void> ramasCambiadas(int activas) =>
+      _medir('ramas_cambiadas', {'activas': activas});
 
   /// Pasó de la portada.
   static Future<void> pildoraEmpezada(int pildoraId) =>

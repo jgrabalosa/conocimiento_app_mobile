@@ -234,7 +234,7 @@ class _PerfilConocimientoScreenState extends State<PerfilConocimientoScreen> {
             icono: LucideIcons.shapes,
             etiqueta: t.ramasEditarTitulo,
             valor: '',
-            alTocar: () => unawaited(_abrir(const RamasScreen(editar: true))),
+            alTocar: () => unawaited(_abrir(const RamasScreen())),
           ),
           const AjusteAviso(),
         ]),

@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 
@@ -16,6 +15,7 @@ import '../services/analytics_conocimiento.dart';
 import '../services/api_conocimiento.dart';
 import '../services/entrada.dart';
 import '../services/servicios_conocimiento.dart';
+import '../theme/barras_sistema.dart';
 import '../theme/color_rama.dart';
 import '../widgets/barra_escuchar.dart';
 import '../widgets/barra_segmentos.dart';
@@ -425,12 +425,10 @@ class _PildoraScreenState extends State<PildoraScreen> {
       );
     }
     final rama = colorDeRama(context, _pildora!.resumen.rama?.color);
-    // Los iconos de la barra del sistema, legibles sobre lo que haya debajo.
-    final fondo = _pagina == 0 ? rama : tokens(context).bg;
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: sobreRama(fondo).computeLuminance() > 0.5
-          ? SystemUiOverlayStyle.light
-          : SystemUiOverlayStyle.dark,
+    final bg = tokens(context).bg;
+    return BarrasSistema(
+      arriba: _pagina == 0 ? rama : bg,
+      abajo: bg,
       child: Column(
         children: [
           Expanded(

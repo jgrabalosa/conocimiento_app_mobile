@@ -1,137 +1,83 @@
 import 'package:conocimiento_app_mobile/models/preferencia_categoria.dart';
-import 'package:conocimiento_app_mobile/screens/home_shell.dart';
 import 'package:conocimiento_app_mobile/screens/ramas_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'montaje.dart';
 
-const _si = ValueKey('interes_QUIERE');
-const _no = ValueKey('interes_NO_QUIERE');
+Finder _rama(int id) => find.byKey(ValueKey('rama_$id'));
 
-Finder _en(int id, ValueKey<String> clave) => find.descendant(
-  of: find.byKey(ValueKey('rama_$id')),
-  matching: find.byKey(clave),
-);
-
-ElevatedButton _boton(WidgetTester tester) =>
-    tester.widget<ElevatedButton>(find.byKey(const ValueKey('ramas_guardar')));
+bool _encendida(WidgetTester tester, int id) => tester
+    .widget<Switch>(
+      find.descendant(of: _rama(id), matching: find.byType(Switch)),
+    )
+    .value;
 
 Future<Montaje> _montar(
   WidgetTester tester, {
-  bool editar = false,
-  List<PreferenciaCategoria> elegidas = const [],
+  List<String> estados = const ['QUIERE', 'QUIERE', 'QUIERE'],
 }) async {
   final m = Montaje();
   m.api.categoriasDadas = categoriasPrueba;
-  m.api.preferenciasDadas = elegidas;
-  await tester.pumpWidget(m.app(RamasScreen(editar: editar)));
+  m.api.preferenciasDadas = [
+    for (final (i, e) in estados.indexed)
+      PreferenciaCategoria(categoriaId: i + 1, nombre: 'r', estado: e),
+  ];
+  await tester.pumpWidget(m.app(const RamasScreen()));
   await asentar(tester);
   return m;
 }
 
-Future<void> _toca(WidgetTester tester, Finder f) async {
-  await tester.ensureVisible(f);
-  await tester.tap(f);
-  await asentar(tester);
-}
-
 void main() {
-  testWidgets('todo en Neutral con el botón desactivado; Sí lo activa y '
-      'quitar el único Sí lo desactiva', (tester) async {
-    await _montar(tester);
-    expect(_boton(tester).onPressed, isNull);
-    await _toca(tester, _en(1, _si));
-    expect(_boton(tester).onPressed, isNotNull);
-    await _toca(tester, _en(1, const ValueKey('interes_NEUTRAL')));
-    expect(_boton(tester).onPressed, isNull);
-  });
-
-  testWidgets('guarda la lista entera y va a HomeShell sin preguntar nada', (
+  testWidgets('apagar una la guarda al momento, con las demás encendidas', (
     tester,
   ) async {
+    pantalla(tester, tamano: const Size(390, 844));
     final m = await _montar(tester);
-    await _toca(tester, _en(1, _si));
-    await _toca(tester, _en(3, _no));
-    await _toca(tester, find.byKey(const ValueKey('ramas_guardar')));
-
-    expect(m.api.preferenciasGuardadas, hasLength(1));
-    final lista = m.api.preferenciasGuardadas.single;
-    expect(lista.map((p) => p.categoriaId), [1, 2, 3]);
-    expect(lista.map((p) => p.estado), ['QUIERE', 'NEUTRAL', 'NO_QUIERE']);
-    expect(find.byType(HomeShell), findsOneWidget);
-    expect(tester.widget<HomeShell>(find.byType(HomeShell)).abrirPrimera, true);
-    expect(m.preguntasComoNosConociste, 0);
-    expect(m.identidadesOfrecidas, isEmpty);
+    expect([1, 2, 3].map((i) => _encendida(tester, i)), everyElement(isTrue));
+    await tester.tap(_rama(2));
+    await asentar(tester);
+    expect(_encendida(tester, 2), isFalse);
+    expect(m.api.preferenciasGuardadas.single.map((p) => p.estado), [
+      'QUIERE',
+      'NO_QUIERE',
+      'QUIERE',
+    ]);
   });
 
-  testWidgets('con error avisa y lo marcado sigue', (tester) async {
+  testWidgets('la última no se apaga', (tester) async {
+    pantalla(tester, tamano: const Size(390, 844));
+    final m = await _montar(
+      tester,
+      estados: ['NO_QUIERE', 'QUIERE', 'NEUTRAL'],
+    );
+    await tester.tap(_rama(2));
+    await asentar(tester);
+    expect(_encendida(tester, 2), isTrue);
+    expect(m.api.preferenciasGuardadas, isEmpty);
+    expect(find.text((await textos()).ramasFaltaUna), findsOneWidget);
+  });
+
+  testWidgets('si no se guarda, vuelve a como estaba y avisa', (tester) async {
+    pantalla(tester, tamano: const Size(390, 844));
     final m = await _montar(tester);
     m.api.errores['guardarPreferencias'] = sinRed;
-    await _toca(tester, _en(2, _si));
-    await _toca(tester, find.byKey(const ValueKey('ramas_guardar')));
-
+    await tester.tap(_rama(1));
+    await asentar(tester);
+    expect(_encendida(tester, 1), isTrue);
     expect(find.byType(SnackBar), findsOneWidget);
-    expect(find.byType(HomeShell), findsNothing);
-    expect(_boton(tester).onPressed, isNotNull);
-    // Se puede volver a pulsar y entonces sí guarda (el aviso, fuera de en medio).
-    tester
-        .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger))
-        .removeCurrentSnackBar();
-    await asentar(tester);
-    m.api.errores.remove('guardarPreferencias');
-    await _toca(tester, find.byKey(const ValueKey('ramas_guardar')));
-    expect(m.api.preferenciasGuardadas.single[1].estado, 'QUIERE');
   });
 
-  testWidgets('dos toques seguidos, un solo guardado', (tester) async {
-    final m = await _montar(tester);
-    await _toca(tester, _en(1, _si));
-    final boton = find.byKey(const ValueKey('ramas_guardar'));
-    await tester.ensureVisible(boton);
-    await tester.tap(boton);
-    await tester.tap(boton, warnIfMissed: false);
-    await asentar(tester);
-    expect(m.api.preferenciasGuardadas, hasLength(1));
-  });
-
-  testWidgets('al editar sale lo elegido y guardar cierra con true', (
-    tester,
-  ) async {
+  testWidgets('sin red, el error y Reintentar', (tester) async {
     final m = Montaje();
     m.api.categoriasDadas = categoriasPrueba;
-    m.api.preferenciasDadas = [
-      PreferenciaCategoria(
-        categoriaId: 2,
-        nombre: 'Filosofía',
-        estado: 'QUIERE',
-      ),
-    ];
-    Object? resultado;
-    await tester.pumpWidget(
-      m.app(
-        Builder(
-          builder: (c) => TextButton(
-            onPressed: () async => resultado = await Navigator.push<bool>(
-              c,
-              MaterialPageRoute(
-                builder: (_) => const RamasScreen(editar: true),
-              ),
-            ),
-            child: const Text('abrir'),
-          ),
-        ),
-      ),
-    );
-    await tester.tap(find.text('abrir'));
+    m.api.errores['preferencias'] = sinRed;
+    await tester.pumpWidget(m.app(const RamasScreen()));
     await asentar(tester);
-
-    expect(_boton(tester).onPressed, isNotNull);
-    await _toca(tester, find.byKey(const ValueKey('ramas_guardar')));
-    expect(resultado, true);
-    expect(m.api.preferenciasGuardadas.single[1].estado, 'QUIERE');
-    expect(m.preguntasComoNosConociste, 0);
-    expect(m.identidadesOfrecidas, isEmpty);
+    m.api.errores.clear();
+    await tester.tap(find.text((await textos()).errorReintentar));
+    await asentar(tester);
+    expect(_rama(1), findsOneWidget);
   });
 
   for (final identidad in identidadesPrueba) {
@@ -142,11 +88,6 @@ void main() {
         pantalla(tester, identidad: identidad, letra: letra);
         await _montar(tester);
         expect(tester.takeException(), isNull);
-        final boton = tester.getRect(
-          find.byKey(const ValueKey('ramas_guardar')),
-        );
-        expect(boton.bottom, lessThanOrEqualTo(640));
-        expect(boton.right, lessThanOrEqualTo(320));
       });
     }
   }

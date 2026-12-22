@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show appFlavor, rootBundle;
+import 'package:flutter/services.dart'
+    show SystemChrome, SystemUiMode, appFlavor, rootBundle;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
@@ -15,10 +18,13 @@ import 'services/cola_lecturas.dart';
 import 'services/entrada.dart';
 import 'services/servicios_conocimiento.dart';
 import 'services/usuario_actual.dart';
+import 'theme/barras_sistema.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await fijarOrientacionVertical();
+  // De borde a borde también antes de Android 15, donde no viene de serie.
+  unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
   // Antes que nada: si el flavor y la URL del backend no van juntos, no se
   // arranca. Así la app de prueba no escribe en producción ni un AAB de Play
   // sale apuntando a staging (lib/entorno.dart, copiado de Focus).
@@ -130,8 +136,14 @@ class ConocimientoApp extends StatelessWidget {
             GlobalCupertinoLocalizations.delegate,
           ],
           // La cinta «PRUEBA» en la de staging, encima de todo.
-          builder: (context, child) =>
-              conCintaDeEntorno(appFlavor, child ?? const SizedBox.shrink()),
+          builder: (context, child) => BarrasSistema(
+            arriba: tema.bg,
+            abajo: tema.bg,
+            child: conCintaDeEntorno(
+              appFlavor,
+              child ?? const SizedBox.shrink(),
+            ),
+          ),
           home: home ?? const SplashScreen(),
         );
       },

@@ -13,7 +13,8 @@ comparte las monedas, a Nori y las identidades. (Cómo se construyó, en
 `git log`.)
 
 - **La entrada:** «Continuar con Google», «Entrar con mi correo» o «Empezar sin
-  cuenta»; eliges tus ramas y ya estás en tu primera píldora. Sin cuenta se usa
+  cuenta», y ya estás en tu primera píldora. En el Perfil enciendes y apagas
+  las ramas. Sin cuenta se usa
   entera, y «Guarda a Nori» la pasa a una cuenta (si ya existe, junta lo de las
   dos).
 - **La píldora:** tarjetas que pasas de lado, con su portada, sus dibujos y, en

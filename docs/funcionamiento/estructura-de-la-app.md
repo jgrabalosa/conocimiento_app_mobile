@@ -15,12 +15,14 @@ invitado que guarda el móvil (`ArranqueInvitado`), que entra solo. Sin nada de
 eso, la bienvenida del core (Google, correo o «Empezar sin cuenta»).
 
 Con sesión entra `PortalConocimiento`: pide `api.preferencias()` una sola vez
-(otra en «Reintentar»). Con una rama en `QUIERE` va a `HomeShell`; sin ninguna,
-a `RamasScreen` («Tus ramas»), que acaba en `HomeShell`. Lo decide el backend,
-no un dato local.
+(otra en «Reintentar»). Con una rama en `QUIERE` va a `HomeShell`. Sin ninguna es
+la primera vez de esa cuenta en esta app: **activa todas las ramas sin
+preguntar** (22-dic-2026: con tres no hay nada que elegir; se volverá a preguntar
+cuando haya cinco) y abre la primera píldora. Lo decide el backend, no un dato
+local. Se cambian en «Tus ramas» (Perfil), con un interruptor por rama.
 
 ## La entrada corta
-Bienvenida → tus ramas → la primera píldora. La identidad y «¿Cómo nos
+Bienvenida → la primera píldora. La identidad y «¿Cómo nos
 conociste?» no se preguntan antes de leer: `preguntasDeEntrada`
 (`services/entrada.dart`) las ofrece tras el primer reto contestado (la llama el
 fin de la píldora). La identidad se ofrece hasta tres veces por usuario y móvil,
@@ -48,6 +50,13 @@ el shell). Reciben `activa` (si es la que se ve).
 ## Por qué no hay `PageView`
 Match es una tarjeta que se arrastra de lado; deslizar entre pestañas chocaría.
 
+## Las barras de Android
+`BarrasSistema` (`theme/barras_sistema.dart`) las deja sin fondo, en el `builder`
+del `MaterialApp`; la píldora la usa otra vez porque su portada cambia el color de
+arriba. **`systemNavigationBarContrastEnforced: false`**: sin eso, Android pone un
+velo casi negro detrás de los tres botones y la barra de la app se ve cortada. Un
+`AnnotatedRegion<SystemUiOverlayStyle>` nuevo sale siempre de `estiloBarras`.
+
 ## Avisos entre pantallas (`ServiciosConocimiento`)
 - `pedirPestana(p)`: desde cualquier pantalla de encima; el shell cierra lo que
   haya y va a `p`.
@@ -68,7 +77,7 @@ elige en «¿Tú qué crees?»: no sale del móvil.
 
 | Evento | Cuándo | Parámetros |
 |---|---|---|
-| `ramas_elegidas` | se guardan las ramas al entrar | `si` |
+| `ramas_cambiadas` | se enciende o se apaga una | `activas` |
 | `pildora_empezada` | se pasa de la portada | `pildora` |
 | `pildora_abandonada` | se cierra a medio leer (no al releer) | `pildora`, `pagina`, `total` |
 | `pregunta_previa` | al terminar una con pregunta | `pildora`, `contestada` |

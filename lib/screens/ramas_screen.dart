@@ -9,113 +9,96 @@ import '../models/preferencia_categoria.dart';
 import '../services/analytics_conocimiento.dart';
 import '../services/servicios_conocimiento.dart';
 import '../widgets/error_carga.dart';
-import '../widgets/tarjeta_categoria.dart';
-import 'home_shell.dart';
+import '../widgets/fila_rama.dart';
 
-/// «Tus ramas»: de qué quiere el usuario recibir píldoras (Sí / Neutral / No),
-/// con al menos una en Sí. La misma pantalla sirve en la entrada y, con
-/// [editar], para cambiarlas desde el Perfil. No pregunta nada más.
+/// «Tus ramas» (Perfil): encender y apagar de qué se proponen píldoras. Al
+/// entrar están todas encendidas y no se pregunta (`PortalConocimiento`). Cada
+/// toque se guarda al momento, y siempre queda una encendida.
 class RamasScreen extends StatefulWidget {
-  const RamasScreen({super.key, this.editar = false});
-
-  /// Desde el Perfil: con barra, y al guardar se cierra con `true`.
-  final bool editar;
+  const RamasScreen({super.key});
 
   @override
   State<RamasScreen> createState() => _RamasScreenState();
 }
 
 class _RamasScreenState extends State<RamasScreen> {
-  Future<List<({CategoriaConocimiento rama, String estado})>>? _futuro;
-  final Map<int, String> _estados = {};
+  ServiciosConocimiento? _servicios;
+  List<CategoriaConocimiento>? _ramas;
+  Set<int> _activas = {};
+  Object? _error;
   bool _guardando = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _futuro ??= _cargar();
+    if (_servicios != null) return;
+    _servicios = AmbitoConocimiento.de(context);
+    unawaited(_cargar());
   }
 
-  Future<List<({CategoriaConocimiento rama, String estado})>> _cargar() async {
-    final api = AmbitoConocimiento.de(context).api;
-    final resultados = await Future.wait<Object>([
-      api.categorias(),
-      api.preferencias(),
-    ]);
-    final categorias = [...resultados[0] as List<CategoriaConocimiento>]
-      ..sort((a, b) => a.orden.compareTo(b.orden));
-    final elegidas = {
-      for (final p in resultados[1] as List<PreferenciaCategoria>)
-        p.categoriaId: p.estado,
-    };
-    return [
-      for (final c in categorias)
-        (rama: c, estado: elegidas[c.categoriaId] ?? estadoNeutral),
-    ];
-  }
-
-  void _reintentar() {
-    final futuro = _cargar();
-    setState(() {
-      _futuro = futuro;
-      _estados.clear();
-    });
-  }
-
-  Future<void> _guardar(
-    List<({CategoriaConocimiento rama, String estado})> ramas,
-  ) async {
-    if (_guardando) return;
-    final servicios = AmbitoConocimiento.de(context);
-    setState(() => _guardando = true);
+  Future<void> _cargar() async {
+    if (_error != null) setState(() => _error = null);
     try {
-      await servicios.api.guardarPreferencias([
-        for (final r in ramas)
+      final api = _servicios!.api;
+      final (categorias, preferencias) = await (
+        api.categorias(),
+        api.preferencias(),
+      ).wait;
+      if (!mounted) return;
+      setState(() {
+        _ramas = [...categorias]..sort((a, b) => a.orden.compareTo(b.orden));
+        _activas = {
+          for (final p in preferencias)
+            if (p.estado == estadoQuiere) p.categoriaId,
+        };
+      });
+    } on ParallelWaitError catch (e) {
+      if (!mounted) return;
+      final (a, b) = e.errors as (AsyncError?, AsyncError?);
+      setState(() => _error = (a ?? b)!.error);
+    }
+  }
+
+  Future<void> _cambiar(CategoriaConocimiento rama, bool activa) async {
+    if (_guardando) return;
+    final l = AppLocalizations.of(context)!;
+    final antes = _activas;
+    final nuevas = {...antes};
+    activa ? nuevas.add(rama.categoriaId) : nuevas.remove(rama.categoriaId);
+    if (nuevas.isEmpty) {
+      ScaffoldMessenger.of(context)
+        ..removeCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l.ramasFaltaUna)));
+      return;
+    }
+    final s = _servicios!;
+    setState(() {
+      _activas = nuevas;
+      _guardando = true;
+    });
+    try {
+      await s.api.guardarPreferencias([
+        for (final r in _ramas!)
           PreferenciaCategoria(
-            categoriaId: r.rama.categoriaId,
-            nombre: r.rama.nombre,
-            icono: r.rama.icono,
-            color: r.rama.color,
-            estado: _estados[r.rama.categoriaId] ?? r.estado,
+            categoriaId: r.categoriaId,
+            nombre: r.nombre,
+            icono: r.icono,
+            color: r.color,
+            estado: nuevas.contains(r.categoriaId)
+                ? estadoQuiere
+                : estadoNoQuiere,
           ),
       ]);
-      servicios.avisarCambio();
-      if (!mounted) return;
-      if (widget.editar) {
-        Navigator.pop(context, true);
-      } else {
-        unawaited(
-          AnalyticsConocimiento.ramasElegidas(
-            ramas
-                .where(
-                  (r) =>
-                      (_estados[r.rama.categoriaId] ?? r.estado) ==
-                      estadoQuiere,
-                )
-                .length,
-          ),
-        );
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute<void>(
-            builder: (_) => const HomeShell(abrirPrimera: true),
-          ),
-        );
-      }
+      s.avisarCambio();
+      unawaited(AnalyticsConocimiento.ramasCambiadas(nuevas.length));
+      if (mounted) setState(() => _guardando = false);
     } catch (e) {
       if (!mounted) return;
-      setState(() => _guardando = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            MensajesError.de(
-              context,
-              e,
-              generico: AppLocalizations.of(context)!.ramasErrorGuardar,
-            ),
-          ),
-        ),
-      );
+      setState(() {
+        _activas = antes;
+        _guardando = false;
+      });
+      MensajesError.enSnackBar(context, e, generico: l.ramasErrorGuardar);
     }
   }
 
@@ -123,116 +106,41 @@ class _RamasScreenState extends State<RamasScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: widget.editar ? AppBar(title: Text(l.ramasEditarTitulo)) : null,
+      appBar: AppBar(title: Text(l.ramasEditarTitulo)),
       body: Stack(
         fit: StackFit.expand,
         children: [
-          const Positioned.fill(child: FondoIdentidad()),
-          SafeArea(
-            child:
-                FutureBuilder<
-                  List<({CategoriaConocimiento rama, String estado})>
-                >(
-                  future: _futuro,
-                  builder: (context, snapshot) {
-                    if (snapshot.connectionState != ConnectionState.done) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-                    if (snapshot.hasError) {
-                      return ErrorCarga(
-                        error: snapshot.error!,
-                        onReintentar: _reintentar,
-                      );
-                    }
-                    return _contenido(snapshot.data!);
-                  },
-                ),
-          ),
+          const FondoIdentidad(),
+          SafeArea(child: _cuerpo(l)),
         ],
       ),
     );
   }
 
-  Widget _contenido(List<({CategoriaConocimiento rama, String estado})> ramas) {
-    final l = AppLocalizations.of(context)!;
-    final t = tokens(context);
-    final textos = Theme.of(context).textTheme;
-    String estadoDe(({CategoriaConocimiento rama, String estado}) r) =>
-        _estados[r.rama.categoriaId] ?? r.estado;
-    final hayQuiere = ramas.any((r) => estadoDe(r) == estadoQuiere);
-
-    return Column(
+  Widget _cuerpo(AppLocalizations l) {
+    final error = _error;
+    if (error != null) {
+      return ErrorCarga(error: error, onReintentar: () => unawaited(_cargar()));
+    }
+    final ramas = _ramas;
+    if (ramas == null) return const Center(child: CircularProgressIndicator());
+    return ListView(
+      padding: const EdgeInsets.all(AppSpacing.md),
       children: [
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            children: [
-              if (!widget.editar)
-                Semantics(
-                  header: true,
-                  child: Text(
-                    l.ramasTitulo,
-                    style: textos.headlineMedium?.copyWith(color: t.text),
-                  ),
-                ),
-              if (!widget.editar) const SizedBox(height: AppSpacing.sm),
-              Text(
-                l.ramasAyuda,
-                style: textos.bodyMedium?.copyWith(color: t.textMuted),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              for (final r in ramas)
-                TarjetaCategoria(
-                  key: ValueKey('rama_${r.rama.categoriaId}'),
-                  nombre: r.rama.nombre,
-                  descripcion: r.rama.descripcion,
-                  icono: r.rama.icono,
-                  color: r.rama.color,
-                  estado: estadoDe(r),
-                  onCambio: (nuevo) =>
-                      setState(() => _estados[r.rama.categoriaId] = nuevo),
-                ),
-            ],
-          ),
+        Text(
+          l.ramasAyuda,
+          style: Theme.of(
+            context,
+          ).textTheme.bodyMedium?.copyWith(color: tokens(context).textMuted),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.sm,
-            AppSpacing.lg,
-            AppSpacing.md,
+        const SizedBox(height: AppSpacing.md),
+        for (final r in ramas)
+          FilaRama(
+            key: ValueKey('rama_${r.categoriaId}'),
+            rama: r,
+            activa: _activas.contains(r.categoriaId),
+            alCambiar: (v) => unawaited(_cambiar(r, v)),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (!hayQuiere)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                  child: Text(
-                    l.ramasFaltaUna,
-                    textAlign: TextAlign.center,
-                    style: textos.bodySmall?.copyWith(color: t.textMuted),
-                  ),
-                ),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  key: const ValueKey('ramas_guardar'),
-                  onPressed: hayQuiere && !_guardando
-                      ? () => _guardar(ramas)
-                      : null,
-                  child: _guardando
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Text(widget.editar ? l.ramasGuardar : l.ramasEmpezar),
-                ),
-              ),
-            ],
-          ),
-        ),
       ],
     );
   }

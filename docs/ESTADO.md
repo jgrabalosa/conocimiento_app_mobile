@@ -15,8 +15,8 @@ condición. Cuando la app quede en pausa, este fichero pasa a ser su
   APK de esta rama se ha compilado.
 - **Su backend** va en la rama `wip-conocimiento` de `habitos-app` (V52 y V53),
   sin desplegar. Sin él la app no funciona; y sin píldoras cargadas
-  (`importar-contenido`, en `docs/despliegue.md` de ese repo) «Tus ramas» sale
-  vacía y no deja pasar.
+  (`importar-contenido`, en `docs/despliegue.md` de ese repo) no hay nada
+  que leer.
 - **Tests**: 38 ficheros `_test.dart` (491 tests, el 22-dic-2026);
   `flutter analyze` y `flutter test` en verde.
 

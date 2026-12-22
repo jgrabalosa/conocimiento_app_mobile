@@ -8,7 +8,8 @@ core; aquí solo se enchufan (`perfil_conocimiento_screen.dart`).
 - **Tu Nori** (arriba, tocable): `MascotaScreen` con el diseño de zona.
 - **NORI**: Tienda (`escaparate`), Apariencia y Logros. Tienda y Apariencia
   llevan `alIrANori`: cierran lo que haya encima del shell y abren el cuarto.
-- **TU LECTURA**: Tus ramas (`RamasScreen(editar: true)`) y el aviso diario.
+- **TU LECTURA**: Tus ramas (`RamasScreen`: un interruptor
+  por rama, se guarda al tocar y siempre queda una encendida) y el aviso diario.
 - **TU CUENTA**: Mi cuenta (`PerfilScreen`, con `mostrarAvisosApp` y cerrar
   sesión) y Cómo funciona (`ComoFuncionaScreen`).
 - Solo a un **invitado**: «Guarda a Nori». Se mira al montar, al pasar a

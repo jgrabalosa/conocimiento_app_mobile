@@ -145,7 +145,7 @@ void main() {
     await volver();
 
     await _tocar(tester, 'perfil_ramas');
-    expect(tester.widget<RamasScreen>(find.byType(RamasScreen)).editar, isTrue);
+    expect(find.byType(RamasScreen), findsOneWidget);
     await volver();
 
     await _tocar(tester, 'perfil_como_funciona');

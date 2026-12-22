@@ -9,7 +9,7 @@ import '../models/ruta.dart';
 import '../services/servicios_conocimiento.dart';
 import '../widgets/cartel_ruta.dart';
 import '../widgets/error_carga.dart';
-import '../widgets/tarjeta_categoria.dart';
+import '../widgets/fila_rama.dart';
 import 'ruta_screen.dart';
 
 /// Explorar: el cuerpo de la pestaña (el shell pone el fondo y la barra).
