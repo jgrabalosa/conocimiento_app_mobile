@@ -118,7 +118,7 @@ void main() {
     pantalla(tester, tamano: const Size(390, 844));
     final m = Montaje();
     m.api.matchDados = [resumenPrueba(id: 1), resumenPrueba(id: 2)];
-    await tester.pumpWidget(m.pestana(const MatchScreen(activa: true)));
+    await tester.pumpWidget(m.pestana(const MatchScreen()));
     await asentar(tester);
     await tester.tap(find.text('No me interesa'));
     await asentar(tester);

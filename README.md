@@ -14,8 +14,9 @@ publicada: estado y pendientes en `docs/ESTADO.md`; lo que trae, en
   tarde si se aciertan. Con demasiados retos atrasados, Nori pide contestar
   unos pocos antes de abrir una píldora nueva.
 - **Rutas por niveles**: al avanzar en un nivel se abre el siguiente.
-- **Cinco pestañas**: Hoy, Explorar, Match (decidir de un gesto si una píldora
-  va a «Para leer»), Biblioteca y Perfil.
+- **La barra**: Hoy, Nori (su cuarto), Explorar, Biblioteca y Menú (tienda,
+  logros, ramas, aviso, perfil). Match (decidir de un gesto si una píldora va a
+  «Para leer») se abre desde Explorar.
 - **Racha con protectores** y un aviso diario como mucho.
 - **Nori** gana con cada lectura y cada reto: monedas y XP, con un tope diario,
   y 26 logros propios. Su cuarto, la tienda y la ropa son los de Norday Habits

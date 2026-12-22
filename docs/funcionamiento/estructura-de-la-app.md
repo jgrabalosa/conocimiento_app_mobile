@@ -19,7 +19,7 @@ Con sesión entra `PortalConocimiento`: pide `api.preferencias()` una sola vez
 la primera vez de esa cuenta en esta app: **activa todas las ramas sin
 preguntar** (22-dic-2026: con tres no hay nada que elegir; se volverá a preguntar
 cuando haya cinco) y abre la primera píldora. Lo decide el backend, no un dato
-local. Se cambian en «Tus ramas» (Perfil), con un interruptor por rama.
+local. Se cambian en «Tus ramas» (Menú), con un interruptor por rama.
 
 ## La entrada corta
 Bienvenida → la primera píldora. La identidad y «¿Cómo nos
@@ -31,24 +31,26 @@ serie. Excepción del core: con Google o correo, si no hay identidad, el core la
 pone antes de `destinoTrasLogin`; el camino corto es el del invitado.
 
 ## El shell
-`lib/screens/home_shell.dart`: cinco pestañas, en el orden de
-`PestanaConocimiento`, con la barra de `barra_navegacion.dart` y los textos de
-`textos_conocimiento.dart`. Cada pestaña se monta al visitarla por primera vez
-y sigue viva (`IndexedStack`); la que no se ve tiene `TickerMode` apagado.
+`lib/screens/home_shell.dart`: la barra es **Hoy · Nori · Explorar · Biblioteca ·
+Menú** (`pestanasConocimiento`, con los textos de `textos_conocimiento.dart`).
+Las cuatro primeras son `PestanaConocimiento`; «Menú» es el quinto destino y no
+es una pestaña: abre el panel del core (`menu_conocimiento.dart`). Cada pestaña
+se monta al visitarla por primera vez y sigue viva (`IndexedStack`); la que no
+se ve tiene `TickerMode` apagado.
 
 | Pestaña | Fichero |
 |---|---|
 | Hoy | `hoy_screen.dart` |
+| Nori | `MascotaScreen` del core, embebida |
 | Explorar | `explorar_screen.dart` |
-| Match | `match_screen.dart` |
 | Biblioteca | `biblioteca_screen.dart` |
-| Perfil | `perfil_conocimiento_screen.dart` |
 
 Son **solo el cuerpo**: sin `Scaffold`, `AppBar`, `SafeArea` ni fondo (los pone
-el shell). Reciben `activa` (si es la que se ve).
+el shell). Reciben `activa` (si es la que se ve). El texto de la pestaña de Nori
+es el nombre que le puso el usuario (`nombreMascotaNotifier`) o, vacío, «Nori».
 
-## Por qué no hay `PageView`
-Match es una tarjeta que se arrastra de lado; deslizar entre pestañas chocaría.
+Match ya no es pestaña: es una pantalla propia (`abrirMatch`) que se abre con un
+botón en Explorar.
 
 ## Las barras de Android
 `BarrasSistema` (`theme/barras_sistema.dart`) las deja sin fondo, en el `builder`

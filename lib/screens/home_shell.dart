@@ -8,17 +8,18 @@ import '../l10n/app_localizations.dart';
 import '../l10n/textos_conocimiento.dart';
 import '../models/pestana.dart';
 import '../services/servicios_conocimiento.dart';
+import '../theme/barras_sistema.dart';
 import '../widgets/barra_navegacion.dart';
 import 'biblioteca_screen.dart';
 import 'explorar_screen.dart';
 import 'hoy_screen.dart';
-import 'match_screen.dart';
+import 'menu_conocimiento.dart';
 import 'pildora_screen.dart';
-import 'perfil_conocimiento_screen.dart';
 
-/// El armazón de la app: cinco pestañas y la barra de abajo. Cada pestaña se
-/// monta la primera vez que se visita y luego sigue viva. Sin `PageView`: Match
-/// es una tarjeta que se arrastra de lado y chocaría con el deslizamiento.
+/// El armazón de la app: cuatro pestañas (Hoy, Nori, Explorar, Biblioteca) y
+/// la barra de abajo, con «Menú» de quinto destino, que abre un panel y nunca
+/// queda elegido. Cada pestaña se monta la primera vez que se visita y luego
+/// sigue viva.
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key, this.abrirPrimera = false});
 
@@ -176,10 +177,14 @@ class _HomeShellState extends State<HomeShell> {
   void _irA(PestanaConocimiento p) => setState(() {
     _pestana = p;
     _visitadas.add(p);
+    // Al irse de Nori, el cuarto cierra su hoja solo; la barra vuelve ya.
+    if (p != PestanaConocimiento.nori) _hojaAbierta = false;
   });
 
-  /// Atrás: desde otra pestaña, a Hoy; en Hoy, dos veces seguidas para salir.
+  /// Atrás: con una hoja del cuarto abierta la cierra ella misma; desde otra
+  /// pestaña, a Hoy; en Hoy, dos veces seguidas para salir.
   void _manejarAtras() {
+    if (_hojaAbierta || _hojaCerradaAhora) return;
     if (_pestana != PestanaConocimiento.hoy) {
       _irA(PestanaConocimiento.hoy);
       return;
@@ -200,41 +205,115 @@ class _HomeShellState extends State<HomeShell> {
     );
   }
 
+  /// Hay una hoja del cuarto de Nori abierta (la despensa, el armario...).
+  bool _hojaAbierta = false;
+
+  /// La hoja acaba de cerrarse con este mismo «Atrás»: el shell no debe
+  /// llevar además a Hoy.
+  bool _hojaCerradaAhora = false;
+
+  bool get _sinPestanas => _hojaAbierta && _pestana == PestanaConocimiento.nori;
+
+  void _alCambiarHoja(bool abierta) {
+    if (!mounted) return;
+    if (!abierta && _hojaAbierta) {
+      _hojaCerradaAhora = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _hojaCerradaAhora = false;
+      });
+    }
+    setState(() => _hojaAbierta = abierta);
+  }
+
+  /// Los tres botones de abajo cuentan con la barra: se mide la real.
+  final GlobalKey _claveBarra = GlobalKey();
+  bool _menuAbierto = false;
+
+  Future<void> _abrirMenu() async {
+    if (_menuAbierto || _usuarioId <= 0) return;
+    _menuAbierto = true;
+    try {
+      final alto =
+          (_claveBarra.currentContext?.findRenderObject() as RenderBox?)
+              ?.size
+              .height ??
+          MediaQuery.paddingOf(context).bottom + 80;
+      await abrirMenuConocimiento(
+        context,
+        usuarioId: _usuarioId,
+        alturaBarra: alto,
+      );
+    } finally {
+      _menuAbierto = false;
+    }
+  }
+
   Widget _pantalla(PestanaConocimiento p, {required bool activa}) {
     final clave = ValueKey('${p.name}_$_usuarioId');
     return switch (p) {
       PestanaConocimiento.hoy => HoyScreen(key: clave, activa: activa),
+      PestanaConocimiento.nori => _nori(clave, activa),
       PestanaConocimiento.explorar => ExplorarScreen(
         key: clave,
         activa: activa,
       ),
-      PestanaConocimiento.match => MatchScreen(key: clave, activa: activa),
       PestanaConocimiento.biblioteca => BibliotecaScreen(
         key: clave,
         activa: activa,
       ),
-      PestanaConocimiento.perfil => PerfilConocimientoScreen(
-        key: clave,
-        activa: activa,
-        usuarioId: _usuarioId,
-      ),
     };
+  }
+
+  Widget _nori(Key clave, bool activa) {
+    final t = AppLocalizations.of(context)!;
+    return MascotaScreen(
+      key: clave,
+      usuarioId: _usuarioId,
+      embebida: true,
+      activa: activa,
+      disenoZona: true,
+      alCambiarHojaAbierta: _alCambiarHoja,
+      ayudaAnimo: AyudaCampo(
+        texto: t.mascotaAyudaAnimo,
+        etiquetaSemantica: t.mascotaAyudaAnimoEtiqueta,
+        superindice: true,
+      ),
+      ayudaXp: AyudaCampo(
+        texto: t.mascotaAyudaXp,
+        etiquetaSemantica: t.mascotaAyudaXpEtiqueta,
+        superindice: true,
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final sinPestanas = _sinPestanas;
+    final enNori = _pestana == PestanaConocimiento.nori;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (hecho, _) {
         if (!hecho) _manejarAtras();
       },
       child: Scaffold(
+        extendBody: sinPestanas,
+        resizeToAvoidBottomInset: false,
         body: Stack(
           fit: StackFit.expand,
           children: [
             const Positioned.fill(child: FondoIdentidad()),
+            // El techo del cuarto es crema: detrás de la hora, ese color y los
+            // iconos oscuros.
+            if (enNori)
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height: MediaQuery.paddingOf(context).top,
+                child: const ColoredBox(color: PaletaCuarto.techo),
+              ),
             SafeArea(
-              bottom: false,
+              bottom: !sinPestanas,
               child: _cargando
                   ? const Center(child: CircularProgressIndicator())
                   : IndexedStack(
@@ -252,10 +331,49 @@ class _HomeShellState extends State<HomeShell> {
                       ],
                     ),
             ),
+            if (enNori) const FranjaBarraEstado(fondo: PaletaCuarto.techo),
           ],
         ),
-        bottomNavigationBar: _barra(context),
+        bottomNavigationBar: _barraEscondible(
+          sinPestanas: sinPestanas,
+          barra: _barra(context),
+        ),
       ),
+    );
+  }
+
+  Widget _barraEscondible({required bool sinPestanas, required Widget barra}) {
+    // Escondida deja el hueco de la barra del sistema: con un 0, el Scaffold le
+    // quita ese margen a la pantalla y la hoja de Nori se mete debajo de los
+    // botones de Android.
+    final sistema = MediaQuery.paddingOf(context).bottom;
+    final oculta = SizedBox(width: double.infinity, height: sistema);
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      return sinPestanas ? oculta : barra;
+    }
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(end: sinPestanas ? 0 : 1),
+      duration: AppMovimiento.corto,
+      curve: AppMovimiento.curva,
+      builder: (context, visible, _) {
+        if (visible == 0) return oculta;
+        return ConstrainedBox(
+          constraints: BoxConstraints(minHeight: sistema),
+          child: ExcludeSemantics(
+            excluding: sinPestanas,
+            child: IgnorePointer(
+              ignoring: sinPestanas,
+              child: ClipRect(
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  heightFactor: visible,
+                  child: barra,
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -263,27 +381,40 @@ class _HomeShellState extends State<HomeShell> {
   /// hueco de cada una (con el tope de Material, 1,3), y si no, se partían.
   Widget _barra(BuildContext context) {
     final hueco =
-        MediaQuery.sizeOf(context).width / PestanaConocimiento.values.length;
+        MediaQuery.sizeOf(context).width / pestanasConocimiento.length;
     final texto = Theme.of(context).textTheme;
-    return MediaQuery.withClampedTextScaling(
-      maxScaleFactor: (hueco / 66).clamp(1.0, 1.3),
-      child: NavigationBarTheme(
-        data: barraNavegacionIdentidad(
-          identidad(context),
-          tokens(context),
-          texto.labelMedium,
-          pesoElegida: texto.titleMedium?.fontWeight,
-        ),
-        child: NavigationBar(
-          selectedIndex: _pestana.index,
-          onDestinationSelected: (i) => _irA(PestanaConocimiento.values[i]),
-          destinations: [
-            for (final p in pestanasConocimiento)
-              NavigationDestination(
-                icon: Icon(p.icono),
-                label: p.texto(context),
-              ),
-          ],
+    return KeyedSubtree(
+      key: _claveBarra,
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: (hueco / 66).clamp(1.0, 1.3),
+        child: NavigationBarTheme(
+          data: barraNavegacionIdentidad(
+            identidad(context),
+            tokens(context),
+            texto.labelMedium,
+            pesoElegida: texto.titleMedium?.fontWeight,
+          ),
+          // El nombre de Nori en la barra se repinta al cambiar.
+          child: ValueListenableBuilder<String?>(
+            valueListenable: nombreMascotaNotifier,
+            builder: (context, _, _) => NavigationBar(
+              selectedIndex: _pestana.index,
+              onDestinationSelected: (i) {
+                if (i == PestanaConocimiento.values.length) {
+                  unawaited(_abrirMenu());
+                } else {
+                  _irA(PestanaConocimiento.values[i]);
+                }
+              },
+              destinations: [
+                for (final p in pestanasConocimiento)
+                  NavigationDestination(
+                    icon: Icon(p.icono),
+                    label: p.texto(context),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );

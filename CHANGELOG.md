@@ -13,7 +13,7 @@ comparte las monedas, a Nori y las identidades. (Cómo se construyó, en
 `git log`.)
 
 - **La entrada:** «Continuar con Google», «Entrar con mi correo» o «Empezar sin
-  cuenta», y ya estás en tu primera píldora. En el Perfil enciendes y apagas
+  cuenta», y ya estás en tu primera píldora. En el Menú enciendes y apagas
   las ramas. Sin cuenta se usa
   entera, y «Guarda a Nori» la pasa a una cuenta (si ya existe, junta lo de las
   dos).
@@ -47,3 +47,4 @@ comparte las monedas, a Nori y las identidades. (Cómo se construyó, en
   movimiento» y TalkBack.
 - La entrada es como la de Norday Habits y Norday Focus: Nori con su libro, el fondo azul noche y la marca abajo, desde el primer instante.
 - Los logros se celebran juntos al acabar la píldora o los retos, no a mitad.
+- Nori tiene su pestaña y el resto está en el Menú.

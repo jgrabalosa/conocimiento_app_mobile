@@ -13,7 +13,6 @@ import '../widgets/cartel_pildora.dart';
 import '../widgets/error_carga.dart';
 import '../widgets/nori_dice.dart';
 import 'bandeja_screen.dart';
-import 'cuarto_nori_screen.dart';
 import 'pildora_screen.dart';
 import 'ruta_screen.dart';
 
@@ -189,15 +188,8 @@ class _Contenido extends StatelessWidget {
       tamano: 72,
       estado: hoy.hechasHoy > 0 ? 'exultante' : 'feliz',
       etiquetaNori: l.perfilNori,
-      alTocarNori: () => unawaited(_abrirNori(context)),
+      alTocarNori: () => servicios.pedirPestana(PestanaConocimiento.nori),
     );
-  }
-
-  Future<void> _abrirNori(BuildContext context) async {
-    final id = await servicios.usuarioActual();
-    if (id != null && context.mounted) {
-      await abrirCuartoNori(context, usuarioId: id);
-    }
   }
 
   Widget _pildora(BuildContext context) {

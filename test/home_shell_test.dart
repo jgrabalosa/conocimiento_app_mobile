@@ -5,12 +5,13 @@ import 'package:conocimiento_app_mobile/screens/biblioteca_screen.dart';
 import 'package:conocimiento_app_mobile/screens/explorar_screen.dart';
 import 'package:conocimiento_app_mobile/screens/home_shell.dart';
 import 'package:conocimiento_app_mobile/screens/hoy_screen.dart';
-import 'package:conocimiento_app_mobile/screens/match_screen.dart';
-import 'package:conocimiento_app_mobile/screens/perfil_conocimiento_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'montaje.dart';
 
@@ -33,33 +34,51 @@ bool _activa(WidgetTester tester, Type tipo) {
   final w = tester.widget(find.byType(tipo, skipOffstage: false));
   return switch (w) {
     HoyScreen() => w.activa,
+    MascotaScreen() => w.activa,
     ExplorarScreen() => w.activa,
-    MatchScreen() => w.activa,
     BibliotecaScreen() => w.activa,
-    PerfilConocimientoScreen() => w.activa,
     _ => throw StateError('no es una pestaña'),
   };
 }
 
+final _panel = find.byKey(const Key('panel_menu_norday'));
+
+int _elegida(WidgetTester tester) =>
+    tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex;
+
 void main() {
+  // El cuarto de Nori, del core, pide a la red: un cliente que da 404, puesto
+  // antes de que nadie use `ApiServiceCore.cliente`.
+  http.runWithClient(
+    () => ApiServiceCore.cliente,
+    () => MockClient((_) async => http.Response('{}', 404)),
+  );
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    nombreMascotaNotifier.value = null;
+  });
+  tearDown(() => nombreMascotaNotifier.value = null);
+
   testWidgets('abre en Hoy con las cinco etiquetas y solo Hoy montada', (
     tester,
   ) async {
     await _abrir(tester);
     final t = await textos();
 
-    final etiquetas = [t.navHoy, t.navExplorar, t.navMatch, t.navBiblioteca];
-    final todas = [...etiquetas, t.navPerfil];
-    final x = [for (final e in todas) tester.getCenter(_enBarra(e)).dx];
+    final etiquetas = [
+      t.navHoy,
+      t.navNori,
+      t.navExplorar,
+      t.navBiblioteca,
+      t.navMenu,
+    ];
+    final x = [for (final e in etiquetas) tester.getCenter(_enBarra(e)).dx];
     expect(x, orderedEquals([...x]..sort()));
     expect(find.byType(HoyScreen), findsOneWidget);
+    expect(find.byType(MascotaScreen, skipOffstage: false), findsNothing);
     expect(find.byType(ExplorarScreen, skipOffstage: false), findsNothing);
-    expect(find.byType(MatchScreen, skipOffstage: false), findsNothing);
     expect(find.byType(BibliotecaScreen, skipOffstage: false), findsNothing);
-    expect(
-      find.byType(PerfilConocimientoScreen, skipOffstage: false),
-      findsNothing,
-    );
 
     await _tocar(tester, t.navExplorar);
     await _tocar(tester, t.navHoy);
@@ -67,22 +86,117 @@ void main() {
     expect(find.byType(HoyScreen), findsOneWidget);
   });
 
-  testWidgets('arrastrar de lado en Match no cambia de pestaña', (
+  testWidgets('la pestaña de Nori lleva su nombre y se repinta al cambiarlo', (
     tester,
   ) async {
     await _abrir(tester);
     final t = await textos();
-    await _tocar(tester, t.navMatch);
+    expect(_enBarra(t.navNori), findsOneWidget);
 
-    await tester.drag(find.byType(MatchScreen), const Offset(-250, 0));
-    await asentar(tester);
+    nombreMascotaNotifier.value = 'Tuco';
+    await tester.pump();
+    expect(_enBarra('Tuco'), findsOneWidget);
+    expect(_enBarra(t.navNori), findsNothing);
 
-    expect(find.byType(MatchScreen), findsOneWidget);
-    expect(
-      find.byType(PerfilConocimientoScreen, skipOffstage: false),
-      findsNothing,
-    );
-    expect(find.byType(PageView, skipOffstage: false), findsNothing);
+    nombreMascotaNotifier.value = '   ';
+    await tester.pump();
+    expect(_enBarra(t.navNori), findsOneWidget);
+  });
+
+  testWidgets('la pestaña de Nori monta el cuarto embebido con sus ayudas', (
+    tester,
+  ) async {
+    await _abrir(tester);
+    final t = await textos();
+    await _tocar(tester, t.navNori);
+
+    final nori = tester.widget<MascotaScreen>(find.byType(MascotaScreen));
+    expect(nori.usuarioId, 7);
+    expect(nori.embebida, isTrue);
+    expect(nori.disenoZona, isTrue);
+    expect(nori.alCambiarHojaAbierta, isNotNull);
+    expect(nori.ayudaAnimo, isNotNull);
+    expect(nori.ayudaXp, isNotNull);
+    expect(_activa(tester, MascotaScreen), isTrue);
+  });
+
+  group('el Menú', () {
+    testWidgets('abre el panel y deja elegida la pestaña de antes', (
+      tester,
+    ) async {
+      await _abrir(tester);
+      final t = await textos();
+      await _tocar(tester, t.navExplorar);
+      expect(_elegida(tester), PestanaConocimiento.explorar.index);
+
+      await _tocar(tester, t.navMenu);
+
+      expect(_panel, findsOneWidget);
+      expect(_elegida(tester), PestanaConocimiento.explorar.index);
+      expect(_activa(tester, ExplorarScreen), isTrue);
+    });
+
+    testWidgets('dos toques seguidos abren un solo panel', (tester) async {
+      await _abrir(tester);
+      final t = await textos();
+
+      await tester.tap(_enBarra(t.navMenu));
+      await tester.tap(_enBarra(t.navMenu));
+      await asentar(tester);
+
+      expect(_panel, findsOneWidget);
+    });
+
+    testWidgets('al abrirlo relee si es invitado', (tester) async {
+      await _abrir(tester);
+      final t = await textos();
+      await _tocar(tester, t.navMenu);
+      expect(find.text(t.menuGuardarNori), findsNothing);
+
+      // Cerrar el panel y volverse invitado «en otra pantalla».
+      await tester.tapAt(const Offset(5, 5));
+      await asentar(tester);
+      expect(_panel, findsNothing);
+      SharedPreferences.setMockInitialValues({
+        'proveedorAuth': ApiServiceCore.proveedorInvitado,
+      });
+      await _tocar(tester, t.navMenu);
+      expect(find.text(t.menuGuardarNori), findsOneWidget);
+    });
+  });
+
+  group('la hoja de Nori', () {
+    Future<void> abrirHoja(WidgetTester tester) async {
+      final t = await textos();
+      await _tocar(tester, t.navNori);
+      tester
+          .widget<MascotaScreen>(find.byType(MascotaScreen))
+          .alCambiarHojaAbierta!(true);
+      await asentar(tester);
+    }
+
+    testWidgets('esconde la barra y al cambiar de pestaña vuelve', (
+      tester,
+    ) async {
+      final m = await _abrir(tester);
+      expect(find.byType(NavigationBar), findsOneWidget);
+      await abrirHoja(tester);
+      expect(find.byType(NavigationBar), findsNothing);
+
+      m.servicios.pedirPestana(PestanaConocimiento.explorar);
+      await asentar(tester);
+      expect(find.byType(NavigationBar), findsOneWidget);
+    });
+
+    testWidgets('Atrás con la hoja abierta no lleva a Hoy', (tester) async {
+      await _abrir(tester);
+      await abrirHoja(tester);
+
+      await tester.binding.handlePopRoute();
+      await asentar(tester);
+
+      expect(_activa(tester, MascotaScreen), isTrue);
+    });
   });
 
   testWidgets('activa es true solo en la pestaña que se ve', (tester) async {
@@ -115,6 +229,25 @@ void main() {
     expect(m.servicios.pestanaPedida.value, isNull);
   });
 
+  testWidgets('pedirPestana(nori) cierra lo de encima y va con Nori', (
+    tester,
+  ) async {
+    final m = await _abrir(tester);
+    Navigator.of(tester.element(find.byType(HomeShell))).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const Scaffold(body: Text('encima')),
+      ),
+    );
+    await asentar(tester);
+
+    m.servicios.pedirPestana(PestanaConocimiento.nori);
+    await asentar(tester);
+
+    expect(find.text('encima'), findsNothing);
+    expect(find.byType(MascotaScreen), findsOneWidget);
+    expect(_activa(tester, MascotaScreen), isTrue);
+  });
+
   group('atrás', () {
     late List<String> llamadasPlataforma;
 
@@ -140,7 +273,7 @@ void main() {
       espiarPlataforma(tester);
       await _abrir(tester);
       final t = await textos();
-      await _tocar(tester, t.navMatch);
+      await _tocar(tester, t.navExplorar);
 
       await tester.binding.handlePopRoute();
       await asentar(tester);
@@ -178,18 +311,14 @@ void main() {
     });
   });
 
-  testWidgets('avisarCuentaGuardada monta el Perfil con el usuario nuevo', (
+  testWidgets('avisarCuentaGuardada monta a Nori con el usuario nuevo', (
     tester,
   ) async {
     final m = await _abrir(tester);
     final t = await textos();
-    await _tocar(tester, t.navPerfil);
+    await _tocar(tester, t.navNori);
     expect(
-      tester
-          .widget<PerfilConocimientoScreen>(
-            find.byType(PerfilConocimientoScreen),
-          )
-          .usuarioId,
+      tester.widget<MascotaScreen>(find.byType(MascotaScreen)).usuarioId,
       7,
     );
     expect(m.mascotasPedidas, [7]);
@@ -199,11 +328,7 @@ void main() {
     await asentar(tester);
 
     expect(
-      tester
-          .widget<PerfilConocimientoScreen>(
-            find.byType(PerfilConocimientoScreen),
-          )
-          .usuarioId,
+      tester.widget<MascotaScreen>(find.byType(MascotaScreen)).usuarioId,
       9,
     );
     expect(m.mascotasPedidas, [7, 9]);
@@ -300,10 +425,10 @@ void main() {
             expect(tester.takeException(), isNull);
             for (final e in [
               t.navHoy,
+              t.navNori,
               t.navExplorar,
-              t.navMatch,
               t.navBiblioteca,
-              t.navPerfil,
+              t.navMenu,
             ]) {
               final r = tester.getRect(_enBarra(e));
               expect(r.height, lessThan(30), reason: e);

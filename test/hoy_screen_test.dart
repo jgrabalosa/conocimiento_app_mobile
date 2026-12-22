@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:conocimiento_app_mobile/models/hoy.dart';
 import 'package:conocimiento_app_mobile/models/pestana.dart';
 import 'package:conocimiento_app_mobile/screens/bandeja_screen.dart';
-import 'package:conocimiento_app_mobile/screens/cuarto_nori_screen.dart';
 import 'package:conocimiento_app_mobile/screens/hoy_screen.dart';
 import 'package:conocimiento_app_mobile/screens/pildora_screen.dart';
 import 'package:conocimiento_app_mobile/screens/ruta_screen.dart';
@@ -125,11 +124,9 @@ void main() {
     () => MockClient((_) async => http.Response('{}', 404)),
   );
 
-  testWidgets('tocar a Nori abre su cuarto con el usuario de la sesión', (
-    tester,
-  ) async {
+  testWidgets('tocar a Nori pide su pestaña', (tester) async {
     SharedPreferences.setMockInitialValues({});
-    await _abrir(tester, _hoy());
+    final m = await _abrir(tester, _hoy());
     final t = await textos();
 
     final nori = find.byType(MascotaAnimadaViva);
@@ -141,10 +138,7 @@ void main() {
 
     await tester.tap(nori);
     await asentar(tester);
-    final cuarto = tester.widget<CuartoNoriScreen>(
-      find.byType(CuartoNoriScreen),
-    );
-    expect(cuarto.usuarioId, 7);
+    expect(m.servicios.pestanaPedida.value, PestanaConocimiento.nori);
   });
 
   testWidgets('con ruta, retos, racha y ruta en curso lo enseña todo con una '
