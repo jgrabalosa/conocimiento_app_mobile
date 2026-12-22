@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 import '../l10n/app_localizations.dart';
@@ -10,6 +11,7 @@ import '../services/servicios_conocimiento.dart';
 import '../widgets/cartel_ruta.dart';
 import '../widgets/error_carga.dart';
 import '../widgets/fila_rama.dart';
+import 'match_screen.dart';
 import 'ruta_screen.dart';
 
 /// Explorar: el cuerpo de la pestaña (el shell pone el fondo y la barra).
@@ -96,10 +98,35 @@ class _ExplorarScreenState extends State<ExplorarScreen> {
       if (id != null) porRama.putIfAbsent(id, () => []).add(r);
     }
     final hayRutas = ramas.any((r) => porRama.containsKey(r.categoriaId));
+    final botonMatch = Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: OutlinedButton.icon(
+        key: const ValueKey('explorar_match'),
+        onPressed: () => unawaited(abrirMatch(context)),
+        icon: const Icon(LucideIcons.layers, size: 18),
+        label: Text(l.matchTitulo),
+      ),
+    );
     if (!hayRutas) {
-      return EstadoVacio(
-        titulo: l.explorarVacioTitulo,
-        texto: l.explorarVacioTexto,
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.md,
+              0,
+            ),
+            child: botonMatch,
+          ),
+          Expanded(
+            child: EstadoVacio(
+              titulo: l.explorarVacioTitulo,
+              texto: l.explorarVacioTexto,
+            ),
+          ),
+        ],
       );
     }
     final texto = Theme.of(context).textTheme;
@@ -112,6 +139,8 @@ class _ExplorarScreenState extends State<ExplorarScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                botonMatch,
+                const SizedBox(height: AppSpacing.sm),
                 Text(l.explorarAyuda, style: texto.bodyMedium),
                 for (final rama in ramas) ...[
                   _CabeceraRama(rama: rama),

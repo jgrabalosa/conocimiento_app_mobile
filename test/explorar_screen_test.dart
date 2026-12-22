@@ -1,5 +1,6 @@
 import 'package:conocimiento_app_mobile/models/categoria_conocimiento.dart';
 import 'package:conocimiento_app_mobile/screens/explorar_screen.dart';
+import 'package:conocimiento_app_mobile/screens/match_screen.dart';
 import 'package:conocimiento_app_mobile/screens/ruta_screen.dart';
 import 'package:conocimiento_app_mobile/widgets/error_carga.dart';
 import 'package:flutter/material.dart';
@@ -79,6 +80,21 @@ void main() {
     await _abrir(tester, preparar: (m) => m.api.rutasDadas = []);
     final t = await textos();
     expect(find.text(t.explorarVacioTitulo), findsOneWidget);
+  });
+
+  testWidgets('«explorar_match» abre Match', (tester) async {
+    await _abrir(tester);
+    expect(find.byType(MatchScreen), findsNothing);
+    await tester.tap(_clave('explorar_match'));
+    await asentar(tester);
+    expect(find.byType(MatchScreen), findsOneWidget);
+  });
+
+  testWidgets('«explorar_match» abre Match también sin rutas', (tester) async {
+    await _abrir(tester, preparar: (m) => m.api.rutasDadas = []);
+    await tester.tap(_clave('explorar_match'));
+    await asentar(tester);
+    expect(find.byType(MatchScreen), findsOneWidget);
   });
 
   testWidgets('una ruta completa dice «Ruta completa»', (tester) async {
