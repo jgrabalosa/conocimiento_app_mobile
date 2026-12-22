@@ -57,3 +57,8 @@ comparte las monedas, a Nori y las identidades. (Cómo se construyó, en
   debajo, «Rutas», una tarjeta por ruta con el nombre de su rama. Las que no has
   empezado lo dicen.
 - «Elegir al vuelo» se queda en lo justo: la portada, «Paso» y «Para leer».
+- La Biblioteca y las rutas, más claras: siempre se ve qué toca. La Biblioteca es
+  una lista con el color y el icono de cada rama, y solo ofrece filtrar cuando
+  hay bastante que filtrar. La ruta lleva la cabecera en el color de su rama y
+  destaca una sola píldora, la siguiente, con su botón; los niveles cerrados
+  dicen qué falta para abrirlos.

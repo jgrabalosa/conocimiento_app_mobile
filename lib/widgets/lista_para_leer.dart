@@ -6,15 +6,20 @@ import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/pildora.dart';
+import '../screens/match_screen.dart';
 import '../screens/pildora_screen.dart';
 import '../services/servicios_conocimiento.dart';
 import 'error_carga.dart';
 import 'fila_pildora.dart';
+import 'lista_pildoras.dart';
 
 /// Lo que el usuario ha mandado a «Para leer», la más antigua primero. La usan
 /// la pantalla de «Para leer» y la Biblioteca (con `ramaId`, solo una rama).
 class ListaParaLeer extends StatefulWidget {
-  const ListaParaLeer({super.key, this.ramaId});
+  const ListaParaLeer({super.key, this.ramaId, this.alContar});
+
+  /// Cuántas tiene, solo cuando no está filtrada por rama.
+  final ValueChanged<int>? alContar;
 
   /// Si se da, solo las píldoras de esa rama. Se filtra aquí, sin pedir otra
   /// vez.
@@ -31,6 +36,9 @@ class _ListaParaLeerState extends State<ListaParaLeer> {
 
   /// Cuenta las peticiones: solo la última pedida pinta lo que llega.
   int _vuelta = 0;
+
+  /// Lo último que se avisó con `alContar`.
+  int? _contado;
 
   /// Las que se están quitando (o ya quitadas, hasta que la lista recargue):
   /// un segundo toque no hace nada.
@@ -132,10 +140,15 @@ class _ListaParaLeerState extends State<ListaParaLeer> {
             for (final p in cola)
               if (p.rama?.id == ramaId) p,
           ];
+    if (ramaId == null) _contar(cola.length);
     if (ver.isEmpty) {
+      final sinNada = cola.isEmpty;
       return EstadoVacio(
+        ilustracion: noriDelVacio(),
         titulo: l.paraLeerVacioTitulo,
-        texto: cola.isEmpty ? l.paraLeerVacioTexto : l.paraLeerVacioRama,
+        texto: sinNada ? l.paraLeerVacioTexto : l.paraLeerVacioRama,
+        textoAccion: sinNada ? l.matchTitulo : null,
+        alAccion: sinNada ? () => unawaited(abrirMatch(context)) : null,
       );
     }
     return ListView(
@@ -144,14 +157,14 @@ class _ListaParaLeerState extends State<ListaParaLeer> {
         Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
+            child: ListaPildoras(
+              filas: [
                 for (final p in ver)
                   FilaPildora(
                     key: ValueKey('para_leer_${p.id}'),
                     pildora: p,
                     conRama: true,
+                    suelta: false,
                     alTocar: () => unawaited(abrirPildora(context, p.id)),
                     accion: IconButton(
                       key: ValueKey('quitar_${p.id}'),
@@ -166,5 +179,15 @@ class _ListaParaLeerState extends State<ListaParaLeer> {
         ),
       ],
     );
+  }
+
+  /// Avisa de cuántas hay, sin filtrar y ya pintado (nunca dentro de `build`).
+  void _contar(int n) {
+    final aviso = widget.alContar;
+    if (aviso == null || _contado == n) return;
+    _contado = n;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) aviso(n);
+    });
   }
 }

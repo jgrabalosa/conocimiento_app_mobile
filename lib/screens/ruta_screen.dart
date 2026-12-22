@@ -9,17 +9,36 @@ import '../l10n/app_localizations.dart';
 import '../models/pildora.dart';
 import '../models/ruta.dart';
 import '../services/servicios_conocimiento.dart';
+import '../theme/barras_sistema.dart';
 import '../theme/color_rama.dart';
 import '../widgets/brinco.dart';
-import '../widgets/cartel_ruta.dart';
+import '../widgets/cabecera_ruta.dart';
 import '../widgets/error_carga.dart';
-import '../widgets/fila_pildora.dart';
 import '../widgets/paso_ruta.dart';
 import 'pildora_screen.dart';
 
 Future<void> abrirRuta(BuildContext context, int rutaId) => Navigator.of(
   context,
 ).push(MaterialPageRoute<void>(builder: (_) => RutaScreen(rutaId: rutaId)));
+
+/// La píldora que toca ahora: la primera, en orden, de un nivel abierto a la
+/// que le falta el reto; si no hay, la primera nueva o en cola. Solo elige a
+/// quién destacar: no abre ni cierra nada. `null` con la ruta completa.
+PildoraResumen? siguienteDe(RutaDetalle detalle) {
+  final abiertas = [
+    for (final n in detalle.niveles)
+      if (n.abierto) ...n.pildoras,
+  ];
+  for (final p in abiertas) {
+    if (p.estado == EstadoPildora.faltaReto) return p;
+  }
+  for (final p in abiertas) {
+    if (p.estado == EstadoPildora.nueva || p.estado == EstadoPildora.enCola) {
+      return p;
+    }
+  }
+  return null;
+}
 
 /// Una ruta: sus niveles de arriba abajo, con las píldoras como pasos de un
 /// camino. El candado lo pone el servidor; aquí solo se pinta.
@@ -110,27 +129,29 @@ class _RutaScreenState extends State<RutaScreen> {
   @override
   Widget build(BuildContext context) {
     final detalle = _detalle;
-    final error = _error;
+    if (detalle != null) {
+      // Sin `AppBar`: la cabecera lleva el «atrás».
+      return Scaffold(
+        body: _Camino(
+          detalle: detalle,
+          completados: _completados,
+          alTocar: _tocar,
+        ),
+      );
+    }
     return Scaffold(
-      appBar: AppBar(title: Text(detalle?.ruta.titulo ?? '')),
+      appBar: AppBar(),
       body: Stack(
         fit: StackFit.expand,
         children: [
           const Positioned.fill(child: FondoIdentidad()),
-          SafeArea(child: _cuerpo(context, detalle, error)),
+          SafeArea(child: _cuerpo(context, _error)),
         ],
       ),
     );
   }
 
-  Widget _cuerpo(BuildContext context, RutaDetalle? detalle, Object? error) {
-    if (detalle != null) {
-      return _Camino(
-        detalle: detalle,
-        completados: _completados,
-        alTocar: _tocar,
-      );
-    }
+  Widget _cuerpo(BuildContext context, Object? error) {
     if (error == null) return const Center(child: CircularProgressIndicator());
     final l = AppLocalizations.of(context)!;
     if (error is ApiException && error.codigoEstado == 404) {
@@ -148,7 +169,7 @@ class _RutaScreenState extends State<RutaScreen> {
 String _textoCandado(AppLocalizations l, NivelRuta nivel) =>
     nivel.faltan > 0 ? l.rutaCerrado(nivel.faltan) : l.rutaCerradoSinCuenta;
 
-class _Camino extends StatelessWidget {
+class _Camino extends StatefulWidget {
   const _Camino({
     required this.detalle,
     required this.completados,
@@ -160,43 +181,90 @@ class _Camino extends StatelessWidget {
   final void Function(PildoraResumen, NivelRuta) alTocar;
 
   @override
+  State<_Camino> createState() => _CaminoState();
+}
+
+class _CaminoState extends State<_Camino> {
+  final ScrollController _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final detalle = widget.detalle;
     final ruta = detalle.ruta;
+    final t = tokens(context);
     // El detalle no trae el color: todas sus píldoras son de la misma rama.
     final ramas = detalle.niveles
         .expand((n) => n.pildoras)
         .map((p) => p.rama)
         .nonNulls;
     final color = ramas.map((r) => r.color).nonNulls.firstOrNull;
-    final codigoRama = ramas.firstOrNull?.codigo;
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.md),
+    final siguiente = siguienteDe(detalle);
+    final lista = ListView(
+      controller: _scroll,
+      padding: EdgeInsets.zero,
       children: [
+        CabeceraRuta(
+          key: const ValueKey('ruta_cabecera'),
+          ruta: ruta,
+          colorRama: color,
+          codigoRama: ramas.firstOrNull?.codigo,
+          nombreRama: ramas.firstOrNull?.nombre,
+          alVolver: () => unawaited(Navigator.of(context).maybePop()),
+        ),
         Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                CartelRuta(
-                  key: const ValueKey('ruta_cartel'),
-                  ruta: ruta,
-                  colorRama: color,
-                  codigoRama: codigoRama,
-                  conTitulo: false,
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                for (final nivel in detalle.niveles)
-                  _Nivel(
-                    nivel: nivel,
-                    completado: completados[nivel.nivel] ?? 0,
-                    alTocar: alTocar,
-                  ),
-              ],
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SizedBox(height: AppSpacing.sm),
+                  for (final nivel in detalle.niveles)
+                    _Nivel(
+                      nivel: nivel,
+                      siguienteId: siguiente?.id,
+                      completado: widget.completados[nivel.nivel] ?? 0,
+                      alTocar: widget.alTocar,
+                    ),
+                ],
+              ),
             ),
           ),
         ),
       ],
+    );
+    return ListenableBuilder(
+      listenable: _scroll,
+      builder: (context, _) {
+        final subida = _scroll.hasClients && _scroll.offset > 0;
+        return BarrasSistema(
+          // La hora, sobre el color de la cabecera; al subir, sobre el fondo.
+          arriba: subida ? t.bg : colorDeRama(context, color),
+          abajo: t.bg,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              const Positioned.fill(child: FondoIdentidad()),
+              SafeArea(top: false, child: lista),
+              if (subida)
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: MediaQuery.paddingOf(context).top,
+                  child: IgnorePointer(child: ColoredBox(color: t.bg)),
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -204,11 +272,15 @@ class _Camino extends StatelessWidget {
 class _Nivel extends StatelessWidget {
   const _Nivel({
     required this.nivel,
+    required this.siguienteId,
     required this.completado,
     required this.alTocar,
   });
 
   final NivelRuta nivel;
+
+  /// La píldora destacada de la ruta, si es de este nivel.
+  final int? siguienteId;
 
   /// Señal del brinco de la cabecera.
   final int completado;
@@ -220,7 +292,11 @@ class _Nivel extends StatelessWidget {
     final texto = Theme.of(context).textTheme;
     final t = tokens(context);
     final cerrado = !nivel.abierto;
-    final ps = nivel.pildoras;
+    // Del nivel cerrado solo se enseña lo ya leído.
+    final ps = [
+      for (final p in nivel.pildoras)
+        if (!cerrado || p.estado != EstadoPildora.bloqueada) p,
+    ];
     return Column(
       key: ValueKey('nivel_${nivel.nivel}'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -268,14 +344,117 @@ class _Nivel extends StatelessWidget {
             hecho: ps[i].estado == EstadoPildora.hecha,
             primero: i == 0,
             ultimo: i == ps.length - 1,
-            child: FilaPildora(
-              key: ValueKey('pildora_${ps[i].id}'),
-              pildora: ps[i],
-              alTocar: () => alTocar(ps[i], nivel),
-            ),
+            child: ps[i].id == siguienteId
+                ? _Destacada(
+                    key: ValueKey('pildora_${ps[i].id}'),
+                    pildora: ps[i],
+                    alTocar: () => alTocar(ps[i], nivel),
+                  )
+                : _FilaCamino(
+                    key: ValueKey('pildora_${ps[i].id}'),
+                    pildora: ps[i],
+                    alTocar: () => alTocar(ps[i], nivel),
+                  ),
           ),
         const SizedBox(height: AppSpacing.md),
       ],
+    );
+  }
+}
+
+/// Una píldora del camino, sin tarjeta: título y detalle.
+class _FilaCamino extends StatelessWidget {
+  const _FilaCamino({super.key, required this.pildora, required this.alTocar});
+
+  final PildoraResumen pildora;
+  final VoidCallback alTocar;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final t = tokens(context);
+    final texto = Theme.of(context).textTheme;
+    final detalle = switch (pildora.estado) {
+      EstadoPildora.hecha => l.estadoHecha,
+      EstadoPildora.faltaReto => l.estadoFaltaReto,
+      EstadoPildora.bloqueada => l.estadoBloqueada,
+      _ => l.pildoraMinutos(pildora.minutos),
+    };
+    return Semantics(
+      button: true,
+      excludeSemantics: true,
+      label: '${pildora.titulo}, $detalle',
+      onTap: alTocar,
+      child: InkWell(
+        onTap: alTocar,
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.md),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 56 - AppSpacing.md),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  pildora.titulo,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: texto.titleMedium?.copyWith(
+                    color: pildora.estado == EstadoPildora.bloqueada
+                        ? t.textMuted
+                        : null,
+                  ),
+                ),
+                Text(
+                  detalle,
+                  style: texto.bodySmall?.copyWith(
+                    color: pildora.estado == EstadoPildora.faltaReto
+                        ? t.pointsText
+                        : t.textMuted,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// La siguiente: en una tarjeta, con su botón.
+class _Destacada extends StatelessWidget {
+  const _Destacada({super.key, required this.pildora, required this.alTocar});
+
+  final PildoraResumen pildora;
+  final VoidCallback alTocar;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final t = tokens(context);
+    final texto = Theme.of(context).textTheme;
+    final faltaReto = pildora.estado == EstadoPildora.faltaReto;
+    return SuperficieIdentidad(
+      margen: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(pildora.titulo, style: texto.titleMedium),
+          Text(
+            faltaReto ? l.estadoFaltaReto : l.pildoraMinutos(pildora.minutos),
+            style: texto.bodySmall?.copyWith(
+              color: faltaReto ? t.pointsText : t.textMuted,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          FilledButton(
+            key: const ValueKey('ruta_seguir'),
+            onPressed: alTocar,
+            child: Text(faltaReto ? l.hoyContestar : l.hoyLeer),
+          ),
+        ],
+      ),
     );
   }
 }
