@@ -51,7 +51,9 @@ invitado pierde entonces sus datos de prueba.
 - **Crashlytics** (`services/crashlytics_service.dart`) solo recoge en release.
 - **El móvil se registra para los avisos** al entrar (el core) y al abrir la app
   con la sesión guardada (`registrarMovil`), solo si el permiso ya está dado.
-  **Todavía nadie pide el permiso**: irá tras el primer reto.
+  **El permiso se pide tras el primer reto contestado** (tarjeta del fin,
+  `ServiciosConocimiento.pedirAvisos` = `NotificacionesService.pedirYRegistrar`).
+  Falta verlo en el móvil: el diálogo de Android 13+ y que el aviso llega.
 - **Google** necesita un **cliente OAuth de Android por paquete y huella** en
   Google Cloud (depuración, subida y, ya en Play, las de firma de Play): Firebase
   no los crea al añadir huellas. Hoy está el de la de prueba con la clave de

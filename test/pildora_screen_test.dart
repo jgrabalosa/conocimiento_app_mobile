@@ -835,7 +835,12 @@ void main() {
             aperturaAnimada: animacionPrueba,
             retoInmediato: retoPrueba(),
           ),
-          antes: (m) => m.api.hoyDado = Hoy(siguiente: resumenPrueba(id: 4)),
+          antes: (m) {
+            // Con el permiso ya dado no hay tarjeta de avisos: el fin con sus
+            // botones (la tarjeta se prueba en `avisos_fin_test.dart`).
+            m.permisoAvisos = true;
+            m.api.hoyDado = Hoy(siguiente: resumenPrueba(id: 4));
+          },
         );
         Future<void> tocar(String k) async {
           expect(tester.takeException(), isNull, reason: 'antes de $k');

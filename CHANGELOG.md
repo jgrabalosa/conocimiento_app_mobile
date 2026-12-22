@@ -44,6 +44,8 @@ comparte las monedas, a Nori y las identidades. (Cómo se construyó, en
   tu ritmo. Ninguno castiga fallar.
 - **El aviso diario:** uno como mucho, a la hora que elijas, y solo si ese día
   no has pasado y hay algo que cuidar.
+- Tras tu primer reto, Nori pregunta si te avisa. El estilo y «¿Cómo nos
+  conociste?», otro día y nunca juntos.
 - **Sin conexión:** si se corta mientras lees, la lectura se guarda y se envía
   al volver la red.
 - **«Cómo funciona»** lo explica todo, y desde ahí se escribe a Norday.

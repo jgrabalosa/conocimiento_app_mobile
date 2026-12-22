@@ -43,13 +43,29 @@ portadas, con 400/404 (servidor sin actualizar), sin red o si tarda, no se
 muestra nada: se abre la primera píldora de `hoy()` como antes, y sin ella se
 cierra la entrada y queda Hoy. Atrás en Nori lleva a Hoy; en las portadas, a Nori.
 
-La identidad y «¿Cómo nos
-conociste?» no se preguntan antes de leer: `preguntasDeEntrada`
-(`services/entrada.dart`) las ofrece tras el primer reto contestado (la llama el
-fin de la píldora). La identidad se ofrece hasta tres veces por usuario y móvil,
-con «Ahora no»; sin red no se ofrece. Hasta entonces se ve la identidad de
-serie. Excepción del core: con Google o correo, si no hay identidad, el core la
-pone antes de `destinoTrasLogin`; el camino corto es el del invitado.
+**Qué se pide y cuándo.** Nada antes de leer. **El primer día, el aviso; desde el
+segundo, la identidad y «¿Cómo nos conociste?», nunca las dos juntas.** Lo decide
+`queToca(EstadoEntrada)` (`services/que_toca.dart`, función pura): si no se ha
+preguntado por los avisos y el permiso no está dado, `avisos` (también el primer
+día); si es el primer día, nada más; si no, `identidad` y luego `comoNosConociste`.
+Las tarjetas que vengan añaden casos ahí.
+
+- **Lo que se guarda** (`SharedPreferences`, por usuario, en `services/entrada.dart`):
+  el día local del primer reto contestado (`conocimiento_primer_reto_<id>`,
+  `yyyy-MM-dd`, se pone una vez con `servicios.ahora()`), si ya se preguntó por los
+  avisos (`conocimiento_avisos_preguntado_<id>`) y las veces que se ofreció la
+  identidad. «Primer día» es que ese día sea hoy.
+- **Los avisos** van en el fin de la píldora (`la-pildora.md`, «El fin»), no al salir.
+- **Al salir** (`preguntasDeEntrada`, solo con el reto contestado): una sola cosa,
+  la identidad o la encuesta según `queToca`; el primer día, ninguna. Se mira sin
+  enseñar con `ServiciosConocimiento.identidadPendiente` y `encuestaPendiente`. Sin
+  red, o si algo falla, no se pregunta y se sale como siempre.
+- La identidad se ofrece hasta tres veces por usuario y móvil, con «Ahora no»; sin
+  red no se ofrece. Hasta entonces se ve la identidad de serie. Excepción del
+  core: con Google o correo, si no hay identidad, el core la pone antes de
+  `destinoTrasLogin`; el camino corto es el del invitado.
+- Quien ya tenía la app antes de esto: su primer reto fue otro día, y se le ofrece
+  el aviso una vez, en el próximo fin.
 
 ## El shell
 `lib/screens/home_shell.dart`: la barra es **Hoy · Nori · Explorar · Biblioteca ·
