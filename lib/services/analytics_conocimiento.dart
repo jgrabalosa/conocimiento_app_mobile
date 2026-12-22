@@ -83,6 +83,10 @@ class AnalyticsConocimiento {
   static Future<void> match(String decision) =>
       _medir('match_decision', {'decision': decision});
 
+  /// La portada que se eligió la primera vez; [posicion] cuenta desde 1.
+  static Future<void> entradaElegida(int pildoraId, int posicion) =>
+      _medir('entrada_elegida', {'pildora': pildoraId, 'posicion': posicion});
+
   static Future<void> compartida(int pildoraId) =>
       _medir('pildora_compartida', {'pildora': pildoraId});
 

@@ -11,10 +11,10 @@ import '../services/servicios_conocimiento.dart';
 import '../theme/barras_sistema.dart';
 import '../widgets/barra_navegacion.dart';
 import 'biblioteca_screen.dart';
+import 'entrada_screen.dart';
 import 'explorar_screen.dart';
 import 'hoy_screen.dart';
 import 'menu_conocimiento.dart';
-import 'pildora_screen.dart';
 
 /// El armazón de la app: cuatro pestañas (Hoy, Nori, Explorar, Biblioteca) y
 /// la barra de abajo, con «Menú» de quinto destino, que abre un panel y nunca
@@ -154,12 +154,7 @@ class _HomeShellState extends State<HomeShell> {
   bool _primeraPedida = false;
 
   Future<void> _abrirPrimera() async {
-    try {
-      final primera = (await _servicios!.api.hoy()).siguiente;
-      if (primera != null && mounted) await abrirPildora(context, primera.id);
-    } catch (_) {
-      // Sin red se queda en Hoy, que ya enseña su error.
-    }
+    if (mounted) await abrirEntrada(context);
   }
 
   /// Alguien pide una pestaña, quizá desde una pantalla de encima: se cierra

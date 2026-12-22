@@ -18,11 +18,32 @@ Con sesión entra `PortalConocimiento`: pide `api.preferencias()` una sola vez
 (otra en «Reintentar»). Con una rama en `QUIERE` va a `HomeShell`. Sin ninguna es
 la primera vez de esa cuenta en esta app: **activa todas las ramas sin
 preguntar** (22-dic-2026: con tres no hay nada que elegir; se volverá a preguntar
-cuando haya cinco) y abre la primera píldora. Lo decide el backend, no un dato
-local. Se cambian en «Tus ramas» (Menú), con un interruptor por rama.
+cuando haya cinco) y abre la entrada (`HomeShell(abrirPrimera: true)` →
+`abrirEntrada`). Lo decide el backend, no un dato local. Se cambian en «Tus
+ramas» (Menú), con un interruptor por rama.
 
 ## La entrada corta
-Bienvenida → la primera píldora. La identidad y «¿Cómo nos
+Bienvenida → `EntradaScreen` (`screens/entrada_screen.dart`) → la píldora. Solo
+la primera vez de esa cuenta; la bienvenida del core no se toca. Son dos
+pantallas sobre `FondoIdentidad`, sin `AppBar`:
+
+1. **Nori** se presenta (`MascotaAnimadaViva` a 220, «Hola, soy Nori» o su
+   nombre; el aviso del huevo, solo con la fase `HUEVO`) y «Vamos». `primeras()`
+   (`GET pildoras/primeras`) se pide ya al montarla.
+2. **Tres portadas**, una por rama, en el color de su rama (a lo ancho, con
+   `DibujoPortada` a 104; con letra > 1,5 o a menos de 260 de ancho, sin dibujo).
+   Al tocar una: las otras (`ponerEnCola`, en orden, sin esperar y sin que un
+   fallo se vea), luego `avisarCambio()`, y la entrada se **sustituye** por la
+   píldora (al cerrarla se vuelve a Hoy). Se mide `entrada_elegida` (`pildora`,
+   `posicion` desde 1). Entran con un fundido (`AppMovimiento.corto`), ninguno con
+   «reducir movimiento». Se enseñan tres como mucho.
+
+«Vamos» espera a `primeras()` tres segundos como mucho. Con menos de dos
+portadas, con 400/404 (servidor sin actualizar), sin red o si tarda, no se
+muestra nada: se abre la primera píldora de `hoy()` como antes, y sin ella se
+cierra la entrada y queda Hoy. Atrás en Nori lleva a Hoy; en las portadas, a Nori.
+
+La identidad y «¿Cómo nos
 conociste?» no se preguntan antes de leer: `preguntasDeEntrada`
 (`services/entrada.dart`) las ofrece tras el primer reto contestado (la llama el
 fin de la píldora). La identidad se ofrece hasta tres veces por usuario y móvil,
