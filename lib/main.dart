@@ -66,30 +66,29 @@ Future<void> main() async {
     );
   };
   final api = ApiConocimientoHttp();
-  runApp(
-    ConocimientoApp(
-      servicios: ServiciosConocimiento(
-        api: api,
-        colaLecturas: ColaLecturas(api: api, usuarioActual: usuarioIdActual),
-        usuarioActual: usuarioIdActual,
-        cargarMascota: cargarMascotaDelBackend,
-        recargarIdentidad: recargarIdentidadAlVolver,
-        precargarCuarto: (context, usuarioId) =>
-            precargarCuarto(context, usuarioId: usuarioId),
-        celebrar: CelebracionService.mostrar,
-        compartir: (texto) async {
-          await SharePlus.instance.share(ShareParams(text: texto));
-        },
-        preguntarComoNosConociste: ComoNosConociste.preguntarSiToca,
-        ofrecerIdentidad: ofrecerIdentidadSiFalta,
-        permisoAvisos: NotificacionesService.concedido,
-        pedirAvisos: NotificacionesService.pedirYRegistrar,
-        encuestaPendiente: () async => !await ComoNosConociste.yaPreguntado(),
-        identidadPendiente: identidadPendiente,
-        flavor: appFlavor,
-      ),
-    ),
+  final servicios = ServiciosConocimiento(
+    api: api,
+    colaLecturas: ColaLecturas(api: api, usuarioActual: usuarioIdActual),
+    usuarioActual: usuarioIdActual,
+    cargarMascota: cargarMascotaDelBackend,
+    recargarIdentidad: recargarIdentidadAlVolver,
+    precargarCuarto: (context, usuarioId) =>
+        precargarCuarto(context, usuarioId: usuarioId),
+    celebrar: CelebracionService.mostrar,
+    compartir: (texto) async {
+      await SharePlus.instance.share(ShareParams(text: texto));
+    },
+    preguntarComoNosConociste: ComoNosConociste.preguntarSiToca,
+    ofrecerIdentidad: ofrecerIdentidadSiFalta,
+    permisoAvisos: NotificacionesService.concedido,
+    pedirAvisos: NotificacionesService.pedirYRegistrar,
+    encuestaPendiente: () async => !await ComoNosConociste.yaPreguntado(),
+    identidadPendiente: identidadPendiente,
+    flavor: appFlavor,
   );
+  // Cómo se lee en este móvil: sin esperar, que no retrase el arranque.
+  unawaited(servicios.cargarLectura());
+  runApp(ConocimientoApp(servicios: servicios));
 }
 
 /// Avisos, medición y errores. Va después de comprobar el entorno y antes de lo

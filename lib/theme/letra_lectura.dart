@@ -1,18 +1,33 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+
+import 'papel.dart';
 
 /// El único sitio con tamaños de lectura. Todo en Literata (regular, cursiva y
 /// negrita de verdad, en el `pubspec.yaml`), sin tracking. Crece con la letra
-/// del sistema, como todo lo demás.
-///
-/// Un tamaño nuevo (T-356, el botón «Aa») es otro [factor].
+/// del sistema, como todo lo demás, y con el botón «Aa» ([factor]).
 @immutable
 class LetraLectura {
   const LetraLectura(this.color, {this.factor = 1});
 
+  /// Con el factor del papel que hay por encima (`AjustesLectura.factor`).
+  factory LetraLectura.en(BuildContext context, Color color) =>
+      LetraLectura(color, factor: EnPapel.factorDe(context));
+
   final Color color;
 
-  /// Cuánto se agranda respecto a lo de serie (hoy 1).
+  /// Cuánto se agranda respecto a lo de serie: `cuerpo / 20`.
   final double factor;
+
+  /// Un titular (el de la tarjeta, el enunciado del reto): el de [base], o 1,2
+  /// veces el cuerpo si es mayor, para que no se quede por debajo del texto al
+  /// agrandar la letra. De serie y más pequeña, no cambia.
+  TextStyle? titular(TextStyle? base) {
+    if (base == null || factor <= 1) return base;
+    final minimo = cuerpo.fontSize! * 1.2;
+    return base.copyWith(fontSize: math.max(base.fontSize ?? 0, minimo));
+  }
 
   static const String familia = 'Literata';
 

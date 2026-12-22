@@ -166,7 +166,7 @@ class _TarjetaRetoState extends State<TarjetaReto> {
     final l = AppLocalizations.of(context)!;
     final t = tintas(context);
     final texto = Theme.of(context).textTheme;
-    final lectura = LetraLectura(t.text);
+    final lectura = LetraLectura.en(context, t.text);
     final r = _respuesta;
     final acabado = r != null || _yaContestado;
     return Column(
@@ -176,7 +176,9 @@ class _TarjetaRetoState extends State<TarjetaReto> {
           header: true,
           child: Text(
             widget.reto.enunciado,
-            style: texto.headlineMedium?.copyWith(color: t.text),
+            style: lectura.titular(
+              texto.headlineMedium?.copyWith(color: t.text),
+            ),
           ),
         ),
         const SizedBox(height: AppSpacing.md),
@@ -310,16 +312,22 @@ class _TarjetaRetoState extends State<TarjetaReto> {
             const SizedBox(height: AppSpacing.sm),
             Text(
               explicacion,
-              style: LetraLectura(t.text).mediana.copyWith(height: 1.5),
+              style: LetraLectura.en(
+                context,
+                t.text,
+              ).mediana.copyWith(height: 1.5),
             ),
           ],
           if (r.premio.topeAlcanzado) ...[
             const SizedBox(height: AppSpacing.xs),
-            Text(l.retoTope, style: LetraLectura(t.textMuted).nota),
+            Text(l.retoTope, style: LetraLectura.en(context, t.textMuted).nota),
           ],
           if (dias != null) ...[
             const SizedBox(height: AppSpacing.xs),
-            Text(l.retoVuelve(dias), style: LetraLectura(t.textMuted).nota),
+            Text(
+              l.retoVuelve(dias),
+              style: LetraLectura.en(context, t.textMuted).nota,
+            ),
           ],
         ],
       ),

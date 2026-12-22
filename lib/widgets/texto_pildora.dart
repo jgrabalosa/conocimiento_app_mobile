@@ -21,7 +21,9 @@ class TextoPildora extends StatelessWidget {
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     final tinta = color ?? tintas(context).text;
-    final base = estilo?.copyWith(color: tinta) ?? LetraLectura(tinta).cuerpo;
+    final base =
+        estilo?.copyWith(color: tinta) ??
+        LetraLectura.en(context, tinta).cuerpo;
     final negrita = variante(
       context,
       base,
