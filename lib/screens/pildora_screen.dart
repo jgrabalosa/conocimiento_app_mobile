@@ -33,8 +33,9 @@ Future<void> abrirPildora(BuildContext context, int pildoraId) =>
 
 enum _Fase { cargando, error, leyendo, enviando, falloEnvio, reto, fin }
 
-/// Cómo se ha llegado al fin: sin reto, con él contestado o dejándolo.
-enum _Final { leida, hecha, pegada }
+/// Cómo se ha llegado al fin: sin reto, con él contestado, dejándolo o con la
+/// lectura guardada en el móvil porque no ha llegado al servidor.
+enum _Final { leida, hecha, pegada, guardada }
 
 /// Una píldora: la portada, sus tarjetas de lado y, al terminar, lo ganado.
 class PildoraScreen extends StatefulWidget {
@@ -138,8 +139,10 @@ class _PildoraScreenState extends State<PildoraScreen> {
       leidaUtc: s.ahora().toUtc(),
     );
     setState(() => _fase = _Fase.enviando);
-    final resultado = await s.api.enviarLectura(peticion);
+    final resultado = await _enviar(peticion);
     switch (resultado) {
+      case null:
+        if (mounted) _acabar(_Final.guardada);
       case LecturaAceptada(:final resultado):
         s.avisarCambio();
         solicitarRefrescoMascota();
@@ -161,6 +164,21 @@ class _PildoraScreenState extends State<PildoraScreen> {
       case LecturaFallida():
         if (mounted) setState(() => _fase = _Fase.falloEnvio);
     }
+  }
+
+  /// Por la cola, que la guarda antes de enviarla. `null`: guardada está, y se
+  /// enviará sola cuando se pueda. Si el móvil no pudo guardarla, directa.
+  Future<ResultadoEnvioLectura?> _enviar(PeticionLectura peticion) async {
+    final s = _servicios!;
+    final cola = s.colaLecturas;
+    final usuarioId = await s.usuarioActual();
+    if (usuarioId == null ||
+        !await cola.encolar(peticion, usuarioId: usuarioId)) {
+      return s.api.enviarLectura(peticion);
+    }
+    await cola.procesar(forzar: true);
+    final resultado = cola.resultadoDe(peticion.clave);
+    return resultado is LecturaFallida ? null : resultado;
   }
 
   void _acabar(_Final como) {
@@ -613,15 +631,22 @@ class _PildoraScreenState extends State<PildoraScreen> {
   Widget _vistaFin() {
     final l = AppLocalizations.of(context)!;
     final siguiente = _siguiente;
-    final pegada = _final == _Final.pegada;
     return FinPildora(
       titulo: switch (_final) {
         _Final.leida => l.pildoraFin,
         _Final.hecha => l.finHecha,
         _Final.pegada => l.finPegada,
+        _Final.guardada => l.finGuardada,
       },
-      texto: pegada ? l.finPegadaTexto : null,
-      estadoNori: pegada ? 'dormida' : 'exultante',
+      texto: switch (_final) {
+        _Final.leida || _Final.hecha => null,
+        _Final.pegada => l.finPegadaTexto,
+        _Final.guardada => l.finGuardadaTexto,
+      },
+      estadoNori: switch (_final) {
+        _Final.leida || _Final.hecha => 'exultante',
+        _Final.pegada || _Final.guardada => 'dormida',
+      },
       premio: _premio,
       diasRetos: _diasRetos,
       acento: colorDeRama(context, _pildora!.resumen.rama?.color),

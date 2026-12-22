@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:conocimiento_app_mobile/models/aviso.dart';
 import 'package:conocimiento_app_mobile/models/categoria_conocimiento.dart';
 import 'package:conocimiento_app_mobile/models/hoy.dart';
@@ -9,7 +11,55 @@ import 'package:conocimiento_app_mobile/models/reto.dart';
 import 'package:conocimiento_app_mobile/models/ruta.dart';
 import 'package:conocimiento_app_mobile/models/siguiente_match.dart';
 import 'package:conocimiento_app_mobile/services/api_conocimiento.dart';
+import 'package:conocimiento_app_mobile/services/cola_lecturas.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
+
+/// Un almacén en memoria que puede fallar al leer o al escribir.
+class AlmacenFalso implements AlmacenCola {
+  final Map<String, String> datos = {};
+  int lecturasQueFallan = 0;
+  bool escrituraDevuelve = true;
+  bool escrituraLanza = false;
+
+  @override
+  Future<String?> leer(String clave) async {
+    if (lecturasQueFallan > 0) {
+      lecturasQueFallan--;
+      throw StateError('disco ilegible');
+    }
+    return datos[clave];
+  }
+
+  @override
+  Future<bool> escribir(String clave, String valor) async {
+    if (escrituraLanza) throw StateError('disco lleno');
+    if (!escrituraDevuelve) return false;
+    datos[clave] = valor;
+    return true;
+  }
+}
+
+/// Apunta lo que se programa; no corre solo.
+class ProgramadorFalso {
+  final List<Duration> esperas = [];
+  final List<void Function()> acciones = [];
+
+  Timer call(Duration espera, void Function() accion) {
+    esperas.add(espera);
+    acciones.add(accion);
+    return _TimerQuieto();
+  }
+}
+
+class _TimerQuieto implements Timer {
+  bool _activo = true;
+  @override
+  void cancel() => _activo = false;
+  @override
+  bool get isActive => _activo;
+  @override
+  int get tick => 0;
+}
 
 /// Sin red: lo que lanzan los métodos cuando el móvil no llega al servidor.
 const sinRed = ApiException(TipoErrorApi.sinConexion);

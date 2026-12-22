@@ -93,6 +93,8 @@
   "finHecha": "Hecha. Y no se te ha caído nada",
   "finPegada": "El reto se queda aquí",
   "finPegadaTexto": "Te lo dejo pegado a la píldora. Cuando la abras, te estará esperando.",
+  "finGuardada": "Leída está. Me la guardo",
+  "finGuardadaTexto": "Ahora no llego al servidor. La apunto en cuanto vuelva la conexión, con la hora a la que la leíste. El reto te espera pegado a la píldora.",
   "finRetosTitulo": "Para que no se te olvide",
   "finUnReto": "Un reto",
   "finOtroReto": "Otro",

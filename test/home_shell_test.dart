@@ -1,4 +1,6 @@
+import 'package:conocimiento_app_mobile/models/lectura.dart';
 import 'package:conocimiento_app_mobile/models/pestana.dart';
+import 'package:conocimiento_app_mobile/services/api_conocimiento.dart';
 import 'package:conocimiento_app_mobile/screens/biblioteca_screen.dart';
 import 'package:conocimiento_app_mobile/screens/explorar_screen.dart';
 import 'package:conocimiento_app_mobile/screens/home_shell.dart';
@@ -204,6 +206,63 @@ void main() {
       9,
     );
     expect(m.mascotasPedidas, [7, 9]);
+  });
+
+  group('la cola de lecturas', () {
+    PeticionLectura lectura(String clave, DateTime leida) =>
+        PeticionLectura(clave: clave, pildoraId: 3, leidaUtc: leida);
+
+    testWidgets('al abrir el shell se envía lo guardado y Hoy recarga', (
+      tester,
+    ) async {
+      final m = Montaje();
+      await m.cola.encolar(lectura('a', m.ahora), usuarioId: 7);
+      await tester.pumpWidget(m.app(const HomeShell()));
+      await asentar(tester);
+      expect(m.api.lecturas.map((l) => l.clave), ['a']);
+      expect(m.cola.pendientes.value, isEmpty);
+      expect(m.servicios.cambios.value, 1);
+    });
+
+    testWidgets('al volver a primer plano se vuelve a intentar', (
+      tester,
+    ) async {
+      final m = Montaje();
+      m.api.envios.add(const LecturaFallida(sinRed));
+      await m.cola.encolar(lectura('a', m.ahora), usuarioId: 7);
+      await tester.pumpWidget(m.app(const HomeShell()));
+      await asentar(tester);
+      expect(m.cola.pendientes.value, hasLength(1));
+      expect(m.api.lecturas, hasLength(1));
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await asentar(tester);
+      expect(m.api.lecturas, hasLength(2));
+      expect(m.cola.pendientes.value, isEmpty);
+      expect(m.servicios.cambios.value, 1);
+    });
+
+    testWidgets('al guardar la cuenta con otro id, las del invitado pasan a '
+        'ella', (tester) async {
+      final m = Montaje(usuarioId: 5);
+      // Sin red: se quedan en la cola y se ve de quién son.
+      m.api.envios.addAll([
+        const LecturaFallida(sinRed),
+        const LecturaFallida(sinRed),
+      ]);
+      await m.cola.encolar(lectura('a', m.ahora), usuarioId: 5);
+      await tester.pumpWidget(m.app(const HomeShell()));
+      await asentar(tester);
+      expect(m.cola.pendientes.value.single.usuarioId, 5);
+
+      m.usuario = 9;
+      m.servicios.avisarCuentaGuardada();
+      await asentar(tester);
+      expect(m.cola.pendientes.value.map((e) => (e.clave, e.usuarioId)), [
+        ('a', 9),
+      ]);
+    });
   });
 
   for (final identidad in identidadesPrueba) {

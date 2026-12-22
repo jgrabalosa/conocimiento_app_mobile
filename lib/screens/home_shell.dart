@@ -44,6 +44,12 @@ class _HomeShellState extends State<HomeShell> {
     final s = _servicios = AmbitoConocimiento.de(context);
     s.pestanaPedida.addListener(_atenderPedido);
     s.cuentaGuardada.addListener(_alGuardarCuenta);
+    _pendientesAntes = s.colaLecturas.pendientes.value.length;
+    s.colaLecturas.pendientes.addListener(_alCambiarPendientes);
+    // Al volver a la app, lo que esté guardado se intenta enviar.
+    _ciclo = AppLifecycleListener(
+      onResume: () => unawaited(s.colaLecturas.procesar(forzar: true)),
+    );
     unawaited(_cargarUsuario());
   }
 
@@ -51,20 +57,43 @@ class _HomeShellState extends State<HomeShell> {
   void dispose() {
     _servicios?.pestanaPedida.removeListener(_atenderPedido);
     _servicios?.cuentaGuardada.removeListener(_alGuardarCuenta);
+    _servicios?.colaLecturas.pendientes.removeListener(_alCambiarPendientes);
+    _ciclo?.dispose();
     super.dispose();
+  }
+
+  AppLifecycleListener? _ciclo;
+  int _pendientesAntes = 0;
+
+  /// Si la cola envía algo, Hoy y las listas recargan.
+  void _alCambiarPendientes() {
+    final ahora = _servicios!.colaLecturas.pendientes.value.length;
+    final menos = ahora < _pendientesAntes;
+    _pendientesAntes = ahora;
+    if (menos) _servicios!.avisarCambio();
   }
 
   void _alGuardarCuenta() => unawaited(_cargarUsuario());
 
   Future<void> _cargarUsuario() async {
     final s = _servicios!;
+    // Antes del primer `await`, y el cambio antes de mirar `mounted`: al
+    // juntar un invitado con una cuenta el core quita todas las pantallas, y si
+    // este shell se sale antes, sus lecturas se quedarían sin dueño.
+    final viejo = _usuarioId;
     final id = await s.usuarioActual() ?? 0;
+    if (viejo > 0 && id > 0 && id != viejo) {
+      await s.colaLecturas.cambiarDueno(de: viejo, a: id);
+    }
     if (!mounted) return;
     setState(() {
       _usuarioId = id;
       _cargando = false;
     });
-    if (id > 0) unawaited(s.cargarMascota(id));
+    if (id > 0) {
+      unawaited(s.cargarMascota(id));
+      unawaited(s.colaLecturas.procesar(forzar: true));
+    }
     _atenderPedido();
     if (widget.abrirPrimera && !_primeraPedida) {
       _primeraPedida = true;

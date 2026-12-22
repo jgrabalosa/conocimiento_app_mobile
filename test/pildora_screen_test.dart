@@ -153,13 +153,17 @@ void main() {
     pantalla(tester);
     final m = await abrir(
       tester,
-      antes: (m) => m.api.envios.addAll([
-        const LecturaFallida(sinRed),
-        const LecturaAceptada(
-          ResultadoLectura(premio: Premio(monedas: 5, logros: ['L1'])),
-          nueva: true,
-        ),
-      ]),
+      antes: (m) {
+        // El móvil no puede guardarla: va directa.
+        m.almacen.escrituraDevuelve = false;
+        m.api.envios.addAll([
+          const LecturaFallida(sinRed),
+          const LecturaAceptada(
+            ResultadoLectura(premio: Premio(monedas: 5, logros: ['L1'])),
+            nueva: true,
+          ),
+        ]);
+      },
     );
     await hastaElFinal(tester);
     final hora = m.ahora;
@@ -175,6 +179,25 @@ void main() {
     ]);
     expect(m.servicios.cambios.value, 1);
     expect(m.celebrados, ['L1']);
+  });
+
+  testWidgets('sin red al terminar se guarda, sin reto', (tester) async {
+    pantalla(tester);
+    final m = await abrir(
+      tester,
+      pildora: pildoraPrueba(retoInmediato: retoPrueba()),
+      antes: (m) {
+        m.api.envios.addAll([const LecturaFallida(sinRed)]);
+        m.api.errores['hoy'] = sinRed;
+      },
+    );
+    await hastaElFinal(tester);
+    await tester.tap(clave('pildora_terminar'));
+    await asentar(tester);
+    expect(find.text('Leída está. Me la guardo'), findsOneWidget);
+    expect(clave('fin_siguiente'), findsNothing);
+    expect(m.cola.pendientes.value.single.clave, 'clave-1');
+    expect(m.servicios.cambios.value, 0);
   });
 
   testWidgets('guardar, compartir y las fuentes', (tester) async {

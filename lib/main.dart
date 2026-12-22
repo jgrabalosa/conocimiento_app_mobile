@@ -9,6 +9,7 @@ import 'l10n/app_localizations.dart';
 import 'l10n/textos_conocimiento.dart';
 import 'services/api_conocimiento.dart';
 import 'services/arranque.dart';
+import 'services/cola_lecturas.dart';
 import 'services/entrada.dart';
 import 'services/servicios_conocimiento.dart';
 import 'services/usuario_actual.dart';
@@ -50,10 +51,12 @@ Future<void> main() async {
       (_) => false,
     );
   };
+  final api = ApiConocimientoHttp();
   runApp(
     ConocimientoApp(
       servicios: ServiciosConocimiento(
-        api: ApiConocimientoHttp(),
+        api: api,
+        colaLecturas: ColaLecturas(api: api, usuarioActual: usuarioIdActual),
         usuarioActual: usuarioIdActual,
         cargarMascota: cargarMascotaDelBackend,
         celebrar: CelebracionService.mostrar,

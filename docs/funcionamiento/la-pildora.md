@@ -38,8 +38,9 @@ texto, `#D9663F` el acento de la rama y `#27C76F` el acierto (`ColoresDibujo`).
 ## Lectura
 
 Cada vez que se llega al final se envía una. Se crea una vez (`clave` y hora) y
-los reintentos mandan la misma petición; un doble toque no envía dos. La cola
-sin conexión llega en T-331.
+los reintentos mandan la misma petición; un doble toque no envía dos. Va por la
+cola (`docs/funcionamiento/cola-de-lecturas.md`): se guarda en el móvil y se
+envía; si no llega, la píldora acaba en el fin «guardada».
 
 ## El reto
 
@@ -74,3 +75,7 @@ de la píldora.
 - **Preguntas de entrada** (identidad y «¿Cómo nos conociste?»): solo con el reto
   contestado y al pulsar un botón del fin, no antes, para que primero se vea lo
   ganado. Con la ✕ o dejando el reto no se hacen. Un doble toque sale una vez.
+- **Guardada** (`_Final.guardada`): sin red la lectura queda en la cola y se
+  llega al fin con Nori dormida, sin reto ni nada ganado y solo «Volver a Hoy».
+  El reto espera pegado a la píldora. «Probar otra vez» (`falloEnvio`) solo sale
+  si no hay usuario o el móvil no pudo guardarla.
