@@ -15,17 +15,19 @@ export 'falsos.dart';
 /// apuntado. `usuario` y `ahora` se leen en cada llamada: se pueden cambiar
 /// a mitad de un test.
 class Montaje {
-  Montaje({int? usuarioId = 7}) : usuario = usuarioId {
+  Montaje({int? usuarioId = 7, ApiFalsa? api})
+    : usuario = usuarioId,
+      api = api ?? ApiFalsa() {
     var n = 0;
     cola = ColaLecturas(
-      api: api,
+      api: this.api,
       usuarioActual: () async => usuario,
       ahora: () => ahora,
       almacen: almacen,
       programar: programador.call,
     );
     servicios = ServiciosConocimiento(
-      api: api,
+      api: this.api,
       colaLecturas: cola,
       usuarioActual: () async => usuario,
       cargarMascota: (id) async => mascotasPedidas.add(id),
@@ -45,7 +47,7 @@ class Montaje {
   }
 
   int? usuario;
-  final ApiFalsa api = ApiFalsa();
+  final ApiFalsa api;
   final AlmacenFalso almacen = AlmacenFalso();
   final ProgramadorFalso programador = ProgramadorFalso();
   late ColaLecturas cola;
