@@ -51,3 +51,27 @@ class BarrasSistema extends StatelessWidget {
     child: child,
   );
 }
+
+/// Una franja invisible del alto de la barra de estado que manda sobre lo que
+/// diga la pantalla de debajo: los iconos, para un [fondo] claro u oscuro. Va
+/// la última en un [Stack].
+class FranjaBarraEstado extends StatelessWidget {
+  const FranjaBarraEstado({super.key, required this.fondo});
+
+  final Color fondo;
+
+  @override
+  Widget build(BuildContext context) => Positioned(
+    top: 0,
+    left: 0,
+    right: 0,
+    height: MediaQuery.paddingOf(context).top,
+    child: IgnorePointer(
+      child: BarrasSistema(
+        arriba: fondo,
+        abajo: fondo,
+        child: const SizedBox.expand(),
+      ),
+    ),
+  );
+}

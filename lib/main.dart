@@ -16,6 +16,7 @@ import 'services/api_conocimiento.dart';
 import 'services/arranque.dart';
 import 'services/cola_lecturas.dart';
 import 'services/entrada.dart';
+import 'services/identidad_al_volver.dart';
 import 'services/servicios_conocimiento.dart';
 import 'services/usuario_actual.dart';
 import 'theme/barras_sistema.dart';
@@ -69,6 +70,9 @@ Future<void> main() async {
         colaLecturas: ColaLecturas(api: api, usuarioActual: usuarioIdActual),
         usuarioActual: usuarioIdActual,
         cargarMascota: cargarMascotaDelBackend,
+        recargarIdentidad: recargarIdentidadAlVolver,
+        precargarCuarto: (context, usuarioId) =>
+            precargarCuarto(context, usuarioId: usuarioId),
         celebrar: CelebracionService.mostrar,
         compartir: (texto) async {
           await SharePlus.instance.share(ShareParams(text: texto));
@@ -115,6 +119,8 @@ class ConocimientoApp extends StatelessWidget {
     return ValueListenableBuilder<TokensContextuales>(
       valueListenable: temaEquipadoNotifier,
       builder: (context, tema, _) {
+        final barras = estiloBarras(arriba: tema.bg, abajo: tema.bg);
+        final aspecto = AppTheme.deTema(tema);
         return MaterialApp(
           // El del paquete, no uno propio: CelebracionService lo necesita.
           navigatorKey: nordayNavigatorKey,
@@ -122,7 +128,13 @@ class ConocimientoApp extends StatelessWidget {
           debugShowCheckedModeBanner: false,
           // Las identidades del ecosistema, como Habits y Focus (decisión 10
           // de la especificación): fuera el tema propio de papel y Fraunces.
-          theme: AppTheme.deTema(tema),
+          // La hora y la batería, legibles sobre el fondo de la identidad: el
+          // `AppBar` transparente del core las pondría siempre blancas.
+          theme: aspecto.copyWith(
+            appBarTheme: aspecto.appBarTheme.copyWith(
+              systemOverlayStyle: barras,
+            ),
+          ),
           // Español fijo: esta app no tiene selector de idioma. El delegate del
           // motor sigue haciendo falta porque sus pantallas compartidas
           // (LoginScreen y compañía) sacan de ahí sus textos.
@@ -135,7 +147,8 @@ class ConocimientoApp extends StatelessWidget {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          // La cinta «PRUEBA» en la de staging, encima de todo.
+          // Debajo, para las pantallas sin `AppBar`: sin esto se quedaría lo
+          // que puso la última (el cuarto de Nori). La cinta «PRUEBA», encima.
           builder: (context, child) => BarrasSistema(
             arriba: tema.bg,
             abajo: tema.bg,

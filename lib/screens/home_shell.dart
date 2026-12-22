@@ -46,9 +46,15 @@ class _HomeShellState extends State<HomeShell> {
     s.cuentaGuardada.addListener(_alGuardarCuenta);
     _pendientesAntes = s.colaLecturas.pendientes.value.length;
     s.colaLecturas.pendientes.addListener(_alCambiarPendientes);
-    // Al volver a la app, lo que esté guardado se intenta enviar.
+    refrescoMascotaNotifier.addListener(_releerNori);
+    // Al volver a la app, lo que esté guardado se intenta enviar y Nori y
+    // lo puesto se vuelven a leer: pudieron cambiar desde otra app de Norday.
     _ciclo = AppLifecycleListener(
-      onResume: () => unawaited(s.colaLecturas.procesar(forzar: true)),
+      onResume: () {
+        unawaited(s.colaLecturas.procesar(forzar: true));
+        _releerNori();
+        if (_usuarioId > 0) unawaited(s.recargarIdentidad(_usuarioId));
+      },
     );
     unawaited(_cargarUsuario());
   }
@@ -77,6 +83,7 @@ class _HomeShellState extends State<HomeShell> {
     if (CelebracionService.alVerLogros == _abrirLogros) {
       CelebracionService.alVerLogros = null;
     }
+    refrescoMascotaNotifier.removeListener(_releerNori);
     _servicios?.pestanaPedida.removeListener(_atenderPedido);
     _servicios?.cuentaGuardada.removeListener(_alGuardarCuenta);
     _servicios?.colaLecturas.pendientes.removeListener(_alCambiarPendientes);
@@ -92,7 +99,15 @@ class _HomeShellState extends State<HomeShell> {
     final ahora = _servicios!.colaLecturas.pendientes.value.length;
     final menos = ahora < _pendientesAntes;
     _pendientesAntes = ahora;
-    if (menos) _servicios!.avisarCambio();
+    if (!menos) return;
+    _servicios!.avisarCambio();
+    solicitarRefrescoMascota();
+  }
+
+  /// Lo piden la píldora, los retos y la cola al cobrar: la XP puede haberle
+  /// hecho crecer.
+  void _releerNori() {
+    if (_usuarioId > 0) unawaited(_servicios!.cargarMascota(_usuarioId));
   }
 
   void _alGuardarCuenta() => unawaited(_cargarUsuario());
@@ -113,7 +128,7 @@ class _HomeShellState extends State<HomeShell> {
       _cargando = false;
     });
     if (id > 0) {
-      unawaited(s.cargarMascota(id));
+      unawaited(_prepararNori(id));
       unawaited(s.colaLecturas.procesar(forzar: true));
     }
     _atenderPedido();
@@ -121,6 +136,18 @@ class _HomeShellState extends State<HomeShell> {
       _primeraPedida = true;
       unawaited(_abrirPrimera());
     }
+  }
+
+  /// De quién se ha pedido ya el arte del cuarto.
+  int _cuartoPrecargado = 0;
+
+  /// Lee a Nori y, sabida su fase, baja el arte de su cuarto (como Habits).
+  Future<void> _prepararNori(int id) async {
+    final s = _servicios!;
+    await s.cargarMascota(id);
+    if (!mounted || _cuartoPrecargado == id) return;
+    _cuartoPrecargado = id;
+    await s.precargarCuarto(context, id);
   }
 
   bool _primeraPedida = false;

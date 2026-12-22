@@ -10,14 +10,13 @@ condición. Cuando la app quede en pausa, este fichero pasa a ser su
   `com.norday.conocimiento.prueba`, contra staging. Qué hace: `README.md`.
 - **Programada entera en la rama `wip-conocimiento`** (1.0.0+1, core `v0.73.0`).
   `main` tiene la app de antes, sin nada de esto.
-- **Nadie la ha visto aún en un móvil.** Está probada con tests y pintada con
-  las respuestas de un servidor de verdad en las tres identidades, pero ninguna
-  APK de esta rama se ha compilado.
+- **La primera APK de prueba** (`22bddda`, `--profile`) la instaló Quim el
+  22-dic-2026. Lo hecho después, sin ver en un móvil.
 - **Su backend** va en la rama `wip-conocimiento` de `habitos-app` (V52 y V53),
-  sin desplegar. Sin él la app no funciona; y sin píldoras cargadas
+  en staging desde el 22-dic-2026, con dos píldoras. Sin él la app no funciona; y sin píldoras cargadas
   (`importar-contenido`, en `docs/despliegue.md` de ese repo) no hay nada
   que leer.
-- **Tests**: 38 ficheros `_test.dart` (491 tests, el 22-dic-2026);
+- **Tests**: 42 ficheros `_test.dart` (507 tests, el 22-dic-2026);
   `flutter analyze` y `flutter test` en verde.
 
 ## Decisiones en vigor

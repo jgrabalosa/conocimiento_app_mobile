@@ -9,6 +9,7 @@ import '../services/arranque.dart';
 import '../services/servicios_conocimiento.dart';
 import '../widgets/ajuste_aviso.dart';
 import 'como_funciona_screen.dart';
+import 'cuarto_nori_screen.dart';
 import 'ramas_screen.dart';
 
 /// Perfil: el cuerpo de la pestaña (el shell pone el fondo y la barra). La
@@ -72,25 +73,8 @@ class _PerfilConocimientoScreenState extends State<PerfilConocimientoScreen> {
     unawaited(_abrirNori());
   }
 
-  Future<void> _abrirNori() {
-    final t = AppLocalizations.of(context)!;
-    return _abrir(
-      MascotaScreen(
-        usuarioId: widget.usuarioId,
-        disenoZona: true,
-        ayudaAnimo: AyudaCampo(
-          texto: t.mascotaAyudaAnimo,
-          etiquetaSemantica: t.mascotaAyudaAnimoEtiqueta,
-          superindice: true,
-        ),
-        ayudaXp: AyudaCampo(
-          texto: t.mascotaAyudaXp,
-          etiquetaSemantica: t.mascotaAyudaXpEtiqueta,
-          superindice: true,
-        ),
-      ),
-    );
-  }
+  Future<void> _abrirNori() =>
+      abrirCuartoNori(context, usuarioId: widget.usuarioId);
 
   Future<void> _guardarNori() async {
     // Los servicios antes del `await`: al juntarse con otra cuenta el core

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:conocimiento_app_mobile/models/hoy.dart';
 import 'package:conocimiento_app_mobile/models/pestana.dart';
 import 'package:conocimiento_app_mobile/screens/bandeja_screen.dart';
+import 'package:conocimiento_app_mobile/screens/cuarto_nori_screen.dart';
 import 'package:conocimiento_app_mobile/screens/hoy_screen.dart';
 import 'package:conocimiento_app_mobile/screens/pildora_screen.dart';
 import 'package:conocimiento_app_mobile/screens/ruta_screen.dart';
@@ -12,6 +13,10 @@ import 'package:conocimiento_app_mobile/widgets/dibujo_portada.dart';
 import 'package:conocimiento_app_mobile/widgets/error_carga.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:norday_flutter_core/norday_flutter_core.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'montaje.dart';
 
@@ -86,6 +91,8 @@ Montaje _montajeCon(ApiFalsa api) {
     colaLecturas: m.cola,
     usuarioActual: () async => m.usuario,
     cargarMascota: (_) async {},
+    recargarIdentidad: (_) async {},
+    precargarCuarto: (_, _) async {},
     celebrar: (_) async {},
     compartir: (_) async {},
     preguntarComoNosConociste: (_) async {},
@@ -111,6 +118,35 @@ void _volverAPrimerPlano(WidgetTester tester) {
 int _pedidas(Montaje m) => m.api.llamadas.where((l) => l == 'hoy').length;
 
 void main() {
+  // El cuarto de Nori, del core, pide a la red: un cliente que da 404, puesto
+  // antes de que nadie use `ApiServiceCore.cliente`.
+  http.runWithClient(
+    () => ApiServiceCore.cliente,
+    () => MockClient((_) async => http.Response('{}', 404)),
+  );
+
+  testWidgets('tocar a Nori abre su cuarto con el usuario de la sesión', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    await _abrir(tester, _hoy());
+    final t = await textos();
+
+    final nori = find.byType(MascotaAnimadaViva);
+    expect(tester.getSize(nori).shortestSide, greaterThanOrEqualTo(48));
+    expect(
+      tester.getSemantics(_clave('nori_tocable')),
+      matchesSemantics(label: t.perfilNori, isButton: true, hasTapAction: true),
+    );
+
+    await tester.tap(nori);
+    await asentar(tester);
+    final cuarto = tester.widget<CuartoNoriScreen>(
+      find.byType(CuartoNoriScreen),
+    );
+    expect(cuarto.usuarioId, 7);
+  });
+
   testWidgets('con ruta, retos, racha y ruta en curso lo enseña todo con una '
       'sola llamada', (tester) async {
     final m = await _abrir(tester, _hoy(pendientes: 3, dias: 4, ruta: _ruta));

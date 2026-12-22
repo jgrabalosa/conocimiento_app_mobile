@@ -55,7 +55,9 @@ Match es una tarjeta que se arrastra de lado; deslizar entre pestañas chocaría
 del `MaterialApp`; la píldora la usa otra vez porque su portada cambia el color de
 arriba. **`systemNavigationBarContrastEnforced: false`**: sin eso, Android pone un
 velo casi negro detrás de los tres botones y la barra de la app se ve cortada. Un
-`AnnotatedRegion<SystemUiOverlayStyle>` nuevo sale siempre de `estiloBarras`.
+`AnnotatedRegion<SystemUiOverlayStyle>` nuevo sale siempre de `estiloBarras`. La
+hora y la batería van claras u oscuras según el fondo; una pantalla con otro
+fondo arriba (el cuarto, con su techo crema) lleva `FranjaBarraEstado`.
 
 ## Avisos entre pantallas (`ServiciosConocimiento`)
 - `pedirPestana(p)`: desde cualquier pantalla de encima; el shell cierra lo que
@@ -64,6 +66,12 @@ velo casi negro detrás de los tres botones y la barra de la app se ve cortada. 
   Hoy y las listas recargan.
 - `avisarCuentaGuardada()`: el invitado guardó su cuenta; el shell relee el
   usuario y vuelve a montar las pestañas con el id nuevo.
+- `solicitarRefrescoMascota()` (del core): se ha cobrado un premio; el shell
+  vuelve a leer a Nori y quien lo pinta escucha `faseMascotaNotifier`.
+
+Al volver a la app, el shell envía la cola y vuelve a leer a Nori y lo puesto
+(identidad, ropa y cuarto): pueden venir cambiados de otra app de Norday. Y al
+saber el usuario baja el arte del cuarto (`precargarCuarto`), una vez.
 
 Atrás: desde otra pestaña, a Hoy; en Hoy, dos pulsaciones en menos de 2 s.
 

@@ -13,6 +13,8 @@ class NoriDice extends StatelessWidget {
     this.tamano = 96,
     this.enFila = false,
     this.debajo,
+    this.alTocarNori,
+    this.etiquetaNori,
   });
 
   final String texto;
@@ -23,16 +25,39 @@ class NoriDice extends StatelessWidget {
   /// Lo que va después del bocadillo.
   final Widget? debajo;
 
+  /// Tocar a Nori (en Hoy, abre su cuarto). Sin él, Nori no se toca.
+  final VoidCallback? alTocarNori;
+
+  /// Lo que dice el lector de pantalla de Nori; solo con [alTocarNori].
+  final String? etiquetaNori;
+
   @override
   Widget build(BuildContext context) {
-    final nori = ExcludeSemantics(
-      child: MascotaAnimadaViva(
-        fase: faseMascotaNotifier.value ?? 'CRIA',
-        estado: estado,
-        tamano: tamano,
-        vestida: true,
+    final tocar = alTocarNori;
+    // La fase puede llegar después de pintar, o cambiar con lo que se gana.
+    Widget nori = ExcludeSemantics(
+      child: ValueListenableBuilder<String?>(
+        valueListenable: faseMascotaNotifier,
+        builder: (context, fase, _) => MascotaAnimadaViva(
+          fase: fase ?? 'CRIA',
+          estado: estado,
+          tamano: tamano,
+          vestida: true,
+          permiteToque: tocar != null,
+          onToque: tocar,
+        ),
       ),
     );
+    if (tocar != null) {
+      nori = Semantics(
+        key: const ValueKey('nori_tocable'),
+        container: true,
+        button: true,
+        label: etiquetaNori,
+        onTap: tocar,
+        child: nori,
+      );
+    }
     final bocadillo = SuperficieIdentidad(
       elegible: true,
       child: TextoPildora(texto),
