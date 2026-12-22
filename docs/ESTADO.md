@@ -46,8 +46,8 @@ variantes):
 
 ## Pendiente, con su condición
 
-1. **Staging** (con el sí de Quim, dado el 22-dic): el backend de
-   `wip-conocimiento` y las dos primeras píldoras.
+1. **Staging**: va por `211f6be`; falta ponerlo al día con `wip-conocimiento` del
+   backend, antes de la APK nueva.
 2. **La APK de prueba en el móvil** (Quim; `README.md`): lo primero, la entrada,
    una píldora entera con su reto, la animación, el arranque y los bordes de la
    pantalla.
@@ -61,10 +61,8 @@ variantes):
 6. **El audio con la pantalla apagada** y sus controles en el bloqueo: parte
    nativa sin hacer (`escuchar.md`).
 7. **`main`**: un PR en cada repo (app, backend), con un sí por cada uno.
-8. **Un cambio pequeño en el core**: hecho en su rama `wip-logros-conocimiento`
-   (la etiqueta «Conocimiento» en los logros comunes, los nombres de las seis
-   series y la categoría «Memoria»). Falta su PR, un tag nuevo y subir aquí el
-   `ref:`.
+8. **El core `v0.74.0`** (la etiqueta «Conocimiento», las seis series y la categoría
+   «Memoria»): puesto. Falta ver los logros en el móvil.
 9. **Play**: la ficha, los gráficos, las capturas, la declaración de datos y la
    prueba cerrada. Nada empezado.
 10. **Con datos de uso**: un reto acertado por primera vez a los 7 o 21 días
