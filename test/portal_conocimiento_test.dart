@@ -1,4 +1,5 @@
 import 'package:conocimiento_app_mobile/models/preferencia_categoria.dart';
+import 'package:conocimiento_app_mobile/screens/entrada_screen.dart';
 import 'package:conocimiento_app_mobile/screens/home_shell.dart';
 import 'package:conocimiento_app_mobile/screens/ramas_screen.dart';
 import 'package:conocimiento_app_mobile/widgets/portal_conocimiento.dart';
@@ -32,7 +33,10 @@ void main() {
     await asentar(tester);
 
     expect(find.byType(RamasScreen), findsNothing);
-    expect(tester.widget<HomeShell>(find.byType(HomeShell)).abrirPrimera, true);
+    // Tapado por la entrada, que es lo que se abre ahora.
+    final shell = find.byType(HomeShell, skipOffstage: false);
+    expect(tester.widget<HomeShell>(shell).abrirPrimera, true);
+    expect(find.byType(EntradaScreen), findsOneWidget);
     expect(m.api.preferenciasGuardadas.single.map((p) => p.estado), [
       'QUIERE',
       'QUIERE',
@@ -60,7 +64,7 @@ void main() {
     final m = Montaje();
     await tester.pumpWidget(m.app(const PortalConocimiento()));
     await asentar(tester);
-    expect(find.byType(HomeShell), findsOneWidget);
+    expect(find.byType(HomeShell, skipOffstage: false), findsOneWidget);
     expect(m.api.preferenciasGuardadas, isEmpty);
   });
 
@@ -74,7 +78,7 @@ void main() {
     m.api.errores.remove('guardarPreferencias');
     await tester.tap(find.text((await textos()).errorReintentar));
     await asentar(tester);
-    expect(find.byType(HomeShell), findsOneWidget);
+    expect(find.byType(HomeShell, skipOffstage: false), findsOneWidget);
   });
 
   testWidgets('sin red enseña el error y Reintentar lo arregla', (
