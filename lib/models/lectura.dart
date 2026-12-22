@@ -45,8 +45,11 @@ class ResultadoLectura {
     this.retoInmediato,
     this.retosProgramados = 0,
     this.estado = EstadoPildora.nueva,
+    this.diasRetos = const [],
   });
 
+  /// Dentro de cuántos días vuelve cada reto (lo dice el servidor).
+  final List<int> diasRetos;
   final Premio premio;
   final Reto? retoInmediato;
   final int retosProgramados;
@@ -68,6 +71,7 @@ class ResultadoLectura {
       retoInmediato: reto,
       retosProgramados: enteroDe(m['retosProgramados']) ?? 0,
       estado: EstadoPildora.de(m['estado']),
+      diasRetos: listaDe(m['diasRetos']).map(enteroDe).nonNulls.toList(),
     );
   }
 }

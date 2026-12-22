@@ -68,6 +68,45 @@
   "pildoraVacia": "Ha llegado en blanco. Prueba con otra mientras la busco.",
   "pildoraFin": "Una idea más en la cabeza. Y no se te ha caído ninguna.",
   "pildoraListo": "Listo",
+  "pildoraReleer": "Releer la píldora",
+  "pildoraAlReto": "Venga, el reto",
+  "retoTitulo": "El reto",
+  "retoComprobar": "Comprobar",
+  "retoAcierto": "Eso es",
+  "retoFallo": "Casi. Justo por esto lo repasamos.",
+  "retoCorrecta": "Correcta",
+  "retoTuRespuesta": "Tu respuesta",
+  "retoTope": "Hucha llena por hoy. Mañana, más monedas.",
+  "retoSinRed": "Sin conexión no puedo corregirte. Tu respuesta sigue marcada: dale otra vez cuando vuelva.",
+  "retoErrorResponder": "Nori no ha podido corregirlo. Dale otra vez.",
+  "retoReintentar": "Probar otra vez",
+  "retoDejarlo": "Dejarlo para luego",
+  "retoYaContestado": "Este ya lo tenías contestado. Nori lo guarda hasta que toque.",
+  "retoVuelve": "{dias, plural, =1{Vuelve mañana} other{Vuelve en {dias} días}}",
+  "@retoVuelve": {
+    "placeholders": {
+      "dias": {
+        "type": "int"
+      }
+    }
+  },
+  "finHecha": "Hecha. Y no se te ha caído nada",
+  "finPegada": "El reto se queda aquí",
+  "finPegadaTexto": "Te lo dejo pegado a la píldora. Cuando la abras, te estará esperando.",
+  "finRetosTitulo": "Para que no se te olvide",
+  "finUnReto": "Un reto",
+  "finOtroReto": "Otro",
+  "finManana": "mañana",
+  "finDias": "dentro de {dias} días",
+  "@finDias": {
+    "placeholders": {
+      "dias": {
+        "type": "int"
+      }
+    }
+  },
+  "finSiguiente": "Siguiente píldora",
+  "finVolver": "Volver a Hoy",
   "pildoraFalloEnvio": "Leída está, pero no he podido apuntarla.",
   "pildoraProbarOtraVez": "Probar otra vez",
   "pildoraVolver": "Volver",

@@ -26,6 +26,13 @@ class Premio {
     );
   }
 
+  Premio operator +(Premio otro) => Premio(
+    monedas: monedas + otro.monedas,
+    xp: xp + otro.xp,
+    logros: [...logros, ...otro.logros],
+    topeAlcanzado: topeAlcanzado || otro.topeAlcanzado,
+  );
+
   /// Ni monedas ni XP.
   bool get vacio => monedas == 0 && xp == 0;
 }

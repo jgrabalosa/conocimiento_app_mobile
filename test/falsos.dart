@@ -127,8 +127,8 @@ class ApiFalsa implements ApiConocimiento {
     required String clave,
     required int opcion,
   }) async {
-    await _entrar('responder', [retoId, opcion]);
     respuestas.add((retoId: retoId, clave: clave, opcion: opcion));
+    await _entrar('responder', [retoId, opcion]);
     return respuestaDada ??
         RespuestaReto(
           acierto: opcion == 1,

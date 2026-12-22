@@ -1,4 +1,6 @@
+import 'package:conocimiento_app_mobile/models/hoy.dart';
 import 'package:conocimiento_app_mobile/models/lectura.dart';
+import 'package:conocimiento_app_mobile/models/pestana.dart';
 import 'package:conocimiento_app_mobile/models/pildora.dart';
 import 'package:conocimiento_app_mobile/models/premio.dart';
 import 'package:conocimiento_app_mobile/screens/pildora_screen.dart';
@@ -245,22 +247,147 @@ void main() {
     expect(find.text('Empezar'), findsOneWidget);
   });
 
+  group('el reto y el fin', () {
+    const aceptada = LecturaAceptada(
+      ResultadoLectura(premio: Premio(monedas: 5, xp: 1), diasRetos: [1, 7]),
+      nueva: true,
+    );
+    Future<void> tocar(WidgetTester tester, String k) async {
+      await tester.ensureVisible(clave(k));
+      await tester.tap(clave(k));
+      await asentar(tester);
+    }
+
+    testWidgets('contestarlo lleva al fin: lo ganado sumado, cuándo vuelve y '
+        'la siguiente', (tester) async {
+      pantalla(tester, tamano: const Size(390, 844));
+      final m = await abrir(
+        tester,
+        pildora: pildoraPrueba(retoInmediato: retoPrueba()),
+        antes: (m) {
+          m.api.envios.addAll([aceptada]);
+          m.api.hoyDado = Hoy(siguiente: resumenPrueba(id: 4));
+          m.api.pildorasDadas[4] = pildoraPrueba(id: 4);
+        },
+      );
+      await hastaElFinal(tester);
+      expect(find.text('Venga, el reto'), findsOneWidget);
+      await tocar(tester, 'pildora_terminar');
+      expect(find.text('El reto'), findsOneWidget);
+      await tocar(tester, 'reto_opcion_1');
+      await tocar(tester, 'reto_comprobar');
+      await tocar(tester, 'reto_continuar');
+      expect(find.text('Hecha. Y no se te ha caído nada'), findsOneWidget);
+      final ganado = tester.widget<LineaGanado>(find.byType(LineaGanado));
+      expect((ganado.monedas, ganado.xp), (10, 2));
+      expect(find.text('Para que no se te olvide'), findsOneWidget);
+      expect(find.text('mañana'), findsOneWidget);
+      expect(find.text('dentro de 7 días'), findsOneWidget);
+      // Aún no se ha preguntado nada: primero, lo ganado.
+      expect(m.preguntasComoNosConociste, 0);
+      await tocar(tester, 'fin_siguiente');
+      expect(m.identidadesOfrecidas, [7]);
+      expect(m.preguntasComoNosConociste, 1);
+      expect(m.api.llamadas.last, 'pildora 4');
+      expect(find.text('Empezar'), findsOneWidget);
+    });
+
+    testWidgets('dejarlo: pegado, sin contestar y sin preguntas de entrada', (
+      tester,
+    ) async {
+      pantalla(tester);
+      final m = await abrir(
+        tester,
+        pildora: pildoraPrueba(retoInmediato: retoPrueba()),
+        antes: (m) => m.api.hoyDado = Hoy(siguiente: resumenPrueba()),
+      );
+      await hastaElFinal(tester);
+      await tocar(tester, 'pildora_terminar');
+      await tocar(tester, 'reto_dejarlo');
+      expect(find.text('El reto se queda aquí'), findsOneWidget);
+      expect(m.api.respuestas, isEmpty);
+      // La siguiente es esta misma: el botón no sale.
+      expect(clave('fin_siguiente'), findsNothing);
+      await tocar(tester, 'fin_volver');
+      expect(m.preguntasComoNosConociste, 0);
+      expect(m.servicios.pestanaPedida.value, PestanaConocimiento.hoy);
+      expect(find.byType(PildoraScreen), findsNothing);
+    });
+
+    testWidgets('leída y sin contestar se abre en el reto, sin otra lectura', (
+      tester,
+    ) async {
+      pantalla(tester);
+      final m = await abrir(
+        tester,
+        pildora: pildoraPrueba(leida: true, retoInmediato: retoPrueba()),
+      );
+      expect(clave('reto_comprobar'), findsOneWidget);
+      expect(m.api.lecturas, isEmpty);
+      await tocar(tester, 'pildora_releer');
+      expect(find.text('Empezar'), findsOneWidget);
+    });
+
+    testWidgets('leída y hecha se abre en la portada; con la lectura '
+        'rechazada no hay reto', (tester) async {
+      pantalla(tester);
+      final m = await abrir(
+        tester,
+        pildora: pildoraPrueba(leida: true),
+        antes: (m) => m.api.envios.addAll([const LecturaRechazada(409, null)]),
+      );
+      expect(find.text('Empezar'), findsOneWidget);
+      await hastaElFinal(tester);
+      await tocar(tester, 'pildora_terminar');
+      expect(clave('fin_volver'), findsOneWidget);
+      expect(find.byType(LineaGanado), findsNothing);
+      expect(m.servicios.cambios.value, 0);
+    });
+
+    test('diasRetos, tolerante', () {
+      List<int> dias(Object? v) =>
+          ResultadoLectura.fromJson({'diasRetos': v}).diasRetos;
+      expect(dias([1, 7]), [1, 7]);
+      expect(dias([1, 'x', null]), [1]);
+      expect(dias(null), isEmpty);
+      expect(dias('nada'), isEmpty);
+    });
+  });
+
   for (final codigo in identidadesPrueba) {
     for (final letra in [1.0, 2.0]) {
       testWidgets('entera en $codigo, letra ×$letra, a 320', (tester) async {
         pantalla(tester, identidad: codigo, letra: letra);
-        await abrir(tester);
-        for (var i = 0; i < 6; i++) {
-          expect(tester.takeException(), isNull, reason: 'página $i');
-          final boton = find.byType(ElevatedButton);
-          final caja = tester.getRect(boton.last);
-          if (i < 5) {
-            expect(caja.bottom, lessThanOrEqualTo(640));
-            await tester.tap(boton.last);
-            await asentar(tester);
-          }
+        await abrir(
+          tester,
+          pildora: pildoraPrueba(
+            visualSvg: svgPrueba,
+            visualApertura: svgPrueba,
+            retoInmediato: retoPrueba(),
+          ),
+          antes: (m) => m.api.hoyDado = Hoy(siguiente: resumenPrueba(id: 4)),
+        );
+        Future<void> tocar(String k) async {
+          expect(tester.takeException(), isNull, reason: 'antes de $k');
+          await tester.ensureVisible(clave(k));
+          await tester.tap(clave(k));
+          await asentar(tester);
         }
-        expect(clave('pildora_listo'), findsOneWidget);
+
+        for (var i = 0; i < 4; i++) {
+          final boton = tester.getRect(clave('pildora_siguiente'));
+          expect(boton.bottom, lessThanOrEqualTo(640));
+          await tocar('pildora_siguiente');
+        }
+        await tocar('pildora_terminar');
+        await tocar('reto_opcion_0');
+        await tocar('reto_comprobar');
+        await tocar('reto_continuar');
+        expect(tester.takeException(), isNull);
+        expect(
+          tester.getRect(clave('fin_volver')).bottom,
+          lessThanOrEqualTo(640),
+        );
       });
     }
   }
