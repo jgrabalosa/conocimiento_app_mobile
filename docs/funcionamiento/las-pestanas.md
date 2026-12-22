@@ -110,17 +110,35 @@ abre `RutaScreen`.
 
 `RutaScreen` pide `GET /rutas/{id}` al abrir y cada vez que sube `cambios`
 (misma recarga sin rueda y mismo contador), así que al volver de una píldora se
-pone al día sola. Arriba, su `CartelRuta`
-sin título (está en la barra). Debajo, una lista por niveles con su camino al lado: cada píldora
-es un paso (`PasoRuta`: punto, relleno si está hecha, y el trozo de línea que
-la une con las vecinas; la cabecera de cada nivel corta el camino).
+pone al día sola y la destacada ya es otra. Sin `AppBar` mientras hay datos
+(cargando o con error, la de siempre): arriba, `CabeceraRuta`, a todo lo ancho y
+desde el borde, en el color de la rama y redonda por abajo: «atrás»
+(`ruta_atras`), la rama, el título (`headlineLarge`), la descripción, el dibujo a
+104 (se va con letra > 1,5 o a menos de 260, como en `CartelRuta`) y la barra
+con «2 de 5» (o `rutaCompleta`). La hora y la batería (`BarrasSistema`) se pintan
+para el color de la cabecera; al subir la lista la cabecera sube con ella y
+arriba queda una franja del fondo del alto de la barra de estado, con los
+iconos para el fondo.
+
+Debajo, el camino por niveles: cada píldora es un paso (`PasoRuta`: punto de 28,
+con un check dentro si está hecha, y el trozo de línea que la une con las
+vecinas; la cabecera de cada nivel corta el camino). **Una sola está
+destacada**, con su botón (`ruta_seguir`: `hoyLeer`, o `hoyContestar` si le falta
+el reto): `siguienteDe(RutaDetalle)`, la primera en orden de un nivel
+**abierto** con `faltaReto`; si no hay, la primera `nueva` o `enCola`; con la
+ruta completa, ninguna. Solo elige a quién destacar: no abre ni cierra nada. Las
+demás, sin tarjeta: título y detalle («Hecha», los minutos o «Te falta el
+reto»), 56 de alto como mínimo y `AppSpacing.md` entre ellas.
 
 **El candado lo pone el servidor.** `abierto`, `faltan` y el `estado` de cada
-píldora vienen dados; la app no cuenta ni decide nada, solo lo pinta. Una
-píldora ya leída sigue abierta aunque su nivel esté cerrado (`HECHA`, no
-`BLOQUEADA`). Tocar una `bloqueada` avisa con el texto del candado de su nivel
-y no abre nada; con lo demás, `abrirPildora`. Un 404 es que la ruta se ha
-retirado: `EstadoVacio` con «Volver».
+píldora vienen dados; la app no cuenta ni decide nada, solo lo pinta. Un nivel
+cerrado enseña el candado, su nombre, «0 de 4» y qué falta (`rutaCerrado` o
+`rutaCerradoSinCuenta`), y de sus píldoras **solo las que no están
+`bloqueada`**: una ya leída sigue abierta aunque su nivel esté cerrado (`HECHA`,
+no `BLOQUEADA`). Tocar una `bloqueada` (si llegara una en un nivel abierto) avisa
+con el texto del candado de su nivel y no abre nada; con lo demás,
+`abrirPildora`. Un 404 es que la ruta se ha retirado: `EstadoVacio` con
+«Volver».
 
 ## Match
 
@@ -154,10 +172,20 @@ que se esconde con menos de 560 de alto o letra > 1,5.
 
 ## Biblioteca
 
-Tres pestañas (`PestanasBotones`, prefijo `biblioteca_`): **Para leer**,
-**Leídas** y **Guardadas**, y debajo una fila de ramas (`Todas` y una por rama
-de `categorias()`, por `orden`). La pestaña y la rama elegidas se quedan al
-cambiar de pestaña del shell; la rama vale para las tres.
+Arriba, el título (`navBiblioteca`, `headlineLarge`) y tres pestañas
+(`PestanasBotones`, prefijo `biblioteca_`): **Para leer**, **Leídas** y
+**Guardadas**. **La fila de ramas** (`Todas` y una por rama de `categorias()`,
+por `orden`) **solo sale** si la pestaña de ahora tiene más de
+`BibliotecaScreen.minimoParaFiltrar` (12) píldoras sin filtrar, o si ya hay una
+rama elegida (para poder quitarla). Cada lista avisa de cuántas tiene con
+`alContar`, solo sin filtrar y después de pintar (nunca dentro de `build`); la
+Biblioteca guarda la cuenta de cada pestaña y, mientras no la sabe, no hay
+fila. La pestaña y la rama elegidas se quedan al cambiar de pestaña del shell;
+la rama vale para las tres.
+
+- **Vacíos**, con Nori a 160 y su botón: Leídas, «Leer la primera» (va a Hoy,
+  `pedirPestana(hoy)`); Para leer, «Elegir al vuelo» (`abrirMatch`); Guardadas,
+  sin botón. Con una rama elegida, `bibliotecaVacioRama` y sin botón.
 
 - **Con cuál abre**: se decide una sola vez, al montarse, con `cola()`: vacía,
   `Leídas`; con algo o con error, `Para leer` (que ya enseña su error). Si la
@@ -168,8 +196,10 @@ cambiar de pestaña del shell; la rama vale para las tres.
 - **Filtro de rama**: lo aplica el servidor (`coleccion?categoriaId=`) en
   Leídas y Guardadas; solo en «Para leer» se filtra en la app, sin pedir otra
   vez (`ListaParaLeer`).
-- **`ListaColeccion`** (Leídas y Guardadas, con clave por pestaña y rama):
-  rueda solo la primera vez; luego recarga sin rueda cuando sube `cambios` y
+- **`ListaColeccion`** (Leídas y Guardadas, con clave por pestaña y rama): en
+  Leídas, las que están en `faltaReto` van primero, en su propia `ListaPildoras`,
+  y las demás debajo (dentro de cada grupo, el orden del servidor); en
+  Guardadas, una sola lista. Rueda solo la primera vez; luego recarga sin rueda cuando sube `cambios` y
   cuando `activa` pasa a `true`; con `activa: false` no pide nada. Un contador
   descarta la respuesta vieja, así que la de la pestaña anterior no pisa la
   nueva. Si recargar falla, se queda lo de antes.
@@ -185,6 +215,7 @@ cambiar de pestaña del shell; la rama vale para las tres.
 Lo que se mandó a la derecha, la más antigua primero (`GET /cola`, al montarse
 y cada vez que sube `cambios`, sin rueda después de la primera). La usan
 `ParaLeerScreen` y la Biblioteca; con `ramaId` filtra aquí, sin pedir otra vez.
+Las filas van en una `ListaPildoras`. Vacía, Nori y «Elegir al vuelo».
 Tocar una fila abre la píldora. La `x` la quita (`quitarDeCola`) y el
 `SnackBar` ofrece «Deshacer» (`ponerEnCola`); este guarda los servicios antes,
 así que vale aunque la lista ya no esté montada. Un segundo toque mientras se
@@ -192,10 +223,16 @@ quita no hace nada; si falla, aviso y la fila sigue.
 
 ## `FilaPildora`
 
-La fila común de una píldora en una lista (la ruta, «Para leer» y la
-Biblioteca, después): icono y texto por estado, título a dos líneas, `conRama`
-para anteponer la rama y `accion` a la derecha, que se toca sin disparar
-`alTocar`. TalkBack lee título y estado como un solo botón.
+La fila común de «Para leer» y la Biblioteca (la ruta pinta las suyas): a la
+izquierda, un cuadro de 48 con la forma pequeña de la identidad, del color de su
+rama y con su `iconoDeRama` en `sobreRama` (3:1 o más); después, el título a dos
+líneas y el detalle («Mente · 2 min»: `conRama` antepone la rama). Solo con
+`faltaReto` el detalle dice `estadoFaltaReto` en `pointsText`. `accion` va a la
+derecha y se toca sin disparar `alTocar`. El estado que ya no se ve se sigue
+diciendo: TalkBack lee «título, Hecha» como un solo botón. Con `suelta: false`
+no pinta su `SuperficieIdentidad` ni su margen (va dentro de una `ListaPildoras`:
+una sola superficie sin relleno, recortada a su forma, con una línea fina
+`inactivo` entre filas).
 
 ## Lo que se nota
 
