@@ -11,6 +11,7 @@ import 'package:conocimiento_app_mobile/widgets/error_carga.dart';
 import 'package:conocimiento_app_mobile/widgets/visual_pildora.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lottie/lottie.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 import 'montaje.dart';
@@ -436,6 +437,117 @@ void main() {
     });
   });
 
+  group('los dibujos que se mueven', () {
+    final conAnimacion = pildoraPrueba(
+      visualSvg: svgPrueba,
+      visualAnimado: animacionPrueba,
+    );
+    Future<void> siguiente(WidgetTester tester) async {
+      await tester.tap(clave('pildora_siguiente'));
+      await asentar(tester);
+    }
+
+    Future<void> alDibujo(WidgetTester tester) async {
+      await siguiente(tester);
+      await siguiente(tester);
+    }
+
+    Finder lottie() => find.byType(Lottie, skipOffstage: false);
+    double valor(WidgetTester tester) =>
+        tester.widget<Lottie>(lottie()).controller!.value;
+
+    testWidgets('con animación sale un Lottie; sin ella, solo el dibujo', (
+      tester,
+    ) async {
+      pantalla(tester);
+      await abrir(tester, pildora: conAnimacion);
+      await alDibujo(tester);
+      expect(find.byType(Lottie), findsOneWidget);
+      expect(clave('visual_pausar'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      await abrir(tester);
+      await alDibujo(tester);
+      expect(find.byType(VisualPildora), findsOneWidget);
+      expect(find.byType(Lottie), findsNothing);
+      expect(clave('visual_pausar'), findsNothing);
+    });
+
+    testWidgets('a medio arrastrar hacia la siguiente se para', (tester) async {
+      pantalla(tester);
+      await abrir(tester, pildora: conAnimacion);
+      await alDibujo(tester);
+      final antes = valor(tester);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(valor(tester), isNot(antes));
+      final gesto = await tester.startGesture(
+        tester.getCenter(find.byType(PageView)),
+      );
+      for (var i = 0; i < 6; i++) {
+        await gesto.moveBy(const Offset(-45, 0));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      final parado = valor(tester);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(valor(tester), parado);
+      await gesto.up();
+      await asentar(tester);
+      expect(find.byType(Lottie), findsNothing);
+      await tester.tap(clave('pildora_anterior'));
+      await asentar(tester);
+      final v = valor(tester);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(valor(tester), isNot(v));
+    });
+
+    testWidgets('con otra ruta encima no se mueve', (tester) async {
+      pantalla(tester);
+      await abrir(tester, pildora: conAnimacion);
+      await alDibujo(tester);
+      tester
+          .state<NavigatorState>(find.byType(Navigator))
+          .push(MaterialPageRoute<void>(builder: (_) => const Scaffold()));
+      await asentar(tester);
+      final v = valor(tester);
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(valor(tester), v);
+    });
+
+    testWidgets('la portada se mueve y trae su botón, con el gancho entero', (
+      tester,
+    ) async {
+      pantalla(tester, tamano: const Size(390, 844));
+      await abrir(
+        tester,
+        pildora: pildoraPrueba(
+          visualApertura: svgPrueba,
+          aperturaAnimada: animacionPrueba,
+        ),
+      );
+      expect(find.byType(Lottie), findsOneWidget);
+      expect(find.text('Pausar'), findsOneWidget);
+      expect(find.text(resumenPrueba().gancho), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('con el JSON roto sale el dibujo y no pasa nada', (
+      tester,
+    ) async {
+      pantalla(tester);
+      await abrir(
+        tester,
+        pildora: pildoraPrueba(
+          visualSvg: svgPrueba,
+          visualAnimado: 'esto no es json',
+        ),
+      );
+      await alDibujo(tester);
+      expect(find.byType(VisualPildora), findsOneWidget);
+      expect(find.byType(Lottie), findsNothing);
+      expect(clave('visual_pausar'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   for (final codigo in identidadesPrueba) {
     for (final letra in [1.0, 2.0]) {
       testWidgets('entera en $codigo, letra ×$letra, a 320', (tester) async {
@@ -444,7 +556,9 @@ void main() {
           tester,
           pildora: pildoraPrueba(
             visualSvg: svgPrueba,
+            visualAnimado: animacionPrueba,
             visualApertura: svgPrueba,
+            aperturaAnimada: animacionPrueba,
             retoInmediato: retoPrueba(),
           ),
           antes: (m) => m.api.hoyDado = Hoy(siguiente: resumenPrueba(id: 4)),
