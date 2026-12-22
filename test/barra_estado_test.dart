@@ -1,5 +1,4 @@
 import 'package:conocimiento_app_mobile/main.dart';
-import 'package:conocimiento_app_mobile/screens/cuarto_nori_screen.dart';
 import 'package:conocimiento_app_mobile/screens/home_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,6 +9,9 @@ import 'package:norday_flutter_core/norday_flutter_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'montaje.dart';
+
+Finder _enBarra(String texto) =>
+    find.descendant(of: find.byType(NavigationBar), matching: find.text(texto));
 
 Brightness? _iconos() => SystemChrome.latestStyle?.statusBarIconBrightness;
 
@@ -49,14 +51,11 @@ void main() {
       navegador.pop();
       await asentar(tester);
 
-      navegador.push(
-        MaterialPageRoute<void>(
-          builder: (_) => const CuartoNoriScreen(usuarioId: 7),
-        ),
-      );
+      final t = await textos();
+      await tester.tap(_enBarra(t.navNori));
       await asentar(tester);
       expect(_iconos(), Brightness.dark, reason: 'el techo es crema');
-      navegador.pop();
+      await tester.tap(_enBarra(t.navHoy));
       await asentar(tester);
       expect(_iconos(), enLaApp, reason: 'al volver');
     });

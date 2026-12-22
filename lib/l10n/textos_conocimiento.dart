@@ -20,20 +20,29 @@ void registrarTextosConocimiento() {
   );
 }
 
-/// Las pestañas de la barra de abajo, en el orden de `PestanaConocimiento`.
+/// El texto de la pestaña de Nori: el nombre que le puso el usuario o, vacío o
+/// en blanco, «Nori».
+String textoPestanaNori(AppLocalizations l, String? nombre) {
+  final n = nombre?.trim() ?? '';
+  return n.isEmpty ? l.navNori : n;
+}
+
+/// Las destinos de la barra de abajo: los de `PestanaConocimiento` y, al final,
+/// «Menú», que abre un panel en vez de cambiar de pestaña.
 final List<PestanaDeApp> pestanasConocimiento = [
   (icono: LucideIcons.sun, texto: (c) => AppLocalizations.of(c)!.navHoy),
+  (
+    icono: LucideIcons.pawPrint,
+    texto: (c) =>
+        textoPestanaNori(AppLocalizations.of(c)!, nombreMascotaNotifier.value),
+  ),
   (
     icono: LucideIcons.compass,
     texto: (c) => AppLocalizations.of(c)!.navExplorar,
   ),
-  (icono: LucideIcons.layers, texto: (c) => AppLocalizations.of(c)!.navMatch),
   (
     icono: LucideIcons.library,
     texto: (c) => AppLocalizations.of(c)!.navBiblioteca,
   ),
-  (
-    icono: LucideIcons.userRound,
-    texto: (c) => AppLocalizations.of(c)!.navPerfil,
-  ),
+  (icono: LucideIcons.menu, texto: (c) => AppLocalizations.of(c)!.navMenu),
 ];

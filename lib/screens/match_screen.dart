@@ -13,16 +13,18 @@ import '../widgets/error_carga.dart';
 import '../widgets/tarjeta_pildora.dart';
 import 'para_leer_screen.dart';
 
-/// Match: el cuerpo de la pestaña (el shell pone el fondo y la barra).
+/// Abre Match encima de lo que haya (de momento, desde Explorar).
+Future<void> abrirMatch(BuildContext context) => Navigator.of(
+  context,
+).push(MaterialPageRoute<void>(builder: (_) => const MatchScreen()));
+
+/// Match, en su pantalla propia.
 ///
 /// Una portada y dos caminos: a la derecha, a «Para leer»; a la izquierda, no.
 /// Decidir no abre la píldora ni gasta nada. La siguiente la sortea el
 /// servidor, así que no se vuelve a pedir la que se está viendo.
 class MatchScreen extends StatefulWidget {
-  const MatchScreen({super.key, required this.activa});
-
-  /// Si es la pestaña que se ve.
-  final bool activa;
+  const MatchScreen({super.key});
 
   @override
   State<MatchScreen> createState() => _MatchScreenState();
@@ -63,24 +65,15 @@ class _MatchScreenState extends State<MatchScreen> {
   }
 
   @override
-  void didUpdateWidget(MatchScreen viejo) {
-    super.didUpdateWidget(viejo);
-    if (!viejo.activa && widget.activa) _refrescar();
-  }
-
-  @override
   void dispose() {
     _servicios?.cambios.removeListener(_alCambiar);
     super.dispose();
   }
 
+  /// Tapada por otra pantalla (Para leer) sigue oyendo: solo refresca la
+  /// cuenta, y la tarjeta únicamente si no hay ninguna a la vista (no se pide
+  /// otra: el servidor sortea y esta se quedaría sin sitio).
   void _alCambiar() {
-    if (widget.activa) _refrescar();
-  }
-
-  /// La cuenta siempre; la tarjeta solo si no hay ninguna a la vista (no se
-  /// pide otra: el servidor sortea y esta se quedaría sin sitio).
-  void _refrescar() {
     unawaited(_pedirCuenta());
     if (!_hayTarjeta && !_enviando) unawaited(_pedirTarjeta());
   }
@@ -171,6 +164,19 @@ class _MatchScreenState extends State<MatchScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
+    return Scaffold(
+      appBar: AppBar(title: Text(l.matchTitulo)),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          const Positioned.fill(child: FondoIdentidad()),
+          SafeArea(child: _contenido(context, l)),
+        ],
+      ),
+    );
+  }
+
+  Widget _contenido(BuildContext context, AppLocalizations l) {
     final t = tokens(context);
     final texto = Theme.of(context).textTheme;
     final cuenta = _cuenta;

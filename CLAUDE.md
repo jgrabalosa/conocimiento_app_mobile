@@ -14,7 +14,7 @@ se consume por tag. **Nunca publicada y en construcción.** Este repo es
 - `main.dart`, `home_shell.dart`, `services/servicios_conocimiento.dart`, la
   entrada o lo que se mide (`AnalyticsConocimiento`):
   `docs/funcionamiento/estructura-de-la-app.md`.
-- Una pestaña (Hoy, Explorar, Match, Biblioteca), la ruta, `FilaPildora` o
+- Una pestaña (Hoy, Nori, Explorar, Biblioteca), Match, la ruta, `FilaPildora` o
   `Brinco`: `docs/funcionamiento/las-pestanas.md`.
 - `pildora_screen.dart` o sus piezas (la portada, los dibujos, las animaciones,
   «¿Tú qué crees?», el reto, el fin, `color_rama.dart`):
@@ -25,8 +25,8 @@ se consume por tag. **Nunca publicada y en construcción.** Este repo es
   `docs/funcionamiento/bandeja-y-freno.md`.
 - El audio (`barra_escuchar.dart`, `reproductor_audio.dart`):
   `docs/funcionamiento/escuchar.md`.
-- `perfil_conocimiento_screen.dart` o el aviso diario:
-  `docs/funcionamiento/perfil-y-aviso.md`.
+- `menu_conocimiento.dart`, el Menú o el aviso diario:
+  `docs/funcionamiento/menu-y-aviso.md`.
 - El premio (`Premio`, `LineaGanado`), la racha o los logros:
   `docs/funcionamiento/premio-racha-y-logros.md`.
 - El arranque sin sesión, el invitado, «Guarda a Nori» o cerrar sesión:

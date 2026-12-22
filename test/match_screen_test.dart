@@ -10,19 +10,6 @@ import 'montaje.dart';
 const _primera = 'Gancho de la primera';
 const _segunda = 'Gancho de la segunda';
 
-/// `activa` se cambia a mitad de un test.
-class _Envoltorio extends StatelessWidget {
-  const _Envoltorio(this.activa);
-
-  final ValueNotifier<bool> activa;
-
-  @override
-  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
-    valueListenable: activa,
-    builder: (context, valor, _) => MatchScreen(activa: valor),
-  );
-}
-
 void main() {
   late Montaje m;
 
@@ -34,8 +21,8 @@ void main() {
     ];
   });
 
-  Future<void> montar(WidgetTester tester, {bool activa = true}) async {
-    await tester.pumpWidget(m.pestana(MatchScreen(activa: activa)));
+  Future<void> montar(WidgetTester tester) async {
+    await tester.pumpWidget(m.pestana(const MatchScreen()));
     await asentar(tester);
   }
 
@@ -168,34 +155,17 @@ void main() {
     expect(find.text(_primera), findsOneWidget);
   });
 
-  testWidgets('al volver a la pestaña con tarjeta, solo pide la cuenta', (
-    tester,
-  ) async {
-    final activa = ValueNotifier(false);
-    await tester.pumpWidget(m.pestana(_Envoltorio(activa)));
-    await asentar(tester);
-    final tarjetas = pedidas();
-    final colas = cuentas();
+  testWidgets('es una pantalla con su título', (tester) async {
+    await montar(tester);
+    final t = await textos();
 
-    activa.value = true;
-    await asentar(tester);
-
-    expect(pedidas(), tarjetas);
-    expect(cuentas(), colas + 1);
-  });
-
-  testWidgets('con la pestaña fuera de vista, cambios no pide nada', (
-    tester,
-  ) async {
-    await montar(tester, activa: false);
-    final tarjetas = pedidas();
-    final colas = cuentas();
-
-    m.servicios.avisarCambio();
-    await asentar(tester);
-
-    expect(pedidas(), tarjetas);
-    expect(cuentas(), colas);
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.text(t.matchTitulo),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('al acabarse, el vacío; con cola, su botón abre «Para leer»', (
@@ -282,7 +252,7 @@ void main() {
             pantalla(tester, identidad: identidad, letra: letra);
             m.api.matchDados = [resumenPrueba(id: 3, gancho: 'a' * 100)];
             if (conDibujo) m.api.portadasMatch = {3: svgPrueba};
-            await tester.pumpWidget(m.pestana(const MatchScreen(activa: true)));
+            await tester.pumpWidget(m.pestana(const MatchScreen()));
             await asentar(tester);
 
             expect(tester.takeException(), isNull);

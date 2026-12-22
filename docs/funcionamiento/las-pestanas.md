@@ -21,7 +21,8 @@ Una sola llamada, `GET /hoy`. Además recarga al volver a primer plano y al tira
 hacia abajo (esta última avisa si falla). De arriba abajo:
 
 1. Nori con su saludo (el primero que se cumpla: protegida ayer, freno, reto,
-   retos, nada, hechas hoy, saludo). Tocarlo abre su cuarto.
+   retos, nada, hechas hoy, saludo). Tocarlo pide la pestaña de Nori
+   (`pedirPestana(PestanaConocimiento.nori)`).
 2. La píldora (su portada en `CartelPildora`) o «Nada nuevo».
 3. La bandeja. **Con el freno (`faltan > 0`) sube encima de la píldora.**
 4. La racha y sus protectores.
@@ -29,6 +30,24 @@ hacia abajo (esta última avisa si falla). De arriba abajo:
 
 El freno y los protectores los cuenta el servidor; la app no compara
 `pendientes` con `limite`.
+
+## Nori
+
+Es una pestaña: `MascotaScreen` del core con `embebida`, `activa`, `disenoZona`,
+`alCambiarHojaAbierta` y las dos `AyudaCampo`. Su texto en la barra es el nombre
+que le puso el usuario (`nombreMascotaNotifier`; vacío o en blanco, «Nori»).
+Detrás de la barra de estado se pinta `PaletaCuarto.techo` (crema) y los iconos
+van oscuros (`FranjaBarraEstado`).
+
+- **Con una hoja abierta** (despensa, armario) la barra se esconde
+  (`_barraEscondible`; `extendBody`, `resizeToAvoidBottomInset: false` y
+  `SafeArea(bottom: false)`) para que la hoja llegue hasta abajo. «Atrás» la
+  cierra la propia hoja (su `PopScope`); el shell no hace nada ese toque
+  (`_hojaCerradaAhora`). Al irse de la pestaña, la hoja se cierra sola y la
+  barra vuelve.
+- Ir con Nori desde cualquier sitio: `pedirPestana(PestanaConocimiento.nori)`
+  (Hoy, y `alIrANori` de Tienda y Apariencia). Sin red, el cuarto enseña su
+  propio error.
 
 ## Explorar
 
@@ -38,7 +57,8 @@ vienen. Una ruta cuya rama no está en el catálogo no sale. Una rama sin rutas
 dice `explorarRamaVacia`; sin ninguna ruta en ninguna, `EstadoVacio`. Cada ruta
 es un `CartelRuta`: el color de su rama y `portadaSvg` (el dibujo de su primera
 píldora, lo elige el servidor). Recarga
-como todas las pestañas. Tocar una ruta abre `RutaScreen`.
+como todas las pestañas. Tocar una ruta abre `RutaScreen`. Arriba, un botón
+(`explorar_match`) abre Match, también cuando no hay rutas.
 
 ## La ruta
 
@@ -58,7 +78,10 @@ retirado: `EstadoVacio` con «Volver».
 
 ## Match
 
-Una tarjeta con la portada de una píldora (`CartelPildora` a pantalla llena:
+Pantalla propia (`abrirMatch`, `Scaffold` con título «Elegir al vuelo»), no
+pestaña: de momento se abre desde Explorar. Tapada por otra pantalla (Para
+leer) sigue oyendo `cambios` y solo refresca la cuenta (y la tarjeta, si no hay
+ninguna). Una tarjeta con la portada de una píldora (`CartelPildora` a pantalla llena:
 el color de su rama, el dibujo si lo hay y el gancho en grande) y dos caminos:
 a la derecha, a «Para leer»; a la izquierda, no. **No abre la píldora ni gasta
 nada: decidir es gratis.** Arriba, la ayuda y un botón «Para leer · n» (`n`, lo
