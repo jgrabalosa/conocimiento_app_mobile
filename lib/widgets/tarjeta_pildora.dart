@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 
-import '../models/pildora.dart';
 import '../l10n/app_localizations.dart';
+import '../models/pildora.dart';
+import 'cartel_pildora.dart';
 
 /// Desplazamiento horizontal a partir del cual soltar cuenta como decisión.
 /// Por debajo, la tarjeta vuelve al centro.
@@ -32,9 +33,13 @@ class TarjetaPildora extends StatefulWidget {
   final VoidCallback onMatch;
   final VoidCallback onDescartar;
 
+  /// El dibujo de la portada, si la píldora lo trae.
+  final String? portadaSvg;
+
   const TarjetaPildora({
     super.key,
     required this.pildora,
+    this.portadaSvg,
     required this.onMatch,
     required this.onDescartar,
   });
@@ -109,9 +114,11 @@ class _TarjetaPildoraState extends State<TarjetaPildora>
     if (_decidido) return;
     setState(() => _decidido = true);
     final ancho = MediaQuery.sizeOf(context).width;
+    // Con «reducir movimiento» la tarjeta se va de golpe, pero el aviso llega.
+    final quieta = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     _animarHasta(
       haciaDerecha ? ancho * 1.5 : -ancho * 1.5,
-      _duracionSalida,
+      quieta ? Duration.zero : _duracionSalida,
       alTerminar: haciaDerecha ? widget.onMatch : widget.onDescartar,
     );
   }
@@ -145,111 +152,16 @@ class _TarjetaPildoraState extends State<TarjetaPildora>
   }
 
   Widget _tarjeta(TokensContextuales t, double intencion) {
-    final id = identidad(context);
-    final texto = Theme.of(context).textTheme;
-    // Antetítulo: `titleSmall` ya trae su tracking.
-    final etiqueta = texto.titleSmall?.copyWith(color: Colors.white);
-
-    // La superficie protagonista de la identidad; la imagen se recorta con
-    // su misma forma (cristal, chaflán o píldora).
-    return SuperficieIdentidad(
-      protagonista: true,
-      relleno: EdgeInsets.zero,
-      child: ClipPath(
-        clipper: ShapeBorderClipper(
-          shape: formaIdentidad(id, radio: id.radioHero),
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        CartelPildora(
+          pildora: widget.pildora,
+          portadaSvg: widget.portadaSvg,
+          llenar: true,
         ),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            _fondo(t),
-            // Un velo oscuro de arriba abajo: el texto blanco se lee sobre
-            // imágenes claras u oscuras en las tres identidades.
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.black.withValues(alpha: 0.15),
-                    Colors.black.withValues(alpha: 0.75),
-                  ],
-                ),
-              ),
-            ),
-            Positioned(
-              top: AppSpacing.md,
-              left: AppSpacing.md,
-              right: AppSpacing.md,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    AppLocalizations.of(context)!.tarjetaPildora,
-                    style: etiqueta,
-                  ),
-                  Text(
-                    'N° ${widget.pildora.id}',
-                    style: etiqueta?.copyWith(color: Colors.white70),
-                  ),
-                ],
-              ),
-            ),
-            Align(
-              alignment: Alignment.bottomLeft,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg,
-                  AppSpacing.lg,
-                  AppSpacing.lg,
-                  AppSpacing.xl,
-                ),
-                child: Text(
-                  widget.pildora.gancho,
-                  maxLines: 4,
-                  overflow: TextOverflow.ellipsis,
-                  style: texto.headlineSmall?.copyWith(
-                    color: Colors.white,
-                    height: 1.2,
-                  ),
-                ),
-              ),
-            ),
-            _sello(t, intencion),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// La imagen, o el color de respaldo. Con el catálogo real casi vacío la
-  /// mayoría de píldoras no traerán `imagenUrl`, y una URL rota tampoco debe
-  /// dejar la tarjeta en blanco.
-  Widget _fondo(TokensContextuales t) {
-    final respaldo = ColoredBox(
-      color: t.surface2,
-      child: Center(
-        child: Icon(
-          LucideIcons.bookOpen,
-          size: 64,
-          color: t.primary.withValues(alpha: 0.35),
-        ),
-      ),
-    );
-
-    final url = widget.pildora.imagenUrl;
-    if (url == null || url.isEmpty) return respaldo;
-
-    return Image.network(
-      url,
-      fit: BoxFit.cover,
-      errorBuilder: (context, error, pila) => respaldo,
-      loadingBuilder: (context, hijo, progreso) => progreso == null
-          ? hijo
-          : ColoredBox(
-              color: t.surface2,
-              child: const Center(child: CircularProgressIndicator()),
-            ),
+        _sello(t, intencion),
+      ],
     );
   }
 
@@ -306,8 +218,8 @@ class _TarjetaPildoraState extends State<TarjetaPildora>
             onPressed: _decidido
                 ? null
                 : () => _lanzarFuera(haciaDerecha: true),
-            icon: const Icon(LucideIcons.bookOpen, size: 18),
-            label: Text(AppLocalizations.of(context)!.tarjetaAbrir),
+            icon: const Icon(LucideIcons.bookmarkPlus, size: 18),
+            label: Text(AppLocalizations.of(context)!.tarjetaParaLeer),
             style: ElevatedButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.ms),
             ),

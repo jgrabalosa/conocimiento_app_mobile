@@ -17,13 +17,14 @@ const rutaRefPrueba = RutaRef(id: 4, titulo: 'Cómo funciona lo cotidiano');
 PildoraResumen resumenPrueba({
   int id = 3,
   String? titulo,
+  String? gancho,
   EstadoPildora estado = EstadoPildora.nueva,
   bool guardada = false,
   int nivel = 1,
 }) => PildoraResumen(
   id: id,
   titulo: titulo ?? 'Por qué bostezan las farolas',
-  gancho: 'Una pregunta absurda con una respuesta que no lo es.',
+  gancho: gancho ?? 'Una pregunta absurda con una respuesta que no lo es.',
   nivel: nivel,
   minutos: 2,
   rama: ramaPrueba,
