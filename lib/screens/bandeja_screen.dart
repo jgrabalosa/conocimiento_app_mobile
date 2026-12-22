@@ -103,6 +103,7 @@ class _BandejaScreenState extends State<BandejaScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(l.bandejaTitulo)),
       body: Stack(
+        fit: StackFit.expand,
         children: [
           const Positioned.fill(child: FondoIdentidad()),
           SafeArea(child: _cuerpo(l)),

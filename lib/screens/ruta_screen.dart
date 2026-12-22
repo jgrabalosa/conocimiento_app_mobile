@@ -11,6 +11,7 @@ import '../models/ruta.dart';
 import '../services/servicios_conocimiento.dart';
 import '../theme/color_rama.dart';
 import '../widgets/brinco.dart';
+import '../widgets/cartel_ruta.dart';
 import '../widgets/error_carga.dart';
 import '../widgets/fila_pildora.dart';
 import '../widgets/paso_ruta.dart';
@@ -111,9 +112,9 @@ class _RutaScreenState extends State<RutaScreen> {
     final detalle = _detalle;
     final error = _error;
     return Scaffold(
-      backgroundColor: Colors.transparent,
       appBar: AppBar(title: Text(detalle?.ruta.titulo ?? '')),
       body: Stack(
+        fit: StackFit.expand,
         children: [
           const Positioned.fill(child: FondoIdentidad()),
           SafeArea(child: _cuerpo(context, detalle, error)),
@@ -160,10 +161,13 @@ class _Camino extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context)!;
-    final texto = Theme.of(context).textTheme;
-    final t = tokens(context);
     final ruta = detalle.ruta;
+    // El detalle no trae el color: todas sus píldoras son de la misma rama.
+    final color = detalle.niveles
+        .expand((n) => n.pildoras)
+        .map((p) => p.rama?.color)
+        .nonNulls
+        .firstOrNull;
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.md),
       children: [
@@ -173,18 +177,11 @@ class _Camino extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (ruta.descripcion != null && ruta.descripcion!.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                    child: Text(ruta.descripcion!, style: texto.bodyMedium),
-                  ),
-                BarraProgreso(
-                  valor: ruta.total == 0 ? 0 : ruta.hechas / ruta.total,
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  l.hoyRutaProgreso(ruta.hechas, ruta.total),
-                  style: texto.bodySmall?.copyWith(color: t.textMuted),
+                CartelRuta(
+                  key: const ValueKey('ruta_cartel'),
+                  ruta: ruta,
+                  colorRama: color,
+                  conTitulo: false,
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 for (final nivel in detalle.niveles)

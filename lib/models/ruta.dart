@@ -10,6 +10,7 @@ class RutaResumen {
     this.ramaId,
     this.hechas = 0,
     this.total = 0,
+    this.portadaSvg,
   });
 
   final int id;
@@ -19,6 +20,9 @@ class RutaResumen {
   final int? ramaId;
   final int hechas;
   final int total;
+
+  /// El dibujo de su primera píldora que lo tenga.
+  final String? portadaSvg;
 
   factory RutaResumen.fromJson(Object? json) {
     final m = mapaDe(json);
@@ -34,6 +38,7 @@ class RutaResumen {
       ramaId: enteroDe(m['ramaId']),
       hechas: enteroDe(m['hechas']) ?? 0,
       total: enteroDe(m['total']) ?? 0,
+      portadaSvg: textoDe(m['portadaSvg']),
     );
   }
 

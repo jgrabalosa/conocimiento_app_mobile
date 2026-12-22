@@ -1,13 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/categoria_conocimiento.dart';
 import '../models/ruta.dart';
 import '../services/servicios_conocimiento.dart';
+import '../widgets/cartel_ruta.dart';
 import '../widgets/error_carga.dart';
 import '../widgets/tarjeta_categoria.dart';
 import 'ruta_screen.dart';
@@ -127,7 +127,15 @@ class _ExplorarScreenState extends State<ExplorarScreen> {
                     )
                   else
                     for (final ruta in porRama[rama.categoriaId]!)
-                      _TarjetaRuta(ruta: ruta),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                        child: CartelRuta(
+                          key: ValueKey('ruta_${ruta.id}'),
+                          ruta: ruta,
+                          colorRama: rama.color,
+                          alTocar: () => unawaited(abrirRuta(context, ruta.id)),
+                        ),
+                      ),
                 ],
               ],
             ),
@@ -171,55 +179,6 @@ class _CabeceraRama extends StatelessWidget {
               ],
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TarjetaRuta extends StatelessWidget {
-  const _TarjetaRuta({required this.ruta});
-
-  final RutaResumen ruta;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context)!;
-    final texto = Theme.of(context).textTheme;
-    final t = tokens(context);
-    final completa = ruta.total > 0 && ruta.hechas == ruta.total;
-    final descripcion = ruta.descripcion;
-    return SuperficieIdentidad(
-      key: ValueKey('ruta_${ruta.id}'),
-      margen: const EdgeInsets.only(bottom: AppSpacing.sm),
-      onTap: () => unawaited(abrirRuta(context, ruta.id)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(ruta.titulo, style: texto.titleMedium),
-          if (descripcion != null && descripcion.isNotEmpty)
-            Text(
-              descripcion,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: texto.bodySmall?.copyWith(color: t.textMuted),
-            ),
-          const SizedBox(height: AppSpacing.sm),
-          BarraProgreso(valor: ruta.total == 0 ? 0 : ruta.hechas / ruta.total),
-          const SizedBox(height: AppSpacing.xs),
-          if (completa)
-            Row(
-              children: [
-                Icon(LucideIcons.circleCheckBig, size: 16, color: t.success),
-                const SizedBox(width: AppSpacing.xs),
-                Expanded(child: Text(l.rutaCompleta, style: texto.bodySmall)),
-              ],
-            )
-          else
-            Text(
-              l.hoyRutaProgreso(ruta.hechas, ruta.total),
-              style: texto.bodySmall,
-            ),
         ],
       ),
     );

@@ -87,6 +87,7 @@ class _ComoFuncionaScreenState extends State<ComoFuncionaScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(t.comoFuncionaTitulo)),
       body: Stack(
+        fit: StackFit.expand,
         children: [
           const Positioned.fill(child: FondoIdentidad()),
           SafeArea(

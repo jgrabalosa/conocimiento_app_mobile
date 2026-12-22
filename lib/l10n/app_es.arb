@@ -277,7 +277,7 @@
       "total": {"type": "int"}
     }
   },
-  "explorarAyuda": "Elige ruta. Se empieza por abajo y se sube sin prisa.",
+  "explorarAyuda": "Elige ruta. Se empieza por el nivel 1 y se sube sin prisa.",
   "explorarRamaVacia": "Aquí aún no hay rutas. Nori está desbrozando.",
   "explorarVacioTitulo": "Todavía no hay rutas",
   "explorarVacioTexto": "En cuanto haya una, la tienes aquí.",

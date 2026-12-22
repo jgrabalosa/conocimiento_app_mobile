@@ -16,9 +16,9 @@ class ParaLeerScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     return Scaffold(
-      backgroundColor: Colors.transparent,
       appBar: AppBar(title: Text(l.paraLeerTitulo)),
       body: const Stack(
+        fit: StackFit.expand,
         children: [
           Positioned.fill(child: FondoIdentidad()),
           SafeArea(child: ListaParaLeer()),

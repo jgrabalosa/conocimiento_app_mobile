@@ -111,6 +111,7 @@ class _RamasScreenState extends State<RamasScreen> {
     return Scaffold(
       appBar: widget.editar ? AppBar(title: Text(l.ramasEditarTitulo)) : null,
       body: Stack(
+        fit: StackFit.expand,
         children: [
           const Positioned.fill(child: FondoIdentidad()),
           SafeArea(

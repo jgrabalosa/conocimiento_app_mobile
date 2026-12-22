@@ -35,14 +35,17 @@ El freno y los protectores los cuenta el servidor; la app no compara
 Dos llamadas a la vez, `GET /categorias` y `GET /rutas`; las rutas se juntan a
 su rama por `ramaId`. Las ramas, por `orden`; las rutas, en el orden en que
 vienen. Una ruta cuya rama no está en el catálogo no sale. Una rama sin rutas
-dice `explorarRamaVacia`; sin ninguna ruta en ninguna, `EstadoVacio`. Recarga
+dice `explorarRamaVacia`; sin ninguna ruta en ninguna, `EstadoVacio`. Cada ruta
+es un `CartelRuta`: el color de su rama y `portadaSvg` (el dibujo de su primera
+píldora, lo elige el servidor). Recarga
 como todas las pestañas. Tocar una ruta abre `RutaScreen`.
 
 ## La ruta
 
 `RutaScreen` pide `GET /rutas/{id}` al abrir y cada vez que sube `cambios`
 (misma recarga sin rueda y mismo contador), así que al volver de una píldora se
-pone al día sola. Es una lista por niveles con su camino al lado: cada píldora
+pone al día sola. Arriba, su `CartelRuta`
+sin título (está en la barra). Debajo, una lista por niveles con su camino al lado: cada píldora
 es un paso (`PasoRuta`: punto, relleno si está hecha, y el trozo de línea que
 la une con las vecinas; la cabecera de cada nivel corta el camino).
 
