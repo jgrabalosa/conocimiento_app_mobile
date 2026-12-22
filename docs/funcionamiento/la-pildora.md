@@ -15,7 +15,13 @@ calcula. Salir a medias no pregunta ni envía nada.
 
 1. **Portada** (`PortadaPildora`): color de la rama, dibujo de la apertura si
    lo hay, rama y minutos, el gancho en grande, el título, los autores; debajo,
-   Nori con la frase de la apertura. Sin apertura, sin dibujo ni Nori.
+   Nori con la frase de la apertura. Sin apertura, sin Nori.
+   **Ninguna portada sale vacía** (`DibujoPortada`, que usan también
+   `CartelPildora` y `CartelRuta`): sin dibujo, el mismo disco lleva el icono de
+   su rama (`iconoDeRama(codigo)`: `mente` cerebro, `filosofia` templo,
+   `productividad` diana, lo demás un libro; en `sobreRama`, sin semántica). Un
+   SVG que no se puede pintar sigue sin verse: `VisualPildora` lo oculta y no
+   cae al icono.
 2. **Contenido** (`PaginaContenido`): antetítulo, titular, dibujo y texto. Sin
    dibujo, el titular va grande y en el color de la rama.
 3. **Final** (`PaginaFinal`): «Quédate con esto» sobre la rama y «Pruébalo hoy».

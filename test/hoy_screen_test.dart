@@ -7,6 +7,7 @@ import 'package:conocimiento_app_mobile/screens/hoy_screen.dart';
 import 'package:conocimiento_app_mobile/screens/pildora_screen.dart';
 import 'package:conocimiento_app_mobile/screens/ruta_screen.dart';
 import 'package:conocimiento_app_mobile/services/servicios_conocimiento.dart';
+import 'package:conocimiento_app_mobile/theme/icono_rama.dart';
 import 'package:conocimiento_app_mobile/widgets/brinco.dart';
 import 'package:conocimiento_app_mobile/widgets/dibujo_portada.dart';
 import 'package:conocimiento_app_mobile/widgets/error_carga.dart';
@@ -272,7 +273,9 @@ void main() {
       tester,
     ) async {
       await _abrir(tester, _hoy());
-      expect(find.byType(DibujoPortada), findsNothing);
+      // Sin dibujo, el icono de su rama sobre el disco.
+      expect(find.byType(DibujoPortada), findsOneWidget);
+      expect(find.byIcon(iconoDeRama('mente')), findsOneWidget);
       expect(find.text('Por qué bostezan las farolas'), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox());

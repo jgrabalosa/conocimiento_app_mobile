@@ -14,11 +14,19 @@ class CartelRuta extends StatelessWidget {
     super.key,
     required this.ruta,
     required this.colorRama,
+    this.codigoRama,
+    this.nombreRama,
     this.alTocar,
     this.conTitulo = true,
   });
 
   final RutaResumen ruta;
+
+  /// El código de su rama, para el icono si la ruta no trae dibujo.
+  final String? codigoRama;
+
+  /// El nombre de su rama, arriba del todo.
+  final String? nombreRama;
 
   /// `#RRGGBB`, como viene del servidor.
   final String? colorRama;
@@ -51,14 +59,17 @@ class CartelRuta extends StatelessWidget {
             builder: (context, caja) => Row(
               children: [
                 Expanded(child: _texto(context, rama)),
-                if (svg != null &&
-                    !grande &&
-                    caja.maxWidth >= anchoConDibujo) ...[
+                if (!grande && caja.maxWidth >= anchoConDibujo) ...[
                   const SizedBox(width: AppSpacing.md),
                   SizedBox(
                     width: _dibujo,
                     child: ExcludeSemantics(
-                      child: DibujoPortada(svg: svg, rama: rama, alto: _dibujo),
+                      child: DibujoPortada(
+                        svg: svg,
+                        rama: rama,
+                        codigoRama: codigoRama,
+                        alto: _dibujo,
+                      ),
                     ),
                   ),
                 ],
@@ -76,9 +87,15 @@ class CartelRuta extends StatelessWidget {
     final tinta = sobreRama(rama);
     final descripcion = ruta.descripcion ?? '';
     final completa = ruta.total > 0 && ruta.hechas >= ruta.total;
+    final sinEmpezar = ruta.hechas == 0;
+    final nombre = nombreRama;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (nombre != null && nombre.isNotEmpty) ...[
+          Text(nombre, style: texto.labelLarge?.copyWith(color: tinta)),
+          const SizedBox(height: AppSpacing.xs),
+        ],
         if (conTitulo)
           Text(ruta.titulo, style: texto.headlineSmall?.copyWith(color: tinta)),
         if (conTitulo && descripcion.isNotEmpty)
@@ -93,24 +110,31 @@ class CartelRuta extends StatelessWidget {
             ),
           ),
         const SizedBox(height: AppSpacing.md),
-        _barra(tinta),
-        const SizedBox(height: AppSpacing.sm),
-        Row(
-          children: [
-            if (completa) ...[
-              Icon(LucideIcons.circleCheckBig, size: 16, color: tinta),
-              const SizedBox(width: AppSpacing.xs),
-            ],
-            Expanded(
-              child: Text(
-                completa
-                    ? l.rutaCompleta
-                    : l.hoyRutaProgreso(ruta.hechas, ruta.total),
-                style: texto.labelLarge?.copyWith(color: tinta),
+        if (sinEmpezar)
+          Text(
+            l.rutaSinEmpezar(ruta.total),
+            style: texto.labelLarge?.copyWith(color: tinta),
+          )
+        else ...[
+          _barra(tinta),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: [
+              if (completa) ...[
+                Icon(LucideIcons.circleCheckBig, size: 16, color: tinta),
+                const SizedBox(width: AppSpacing.xs),
+              ],
+              Expanded(
+                child: Text(
+                  completa
+                      ? l.rutaCompleta
+                      : l.hoyRutaProgreso(ruta.hechas, ruta.total),
+                  style: texto.labelLarge?.copyWith(color: tinta),
+                ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
+        ],
       ],
     );
   }

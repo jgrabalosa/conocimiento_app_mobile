@@ -163,11 +163,12 @@ class _Camino extends StatelessWidget {
   Widget build(BuildContext context) {
     final ruta = detalle.ruta;
     // El detalle no trae el color: todas sus píldoras son de la misma rama.
-    final color = detalle.niveles
+    final ramas = detalle.niveles
         .expand((n) => n.pildoras)
-        .map((p) => p.rama?.color)
-        .nonNulls
-        .firstOrNull;
+        .map((p) => p.rama)
+        .nonNulls;
+    final color = ramas.map((r) => r.color).nonNulls.firstOrNull;
+    final codigoRama = ramas.firstOrNull?.codigo;
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.md),
       children: [
@@ -181,6 +182,7 @@ class _Camino extends StatelessWidget {
                   key: const ValueKey('ruta_cartel'),
                   ruta: ruta,
                   colorRama: color,
+                  codigoRama: codigoRama,
                   conTitulo: false,
                 ),
                 const SizedBox(height: AppSpacing.lg),

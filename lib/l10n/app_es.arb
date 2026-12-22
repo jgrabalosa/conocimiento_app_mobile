@@ -14,9 +14,9 @@
   "ramasErrorGuardar": "No se ha guardado. Dale otra vez.",
   "identidadAhoraNo": "Ahora no",
   "pildoraErrorAbrir": "No se pudo abrir la píldora.",
-  "tarjetaDescartar": "No me interesa",
+  "tarjetaDescartar": "Paso",
   "tarjetaParaLeer": "Para leer",
-  "matchAyuda": "¿Te pica? A la derecha. ¿Ni fu ni fa? A la izquierda.",
+  "matchDeslizar": "También puedes deslizar la tarjeta.",
   "matchParaLeer": "Para leer · {n}",
   "@matchParaLeer": {
     "placeholders": {
@@ -271,8 +271,15 @@
       "total": {"type": "int"}
     }
   },
-  "explorarAyuda": "Elige ruta. Se empieza por el nivel 1 y se sube sin prisa.",
-  "explorarRamaVacia": "Aquí aún no hay rutas. Nori está desbrozando.",
+  "explorarVueloTitulo": "¿No sabes qué leer?",
+  "explorarVueloTexto": "Te enseño portadas y tú dices sí o no.",
+  "explorarRutas": "Rutas",
+  "rutaSinEmpezar": "{n, plural, =1{1 píldora, sin empezar} other{{n} píldoras, sin empezar}}",
+  "@rutaSinEmpezar": {
+    "placeholders": {
+      "n": {"type": "int"}
+    }
+  },
   "explorarVacioTitulo": "Todavía no hay rutas",
   "explorarVacioTexto": "En cuanto haya una, la tienes aquí.",
   "rutaCompleta": "Ruta completa",

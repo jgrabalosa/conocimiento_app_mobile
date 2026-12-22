@@ -164,52 +164,58 @@ class _MatchScreenState extends State<MatchScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
+    final enBarra = _paraLeerEnBarra(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l.matchTitulo)),
+      appBar: AppBar(
+        title: Text(l.matchTitulo),
+        actions: [
+          if (enBarra)
+            Padding(
+              padding: const EdgeInsets.only(right: AppSpacing.md),
+              child: _botonParaLeer(l),
+            ),
+        ],
+      ),
       body: Stack(
         fit: StackFit.expand,
         children: [
           const Positioned.fill(child: FondoIdentidad()),
-          SafeArea(child: _contenido(context, l)),
+          SafeArea(child: _contenido(context, l, enBarra)),
         ],
       ),
     );
   }
 
-  Widget _contenido(BuildContext context, AppLocalizations l) {
-    final t = tokens(context);
-    final texto = Theme.of(context).textTheme;
+  /// «Para leer · n» cabe en la barra con el título solo con ancho y letra
+  /// normales; si no, va debajo.
+  bool _paraLeerEnBarra(BuildContext context) =>
+      MediaQuery.sizeOf(context).width >= 400 &&
+      MediaQuery.textScalerOf(context).scale(1) <= 1.3;
+
+  Widget _botonParaLeer(AppLocalizations l) {
     final cuenta = _cuenta;
+    return OutlinedButton.icon(
+      key: const ValueKey('match_para_leer'),
+      onPressed: () => unawaited(abrirParaLeer(context)),
+      icon: const Icon(LucideIcons.bookmark, size: 18),
+      label: Text(cuenta == null ? l.paraLeerTitulo : l.matchParaLeer(cuenta)),
+    );
+  }
+
+  Widget _contenido(BuildContext context, AppLocalizations l, bool enBarra) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.md,
-            AppSpacing.md,
-            AppSpacing.md,
-            0,
+        if (!enBarra)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.md,
+              0,
+            ),
+            child: Wrap(children: [_botonParaLeer(l)]),
           ),
-          child: Wrap(
-            spacing: AppSpacing.md,
-            runSpacing: AppSpacing.sm,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(
-                l.matchAyuda,
-                style: texto.bodyMedium?.copyWith(color: t.textMuted),
-              ),
-              OutlinedButton.icon(
-                key: const ValueKey('match_para_leer'),
-                onPressed: () => unawaited(abrirParaLeer(context)),
-                icon: const Icon(LucideIcons.bookmark, size: 18),
-                label: Text(
-                  cuenta == null ? l.paraLeerTitulo : l.matchParaLeer(cuenta),
-                ),
-              ),
-            ],
-          ),
-        ),
         Expanded(child: _cuerpo(context, l)),
       ],
     );
@@ -219,14 +225,35 @@ class _MatchScreenState extends State<MatchScreen> {
     final actual = _actual;
     final p = actual?.pildora;
     if (p != null && !_enviando) {
+      final tamano = MediaQuery.sizeOf(context);
+      final conAviso =
+          tamano.height >= 560 &&
+          MediaQuery.textScalerOf(context).scale(1) <= 1.5;
       return Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
-        child: TarjetaPildora(
-          key: ValueKey('tarjeta_${p.id}_$_intento'),
-          pildora: p,
-          portadaSvg: actual?.portadaSvg,
-          onMatch: () => unawaited(_paraLeer(p)),
-          onDescartar: () => unawaited(_descartar(p)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: TarjetaPildora(
+                key: ValueKey('tarjeta_${p.id}_$_intento'),
+                pildora: p,
+                portadaSvg: actual?.portadaSvg,
+                onMatch: () => unawaited(_paraLeer(p)),
+                onDescartar: () => unawaited(_descartar(p)),
+              ),
+            ),
+            if (conAviso) ...[
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                l.matchDeslizar,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: tokens(context).textMuted,
+                ),
+              ),
+            ],
+          ],
         ),
       );
     }

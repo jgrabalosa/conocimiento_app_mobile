@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/color_rama.dart';
+import '../theme/icono_rama.dart';
 import 'visual_animado.dart';
 import 'visual_pildora.dart';
 
@@ -11,13 +12,18 @@ class DibujoPortada extends StatelessWidget {
     super.key,
     required this.svg,
     required this.rama,
+    this.codigoRama,
     this.alto = 240,
     this.animado,
     this.activo = true,
   });
 
-  final String svg;
+  /// Sin él, el disco lleva el icono de la rama.
+  final String? svg;
   final Color rama;
+
+  /// El código de la rama (`mente`…), para el icono de reserva.
+  final String? codigoRama;
   final double alto;
   final String? animado;
   final bool activo;
@@ -25,8 +31,20 @@ class DibujoPortada extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colores = ColoresDibujo.portada(rama);
+    final dibujo = svg;
+    if (dibujo == null) {
+      return _disco(
+        ExcludeSemantics(
+          child: Icon(
+            iconoDeRama(codigoRama),
+            size: alto * 0.55,
+            color: sobreRama(rama),
+          ),
+        ),
+      );
+    }
     final quieto = VisualPildora(
-      svg: svg,
+      svg: dibujo,
       colores: colores,
       altoMaximo: alto * 0.84,
     );
