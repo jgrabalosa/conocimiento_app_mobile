@@ -25,6 +25,8 @@ se consume por tag. **Nunca publicada y en construcción.** Este repo es
   `docs/funcionamiento/cola-de-lecturas.md`.
 - Antes de tocar `bandeja_screen.dart`, `vista_freno.dart` o el 409
   `BANDEJA_LLENA`, lee `docs/funcionamiento/bandeja-y-freno.md`.
+- Antes de tocar `perfil_conocimiento_screen.dart`, `ajuste_aviso.dart` o los
+  textos de los logros, lee `docs/funcionamiento/perfil-y-aviso.md`.
 - Las pantallas cogen todo de `AmbitoConocimiento.de(context)`
   (`ServiciosConocimiento`); en los tests, `Montaje` y `ApiFalsa`
   (`test/montaje.dart`).
