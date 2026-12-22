@@ -70,3 +70,4 @@ comparte las monedas, a Nori y las identidades. (Cómo se construyó, en
   hay más texto debajo.
 - Al contestar, la explicación sale a la vista sin tener que buscarla. Los
   retos y «¿Tú qué crees?» también van en letra de libro, sobre papel.
+- Botón «Aa»: eliges el tamaño de la letra y el fondo.

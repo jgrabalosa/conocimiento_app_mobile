@@ -83,7 +83,46 @@ identidad. Dentro de las tarjetas no hay estrellas, tejados ni manuscrita.
   (`TickerMode`). `BarrasSistema` sigue al papel. La barra de «Escuchar» no se
   reinicia al pasar de la portada a una tarjeta (`GlobalKey`).
 - **Con letra grande**, el dibujo de una tarjeta ocupa 0,55 del alto como mucho;
-  con la letra del sistema por encima de 1,3, 0,35.
+  con la letra del sistema (o la de «Aa») por encima de 1,3, 0,35. Se miden
+  juntas: `escala del sistema × factor de «Aa»`.
+
+### Cómo lo lees («Aa»)
+
+- **Qué es.** Un `IconButton` (`lectura_ajustes`, `lecturaAjustes`,
+  `LucideIcons.aLargeSmall`) en la barra de arriba de las tarjetas, justo antes
+  de guardar, y en la del reto, a la derecha del título. **No sale en la
+  portada** ni en el fin. Abre `HojaLectura` (`widgets/hoja_lectura.dart`), un
+  `showModalBottomSheet` **sin oscurecer** lo de detrás (se ve cambiar el texto
+  mientras se elige) y que se cierra bajándola. Con letra grande, con scroll.
+- **Los ajustes** (`services/ajustes_lectura.dart`, `estructura-de-la-app.md`):
+  `paso` y `papel`. Se leen de `ServiciosConocimiento.lectura`; la pantalla
+  escucha el notifier y se repinta en el sitio (el mismo `PageController` y los
+  mismos `ConMas`: misma tarjeta, y el scroll se queda dentro de su extensión).
+- **El tamaño**: el cuerpo, 17 · 20 · 23 · 27 · 32. El `factor` de `LetraLectura`
+  es `cuerpo / 20` y lo llevan todos sus estilos. Llega por `EnPapel` (`factor`),
+  que `HojaPapel` pone junto al papel: **`LetraLectura.en(context, color)`** lo
+  lee; fuera de un papel es 1. (La bandeja, que lee el papel desde el estado y no
+  desde un `context` de dentro, se lo pasa a mano.) El **titular** de la tarjeta,
+  el enunciado del reto y el de «¿Tú qué crees?» usan `LetraLectura.titular`: el
+  mayor entre el de hoy (su letra de identidad) y 1,2 veces el cuerpo, y solo con
+  el factor por encima de 1 (de serie y más pequeña no cambia nada).
+- **Los papeles** (`papelDe(Papel)` en `papel.dart`): `aJuego` es `papelAJuego()`;
+  `claro` (`#FAF8F4` / `#1C1C1E` / `#4E4E54` / `#FFFFFF`), `sepia` (`#F3E8D2` /
+  `#392D20` / `#55472F` / `#FBF3E2`) y `oscuro` (`#14161C` / `#E6E1D8` /
+  `#B4AFA6` / `#22252E`), cada uno con `bg` / `text` / `textMuted` / `surface`; el
+  resto, derivado igual que en `papelAJuego` y con los mismos mínimos (`_derivar`).
+  `primary` y `tinta` son los de la identidad. Lo usan las tarjetas, el reto y la
+  bandeja mientras se contesta; **la portada y el fin, no**. El color de la rama,
+  los dibujos y las animaciones se recalculan con el papel (`tintas`). «Siguiente»
+  lleva borde `aroVacio` si su relleno no llega a 3:1 sobre el papel.
+- **La hoja**: título `lecturaAjustes`; **Tamaño**, dos botones de 48 («A» pequeña
+  y grande; en el tope, el suyo se apaga; «Letra más pequeña», «Letra más grande»)
+  con cinco puntos (`lecturaPaso`: «Tamaño 2 de 5»); **Fondo**, cuatro muestras del
+  mismo ancho con «Aa» en Literata y su nombre (con letra grande, de dos en dos); la
+  elegida, con borde de 2, un check y `selected`. Cada toque lee **el valor de
+  ahora** del notifier, no el del fotograma: dos toques seguidos suman dos pasos.
+- **Se mide** una vez, al cerrar, y solo si algo cambió respecto a cuando se abrió
+  (`lectura_ajuste`).
 
 ### «Seguir leyendo» (`ConMas`)
 

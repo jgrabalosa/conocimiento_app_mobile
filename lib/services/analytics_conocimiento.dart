@@ -95,6 +95,10 @@ class AnalyticsConocimiento {
   static Future<void> compartida(int pildoraId) =>
       _medir('pildora_compartida', {'pildora': pildoraId});
 
+  /// Se cerró «Aa» con algo cambiado: el paso (0 a 4) y el papel.
+  static Future<void> lecturaAjuste(int paso, String papel) =>
+      _medir('lectura_ajuste', {'paso': paso, 'papel': papel});
+
   static Future<void> escuchada(int pildoraId) =>
       _medir('pildora_escuchada', {'pildora': pildoraId});
 }

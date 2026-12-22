@@ -107,6 +107,22 @@
   "pildoraSiguiente": "Siguiente",
   "pildoraTerminar": "Terminar",
   "lecturaHayMas": "Seguir leyendo",
+  "lecturaAjustes": "Cómo lo lees",
+  "lecturaTamano": "Tamaño",
+  "lecturaMenor": "Letra más pequeña",
+  "lecturaMayor": "Letra más grande",
+  "lecturaPaso": "Tamaño {paso} de {total}",
+  "@lecturaPaso": {
+    "placeholders": {
+      "paso": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "lecturaPapel": "Fondo",
+  "lecturaPapelAJuego": "A juego",
+  "lecturaPapelClaro": "Claro",
+  "lecturaPapelSepia": "Sepia",
+  "lecturaPapelOscuro": "Oscuro",
   "pildoraIdea": "Quédate con esto",
   "pildoraPruebalo": "Pruébalo hoy",
   "pildoraVisual": "Dibujo que acompaña al texto",

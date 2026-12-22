@@ -101,7 +101,10 @@ class OpcionRespuesta extends StatelessWidget {
                       children: [
                         _texto(context, t, apagada, destacada),
                         if (nota case final nota?)
-                          Text(nota, style: LetraLectura(t.textMuted).nota),
+                          Text(
+                            nota,
+                            style: LetraLectura.en(context, t.textMuted).nota,
+                          ),
                       ],
                     ),
                   ),
@@ -133,7 +136,10 @@ class OpcionRespuesta extends StatelessWidget {
     bool apagada,
     bool destacada,
   ) {
-    final base = LetraLectura(apagada ? t.textMuted : t.text).mediana;
+    final base = LetraLectura.en(
+      context,
+      apagada ? t.textMuted : t.text,
+    ).mediana;
     final negrita = base.copyWith(fontWeight: FontWeight.w700);
     return Stack(
       children: [

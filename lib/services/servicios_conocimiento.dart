@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart'
     show NotificacionesService, ResultadoGuardaANori, generarClave;
 
 import '../models/pestana.dart';
+import 'ajustes_lectura.dart';
 import 'api_conocimiento.dart';
 import 'cola_lecturas.dart';
 import 'reproductor_audio.dart';
@@ -112,6 +115,26 @@ class ServiciosConocimiento {
 
   /// Un reproductor de audio nuevo, para la barra de «Escuchar».
   final ReproductorAudio Function() nuevoReproductor;
+
+  /// Cómo se lee en este móvil. De serie hasta que se leen las preferencias.
+  final ValueNotifier<AjustesLectura> lectura = ValueNotifier(
+    const AjustesLectura(),
+  );
+  bool _lecturaTocada = false;
+
+  /// Carga lo guardado, sin retrasar el arranque. Si mientras tanto se ha
+  /// elegido algo, manda lo elegido.
+  Future<void> cargarLectura() async {
+    final guardado = await leerAjustesLectura();
+    if (!_lecturaTocada) lectura.value = guardado;
+  }
+
+  /// Aplica al momento y recuerda.
+  void ajustarLectura(AjustesLectura nuevo) {
+    _lecturaTocada = true;
+    lectura.value = nuevo;
+    unawaited(guardarAjustesLectura(nuevo));
+  }
 
   final ValueNotifier<int> _cambios = ValueNotifier(0);
 

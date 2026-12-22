@@ -6,6 +6,7 @@ import 'package:norday_flutter_core/norday_flutter_core.dart';
 import '../l10n/app_localizations.dart';
 import '../models/premio.dart';
 import '../models/reto.dart';
+import '../services/ajustes_lectura.dart';
 import '../services/logros_por_celebrar.dart';
 import '../services/servicios_conocimiento.dart';
 import '../theme/barras_sistema.dart';
@@ -31,9 +32,12 @@ class BandejaScreen extends StatefulWidget {
 }
 
 class _BandejaScreenState extends State<BandejaScreen> {
-  /// El papel sobre el que se contesta, el de la identidad equipada.
-  late final TokensContextuales _papel = papelAJuego();
   ServiciosConocimiento? _servicios;
+
+  /// Cómo se lee (lo elegido en «Aa»): el papel sobre el que se contesta y el
+  /// tamaño de la letra.
+  AjustesLectura get _lectura => _servicios!.lectura.value;
+  TokensContextuales get _papel => papelDe(_lectura.papel);
 
   /// Los logros de todos los retos, juntos hasta el resumen.
   late final LogrosPorCelebrar _logros;
@@ -132,7 +136,7 @@ class _BandejaScreenState extends State<BandejaScreen> {
     return BarrasSistema(
       arriba: _papel.bg,
       abajo: _papel.bg,
-      child: HojaPapel(papel: _papel, child: pantalla),
+      child: HojaPapel(papel: _papel, factor: _lectura.factor, child: pantalla),
     );
   }
 
@@ -183,7 +187,10 @@ class _BandejaScreenState extends State<BandejaScreen> {
           BarraProgreso(valor: _indice / _retos.length),
           if (origen != null) ...[
             const SizedBox(height: AppSpacing.sm),
-            Text(origen, style: LetraLectura(t.textMuted).nota),
+            Text(
+              origen,
+              style: LetraLectura(t.textMuted, factor: _lectura.factor).nota,
+            ),
           ],
           const SizedBox(height: AppSpacing.md),
           TarjetaReto(
