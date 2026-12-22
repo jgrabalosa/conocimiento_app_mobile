@@ -413,6 +413,7 @@ class _PildoraScreenState extends State<PildoraScreen> {
             pildora: _pildora!,
             rama: rama,
             alto: hueco.maxHeight,
+            activa: _pagina == 0,
             cabecera: Row(
               children: [
                 _botonCerrar(encima),
@@ -467,6 +468,7 @@ class _PildoraScreenState extends State<PildoraScreen> {
                 TipoTarjeta.desconocida => PaginaContenido(
                   tarjeta: tarjeta,
                   rama: rama,
+                  activa: _pagina == i,
                   // Que debajo del dibujo se vea que hay texto.
                   altoVisual: (alto * 0.55).clamp(120.0, 420.0),
                 ),
