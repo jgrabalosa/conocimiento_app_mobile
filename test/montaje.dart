@@ -1,4 +1,5 @@
 import 'package:conocimiento_app_mobile/l10n/app_localizations.dart';
+import 'package:conocimiento_app_mobile/services/cola_lecturas.dart';
 import 'package:conocimiento_app_mobile/services/servicios_conocimiento.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -16,8 +17,16 @@ export 'falsos.dart';
 class Montaje {
   Montaje({int? usuarioId = 7}) : usuario = usuarioId {
     var n = 0;
+    cola = ColaLecturas(
+      api: api,
+      usuarioActual: () async => usuario,
+      ahora: () => ahora,
+      almacen: almacen,
+      programar: programador.call,
+    );
     servicios = ServiciosConocimiento(
       api: api,
+      colaLecturas: cola,
       usuarioActual: () async => usuario,
       cargarMascota: (id) async => mascotasPedidas.add(id),
       celebrar: (codigos) async => celebrados.addAll(codigos),
@@ -37,6 +46,9 @@ class Montaje {
 
   int? usuario;
   final ApiFalsa api = ApiFalsa();
+  final AlmacenFalso almacen = AlmacenFalso();
+  final ProgramadorFalso programador = ProgramadorFalso();
+  late ColaLecturas cola;
   late ServiciosConocimiento servicios;
   DateTime ahora = DateTime.utc(2026, 11, 18, 9);
   final List<String> celebrados = [];

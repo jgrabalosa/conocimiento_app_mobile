@@ -4,12 +4,14 @@ import 'package:norday_flutter_core/norday_flutter_core.dart' show generarClave;
 
 import '../models/pestana.dart';
 import 'api_conocimiento.dart';
+import 'cola_lecturas.dart';
 
 /// Todo lo que las pantallas necesitan de fuera. En la app se monta en
 /// `main()`; en los tests, con falsos.
 class ServiciosConocimiento {
   ServiciosConocimiento({
     required this.api,
+    required this.colaLecturas,
     required this.usuarioActual,
     required this.cargarMascota,
     required this.celebrar,
@@ -25,6 +27,9 @@ class ServiciosConocimiento {
        barajar = barajar ?? ((indices) => indices.shuffle());
 
   final ApiConocimiento api;
+
+  /// Las lecturas terminadas que aún no han llegado al servidor.
+  final ColaLecturas colaLecturas;
 
   /// El usuario con la sesión abierta, o `null`.
   final Future<int?> Function() usuarioActual;
