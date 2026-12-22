@@ -21,12 +21,12 @@ invitado:
 ## Cerrar sesión
 
 `cerrarSesion` (`services/arranque.dart`) lleva a la **bienvenida**, no al login.
-Se abre desde «Mi cuenta» (`PerfilScreen`, del core). El invitado no tiene
+Se abre desde «Perfil» del Menú (`PerfilScreen`, del core). El invitado no tiene
 «Cerrar sesión»: para él salir es perder la cuenta, y eso es borrar sus datos.
 
 ## Guardar la cuenta
 
-«Guarda a Nori» sale en la pestaña Perfil (origen `perfil`) y en «Mi cuenta».
+«Guarda a Nori» sale en el Menú (origen `perfil`, el de siempre) y en «Perfil».
 **No hay ninguna hoja que salte sola**, al contrario que en Focus. Al guardar, el
 id puede ser el mismo (el invitado se convierte en cuenta) u otro (se juntó con
 una que ya existía):
@@ -38,5 +38,5 @@ una que ya existía):
   montar las pestañas.
 
 Tests: `arranque_test.dart`, `entrada_test.dart`,
-`perfil_conocimiento_screen_test.dart`, `home_shell_test.dart` y
+`menu_conocimiento_test.dart`, `home_shell_test.dart` y
 `cola_lecturas_test.dart`.

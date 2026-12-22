@@ -57,7 +57,8 @@ List<List<EntradaMenuNorday>> gruposMenuConocimiento(
     final s = AmbitoConocimiento.de(context);
     final r = await GuardaANori.mostrar(
       context,
-      origen: 'menu',
+      // El origen sigue siendo 'perfil': cambiarlo rompería la serie de datos.
+      origen: 'perfil',
       destinoTrasLogin: destinoTrasLogin,
     );
     if (r == ResultadoGuardaANori.guardada) s.avisarCuentaGuardada();
