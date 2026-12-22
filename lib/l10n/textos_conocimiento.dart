@@ -30,7 +30,7 @@ String textoPestanaNori(AppLocalizations l, String? nombre) {
   return n.isEmpty ? l.navNori : n;
 }
 
-/// Las destinos de la barra de abajo: los de `PestanaConocimiento` y, al final,
+/// Los destinos de la barra de abajo: los de `PestanaConocimiento` y, al final,
 /// «Menú», que abre un panel en vez de cambiar de pestaña.
 final List<PestanaDeApp> pestanasConocimiento = [
   (icono: LucideIcons.sun, texto: (c) => AppLocalizations.of(c)!.navHoy),
