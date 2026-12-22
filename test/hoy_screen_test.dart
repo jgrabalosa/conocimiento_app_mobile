@@ -7,6 +7,7 @@ import 'package:conocimiento_app_mobile/screens/hoy_screen.dart';
 import 'package:conocimiento_app_mobile/screens/pildora_screen.dart';
 import 'package:conocimiento_app_mobile/screens/ruta_screen.dart';
 import 'package:conocimiento_app_mobile/services/servicios_conocimiento.dart';
+import 'package:conocimiento_app_mobile/widgets/brinco.dart';
 import 'package:conocimiento_app_mobile/widgets/dibujo_portada.dart';
 import 'package:conocimiento_app_mobile/widgets/error_carga.dart';
 import 'package:flutter/material.dart';
@@ -292,6 +293,48 @@ void main() {
       await _abrir(tester, _hoy());
       expect(find.text(t.hoyRacha(0)), findsOneWidget);
       expect(find.text(t.hoyRachaCero), findsOneWidget);
+    });
+  });
+
+  group('el brinco de la llama', () {
+    final llama = find.descendant(
+      of: find.descendant(
+        of: _clave('hoy_racha'),
+        matching: find.byType(Brinco),
+      ),
+      matching: find.byType(ScaleTransition),
+    );
+    double escala(WidgetTester tester) =>
+        tester.widget<ScaleTransition>(llama).scale.value;
+
+    /// Cambia lo que dará el servidor, avisa y mide cuánto llega a crecer.
+    Future<double> recargarCon(WidgetTester tester, Montaje m, Hoy hoy) async {
+      m.api.hoyDado = hoy;
+      m.servicios.avisarCambio();
+      await tester.pump();
+      var maximo = 1.0;
+      for (var i = 0; i < 24; i++) {
+        await tester.pump(const Duration(milliseconds: 25));
+        if (escala(tester) > maximo) maximo = escala(tester);
+      }
+      return maximo;
+    }
+
+    testWidgets('de 4 a 5 días, la llama salta', (tester) async {
+      final m = await _abrir(tester, _hoy(dias: 4));
+      expect(await recargarCon(tester, m, _hoy(dias: 5)), greaterThan(1.1));
+    });
+
+    testWidgets('de 4 a 4 y de 5 a 0, no', (tester) async {
+      final m = await _abrir(tester, _hoy(dias: 4));
+      expect(await recargarCon(tester, m, _hoy(dias: 4)), 1);
+      expect(await recargarCon(tester, m, _hoy(dias: 0)), 1);
+    });
+
+    testWidgets('al entrar, tampoco', (tester) async {
+      await _abrir(tester, _hoy(dias: 4));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(escala(tester), 1);
     });
   });
 
