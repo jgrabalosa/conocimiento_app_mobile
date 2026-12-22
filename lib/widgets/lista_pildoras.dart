@@ -35,7 +35,7 @@ class ListaPildoras extends StatelessWidget {
             for (var i = 0; i < filas.length; i++) ...[
               if (i > 0)
                 Divider(
-                  key: const ValueKey('lista_linea'),
+                  key: ValueKey('lista_linea_$i'),
                   height: 1,
                   thickness: 1,
                   color: t.inactivo,

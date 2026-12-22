@@ -16,6 +16,9 @@ import '../widgets/lista_para_leer.dart';
 class BibliotecaScreen extends StatefulWidget {
   const BibliotecaScreen({super.key, required this.activa});
 
+  /// La fila de ramas solo sale con más píldoras que estas (sin filtrar).
+  static const int minimoParaFiltrar = 12;
+
   /// Si es la pestaña que se ve.
   final bool activa;
 
@@ -27,9 +30,6 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
   static const _paraLeer = 'para_leer';
   static const _leidas = 'leidas';
   static const _guardadas = 'guardadas';
-
-  /// La fila de ramas solo sale con más píldoras que estas (sin filtrar).
-  static const int minimoParaFiltrar = 12;
 
   /// Cuántas tiene cada pestaña sin filtrar, cuando la lista lo ha dicho.
   final Map<String, int> _cuentas = {};
@@ -94,7 +94,8 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
     final pestana = _pestana;
     final cuenta = pestana == null ? null : _cuentas[pestana];
     final conFiltro =
-        _ramaId != null || (cuenta != null && cuenta > minimoParaFiltrar);
+        _ramaId != null ||
+        (cuenta != null && cuenta > BibliotecaScreen.minimoParaFiltrar);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
