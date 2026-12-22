@@ -53,6 +53,15 @@ class Montaje {
       },
       encuestaPendiente: () async => encuestaPendiente,
       identidadPendiente: (_) async => identidadPendiente,
+      guardarNori: (_, {required origen}) async {
+        guardarOfrecidos.add(origen);
+        return resultadoGuardar;
+      },
+      bloqueadoEnAjustes: () async => ajustesBloqueados,
+      abrirAjustes: () async {
+        ajustesAbiertos++;
+        return true;
+      },
       ahora: () => ahora,
       nuevoReproductor: () {
         final r = ReproductorFalso();
@@ -93,6 +102,14 @@ class Montaje {
   final List<int> avisosPedidos = [];
   bool encuestaPendiente = true;
   bool identidadPendiente = true;
+
+  /// Los orígenes con que se abrió «Guarda a Nori» y lo que contesta.
+  final List<String> guardarOfrecidos = [];
+  ResultadoGuardaANori? resultadoGuardar = ResultadoGuardaANori.masTarde;
+
+  /// Los avisos ya solo se activan en Ajustes, y las veces que se abrieron.
+  bool ajustesBloqueados = false;
+  int ajustesAbiertos = 0;
 
   /// Los servicios por encima de un `MaterialApp` en español con las
   /// identidades, como en la app.
