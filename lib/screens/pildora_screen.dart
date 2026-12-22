@@ -381,7 +381,10 @@ class _PildoraScreenState extends State<PildoraScreen> {
       final siguiente = hoy.siguiente;
       if (siguiente?.id == widget.pildoraId) return;
       setState(() => _siguiente = siguiente);
-    } catch (_) {}
+    } catch (_) {
+      // Sin red no hay racha: no hace falta esperarla al salir.
+      if (!_racha.isCompleted) _racha.complete(0);
+    }
   }
 
   /// La racha de `hoy()`, esperando un segundo como mucho. Sin ella, 0: no se
