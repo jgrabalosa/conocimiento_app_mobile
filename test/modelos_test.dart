@@ -74,8 +74,38 @@ void main() {
       expect(EstadoPildora.de('INVENTADO'), EstadoPildora.nueva);
       expect(EstadoPildora.de(null), EstadoPildora.nueva);
       expect(EstadoPildora.de('BLOQUEADA'), EstadoPildora.bloqueada);
-      expect(TipoTarjeta.de('RARO'), TipoTarjeta.contenido);
+      expect(TipoTarjeta.de('RARO'), TipoTarjeta.desconocida);
+      expect(TipoTarjeta.de('CONTENIDO'), TipoTarjeta.contenido);
       expect(TipoTarjeta.de('FINAL'), TipoTarjeta.ultima);
+    });
+
+    test('visualAnimado: presente, ausente y en blanco', () {
+      expect(
+        Tarjeta.fromJson({
+          'orden': 1,
+          'visualAnimado': '{"v":"5"}',
+        }).visualAnimado,
+        '{"v":"5"}',
+      );
+      expect(Tarjeta.fromJson({'orden': 1}).visualAnimado, isNull);
+      expect(
+        Tarjeta.fromJson({'orden': 1, 'visualAnimado': '  '}).visualAnimado,
+        isNull,
+      );
+    });
+
+    test('conGuardada cambia solo la guardada', () {
+      final p = PildoraCompleta(
+        resumen: const PildoraResumen(id: 3, titulo: 'T'),
+        leida: true,
+        autores: const ['A'],
+      );
+      final g = p.conGuardada(true);
+      expect(g.resumen.guardada, isTrue);
+      expect(g.resumen.titulo, 'T');
+      expect(g.leida, isTrue);
+      expect(g.autores, ['A']);
+      expect(p.resumen.guardada, isFalse);
     });
 
     test('sin id lanza FormatException y en una lista se salta', () {

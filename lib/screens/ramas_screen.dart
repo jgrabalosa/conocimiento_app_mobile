@@ -83,7 +83,9 @@ class _RamasScreenState extends State<RamasScreen> {
       } else {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute<void>(builder: (_) => const HomeShell()),
+          MaterialPageRoute<void>(
+            builder: (_) => const HomeShell(abrirPrimera: true),
+          ),
         );
       }
     } catch (e) {

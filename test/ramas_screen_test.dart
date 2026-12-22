@@ -60,6 +60,7 @@ void main() {
     expect(lista.map((p) => p.categoriaId), [1, 2, 3]);
     expect(lista.map((p) => p.estado), ['QUIERE', 'NEUTRAL', 'NO_QUIERE']);
     expect(find.byType(HomeShell), findsOneWidget);
+    expect(tester.widget<HomeShell>(find.byType(HomeShell)).abrirPrimera, true);
     expect(m.preguntasComoNosConociste, 0);
     expect(m.identidadesOfrecidas, isEmpty);
   });

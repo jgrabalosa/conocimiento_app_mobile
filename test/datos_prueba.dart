@@ -38,6 +38,14 @@ Reto retoPrueba({int id = 9}) => Reto(
   opciones: const ['Bosteza', 'Alumbra', 'Se apaga sola'],
 );
 
+const svgPrueba =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240">'
+    '<circle cx="160" cy="120" r="90" fill="none" stroke="currentColor" stroke-width="4"/>'
+    '<circle cx="160" cy="60" r="16" fill="#d9663f"/>'
+    '<circle cx="160" cy="180" r="16" fill="#27C76F"/>'
+    '<text x="160" y="126" font-size="18" text-anchor="middle" fill="currentColor">farola</text>'
+    '</svg>';
+
 PildoraCompleta pildoraPrueba({
   int id = 3,
   bool leida = false,
@@ -45,46 +53,49 @@ PildoraCompleta pildoraPrueba({
   EstadoPildora estado = EstadoPildora.nueva,
   bool guardada = false,
   String? visualSvg,
+  String? visualApertura,
 }) => PildoraCompleta(
   resumen: resumenPrueba(id: id, estado: estado, guardada: guardada),
-  tipo: 'CONCEPTO',
+  leida: leida,
+  retoInmediato: retoInmediato,
+  autores: const ['Ana Miga', 'Bruno Harina', 'Carla Levadura'],
+  fuentes: const [
+    Fuente(titulo: 'La farola tranquila', autor: 'Ana Miga', anio: 2019),
+  ],
   tarjetas: [
-    const Tarjeta(
+    Tarjeta(
       orden: 1,
       tipo: TipoTarjeta.noriApertura,
-      texto: 'Hoy toca algo curioso sobre farolas.',
+      texto: 'He bostezado yo y ahora no para la calle entera.',
+      visualSvg: visualApertura,
     ),
     const Tarjeta(
       orden: 2,
-      texto: 'Las farolas viven de noche y de paciencia.',
+      texto:
+          '### Ana Miga\n## Una farola no hace verano\n\nUna noche en vela '
+          'tampoco hace una vida triste.\n\nPero **las bombillas también se '
+          'cansan**, y eso se nota.',
     ),
     Tarjeta(
       orden: 3,
-      texto: 'Su luz depende de un sensor que mide la penumbra.',
+      texto:
+          '### Bruno Harina\n## Pídele poco a la luz\nCuanto menos alumbra, '
+          'menos se cansa. **Una vela** la tienes cerca.',
       visualSvg: visualSvg,
     ),
     const Tarjeta(
       orden: 4,
       tipo: TipoTarjeta.ultima,
-      texto: 'Quien mide la penumbra decide cuándo se enciende todo.',
+      texto:
+          'Cuanto menos dependa tu noche de la farola, menos te quita el '
+          'sueño.\n\n**Cómo aplicarlo hoy:** apaga una luz que no uses.',
     ),
     const Tarjeta(
       orden: 5,
       tipo: TipoTarjeta.noriCierre,
-      texto: 'Mañana mira una farola con otros ojos.',
+      texto: 'Y ahora, a dormir. Yo primero.',
     ),
   ],
-  fuentes: const [
-    Fuente(
-      titulo: 'Manual inventado de alumbrado',
-      autor: 'Ana Ejemplo',
-      anio: 1990,
-      tipo: 'LIBRO',
-    ),
-  ],
-  autores: const ['Ana Ejemplo', 'Luis Muestra'],
-  leida: leida,
-  retoInmediato: retoInmediato,
 );
 
 final categoriasPrueba = [

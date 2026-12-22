@@ -1,0 +1,43 @@
+import 'package:flutter/material.dart';
+import 'package:norday_flutter_core/norday_flutter_core.dart';
+
+/// Por dónde va la lectura: un segmento por página, los ya vistos en [color].
+class BarraSegmentos extends StatelessWidget {
+  const BarraSegmentos({
+    super.key,
+    required this.total,
+    required this.hechos,
+    required this.color,
+    this.etiquetaSemantica,
+  });
+
+  final int total;
+  final int hechos;
+  final Color color;
+  final String? etiquetaSemantica;
+
+  @override
+  Widget build(BuildContext context) {
+    final apagado = tokens(context).inactivo;
+    return Semantics(
+      label: etiquetaSemantica,
+      child: Row(
+        children: [
+          for (var i = 0; i < total; i++)
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: i < hechos ? color : apagado,
+                    borderRadius: BorderRadius.circular(AppRadius.capsula),
+                  ),
+                  child: const SizedBox(height: AppSpacing.xs),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

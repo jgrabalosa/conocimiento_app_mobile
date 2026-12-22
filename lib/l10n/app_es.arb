@@ -35,5 +35,47 @@
   "navBiblioteca": "Biblioteca",
   "navPerfil": "Perfil",
   "shellPulsaAtras": "Dale otra vez a atrás y te dejo ir",
-  "pestanaEnObras": "Nori lo está montando con sus propias patas. Dale un rato."
+  "pestanaEnObras": "Nori lo está montando con sus propias patas. Dale un rato.",
+  "pildoraCerrar": "Cerrar",
+  "pildoraFuentes": "De dónde sale",
+  "pildoraProgreso": "Tarjeta {n} de {total}",
+  "@pildoraProgreso": {
+    "placeholders": {
+      "n": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "pildoraMinutos": "{minutos} min",
+  "@pildoraMinutos": {
+    "placeholders": {
+      "minutos": {"type": "int"}
+    }
+  },
+  "pildoraAutores": "{primeros} y {ultimo}",
+  "@pildoraAutores": {
+    "placeholders": {
+      "primeros": {"type": "String"},
+      "ultimo": {"type": "String"}
+    }
+  },
+  "pildoraEmpezar": "Empezar",
+  "pildoraAnterior": "Anterior",
+  "pildoraSiguiente": "Siguiente",
+  "pildoraTerminar": "Terminar",
+  "pildoraIdea": "Quédate con esto",
+  "pildoraPruebalo": "Pruébalo hoy",
+  "pildoraVisual": "Dibujo que acompaña al texto",
+  "pildoraVacia": "Ha llegado en blanco. Prueba con otra mientras la busco.",
+  "pildoraFin": "Una idea más en la cabeza. Y no se te ha caído ninguna.",
+  "pildoraListo": "Listo",
+  "pildoraFalloEnvio": "Leída está, pero no he podido apuntarla.",
+  "pildoraProbarOtraVez": "Probar otra vez",
+  "pildoraVolver": "Volver",
+  "nivelCerradoTitulo": "Este nivel sigue cerrado",
+  "nivelCerradoTexto": "Haz alguna más del nivel de antes y se abre solo.",
+  "bandejaLlenaTitulo": "Primero tus retos",
+  "bandejaLlenaTexto": "Tienes retos atrasados. Contesta unos cuantos y te abro otra.",
+  "fuentesTitulo": "De dónde sale todo esto",
+  "fuentesAutores": "Quién lo pensó",
+  "fuentesVacio": "Esta píldora aún no tiene las fuentes puestas."
 }

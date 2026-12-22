@@ -1,0 +1,267 @@
+import 'package:conocimiento_app_mobile/models/lectura.dart';
+import 'package:conocimiento_app_mobile/models/pildora.dart';
+import 'package:conocimiento_app_mobile/models/premio.dart';
+import 'package:conocimiento_app_mobile/screens/pildora_screen.dart';
+import 'package:conocimiento_app_mobile/services/api_conocimiento.dart';
+import 'package:conocimiento_app_mobile/widgets/barra_segmentos.dart';
+import 'package:conocimiento_app_mobile/widgets/error_carga.dart';
+import 'package:conocimiento_app_mobile/widgets/visual_pildora.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:norday_flutter_core/norday_flutter_core.dart';
+
+import 'montaje.dart';
+
+Finder clave(String k) => find.byKey(ValueKey(k));
+
+Future<Montaje> abrir(
+  WidgetTester tester, {
+  PildoraCompleta? pildora,
+  void Function(Montaje m)? antes,
+}) async {
+  final m = Montaje();
+  m.api.pildorasDadas = {3: pildora ?? pildoraPrueba(visualSvg: svgPrueba)};
+  antes?.call(m);
+  await tester.pumpWidget(m.app(const PildoraScreen(pildoraId: 3)));
+  await asentar(tester);
+  return m;
+}
+
+Future<void> hastaElFinal(WidgetTester tester) async {
+  while (clave('pildora_siguiente').evaluate().isNotEmpty) {
+    await tester.tap(clave('pildora_siguiente'));
+    await asentar(tester);
+  }
+}
+
+void main() {
+  testWidgets('la portada lleva el gancho, el título, la rama, los autores y '
+      'la frase de Nori', (tester) async {
+    pantalla(tester, tamano: const Size(390, 844));
+    await abrir(tester);
+    expect(find.text(resumenPrueba().gancho), findsOneWidget);
+    expect(find.text('Por qué bostezan las farolas'), findsOneWidget);
+    expect(find.text('${ramaPrueba.nombre} · 2 min'), findsOneWidget);
+    expect(
+      find.text('Ana Miga, Bruno Harina y Carla Levadura'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('He bostezado yo'), findsOneWidget);
+    expect(find.byType(MascotaAnimadaViva), findsOneWidget);
+    expect(find.text('Empezar'), findsOneWidget);
+    expect(clave('pildora_anterior'), findsNothing);
+    expect(clave('pildora_progreso'), findsNothing);
+  });
+
+  testWidgets('sin apertura, el gancho sale igual y Nori no', (tester) async {
+    pantalla(tester, tamano: const Size(390, 844));
+    final p = pildoraPrueba();
+    await abrir(
+      tester,
+      pildora: PildoraCompleta(
+        resumen: p.resumen,
+        tarjetas: p.tarjetas.skip(1).toList(),
+      ),
+    );
+    expect(find.text(resumenPrueba().gancho), findsOneWidget);
+    expect(find.byType(MascotaAnimadaViva), findsNothing);
+  });
+
+  testWidgets('las tarjetas, en orden, con la barra; deslizar también pasa', (
+    tester,
+  ) async {
+    pantalla(tester, tamano: const Size(390, 844));
+    await abrir(tester);
+    await tester.tap(clave('pildora_siguiente'));
+    await asentar(tester);
+    BarraSegmentos barra() => tester.widget(clave('pildora_progreso'));
+    expect((barra().hechos, barra().total), (2, 5));
+    expect(find.text('Ana Miga'), findsOneWidget);
+    expect(find.text('Una farola no hace verano'), findsOneWidget);
+    await tester.drag(find.byType(PageView), const Offset(-300, 0));
+    await asentar(tester);
+    expect(find.text('Pídele poco a la luz'), findsOneWidget);
+    expect(find.byType(VisualPildora), findsOneWidget);
+    // El dibujo, entre el titular y el texto.
+    final titular = tester.getBottomLeft(find.text('Pídele poco a la luz')).dy;
+    final dibujo = tester.getRect(find.byType(VisualPildora));
+    final cuerpo = tester.getTopLeft(find.textContaining('Cuanto menos')).dy;
+    expect(dibujo.top, greaterThanOrEqualTo(titular));
+    expect(cuerpo, greaterThanOrEqualTo(dibujo.bottom));
+    expect(dibujo.height, lessThanOrEqualTo(420));
+    await tester.tap(clave('pildora_siguiente'));
+    await asentar(tester);
+    expect(find.text('Quédate con esto'), findsOneWidget);
+    expect(find.text('Pruébalo hoy'), findsOneWidget);
+    expect(find.textContaining('Apaga una luz'), findsOneWidget);
+    expect(find.textContaining('Cómo aplicarlo'), findsNothing);
+    expect(clave('pildora_fuentes'), findsOneWidget);
+    expect(clave('pildora_compartir'), findsOneWidget);
+    await tester.tap(clave('pildora_anterior'));
+    await asentar(tester);
+    expect(find.text('Pídele poco a la luz'), findsOneWidget);
+    await hastaElFinal(tester);
+    expect(find.textContaining('a dormir'), findsOneWidget);
+    expect(clave('pildora_terminar'), findsOneWidget);
+  });
+
+  testWidgets('una tarjeta de un tipo desconocido se salta', (tester) async {
+    pantalla(tester);
+    final p = pildoraPrueba();
+    await abrir(
+      tester,
+      pildora: PildoraCompleta(
+        resumen: p.resumen,
+        tarjetas: [
+          p.tarjetas.first,
+          Tarjeta.fromJson(const {
+            'orden': 2,
+            'tipo': 'PREGUNTA',
+            'texto': '¿Y tú?',
+          }),
+          ...p.tarjetas.skip(1),
+        ],
+      ),
+    );
+    await tester.tap(clave('pildora_siguiente'));
+    await asentar(tester);
+    expect(find.textContaining('¿Y tú?'), findsNothing);
+    expect(find.text('Una farola no hace verano'), findsOneWidget);
+    expect(tester.widget<BarraSegmentos>(clave('pildora_progreso')).total, 5);
+  });
+
+  testWidgets('terminar envía una lectura, aunque se toque dos veces', (
+    tester,
+  ) async {
+    pantalla(tester);
+    final m = await abrir(tester);
+    await hastaElFinal(tester);
+    await tester.tap(clave('pildora_terminar'));
+    await tester.tap(clave('pildora_terminar'));
+    await asentar(tester);
+    final l = m.api.lecturas.single;
+    expect((l.clave, l.pildoraId, l.leidaUtc), ('clave-1', 3, m.ahora));
+    expect(find.byType(LineaGanado), findsOneWidget);
+    expect(m.servicios.cambios.value, 1);
+  });
+
+  testWidgets('un envío fallido se reintenta con la misma petición', (
+    tester,
+  ) async {
+    pantalla(tester);
+    final m = await abrir(
+      tester,
+      antes: (m) => m.api.envios.addAll([
+        const LecturaFallida(sinRed),
+        const LecturaAceptada(
+          ResultadoLectura(premio: Premio(monedas: 5, logros: ['L1'])),
+          nueva: true,
+        ),
+      ]),
+    );
+    await hastaElFinal(tester);
+    final hora = m.ahora;
+    await tester.tap(clave('pildora_terminar'));
+    await asentar(tester);
+    m.ahora = hora.add(const Duration(hours: 1));
+    await tester.ensureVisible(clave('pildora_reintentar'));
+    await tester.tap(clave('pildora_reintentar'));
+    await asentar(tester);
+    expect(m.api.lecturas.map((l) => (l.clave, l.leidaUtc)), [
+      ('clave-1', hora),
+      ('clave-1', hora),
+    ]);
+    expect(m.servicios.cambios.value, 1);
+    expect(m.celebrados, ['L1']);
+  });
+
+  testWidgets('guardar, compartir y las fuentes', (tester) async {
+    pantalla(tester, tamano: const Size(390, 844));
+    final m = await abrir(tester);
+    m.api.errores['guardar'] = sinRed;
+    await tester.tap(clave('pildora_guardar'));
+    await asentar(tester);
+    expect(find.byType(SnackBar), findsOneWidget);
+    expect(find.byTooltip('Guardar'), findsOneWidget);
+    m.api.errores.clear();
+    await tester.tap(clave('pildora_guardar'));
+    await asentar(tester);
+    expect(find.byTooltip('Quitar de guardados'), findsOneWidget);
+    expect(m.api.llamadas.last, 'guardar 3 true');
+    await tester.tap(clave('pildora_compartir'));
+    expect(m.compartidos.single, contains('Por qué bostezan'));
+    expect(m.compartidos.single, contains('Norday Conocimiento'));
+    await tester.tap(clave('pildora_fuentes'));
+    await asentar(tester);
+    expect(find.text('La farola tranquila'), findsOneWidget);
+    expect(find.text('Ana Miga · 2019'), findsOneWidget);
+  });
+
+  testWidgets('un dibujo roto no tumba la tarjeta', (tester) async {
+    pantalla(tester);
+    await abrir(tester, pildora: pildoraPrueba(visualSvg: 'no soy un svg'));
+    await tester.tap(clave('pildora_siguiente'));
+    await asentar(tester);
+    await tester.tap(clave('pildora_siguiente'));
+    await asentar(tester);
+    expect(find.text('Pídele poco a la luz'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('los colores del dibujo son los de la identidad', (tester) async {
+    pantalla(tester, tamano: const Size(390, 844));
+    await abrir(tester);
+    final contexto = tester.element(find.byType(PageView));
+    await tester.tap(clave('pildora_siguiente'));
+    await asentar(tester);
+    await tester.tap(clave('pildora_siguiente'));
+    await asentar(tester);
+    final v = tester.widget<VisualPildora>(find.byType(VisualPildora));
+    final svg = colorearSvg(v.svg, v.colores).toLowerCase();
+    expect(svg, isNot(contains('#d9663f')));
+    expect(svg, contains('currentcolor'));
+    expect(v.colores.texto, tokens(contexto).text);
+  });
+
+  testWidgets('cerrada por nivel, por retos o sin red', (tester) async {
+    pantalla(tester, tamano: const Size(390, 844));
+    for (final (error, texto) in [
+      (errorApi(MotivoError.nivelCerrado), 'Este nivel sigue cerrado'),
+      (errorApi(MotivoError.bandejaLlena), 'Primero tus retos'),
+    ]) {
+      await tester.pumpWidget(const SizedBox());
+      await abrir(tester, antes: (m) => m.api.errores['pildora'] = error);
+      expect(find.text(texto), findsOneWidget);
+    }
+    await tester.pumpWidget(const SizedBox());
+    final m = await abrir(
+      tester,
+      antes: (m) => m.api.errores['pildora'] = sinRed,
+    );
+    expect(find.byType(ErrorCarga), findsOneWidget);
+    m.api.errores.clear();
+    await tester.tap(find.text('Reintentar'));
+    await asentar(tester);
+    expect(find.text('Empezar'), findsOneWidget);
+  });
+
+  for (final codigo in identidadesPrueba) {
+    for (final letra in [1.0, 2.0]) {
+      testWidgets('entera en $codigo, letra ×$letra, a 320', (tester) async {
+        pantalla(tester, identidad: codigo, letra: letra);
+        await abrir(tester);
+        for (var i = 0; i < 6; i++) {
+          expect(tester.takeException(), isNull, reason: 'página $i');
+          final boton = find.byType(ElevatedButton);
+          final caja = tester.getRect(boton.last);
+          if (i < 5) {
+            expect(caja.bottom, lessThanOrEqualTo(640));
+            await tester.tap(boton.last);
+            await asentar(tester);
+          }
+        }
+        expect(clave('pildora_listo'), findsOneWidget);
+      });
+    }
+  }
+}
