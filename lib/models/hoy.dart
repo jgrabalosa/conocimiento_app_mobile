@@ -18,10 +18,11 @@ enum MotivoHoy {
 }
 
 class BandejaResumen {
-  const BandejaResumen({this.pendientes = 0, this.limite = 5});
+  const BandejaResumen({this.pendientes = 0, this.limite = 5, this.faltan = 0});
 
   final int pendientes;
   final int limite;
+  final int faltan;
 
   factory BandejaResumen.fromJson(Object? json) {
     final m = mapaDe(json);
@@ -29,6 +30,7 @@ class BandejaResumen {
     return BandejaResumen(
       pendientes: enteroDe(m['pendientes']) ?? 0,
       limite: enteroDe(m['limite']) ?? 5,
+      faltan: enteroDe(m['faltan']) ?? 0,
     );
   }
 }

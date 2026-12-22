@@ -45,10 +45,20 @@ DateTime? _dia(String? texto) {
 }
 
 class Bandeja {
-  const Bandeja({this.limite = 5, this.pendientes = 0, this.retos = const []});
+  const Bandeja({
+    this.limite = 5,
+    this.pendientes = 0,
+    this.atrasados = 0,
+    this.faltan = 0,
+    this.retos = const [],
+  });
 
   final int limite;
   final int pendientes;
+  final int atrasados;
+
+  /// Cuántos faltan por contestar para quitar el freno: lo dice el servidor.
+  final int faltan;
   final List<Reto> retos;
 
   factory Bandeja.fromJson(Object? json) {
@@ -65,6 +75,8 @@ class Bandeja {
     return Bandeja(
       limite: enteroDe(m['limite']) ?? 5,
       pendientes: enteroDe(m['pendientes']) ?? 0,
+      atrasados: enteroDe(m['atrasados']) ?? 0,
+      faltan: enteroDe(m['faltan']) ?? 0,
       retos: retos,
     );
   }
@@ -78,6 +90,7 @@ class RespuestaReto {
     this.premio = const Premio(),
     this.vuelveEnDias,
     this.pendientes = 0,
+    this.faltan = 0,
     this.pildoraHecha = false,
   });
 
@@ -87,6 +100,7 @@ class RespuestaReto {
   final Premio premio;
   final int? vuelveEnDias;
   final int pendientes;
+  final int faltan;
   final bool pildoraHecha;
 
   factory RespuestaReto.fromJson(Object? json) {
@@ -99,6 +113,7 @@ class RespuestaReto {
       premio: Premio.fromJson(m['premio']),
       vuelveEnDias: enteroDe(m['vuelveEnDias']),
       pendientes: enteroDe(m['pendientes']) ?? 0,
+      faltan: enteroDe(m['faltan']) ?? 0,
       pildoraHecha: boolDe(m['pildoraHecha']) ?? false,
     );
   }

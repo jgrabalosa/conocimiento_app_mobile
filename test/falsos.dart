@@ -70,11 +70,13 @@ ErrorConocimiento errorApi(
   int codigo = 409,
   int? pendientes,
   int? limite,
+  int? faltan,
 }) => ErrorConocimiento(
   motivo,
   codigo: codigo,
   pendientes: pendientes,
   limite: limite,
+  faltan: faltan,
 );
 
 /// La API de los tests: responde con lo que se le deje en los campos, apunta

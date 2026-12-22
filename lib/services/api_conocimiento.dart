@@ -70,6 +70,7 @@ class ErrorConocimiento extends ApiException {
     this.mensaje,
     this.pendientes,
     this.limite,
+    this.faltan,
     super.cuerpo,
   }) : super(TipoErrorApi.peticionInvalida, codigoEstado: codigo);
 
@@ -99,6 +100,7 @@ class ErrorConocimiento extends ApiException {
       mensaje: textoDe(m['mensaje']),
       pendientes: enteroDe(m['pendientes']),
       limite: enteroDe(m['limite']),
+      faltan: enteroDe(m['faltan']),
       cuerpo: cuerpo,
     );
   }
@@ -107,6 +109,7 @@ class ErrorConocimiento extends ApiException {
   final String? mensaje;
   final int? pendientes;
   final int? limite;
+  final int? faltan;
 
   int get codigo => codigoEstado ?? 0;
 

@@ -210,6 +210,23 @@ void main() {
       expect(Bandeja.fromJson({}).limite, 5);
     });
 
+    test('atrasados y faltan: presentes y ausentes', () {
+      final b = Bandeja.fromJson({
+        'limite': 8,
+        'pendientes': 6,
+        'atrasados': 6,
+        'faltan': 2,
+        'retos': [],
+      });
+      expect((b.atrasados, b.faltan), (6, 2));
+      final vacia = Bandeja.fromJson({});
+      expect((vacia.atrasados, vacia.faltan), (0, 0));
+      expect(RespuestaReto.fromJson({'faltan': 1}).faltan, 1);
+      expect(RespuestaReto.fromJson({}).faltan, 0);
+      expect(BandejaResumen.fromJson({'faltan': 2}).faltan, 2);
+      expect(BandejaResumen.fromJson({}).faltan, 0);
+    });
+
     test('RespuestaReto', () {
       final r = RespuestaReto.fromJson({
         'acierto': true,
