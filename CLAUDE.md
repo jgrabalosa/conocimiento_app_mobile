@@ -17,6 +17,8 @@ se consume por tag. **Nunca publicada y en construcción.** Este repo es
 - **El servidor manda**: el freno, los candados, qué reto vence y si una
   respuesta acierta los decide el backend. La app no los calcula.
 - Antes de tocar `screens/`, lee `docs/funcionamiento/estructura-de-la-app.md`.
+- Antes de tocar `pildora_screen.dart` o sus piezas (`paginas_pildora`,
+  `visual_pildora`, `color_rama`…), lee `docs/funcionamiento/la-pildora.md`.
 - Las pantallas cogen todo de `AmbitoConocimiento.de(context)`
   (`ServiciosConocimiento`); en los tests, `Montaje` y `ApiFalsa`
   (`test/montaje.dart`).
