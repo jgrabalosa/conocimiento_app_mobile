@@ -16,6 +16,7 @@ class ServiciosConocimiento {
     required this.usuarioActual,
     required this.cargarMascota,
     required this.recargarIdentidad,
+    required this.precargarCuarto,
     required this.celebrar,
     required this.compartir,
     required this.preguntarComoNosConociste,
@@ -43,6 +44,11 @@ class ServiciosConocimiento {
 
   /// Vuelve a leer lo puesto (identidad, ropa y cuarto) al volver a la app.
   final Future<void> Function(int usuarioId) recargarIdentidad;
+
+  /// Baja el arte del cuarto de Nori mientras se está en otra pantalla, para
+  /// que al abrirlo ya esté.
+  final Future<void> Function(BuildContext context, int usuarioId)
+  precargarCuarto;
 
   /// Celebra logros (en la app, `CelebracionService.mostrar`).
   final Future<void> Function(List<String> codigos) celebrar;

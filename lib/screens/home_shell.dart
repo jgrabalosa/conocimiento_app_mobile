@@ -128,7 +128,7 @@ class _HomeShellState extends State<HomeShell> {
       _cargando = false;
     });
     if (id > 0) {
-      unawaited(s.cargarMascota(id));
+      unawaited(_prepararNori(id));
       unawaited(s.colaLecturas.procesar(forzar: true));
     }
     _atenderPedido();
@@ -136,6 +136,18 @@ class _HomeShellState extends State<HomeShell> {
       _primeraPedida = true;
       unawaited(_abrirPrimera());
     }
+  }
+
+  /// De quién se ha pedido ya el arte del cuarto.
+  int _cuartoPrecargado = 0;
+
+  /// Lee a Nori y, sabida su fase, baja el arte de su cuarto (como Habits).
+  Future<void> _prepararNori(int id) async {
+    final s = _servicios!;
+    await s.cargarMascota(id);
+    if (!mounted || _cuartoPrecargado == id) return;
+    _cuartoPrecargado = id;
+    await s.precargarCuarto(context, id);
   }
 
   bool _primeraPedida = false;

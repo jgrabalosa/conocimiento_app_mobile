@@ -87,6 +87,7 @@ Montaje _montajeCon(ApiFalsa api) {
     usuarioActual: () async => m.usuario,
     cargarMascota: (_) async {},
     recargarIdentidad: (_) async {},
+    precargarCuarto: (_, _) async {},
     celebrar: (_) async {},
     compartir: (_) async {},
     preguntarComoNosConociste: (_) async {},

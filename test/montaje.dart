@@ -33,6 +33,8 @@ class Montaje {
       usuarioActual: () async => usuario,
       cargarMascota: (id) async => mascotasPedidas.add(id),
       recargarIdentidad: (id) async => identidadesRecargadas.add(id),
+      precargarCuarto: (_, id) async =>
+          cuartosPrecargados.add((id, List.of(mascotasPedidas))),
       celebrar: (codigos) async => celebrados.addAll(codigos),
       compartir: (texto) async => compartidos.add(texto),
       preguntarComoNosConociste: (_) async => preguntasComoNosConociste++,
@@ -65,6 +67,9 @@ class Montaje {
   final List<String> compartidos = [];
   final List<int> mascotasPedidas = [];
   final List<int> identidadesRecargadas = [];
+
+  /// De quién se ha precargado el cuarto y qué Noris se habían leído ya.
+  final List<(int, List<int>)> cuartosPrecargados = [];
   int preguntasComoNosConociste = 0;
   final List<int> identidadesOfrecidas = [];
 

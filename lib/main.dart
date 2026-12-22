@@ -67,6 +67,8 @@ Future<void> main() async {
         usuarioActual: usuarioIdActual,
         cargarMascota: cargarMascotaDelBackend,
         recargarIdentidad: recargarIdentidadAlVolver,
+        precargarCuarto: (context, usuarioId) =>
+            precargarCuarto(context, usuarioId: usuarioId),
         celebrar: CelebracionService.mostrar,
         compartir: (texto) async {
           await SharePlus.instance.share(ShareParams(text: texto));

@@ -36,6 +36,24 @@ void main() {
     }
   });
 
+  testWidgets('el cuarto se precarga una vez por usuario, con Nori ya leído', (
+    tester,
+  ) async {
+    final m = Montaje();
+    await tester.pumpWidget(m.app(const HomeShell()));
+    await asentar(tester);
+    expect(m.cuartosPrecargados.map((c) => c.$1), [7]);
+    expect(m.cuartosPrecargados.single.$2, [7]);
+
+    // Se junta con otra cuenta: es otro cuarto. Con la misma, no se repite.
+    m.usuario = 9;
+    m.servicios.avisarCuentaGuardada();
+    await asentar(tester);
+    m.servicios.avisarCuentaGuardada();
+    await asentar(tester);
+    expect(m.cuartosPrecargados.map((c) => c.$1), [7, 9]);
+  });
+
   group('el shell vuelve a leer a Nori', () {
     testWidgets('cuando se gana algo', (tester) async {
       final m = Montaje();
