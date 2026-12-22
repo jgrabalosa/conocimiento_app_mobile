@@ -3,6 +3,7 @@ import 'package:conocimiento_app_mobile/models/ruta.dart';
 import 'package:conocimiento_app_mobile/screens/bandeja_screen.dart';
 import 'package:conocimiento_app_mobile/theme/color_rama.dart';
 import 'package:conocimiento_app_mobile/theme/icono_rama.dart';
+import 'package:conocimiento_app_mobile/theme/papel.dart';
 import 'package:conocimiento_app_mobile/widgets/cartel_ruta.dart';
 import 'package:conocimiento_app_mobile/widgets/dibujo_portada.dart';
 import 'package:flutter/material.dart';
@@ -133,7 +134,8 @@ void main() {
     }
   }
 
-  testWidgets('el fondo de la identidad llega hasta abajo aunque haya poco', (
+  // Antes (T-355) era el fondo de la identidad; ahora, contestando, es el papel.
+  testWidgets('el papel de la bandeja llega hasta abajo aunque haya poco', (
     tester,
   ) async {
     pantalla(tester, tamano: const Size(400, 800));
@@ -141,6 +143,7 @@ void main() {
     m.api.bandejaDada = Bandeja(pendientes: 1, retos: [retoPrueba()]);
     await tester.pumpWidget(m.app(const BandejaScreen()));
     await asentar(tester);
-    expect(tester.getBottomLeft(find.byType(FondoIdentidad)).dy, 800);
+    expect(find.byType(FondoIdentidad), findsNothing);
+    expect(tester.getBottomLeft(find.byType(HojaPapel)).dy, 800);
   });
 }

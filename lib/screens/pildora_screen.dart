@@ -452,9 +452,10 @@ class _PildoraScreenState extends State<PildoraScreen> {
   /// Hay una tarjeta de papel a la vista: el fondo de la identidad, que no se
   /// ve, no se anima.
   bool get _papelAlaVista =>
-      _pagina > 0 &&
-      _tarjetas.isNotEmpty &&
-      (_fase == _Fase.leyendo || _fase == _Fase.enviando);
+      _fase == _Fase.reto ||
+      (_pagina > 0 &&
+          _tarjetas.isNotEmpty &&
+          (_fase == _Fase.leyendo || _fase == _Fase.enviando));
 
   /// La barra de «Escuchar» sigue siendo la misma al pasar de la portada a una
   /// tarjeta, aunque cambie lo que tiene por encima.
@@ -473,9 +474,20 @@ class _PildoraScreenState extends State<PildoraScreen> {
           _Fase.error => _marco(_vistaError()),
           _Fase.leyendo || _Fase.enviando => _lectura(),
           _Fase.falloEnvio => _marco(_vistaFallo()),
-          _Fase.reto => _marco(
-            _vistaReto(),
-            titulo: AppLocalizations.of(context)!.retoTitulo,
+          // El reto, en papel y con las barras del sistema a juego.
+          _Fase.reto => BarrasSistema(
+            arriba: _papel.bg,
+            abajo: _papel.bg,
+            child: HojaPapel(
+              papel: _papel,
+              child: Builder(
+                builder: (_) => _marco(
+                  _vistaReto(),
+                  titulo: AppLocalizations.of(context)!.retoTitulo,
+                  papel: _papel,
+                ),
+              ),
+            ),
           ),
           _Fase.fin => _marco(_vistaFin()),
         },
@@ -484,31 +496,32 @@ class _PildoraScreenState extends State<PildoraScreen> {
   );
 
   /// Lo que no es una tarjeta: cerrar (y [titulo]) arriba y [hijo] debajo.
-  Widget _marco(Widget hijo, {String? titulo}) => SafeArea(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
+  Widget _marco(Widget hijo, {String? titulo, TokensContextuales? papel}) =>
+      SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _botonCerrar(),
-            if (titulo != null)
-              Expanded(
-                child: Text(
-                  titulo,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: tintas(context).textMuted,
+            Row(
+              children: [
+                _botonCerrar(papel?.text),
+                if (titulo != null)
+                  Expanded(
+                    child: Text(
+                      titulo,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        color: (papel ?? tintas(context)).textMuted,
+                      ),
+                    ),
                   ),
-                ),
-              ),
-            // Lo que ocupa cerrar, para que el título quede en medio.
-            if (titulo != null) const SizedBox(width: 48),
+                // Lo que ocupa cerrar, para que el título quede en medio.
+                if (titulo != null) const SizedBox(width: 48),
+              ],
+            ),
+            Expanded(child: hijo),
           ],
         ),
-        Expanded(child: hijo),
-      ],
-    ),
-  );
+      );
 
   Widget _botonCerrar([Color? color]) => IconButton(
     key: const ValueKey('pildora_cerrar'),
@@ -912,9 +925,9 @@ class _PildoraScreenState extends State<PildoraScreen> {
     final reto = _reto!;
     // Se abrió directamente en el reto: por si quiere volver a leerla.
     final sinLeer = _peticion == null;
-    return _conScroll(
+    return ConMas(
       arriba: true,
-      (_) => Column(
+      hijo: (_) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (sinLeer)
