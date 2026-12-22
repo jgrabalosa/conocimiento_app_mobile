@@ -14,6 +14,7 @@ class FinPildora extends StatelessWidget {
     this.estadoNori = 'exultante',
     this.premio = const Premio(),
     this.diasRetos = const [],
+    this.pregunta,
     required this.acento,
     this.alSiguiente,
     required this.alVolver,
@@ -28,6 +29,10 @@ class FinPildora extends StatelessWidget {
 
   /// Dentro de cuántos días vuelve cada reto. Vacío: no se dice nada.
   final List<int> diasRetos;
+
+  /// Una pregunta a la que contestar antes de seguir (la tarjeta de los
+  /// avisos). Con ella, en lugar de la agenda y los botones.
+  final Widget? pregunta;
 
   /// El color de la rama.
   final Color acento;
@@ -95,7 +100,10 @@ class FinPildora extends StatelessWidget {
                         ladoMoneda: 20,
                       ),
                     ],
-                    if (diasRetos.isNotEmpty) ...[
+                    if (pregunta case final pregunta?) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      pregunta,
+                    ] else if (diasRetos.isNotEmpty) ...[
                       const SizedBox(height: AppSpacing.md),
                       _agenda(l, t, letra),
                     ],
@@ -105,27 +113,28 @@ class FinPildora extends StatelessWidget {
             ),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (alSiguiente != null) ...[
-                ElevatedButton(
-                  key: const ValueKey('fin_siguiente'),
-                  onPressed: alSiguiente,
-                  child: Text(l.finSiguiente),
+        if (pregunta == null)
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (alSiguiente != null) ...[
+                  ElevatedButton(
+                    key: const ValueKey('fin_siguiente'),
+                    onPressed: alSiguiente,
+                    child: Text(l.finSiguiente),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                ],
+                OutlinedButton(
+                  key: const ValueKey('fin_volver'),
+                  onPressed: alVolver,
+                  child: Text(l.finVolver),
                 ),
-                const SizedBox(height: AppSpacing.sm),
               ],
-              OutlinedButton(
-                key: const ValueKey('fin_volver'),
-                onPressed: alVolver,
-                child: Text(l.finVolver),
-              ),
-            ],
+            ),
           ),
-        ),
       ],
     );
   }

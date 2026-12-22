@@ -37,8 +37,9 @@ variantes):
   se abre siempre.
 - **Match no gasta nada** y no abre la píldora.
 - **Fallar no quita nada**, y Nori nunca está triste por ello.
-- **La entrada, corta**: la identidad y «¿Cómo nos conociste?», después del
-  primer reto (`estructura-de-la-app.md`).
+- **La entrada, corta**: el primer día, el aviso (tarjeta tras el primer reto);
+  desde el segundo, la identidad y «¿Cómo nos conociste?», nunca las dos juntas
+  (`estructura-de-la-app.md`).
 - **La cola guarda lecturas y solo lecturas** (`cola-de-lecturas.md`).
 - **Solo español** en esta versión.
 - **Funciona sin Habits y sin Focus**: misma cuenta, mismas monedas y mismo Nori.
@@ -52,8 +53,8 @@ variantes):
    una píldora entera con su reto, la animación, el arranque y los bordes de la
    pantalla.
 3. **Firebase**: las apps y el código, puestos (`variantes-y-entornos.md`). Falta
-   verlo en el móvil: que llega un aviso y que se mide. Y pedir el permiso de
-   avisos tras el primer reto. **Google**: el cliente de la clave de subida.
+   verlo en el móvil: que llega un aviso y que se mide, y el diálogo del permiso
+   tras el primer reto (ya se pide). **Google**: el cliente de la clave de subida.
 4. **La APK en release**: la clave de subida, y mirar que R8 no se lleva nada
    (el audio y las animaciones, lo primero).
 5. **El arranque propio**, puesto como en Habits y Focus (Nori con el libro sobre
