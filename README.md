@@ -22,6 +22,16 @@ flutter gen-l10n
 flutter run --flavor prueba --dart-define=NORDAY_API_URL=https://staging-api.norday.app/api
 ```
 
+Una APK para probar en el móvil **sin clave de subida** (firmada con la de
+depuración, casi tan suelta como la release):
+
+```powershell
+flutter build apk --profile --flavor prueba --dart-define=NORDAY_API_URL=https://staging-api.norday.app/api
+```
+
+Aún no lleva Firebase: sin «Continuar con Google», sin avisos y sin medición;
+lo demás funciona, y se entra como invitado o con correo.
+
 En release (hace falta `android/key.properties`, fuera de Git):
 
 ```powershell

@@ -12,6 +12,7 @@ import '../models/pregunta.dart';
 import '../models/pestana.dart';
 import '../models/premio.dart';
 import '../models/reto.dart';
+import '../services/analytics_conocimiento.dart';
 import '../services/api_conocimiento.dart';
 import '../services/entrada.dart';
 import '../services/servicios_conocimiento.dart';
@@ -63,6 +64,9 @@ class _PildoraScreenState extends State<PildoraScreen> {
   /// no conoce se salta: el servidor puede ir por delante.
   List<Tarjeta> _tarjetas = const [];
   int _pagina = 0;
+
+  /// Ya pasó de la portada alguna vez.
+  bool _empezada = false;
   bool _guardando = false;
 
   /// La lectura de esta vez: se crea una vez y los reintentos mandan la misma.
@@ -97,6 +101,17 @@ class _PildoraScreenState extends State<PildoraScreen> {
 
   @override
   void dispose() {
+    final p = _pildora;
+    // Cerrada a medio leer. Releer una ya leída no es abandonarla.
+    if (_fase == _Fase.leyendo && p != null && !p.leida) {
+      unawaited(
+        AnalyticsConocimiento.pildoraAbandonada(
+          widget.pildoraId,
+          pagina: _pagina + 1,
+          total: _total,
+        ),
+      );
+    }
     _paginas.dispose();
     super.dispose();
   }
@@ -136,6 +151,9 @@ class _PildoraScreenState extends State<PildoraScreen> {
         _error = e;
         _fase = _Fase.error;
       });
+      if (e case ErrorConocimiento(motivo: MotivoError.bandejaLlena)) {
+        unawaited(AnalyticsConocimiento.frenoVisto(e.faltan ?? 0));
+      }
     }
   }
 
@@ -155,6 +173,14 @@ class _PildoraScreenState extends State<PildoraScreen> {
     }
   }
 
+  void _alPasar(int pagina) {
+    if (!_empezada && pagina > 0) {
+      _empezada = true;
+      unawaited(AnalyticsConocimiento.pildoraEmpezada(widget.pildoraId));
+    }
+    setState(() => _pagina = pagina);
+  }
+
   /// Escucharla hasta el final es leerla: lo mismo que «Terminar». Si ya no se
   /// está leyendo (ya se pulsó), no se manda otra.
   void _alTerminarAudio() {
@@ -165,6 +191,14 @@ class _PildoraScreenState extends State<PildoraScreen> {
   Future<void> _terminar() async {
     // Ni a la vez ni dos veces: solo leyendo o tras un fallo.
     if (_fase != _Fase.leyendo && _fase != _Fase.falloEnvio) return;
+    if (_peticion == null && _pregunta != null) {
+      unawaited(
+        AnalyticsConocimiento.preguntaPrevia(
+          widget.pildoraId,
+          contestada: _elegida != null,
+        ),
+      );
+    }
     final s = _servicios!;
     final peticion = _peticion ??= PeticionLectura(
       clave: s.nuevaClave(),
@@ -274,6 +308,11 @@ class _PildoraScreenState extends State<PildoraScreen> {
     }
   }
 
+  void _escuchar() {
+    unawaited(AnalyticsConocimiento.escuchada(widget.pildoraId));
+    setState(() => _audioAbierto = true);
+  }
+
   void _verFuentes() => unawaited(
     HojaFuentes.mostrar(
       context,
@@ -285,6 +324,7 @@ class _PildoraScreenState extends State<PildoraScreen> {
   void _compartir() {
     final r = _pildora!.resumen;
     final firma = AppLocalizations.of(context)!.compartirFirma;
+    unawaited(AnalyticsConocimiento.compartida(r.id));
     unawaited(_servicios!.compartir('${r.titulo}\n\n${r.gancho}\n\n$firma'));
   }
 
@@ -397,7 +437,7 @@ class _PildoraScreenState extends State<PildoraScreen> {
             child: PageView.builder(
               controller: _paginas,
               itemCount: _total,
-              onPageChanged: (i) => setState(() => _pagina = i),
+              onPageChanged: _alPasar,
               itemBuilder: (_, i) => i == 0 ? _portada(rama) : _hoja(i, rama),
             ),
           ),
@@ -528,9 +568,7 @@ class _PildoraScreenState extends State<PildoraScreen> {
       if (audio != null && audio.trim().isNotEmpty && _fase == _Fase.leyendo)
         IconButton(
           key: const ValueKey('pildora_escuchar'),
-          onPressed: _audioAbierto
-              ? null
-              : () => setState(() => _audioAbierto = true),
+          onPressed: _audioAbierto ? null : _escuchar,
           color: color,
           tooltip: l.escuchar,
           icon: const Icon(LucideIcons.headphones),
@@ -663,7 +701,10 @@ class _PildoraScreenState extends State<PildoraScreen> {
         VistaFreno(
           faltan: faltan ?? 0,
           alResponder: _irALaBandeja,
-          alVolver: _cerrar,
+          alVolver: () {
+            unawaited(AnalyticsConocimiento.frenoDecision('volver'));
+            _cerrar();
+          },
         ),
       ErrorConocimiento(motivo: MotivoError.nivelCerrado) => EstadoVacio(
         titulo: l.nivelCerradoTitulo,
@@ -677,6 +718,7 @@ class _PildoraScreenState extends State<PildoraScreen> {
 
   /// A la vuelta se pide otra vez: si ya se puede, se abre sola.
   Future<void> _irALaBandeja() async {
+    unawaited(AnalyticsConocimiento.frenoDecision('responder'));
     await abrirBandeja(context);
     if (mounted) await _cargar();
   }
@@ -731,7 +773,10 @@ class _PildoraScreenState extends State<PildoraScreen> {
             textoContinuar: l.pildoraListo,
             alResponder: (r) => _premio = _premio + r.premio,
             alContinuar: () => _acabar(_Final.hecha),
-            alDejarlo: () => _acabar(_Final.pegada),
+            alDejarlo: () {
+              unawaited(AnalyticsConocimiento.retoDejado(widget.pildoraId));
+              _acabar(_Final.pegada);
+            },
           ),
         ],
       ),

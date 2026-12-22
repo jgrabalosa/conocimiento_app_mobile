@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/categoria_conocimiento.dart';
 import '../models/preferencia_categoria.dart';
+import '../services/analytics_conocimiento.dart';
 import '../services/servicios_conocimiento.dart';
 import '../widgets/error_carga.dart';
 import '../widgets/tarjeta_categoria.dart';
@@ -81,6 +84,17 @@ class _RamasScreenState extends State<RamasScreen> {
       if (widget.editar) {
         Navigator.pop(context, true);
       } else {
+        unawaited(
+          AnalyticsConocimiento.ramasElegidas(
+            ramas
+                .where(
+                  (r) =>
+                      (_estados[r.rama.categoriaId] ?? r.estado) ==
+                      estadoQuiere,
+                )
+                .length,
+          ),
+        );
         Navigator.pushReplacement(
           context,
           MaterialPageRoute<void>(

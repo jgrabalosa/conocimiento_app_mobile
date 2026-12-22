@@ -1,5 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show appFlavor;
+import 'package:flutter/services.dart' show appFlavor, rootBundle;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
@@ -39,6 +40,7 @@ Future<void> main() async {
   // se las baja por HTTP en el primer arranque: la app se ve con la fuente por
   // defecto hasta que llegan, y sin red no llegan nunca.
   GoogleFonts.config.allowRuntimeFetching = false;
+  LicenseRegistry.addLicense(licenciasDeFuentes);
   await SonidoService.cargarPreferencia();
   // La sesión caduca con la app abierta: el core ya la ha borrado; aquí solo se
   // lleva al login con el aviso.
@@ -71,6 +73,23 @@ Future<void> main() async {
       ),
     ),
   );
+}
+
+/// La OFL obliga a distribuir la licencia con la fuente: una por familia.
+Stream<LicenseEntry> licenciasDeFuentes() async* {
+  for (final familia in const [
+    'Caveat',
+    'Chakra_Petch',
+    'IBM_Plex_Sans',
+    'Manrope',
+    'Nunito',
+    'Quicksand',
+    'Space_Grotesk',
+  ]) {
+    yield LicenseEntryWithLineBreaks([
+      'google_fonts',
+    ], await rootBundle.loadString('google_fonts/OFL-$familia.txt'));
+  }
 }
 
 class ConocimientoApp extends StatelessWidget {

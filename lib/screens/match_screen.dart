@@ -7,6 +7,7 @@ import 'package:norday_flutter_core/norday_flutter_core.dart';
 import '../l10n/app_localizations.dart';
 import '../models/pildora.dart';
 import '../models/siguiente_match.dart';
+import '../services/analytics_conocimiento.dart';
 import '../services/servicios_conocimiento.dart';
 import '../widgets/error_carga.dart';
 import '../widgets/tarjeta_pildora.dart';
@@ -132,6 +133,7 @@ class _MatchScreenState extends State<MatchScreen> {
 
   Future<void> _paraLeer(PildoraResumen p) async {
     if (_enviando) return;
+    unawaited(AnalyticsConocimiento.match('para_leer'));
     final s = _servicios!;
     final l = AppLocalizations.of(context)!;
     setState(() => _enviando = true);
@@ -155,6 +157,7 @@ class _MatchScreenState extends State<MatchScreen> {
 
   Future<void> _descartar(PildoraResumen p) async {
     if (_enviando) return;
+    unawaited(AnalyticsConocimiento.match('no'));
     setState(() => _enviando = true);
     try {
       await _servicios!.api.descartar(p.id);

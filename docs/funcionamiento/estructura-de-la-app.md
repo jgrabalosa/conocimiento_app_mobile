@@ -57,3 +57,22 @@ Match es una tarjeta que se arrastra de lado; deslizar entre pestañas chocaría
   usuario y vuelve a montar las pestañas con el id nuevo.
 
 Atrás: desde otra pestaña, a Hoy; en Hoy, dos pulsaciones en menos de 2 s.
+
+## Lo que se mide
+
+`AnalyticsConocimiento` (`services/`), encima de `AnalyticsCore`: solo lo que el
+servidor no puede saber. **Hasta que la app lleve Firebase
+(`google-services.json`, `Firebase.initializeApp()`), los eventos se pierden sin
+romper nada.** Ningún método lanza y se llaman con `unawaited`. Nunca lo que se
+elige en «¿Tú qué crees?»: no sale del móvil.
+
+| Evento | Cuándo | Parámetros |
+|---|---|---|
+| `ramas_elegidas` | se guardan las ramas al entrar | `si` |
+| `pildora_empezada` | se pasa de la portada | `pildora` |
+| `pildora_abandonada` | se cierra a medio leer (no al releer) | `pildora`, `pagina`, `total` |
+| `pregunta_previa` | al terminar una con pregunta | `pildora`, `contestada` |
+| `reto_dejado` | «Dejarlo para luego» | `pildora` |
+| `freno_visto`, `freno_decision` | sale el freno; qué se hace | `faltan`; `decision` |
+| `match_decision` | se decide en Match | `decision` |
+| `pildora_compartida`, `pildora_escuchada` | sus botones | `pildora` |
