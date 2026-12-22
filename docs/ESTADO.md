@@ -57,8 +57,9 @@ variantes):
    (`variantes-y-entornos.md`).
 4. **La APK en release**: la clave de subida, y mirar que R8 no se lleva nada
    (el audio y las animaciones, lo primero).
-5. **El icono y el arranque propios**, cuando llegue su arte. Hoy sale el icono
-   de Flutter y el arranque común con Nori.
+5. **El arranque propio**, como en Focus (Nori sobre un círculo del color de la
+   app). El icono ya está; el arranque nativo es aún el fondo blanco de Flutter y
+   después sale el común con Nori.
 6. **El audio con la pantalla apagada** y sus controles en el bloqueo: parte
    nativa sin hacer (`escuchar.md`).
 7. **`main`**: un PR en cada repo (app, backend), con un sí por cada uno.

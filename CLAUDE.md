@@ -55,7 +55,9 @@ se consume por tag. **Nunca publicada y en construcción.** Este repo es
 ## Marca (en toda UI nueva)
 
 - **Norday Conocimiento**. Tres identidades: Profundidad, Neotokyo+ y Dulce.
-- **La cara de Norday es Nori**, y Nori es chico.
+- **La cara de Norday es Nori**, y Nori es chico. **Icono**: Nori con un libro
+  verde sobre terracota (`#D9663F`), de marketing; las capas, en `store/`. No
+  inventar otro.
 - `SuperficieIdentidad` (nunca un `Card` ni un `Container` con borde a mano) y
   `FondoIdentidad`. Paleta por `tokens(context)`, iconos Lucide, `AppSpacing`
   (rejilla de 4) y letra por roles de `textTheme`, nunca `fontSize`. Un

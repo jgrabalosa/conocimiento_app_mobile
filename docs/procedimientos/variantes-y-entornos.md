@@ -18,6 +18,15 @@ detalle.
 - **El `applicationId` se puede cambiar hasta la primera subida a Play**; desde
   entonces, nunca.
 
+## El icono
+
+Nori con un libro sobre terracota (marketing, 8-dic-2026), igual en las dos
+variantes: las distinguen el nombre y la cinta. Las cuatro capas de `store/` van
+tal cual, sin márgenes añadidos. Los ficheros de `android/` se generaron con
+`flutter_launcher_icons` y la configuración de Focus (inset 0); el redondo de
+Android 7, recortando en círculo la capa `legado_512`. Si cambia el arte, se
+rehacen los dos.
+
 ## Con qué se firma
 
 | Build | Firma | R8 |
