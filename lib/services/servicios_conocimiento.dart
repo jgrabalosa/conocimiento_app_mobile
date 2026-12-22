@@ -21,6 +21,10 @@ class ServiciosConocimiento {
     required this.compartir,
     required this.preguntarComoNosConociste,
     required this.ofrecerIdentidad,
+    required this.permisoAvisos,
+    required this.pedirAvisos,
+    required this.encuestaPendiente,
+    required this.identidadPendiente,
     this.flavor,
     DateTime Function()? ahora,
     String Function()? nuevaClave,
@@ -62,6 +66,19 @@ class ServiciosConocimiento {
   /// Ofrece elegir identidad si el usuario no tiene ninguna (hasta tres veces).
   final Future<void> Function(BuildContext context, int usuarioId)
   ofrecerIdentidad;
+
+  /// Si el sistema ya deja avisar (en Android 12 o menos, siempre).
+  final Future<bool> Function() permisoAvisos;
+
+  /// Pide el permiso de avisos y registra el aviso. Devuelve si quedó dado.
+  final Future<bool> Function(int usuarioId) pedirAvisos;
+
+  /// «¿Cómo nos conociste?» está sin hacer en este móvil.
+  final Future<bool> Function() encuestaPendiente;
+
+  /// El usuario no tiene identidad y aún se le puede ofrecer elegirla. Si no
+  /// se sabe (sin red), `false`.
+  final Future<bool> Function(int usuarioId) identidadPendiente;
 
   final String? flavor;
   final DateTime Function() ahora;

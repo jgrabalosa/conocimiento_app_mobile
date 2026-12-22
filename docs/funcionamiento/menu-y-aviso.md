@@ -44,8 +44,10 @@ y el shell no hace nada ese toque. Ver `las-pestanas.md`.
 
 - **Lo manda el servidor**, no el móvil: como mucho uno al día, solo si ese día
   no se ha leído ni contestado y hay retos o una racha. Aquí solo se guarda la
-  preferencia (`GET` y `PUT /aviso`, `AvisoDiario`). No se programa nada local
-  ni se pide permiso de avisos.
+  preferencia (`GET` y `PUT /aviso`, `AvisoDiario`). No se programa nada local.
+- **El permiso se pide en el fin del primer reto** (tarjeta «¿Te aviso cuando
+  toque?», `la-pildora.md`); si lo conceden y el aviso estaba apagado, se enciende.
+  La hora se cambia aquí, en el Menú.
 - Vive en `AjusteAviso`, dentro de `AvisoScreen` (`Scaffold`, `FondoIdentidad`,
   `AppBar`, `SafeArea` y una `SuperficieIdentidad`).
 - La hora va siempre `HH:mm` de 24 horas y con dos cifras (`09:05`); `9:05`

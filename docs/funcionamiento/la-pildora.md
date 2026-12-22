@@ -129,9 +129,24 @@ de la píldora.
   `diasRetos` al enviar la lectura (`[]` al releer: no se dice nada).
 - **La siguiente** es la `siguiente` de `GET /hoy`, pedida al llegar al fin; sin
   red, sin más píldoras o si es esta misma, el botón no sale.
-- **Preguntas de entrada** (identidad y «¿Cómo nos conociste?»): solo con el reto
-  contestado y al pulsar un botón del fin, no antes, para que primero se vea lo
-  ganado. Con la ✕ o dejando el reto no se hacen. Un doble toque sale una vez.
+- **La tarjeta de los avisos** (`TarjetaAvisos`): solo con `_Final.hecha` y
+  `queToca == avisos` (sin preguntar y sin permiso, también el primer día). Se
+  decide **antes** de pintar el fin (`_acabarHecha`, tres décimas como mucho; si no
+  se sabe, sin tarjeta) para que nada salte. `FinPildora.pregunta` la pone en lugar
+  de la agenda y los botones, con el título `finMananaTitulo` (o `finHecha` si
+  ningún reto vuelve mañana), lo ganado y «¿Te aviso cuando toque?» con la hora de
+  `GET /aviso` (sin ella, `avisosTextoSinHora`).
+  - **«Sí, avísame»** (`avisos_si`): `pedirAvisos`. Concedido: si el aviso estaba
+    apagado se enciende (`guardarAviso`) y el fin pasa al de siempre con
+    «Apuntado» y la hora. Denegado: el fin de siempre, sin reproches.
+  - **«Ahora no»** (`avisos_no`): el fin de siempre.
+  - En los dos queda apuntado que ya se preguntó. Cerrar con la ✕ sin contestar
+    **no** cuenta. Se mide `avisos_pregunta` (`si`, `denegado`, `no`).
+  - En Android 12 o menos el permiso ya está dado: no se pregunta.
+- **Preguntas de entrada** (identidad o «¿Cómo nos conociste?», una sola, y desde
+  el segundo día): solo con el reto contestado y al pulsar un botón del fin, no
+  antes, para que primero se vea lo ganado. Con la ✕ o dejando el reto no se
+  hacen. Un doble toque sale una vez. Ver `estructura-de-la-app.md`.
 - **Guardada** (`_Final.guardada`): sin red la lectura queda en la cola y se
   llega al fin con Nori dormida, sin reto ni nada ganado y solo «Volver a Hoy».
   El reto espera pegado a la píldora. «Probar otra vez» (`falloEnvio`) solo sale

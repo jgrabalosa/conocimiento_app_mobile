@@ -37,8 +37,22 @@ class Montaje {
           cuartosPrecargados.add((id, List.of(mascotasPedidas))),
       celebrar: (codigos) async => celebrados.addAll(codigos),
       compartir: (texto) async => compartidos.add(texto),
-      preguntarComoNosConociste: (_) async => preguntasComoNosConociste++,
-      ofrecerIdentidad: (_, id) async => identidadesOfrecidas.add(id),
+      preguntarComoNosConociste: (_) async {
+        preguntasComoNosConociste++;
+        encuestaPendiente = false;
+      },
+      ofrecerIdentidad: (_, id) async {
+        identidadesOfrecidas.add(id);
+        identidadPendiente = false;
+      },
+      permisoAvisos: () async => permisoAvisos,
+      pedirAvisos: (id) async {
+        avisosPedidos.add(id);
+        if (avisosConcedidos) permisoAvisos = true;
+        return avisosConcedidos;
+      },
+      encuestaPendiente: () async => encuestaPendiente,
+      identidadPendiente: (_) async => identidadPendiente,
       ahora: () => ahora,
       nuevoReproductor: () {
         final r = ReproductorFalso();
@@ -72,6 +86,13 @@ class Montaje {
   final List<(int, List<int>)> cuartosPrecargados = [];
   int preguntasComoNosConociste = 0;
   final List<int> identidadesOfrecidas = [];
+
+  /// Lo que el móvil responde sobre los avisos y lo que queda por preguntar.
+  bool permisoAvisos = false;
+  bool avisosConcedidos = true;
+  final List<int> avisosPedidos = [];
+  bool encuestaPendiente = true;
+  bool identidadPendiente = true;
 
   /// Los servicios por encima de un `MaterialApp` en español con las
   /// identidades, como en la app.
