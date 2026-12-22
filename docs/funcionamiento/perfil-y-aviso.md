@@ -5,7 +5,9 @@ core; aquí solo se enchufan (`perfil_conocimiento_screen.dart`).
 
 ## Qué abre cada fila
 
-- **Tu Nori** (arriba, tocable): `MascotaScreen` con el diseño de zona.
+- **Tu Nori** (arriba, tocable): el cuarto, con `abrirCuartoNori`
+  (`cuarto_nori_screen.dart`), la única forma de abrirlo en la app. También
+  desde Hoy, tocando a Nori.
 - **NORI**: Tienda (`escaparate`), Apariencia y Logros. Tienda y Apariencia
   llevan `alIrANori`: cierran lo que haya encima del shell y abren el cuarto.
 - **TU LECTURA**: Tus ramas (`RamasScreen(editar: true)`) y el aviso diario.

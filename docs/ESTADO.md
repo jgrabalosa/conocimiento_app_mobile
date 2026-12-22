@@ -17,7 +17,7 @@ condición. Cuando la app quede en pausa, este fichero pasa a ser su
   sin desplegar. Sin él la app no funciona; y sin píldoras cargadas
   (`importar-contenido`, en `docs/despliegue.md` de ese repo) «Tus ramas» sale
   vacía y no deja pasar.
-- **Tests**: 38 ficheros `_test.dart` (491 tests, el 22-dic-2026);
+- **Tests**: 41 ficheros `_test.dart` (502 tests, el 22-dic-2026);
   `flutter analyze` y `flutter test` en verde.
 
 ## Decisiones en vigor

@@ -21,7 +21,7 @@ Una sola llamada, `GET /hoy`. Además recarga al volver a primer plano y al tira
 hacia abajo (esta última avisa si falla). De arriba abajo:
 
 1. Nori con su saludo (el primero que se cumpla: protegida ayer, freno, reto,
-   retos, nada, hechas hoy, saludo).
+   retos, nada, hechas hoy, saludo). Tocarlo abre su cuarto.
 2. La píldora (su portada en `CartelPildora`) o «Nada nuevo».
 3. La bandeja. **Con el freno (`faltan > 0`) sube encima de la píldora.**
 4. La racha y sus protectores.

@@ -56,6 +56,18 @@ Match es una tarjeta que se arrastra de lado; deslizar entre pestañas chocaría
 - `avisarCuentaGuardada()`: el invitado guardó su cuenta; el shell relee el
   usuario y vuelve a montar las pestañas con el id nuevo.
 
+- `solicitarRefrescoMascota()` (del core): se ha cobrado un premio; el shell
+  vuelve a leer a Nori y quien lo pinta escucha `faseMascotaNotifier`.
+
+Al volver a la app, el shell envía la cola y vuelve a leer a Nori y lo puesto
+(identidad, ropa y cuarto): pueden venir cambiados de otra app de Norday. Y al
+saber el usuario baja el arte del cuarto (`precargarCuarto`), una vez.
+
+## La hora y la batería
+`theme/barra_estado.dart`: `ConocimientoApp` pone su color según el fondo de la
+identidad, y el cuarto las pone oscuras (su techo es crema). Una pantalla con
+otro fondo arriba lleva `FranjaBarraEstado`.
+
 Atrás: desde otra pestaña, a Hoy; en Hoy, dos pulsaciones en menos de 2 s.
 
 ## Lo que se mide
