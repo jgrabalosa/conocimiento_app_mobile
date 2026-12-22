@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:conocimiento_app_mobile/l10n/app_localizations.dart';
+import 'package:conocimiento_app_mobile/services/guardar_nori.dart';
 import 'package:conocimiento_app_mobile/services/cola_lecturas.dart';
 import 'package:conocimiento_app_mobile/services/servicios_conocimiento.dart';
 import 'package:flutter/material.dart';
@@ -53,6 +56,17 @@ class Montaje {
       },
       encuestaPendiente: () async => encuestaPendiente,
       identidadPendiente: (_) async => identidadPendiente,
+      guardarNori: (context, {required origen}) async {
+        guardarOfrecidos.add(origen);
+        if (guardarReal) return guardarNoriDeLaApp(context, origen: origen);
+        await esperaGuardar?.future;
+        return resultadoGuardar;
+      },
+      bloqueadoEnAjustes: () async => ajustesBloqueados,
+      abrirAjustes: () async {
+        ajustesAbiertos++;
+        return true;
+      },
       ahora: () => ahora,
       nuevoReproductor: () {
         final r = ReproductorFalso();
@@ -93,6 +107,20 @@ class Montaje {
   final List<int> avisosPedidos = [];
   bool encuestaPendiente = true;
   bool identidadPendiente = true;
+
+  /// Los orígenes con que se abrió «Guarda a Nori» y lo que contesta.
+  final List<String> guardarOfrecidos = [];
+  ResultadoGuardaANori? resultadoGuardar = ResultadoGuardaANori.masTarde;
+
+  /// Con una, «Guarda a Nori» no contesta hasta que se complete.
+  Completer<void>? esperaGuardar;
+
+  /// Abre la hoja de verdad en vez de contestar [resultadoGuardar].
+  bool guardarReal = false;
+
+  /// Los avisos ya solo se activan en Ajustes, y las veces que se abrieron.
+  bool ajustesBloqueados = false;
+  int ajustesAbiertos = 0;
 
   /// Los servicios por encima de un `MaterialApp` en español con las
   /// identidades, como en la app.
