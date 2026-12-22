@@ -248,11 +248,69 @@ void main() {
     expect(v.colores.texto, tokens(contexto).text);
   });
 
-  testWidgets('cerrada por nivel, por retos o sin red', (tester) async {
+  testWidgets('el freno lleva a la bandeja y, al volver, se pide otra vez', (
+    tester,
+  ) async {
+    pantalla(tester, tamano: const Size(390, 844));
+    final freno = errorApi(
+      MotivoError.bandejaLlena,
+      pendientes: 6,
+      limite: 5,
+      faltan: 2,
+    );
+    final m = await abrir(
+      tester,
+      antes: (m) => m.api.errores['pildora'] = freno,
+    );
+    expect(
+      find.textContaining('Contesta 2 y te abro la siguiente'),
+      findsOneWidget,
+    );
+    // Vacía la bandeja y, a la vuelta, sigue el freno con cifras nuevas.
+    m.api.errores['pildora'] = errorApi(MotivoError.bandejaLlena, faltan: 1);
+    await tester.tap(clave('freno_responder'));
+    await asentar(tester);
+    expect(find.text('Tus retos'), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await asentar(tester);
+    expect(m.api.llamadas.where((c) => c == 'pildora 3'), hasLength(2));
+    expect(find.textContaining('Contesta uno y te abro'), findsOneWidget);
+    // Ya se puede: al volver se abre sola.
+    await tester.tap(clave('freno_responder'));
+    await asentar(tester);
+    m.api.errores.clear();
+    await tester.tap(find.byType(BackButton));
+    await asentar(tester);
+    expect(find.text('Empezar'), findsOneWidget);
+    expect(clave('freno_responder'), findsNothing);
+  });
+
+  testWidgets('en el freno, Volver cierra la píldora', (tester) async {
+    pantalla(tester, tamano: const Size(390, 844));
+    final m = Montaje();
+    m.api.errores['pildora'] = errorApi(MotivoError.bandejaLlena, faltan: 2);
+    await tester.pumpWidget(
+      m.app(
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () => abrirPildora(context, 3),
+            child: const Text('abrir'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('abrir'));
+    await asentar(tester);
+    await tester.tap(clave('freno_volver'));
+    await asentar(tester);
+    expect(find.text('abrir'), findsOneWidget);
+    expect(clave('freno_volver'), findsNothing);
+  });
+
+  testWidgets('cerrada por nivel o sin red', (tester) async {
     pantalla(tester, tamano: const Size(390, 844));
     for (final (error, texto) in [
       (errorApi(MotivoError.nivelCerrado), 'Este nivel sigue cerrado'),
-      (errorApi(MotivoError.bandejaLlena), 'Primero tus retos'),
     ]) {
       await tester.pumpWidget(const SizedBox());
       await abrir(tester, antes: (m) => m.api.errores['pildora'] = error);
