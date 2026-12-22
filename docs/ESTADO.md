@@ -63,9 +63,10 @@ variantes):
 6. **El audio con la pantalla apagada** y sus controles en el bloqueo: parte
    nativa sin hacer (`escuchar.md`).
 7. **`main`**: un PR en cada repo (app, backend), con un sí por cada uno.
-8. **Un cambio pequeño en el core**: añadir `conocimiento` a
-   `CatalogosCore.appsConLogros`, para que los logros comunes lleven también su
-   etiqueta. Con un tag nuevo del core.
+8. **Un cambio pequeño en el core**: hecho en su rama `wip-logros-conocimiento`
+   (la etiqueta «Conocimiento» en los logros comunes, los nombres de las seis
+   series y la categoría «Memoria»). Falta su PR, un tag nuevo y subir aquí el
+   `ref:`.
 9. **Play**: la ficha, los gráficos, las capturas, la declaración de datos y la
    prueba cerrada. Nada empezado.
 10. **Con datos de uso**: un reto acertado por primera vez a los 7 o 21 días

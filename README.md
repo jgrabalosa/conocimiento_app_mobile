@@ -18,7 +18,7 @@ publicada: estado y pendientes en `docs/ESTADO.md`; lo que trae, en
   va a «Para leer»), Biblioteca y Perfil.
 - **Racha con protectores** y un aviso diario como mucho.
 - **Nori** gana con cada lectura y cada reto: monedas y XP, con un tope diario,
-  y 9 logros propios. Su cuarto, la tienda y la ropa son los de Norday Habits
+  y 26 logros propios. Su cuarto, la tienda y la ropa son los de Norday Habits
   y Norday Focus.
 - **Sin cuenta** se usa entera; «Guarda a Nori» la pasa a una cuenta. Funciona
   sola. Hace falta conexión para abrir una píldora; si se corta mientras se
