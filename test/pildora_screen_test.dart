@@ -6,6 +6,8 @@ import 'package:conocimiento_app_mobile/models/premio.dart';
 import 'package:conocimiento_app_mobile/models/reto.dart';
 import 'package:conocimiento_app_mobile/screens/pildora_screen.dart';
 import 'package:conocimiento_app_mobile/services/api_conocimiento.dart';
+import 'package:conocimiento_app_mobile/services/entrada.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:conocimiento_app_mobile/widgets/barra_segmentos.dart';
 import 'package:conocimiento_app_mobile/widgets/error_carga.dart';
 import 'package:conocimiento_app_mobile/widgets/opcion_respuesta.dart';
@@ -40,6 +42,8 @@ Future<void> hastaElFinal(WidgetTester tester) async {
 }
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   testWidgets('la portada lleva el gancho, el título, la rama, los autores y '
       'la frase de Nori', (tester) async {
     pantalla(tester, tamano: const Size(390, 844));
@@ -539,10 +543,16 @@ void main() {
     testWidgets('contestarlo lleva al fin: lo ganado sumado, cuándo vuelve y '
         'la siguiente', (tester) async {
       pantalla(tester, tamano: const Size(390, 844));
+      // Otro día y con el permiso ya dado: sin tarjeta, y al salir, una sola
+      // pregunta (la identidad).
+      SharedPreferences.setMockInitialValues({
+        '${clavePrimerReto}7': '2026-11-17',
+      });
       final m = await abrir(
         tester,
         pildora: pildoraPrueba(retoInmediato: retoPrueba()),
         antes: (m) {
+          m.permisoAvisos = true;
           m.api.envios.addAll([aceptada]);
           m.api.hoyDado = Hoy(siguiente: resumenPrueba(id: 4));
           m.api.pildorasDadas[4] = pildoraPrueba(id: 4);
@@ -565,7 +575,7 @@ void main() {
       expect(m.preguntasComoNosConociste, 0);
       await tocar(tester, 'fin_siguiente');
       expect(m.identidadesOfrecidas, [7]);
-      expect(m.preguntasComoNosConociste, 1);
+      expect(m.preguntasComoNosConociste, 0);
       expect(m.api.llamadas.last, 'pildora 4');
       expect(find.text('Empezar'), findsOneWidget);
     });

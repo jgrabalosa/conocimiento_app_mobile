@@ -119,6 +119,10 @@ Montaje _montajeCon(ApiFalsa api) {
     compartir: (_) async {},
     preguntarComoNosConociste: (_) async {},
     ofrecerIdentidad: (_, _) async {},
+    permisoAvisos: () async => true,
+    pedirAvisos: (_) async => true,
+    encuestaPendiente: () async => false,
+    identidadPendiente: (_) async => false,
     ahora: () => m.ahora,
   );
   return m;

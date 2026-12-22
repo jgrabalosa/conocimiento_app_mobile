@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 import '../l10n/app_localizations.dart';
+import '../models/aviso.dart';
 import '../models/lectura.dart';
 import '../models/pildora.dart';
 import '../models/pregunta.dart';
@@ -26,6 +27,7 @@ import '../widgets/fin_pildora.dart';
 import '../widgets/hoja_fuentes.dart';
 import '../widgets/nori_dice.dart';
 import '../widgets/paginas_pildora.dart';
+import '../widgets/tarjeta_avisos.dart';
 import '../widgets/tarjeta_pregunta.dart';
 import '../widgets/tarjeta_reto.dart';
 import '../widgets/vista_freno.dart';
@@ -83,6 +85,15 @@ class _PildoraScreenState extends State<PildoraScreen> {
   _Final _final = _Final.leida;
   PildoraResumen? _siguiente;
   bool _saliendo = false;
+
+  // La tarjeta de los avisos, tras el primer reto contestado.
+  bool _decidiendoFin = false;
+  bool _tarjetaAvisos = false;
+  bool _pidiendoAvisos = false;
+
+  /// Concedido: el fin dice «Apuntado» con la hora.
+  bool _apuntado = false;
+  AvisoDiario? _aviso;
 
   /// La barra de «Escuchar» está puesta.
   bool _audioAbierto = false;
@@ -252,7 +263,100 @@ class _PildoraScreenState extends State<PildoraScreen> {
     return resultado is LecturaFallida ? null : resultado;
   }
 
+  /// Lo de siempre, salvo tras el reto contestado: ahí antes se decide, en
+  /// tres décimas como mucho, si el fin lleva la tarjeta de los avisos.
   void _acabar(_Final como) {
+    if (como == _Final.hecha) {
+      unawaited(_acabarHecha());
+    } else {
+      _ponerFin(como);
+    }
+  }
+
+  Future<void> _acabarHecha() async {
+    if (_decidiendoFin) return;
+    _decidiendoFin = true;
+    try {
+      final r = await _decidirAvisos().timeout(
+        const Duration(milliseconds: 300),
+        onTimeout: () => null,
+      );
+      if (r != null) {
+        _tarjetaAvisos = true;
+        _aviso = r.aviso;
+      }
+    } catch (e) {
+      debugPrint('Avisos: sin tarjeta: $e');
+    }
+    _decidiendoFin = false;
+    if (mounted) _ponerFin(_Final.hecha);
+  }
+
+  /// `null`: no toca, o no se sabe. Nunca lanza.
+  Future<({AvisoDiario? aviso})?> _decidirAvisos() async {
+    try {
+      final s = _servicios!;
+      final usuarioId = await s.usuarioActual();
+      if (usuarioId == null || !await tocanAvisos(s, usuarioId)) return null;
+      AvisoDiario? aviso;
+      try {
+        aviso = await s.api.aviso();
+      } catch (_) {}
+      return (aviso: aviso);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// «Sí, avísame»: el diálogo del sistema; si lo dan, el aviso queda
+  /// encendido. Con o sin permiso, ya está preguntado.
+  Future<void> _aceptarAvisos() async {
+    if (_pidiendoAvisos) return;
+    setState(() => _pidiendoAvisos = true);
+    final s = _servicios!;
+    var concedido = false;
+    int? usuarioId;
+    try {
+      usuarioId = await s.usuarioActual();
+      concedido = usuarioId != null && await s.pedirAvisos(usuarioId);
+      if (usuarioId != null) await apuntarAvisosPreguntado(usuarioId);
+    } catch (e) {
+      debugPrint('Avisos: no se pudo pedir: $e');
+    }
+    unawaited(
+      AnalyticsConocimiento.avisosPregunta(concedido ? 'si' : 'denegado'),
+    );
+    var aviso = _aviso;
+    if (concedido) {
+      try {
+        aviso ??= await s.api.aviso();
+        if (!aviso.activo) {
+          await s.api.guardarAviso(aviso.copia(activo: true));
+          aviso = aviso.copia(activo: true);
+        }
+      } catch (_) {}
+    }
+    if (!mounted) return;
+    setState(() {
+      _pidiendoAvisos = false;
+      _tarjetaAvisos = false;
+      _apuntado = concedido;
+      _aviso = aviso;
+    });
+  }
+
+  /// «Ahora no»: el fin de siempre, y no se vuelve a preguntar.
+  Future<void> _rechazarAvisos() async {
+    if (_pidiendoAvisos) return;
+    unawaited(AnalyticsConocimiento.avisosPregunta('no'));
+    setState(() => _tarjetaAvisos = false);
+    try {
+      final usuarioId = await _servicios!.usuarioActual();
+      if (usuarioId != null) await apuntarAvisosPreguntado(usuarioId);
+    } catch (_) {}
+  }
+
+  void _ponerFin(_Final como) {
     setState(() {
       _final = como;
       _fase = _Fase.fin;
@@ -793,14 +897,22 @@ class _PildoraScreenState extends State<PildoraScreen> {
   Widget _vistaFin() {
     final l = AppLocalizations.of(context)!;
     final siguiente = _siguiente;
+    final acento = colorDeRama(context, _pildora!.resumen.rama?.color);
+    final hora = _aviso?.hora;
     return FinPildora(
       titulo: switch (_final) {
         _Final.leida => l.pildoraFin,
+        _Final.hecha when _tarjetaAvisos && _diasRetos.contains(1) =>
+          l.finMananaTitulo,
+        _Final.hecha when _apuntado => l.avisosApuntadoTitulo,
         _Final.hecha => l.finHecha,
         _Final.pegada => l.finPegada,
         _Final.guardada => l.finGuardada,
       },
       texto: switch (_final) {
+        _Final.hecha when _apuntado && hora != null => l.avisosApuntadoTexto(
+          hora,
+        ),
         _Final.leida || _Final.hecha => null,
         _Final.pegada => l.finPegadaTexto,
         _Final.guardada => l.finGuardadaTexto,
@@ -811,7 +923,16 @@ class _PildoraScreenState extends State<PildoraScreen> {
       },
       premio: _premio,
       diasRetos: _diasRetos,
-      acento: colorDeRama(context, _pildora!.resumen.rama?.color),
+      pregunta: _final == _Final.hecha && _tarjetaAvisos
+          ? TarjetaAvisos(
+              hora: hora,
+              acento: acento,
+              ocupada: _pidiendoAvisos,
+              alAceptar: () => unawaited(_aceptarAvisos()),
+              alRechazar: () => unawaited(_rechazarAvisos()),
+            )
+          : null,
+      acento: acento,
       alSiguiente: siguiente == null
           ? null
           : () => _salir(siguiente: siguiente.id),

@@ -148,6 +148,28 @@
     }
   },
   "finHecha": "Hecha. Y no se te ha caído nada",
+  "finMananaTitulo": "Hecha. Mañana te pregunto",
+  "avisosTitulo": "¿Te aviso cuando toque?",
+  "avisosTexto": "Un aviso al día como mucho, a las {hora}, y solo si tengo algo que preguntarte.",
+  "@avisosTexto": {
+    "placeholders": {
+      "hora": {
+        "type": "String"
+      }
+    }
+  },
+  "avisosTextoSinHora": "Un aviso al día como mucho, y solo si tengo algo que preguntarte.",
+  "avisosSi": "Sí, avísame",
+  "avisosNo": "Ahora no",
+  "avisosApuntadoTitulo": "Apuntado",
+  "avisosApuntadoTexto": "Mañana te aviso a las {hora}. La hora se cambia en el Menú.",
+  "@avisosApuntadoTexto": {
+    "placeholders": {
+      "hora": {
+        "type": "String"
+      }
+    }
+  },
   "finPegada": "El reto se queda aquí",
   "finPegadaTexto": "Te lo dejo pegado a la píldora. Cuando la abras, te estará esperando.",
   "finGuardada": "Leída está. Me la guardo",

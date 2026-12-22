@@ -71,6 +71,11 @@ class AnalyticsConocimiento {
   static Future<void> retoDejado(int pildoraId) =>
       _medir('reto_dejado', {'pildora': pildoraId});
 
+  /// Qué contestó a «¿Te aviso cuando toque?»: `si`, `denegado` (dijo que sí
+  /// y el sistema no dio el permiso) o `no`.
+  static Future<void> avisosPregunta(String respuesta) =>
+      _medir('avisos_pregunta', {'respuesta': respuesta});
+
   /// Salió el freno al ir a abrir una píldora.
   static Future<void> frenoVisto(int faltan) =>
       _medir('freno_visto', {'faltan': faltan});
