@@ -223,7 +223,9 @@
   "hoySaludoProtegida": "Ayer no te vi, así que puse un protector y tu racha sigue entera. De nada.",
   "hoySaludoFreno": "Se nos han quedado unos retos de otros días. Un par de minutos y seguimos.",
   "hoySaludoReto": "Hay un reto pegado a su píldora. Medio minuto y la das por hecha.",
-  "hoySaludoRetos": "Te he guardado unos retos para que lo leído no se escape por la ventana.",
+  "hoySaludoRetos": "El otro día te pedí dos minutos. Hoy, medio: ¿te acuerdas de lo que leíste?",
+  "hoySaludoPrimero": "Te cuento una cosa en dos minutos. Mañana te pregunto, a ver qué te queda.",
+  "hoySaludoRuta": "Te he dejado abierta la siguiente de tu ruta.",
   "hoySaludoNada": "Te lo has leído todo. Voy a fingir que yo también.",
   "hoySaludoHechas": "{n, plural, =1{Una píldora hecha hoy. Ya puedo ponerme la toga.} other{{n} píldoras hechas hoy. Voy a necesitar una cabeza más grande.}}",
   "@hoySaludoHechas": {
@@ -231,23 +233,28 @@
       "n": {"type": "int"}
     }
   },
-  "hoyMotivoReto": "TE FALTA EL RETO DE",
-  "hoyMotivoRuta": "SIGUE TU RUTA",
-  "hoyMotivoCola": "LA TENÍAS PARA LEER",
-  "hoyMotivoNueva": "LA PÍLDORA DE HOY",
   "hoyLeer": "Leer",
-  "hoyContestar": "Contestar el reto",
-  "hoyNadaTitulo": "Nada nuevo por aquí",
-  "hoyNadaTexto": "Cuando haya otra píldora, será la primera que veas. Mientras, mira qué hay en las rutas.",
-  "hoyIrExplorar": "Ir a Explorar",
-  "hoyBandeja": "{n, plural, =1{1 reto esperando} other{{n} retos esperando}}",
-  "@hoyBandeja": {
+  "hoyEmpezar": "Empezar",
+  "hoyDespues": "Y después",
+  "hoyRetosDe": "Para recordar",
+  "hoyRetos": "{n, plural, =1{1 reto} other{{n} retos}}",
+  "@hoyRetos": {
     "placeholders": {
       "n": {"type": "int"}
     }
   },
-  "hoyBandejaVacia": "Ni un reto esperando. Nori se aburre un poco.",
-  "hoyResponder": "Responder",
+  "hoyRetosNota": "Aciertes o no, cuenta para la racha.",
+  "hoyContestarRetos": "Contestar",
+  "hoyRachaCorta": "{dias, plural, =1{1 día} other{{dias} días}}",
+  "@hoyRachaCorta": {
+    "placeholders": {
+      "dias": {"type": "int"}
+    }
+  },
+  "hoyContestar": "Contestar el reto",
+  "hoyNadaTitulo": "Nada nuevo por aquí",
+  "hoyNadaTexto": "Cuando haya otra píldora, será la primera que veas. Mientras, mira qué hay en las rutas.",
+  "hoyIrExplorar": "Ir a Explorar",
   "hoyRacha": "{dias, plural, =0{Racha por estrenar} =1{1 día seguido} other{{dias} días seguidos}}",
   "@hoyRacha": {
     "placeholders": {
@@ -256,14 +263,12 @@
   },
   "hoyRachaCuenta": "Hoy ya cuenta.",
   "hoyRachaFalta": "Hoy suma con una píldora o un reto.",
-  "hoyRachaCero": "Vale con una píldora o un reto.",
   "hoyProtectores": "{n, plural, =1{1 protector guardado} other{{n} protectores guardados}}",
   "@hoyProtectores": {
     "placeholders": {
       "n": {"type": "int"}
     }
   },
-  "hoyRuta": "Tu ruta",
   "hoyRutaProgreso": "{hechas} de {total}",
   "@hoyRutaProgreso": {
     "placeholders": {

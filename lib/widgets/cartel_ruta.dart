@@ -5,6 +5,7 @@ import 'package:norday_flutter_core/norday_flutter_core.dart';
 import '../l10n/app_localizations.dart';
 import '../models/ruta.dart';
 import '../theme/color_rama.dart';
+import 'barra_avance.dart';
 import 'dibujo_portada.dart';
 
 /// Una ruta sobre el color de su rama: qué es, por dónde va y el dibujo de su
@@ -116,7 +117,7 @@ class CartelRuta extends StatelessWidget {
             style: texto.labelLarge?.copyWith(color: tinta),
           )
         else ...[
-          _barra(tinta),
+          BarraAvance(hechas: ruta.hechas, total: ruta.total, tinta: tinta),
           const SizedBox(height: AppSpacing.sm),
           Row(
             children: [
@@ -136,29 +137,6 @@ class CartelRuta extends StatelessWidget {
           ),
         ],
       ],
-    );
-  }
-
-  /// La `BarraProgreso` del core es verde: aquí va encima de cualquier color.
-  Widget _barra(Color tinta) {
-    final valor = ruta.total == 0
-        ? 0.0
-        : (ruta.hechas / ruta.total).clamp(0.0, 1.0);
-    return ExcludeSemantics(
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppRadius.capsula),
-        child: ColoredBox(
-          color: tinta.withValues(alpha: 0.22),
-          child: SizedBox(
-            height: AppSpacing.sm,
-            child: FractionallySizedBox(
-              alignment: Alignment.centerLeft,
-              widthFactor: valor,
-              child: ColoredBox(color: tinta),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

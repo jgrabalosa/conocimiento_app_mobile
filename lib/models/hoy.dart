@@ -17,12 +17,61 @@ enum MotivoHoy {
   };
 }
 
+/// La píldora del reto más viejo de la bandeja: lo que Hoy enseña en la
+/// tarjeta de los retos.
+class PrimerReto {
+  const PrimerReto({
+    required this.pildoraId,
+    this.titulo = '',
+    this.leidaEl,
+    this.rama,
+    this.portadaSvg,
+  });
+
+  final int pildoraId;
+  final String titulo;
+  final String? leidaEl;
+  final RamaRef? rama;
+  final String? portadaSvg;
+
+  /// `null` si falta, no es un objeto o no se entiende.
+  static PrimerReto? deJson(Object? json) {
+    final m = mapaDe(json);
+    final id = m == null ? null : enteroDe(m['pildoraId']);
+    if (m == null || id == null) return null;
+    RamaRef? rama;
+    if (mapaDe(m['rama']) != null) {
+      try {
+        rama = RamaRef.fromJson(m['rama']);
+      } on FormatException {
+        rama = null;
+      }
+    }
+    final svg = textoDe(m['portadaSvg']);
+    return PrimerReto(
+      pildoraId: id,
+      titulo: textoDe(m['titulo']) ?? '',
+      leidaEl: textoDe(m['leidaEl']),
+      rama: rama,
+      portadaSvg: svg == null || svg.trim().isEmpty ? null : svg,
+    );
+  }
+}
+
 class BandejaResumen {
-  const BandejaResumen({this.pendientes = 0, this.limite = 5, this.faltan = 0});
+  const BandejaResumen({
+    this.pendientes = 0,
+    this.limite = 5,
+    this.faltan = 0,
+    this.primero,
+  });
 
   final int pendientes;
   final int limite;
   final int faltan;
+
+  /// Sin él (servidor viejo), la tarjeta de los retos sale sin título.
+  final PrimerReto? primero;
 
   factory BandejaResumen.fromJson(Object? json) {
     final m = mapaDe(json);
@@ -31,6 +80,7 @@ class BandejaResumen {
       pendientes: enteroDe(m['pendientes']) ?? 0,
       limite: enteroDe(m['limite']) ?? 5,
       faltan: enteroDe(m['faltan']) ?? 0,
+      primero: PrimerReto.deJson(m['primero']),
     );
   }
 }
