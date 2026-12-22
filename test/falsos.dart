@@ -94,6 +94,9 @@ class ApiFalsa implements ApiConocimiento {
   RutaDetalle? rutaDada;
   List<PildoraResumen> matchDados = [];
   List<PildoraResumen> colaDada = [];
+
+  /// El dibujo de portada por id de píldora, para `siguienteMatch()`.
+  Map<int, String> portadasMatch = {};
   List<PildoraResumen> coleccionDada = [];
   AvisoDiario avisoDado = const AvisoDiario();
 
@@ -209,7 +212,11 @@ class ApiFalsa implements ApiConocimiento {
     await _entrar('siguienteMatch');
     return matchDados.isEmpty
         ? const SiguienteMatch()
-        : SiguienteMatch(pildora: matchDados.first, hayContenido: true);
+        : SiguienteMatch(
+            pildora: matchDados.first,
+            hayContenido: true,
+            portadaSvg: portadasMatch[matchDados.first.id],
+          );
   }
 
   @override

@@ -17,9 +17,26 @@
   "ramasErrorGuardar": "No se ha guardado. Dale otra vez.",
   "identidadAhoraNo": "Ahora no",
   "pildoraErrorAbrir": "No se pudo abrir la píldora.",
-  "tarjetaPildora": "PÍLDORA",
   "tarjetaDescartar": "No me interesa",
-  "tarjetaAbrir": "Ábrela",
+  "tarjetaParaLeer": "Para leer",
+  "matchAyuda": "¿Te pica? A la derecha. ¿Ni fu ni fa? A la izquierda.",
+  "matchParaLeer": "Para leer · {n}",
+  "@matchParaLeer": {
+    "placeholders": {
+      "n": {"type": "int"}
+    }
+  },
+  "matchErrorCola": "No se ha guardado. Dale otra vez.",
+  "matchVacioTitulo": "Has llegado al fondo del montón",
+  "matchVacioTexto": "No quedan más por enseñarte. Abre algún nivel nuevo y vuelvo a barajar.",
+  "paraLeerTitulo": "Para leer",
+  "paraLeerQuitar": "Quitar de «Para leer»",
+  "paraLeerQuitada": "Fuera de la lista",
+  "paraLeerDeshacer": "Deshacer",
+  "paraLeerErrorQuitar": "No se ha podido quitar. Dale otra vez.",
+  "paraLeerVacioTitulo": "Nada por leer",
+  "paraLeerVacioTexto": "Lo que mandes a la derecha en Match te espera aquí.",
+  "paraLeerVacioRama": "De esta rama no tienes nada guardado para luego.",
   "categoriaSi": "Sí",
   "categoriaNeutral": "Neutral",
   "categoriaNo": "No",
