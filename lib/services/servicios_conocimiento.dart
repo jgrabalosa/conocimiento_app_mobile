@@ -5,6 +5,7 @@ import 'package:norday_flutter_core/norday_flutter_core.dart' show generarClave;
 import '../models/pestana.dart';
 import 'api_conocimiento.dart';
 import 'cola_lecturas.dart';
+import 'reproductor_audio.dart';
 
 /// Todo lo que las pantallas necesitan de fuera. En la app se monta en
 /// `main()`; en los tests, con falsos.
@@ -22,7 +23,9 @@ class ServiciosConocimiento {
     DateTime Function()? ahora,
     String Function()? nuevaClave,
     void Function(List<int> indices)? barajar,
+    ReproductorAudio Function()? nuevoReproductor,
   }) : ahora = ahora ?? DateTime.now,
+       nuevoReproductor = nuevoReproductor ?? ReproductorAudioplayers.new,
        nuevaClave = nuevaClave ?? generarClave,
        barajar = barajar ?? ((indices) => indices.shuffle());
 
@@ -58,6 +61,9 @@ class ServiciosConocimiento {
 
   /// Desordena los índices de las opciones de un reto.
   final void Function(List<int> indices) barajar;
+
+  /// Un reproductor de audio nuevo, para la barra de «Escuchar».
+  final ReproductorAudio Function() nuevoReproductor;
 
   final ValueNotifier<int> _cambios = ValueNotifier(0);
 

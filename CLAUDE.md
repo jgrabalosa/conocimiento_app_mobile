@@ -23,6 +23,8 @@ se consume por tag. **Nunca publicada y en construcción.** Este repo es
   `visual_pildora`, `color_rama`…), lee `docs/funcionamiento/la-pildora.md`.
 - Antes de tocar `cola_lecturas.dart` o cómo se envía una lectura, lee
   `docs/funcionamiento/cola-de-lecturas.md`.
+- Antes de tocar `barra_escuchar.dart`, `reproductor_audio.dart` o el botón
+  «Escuchar» de la píldora, lee `docs/funcionamiento/escuchar.md`.
 - Antes de tocar `bandeja_screen.dart`, `vista_freno.dart` o el 409
   `BANDEJA_LLENA`, lee `docs/funcionamiento/bandeja-y-freno.md`.
 - Antes de tocar `perfil_conocimiento_screen.dart`, `ajuste_aviso.dart` o los

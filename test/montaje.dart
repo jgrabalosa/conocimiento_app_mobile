@@ -36,6 +36,11 @@ class Montaje {
       preguntarComoNosConociste: (_) async => preguntasComoNosConociste++,
       ofrecerIdentidad: (_, id) async => identidadesOfrecidas.add(id),
       ahora: () => ahora,
+      nuevoReproductor: () {
+        final r = ReproductorFalso();
+        reproductores.add(r);
+        return r;
+      },
       nuevaClave: () => 'clave-${++n}',
       barajar: (indices) {
         final alReves = indices.reversed.toList();
@@ -53,6 +58,7 @@ class Montaje {
   late ColaLecturas cola;
   late ServiciosConocimiento servicios;
   DateTime ahora = DateTime.utc(2026, 11, 18, 9);
+  final List<ReproductorFalso> reproductores = [];
   final List<String> celebrados = [];
   final List<String> compartidos = [];
   final List<int> mascotasPedidas = [];

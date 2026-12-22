@@ -115,7 +115,11 @@ PildoraCompleta pildoraPrueba({
   bool guardada = false,
   String? visualSvg,
   String? visualApertura,
+  String? audioUrl,
+  int? audioSegundos,
 }) => PildoraCompleta(
+  audioUrl: audioUrl,
+  audioSegundos: audioSegundos,
   resumen: resumenPrueba(id: id, estado: estado, guardada: guardada),
   leida: leida,
   retoInmediato: retoInmediato,

@@ -94,6 +94,19 @@
   "pildoraFin": "Una idea más en la cabeza. Y no se te ha caído ninguna.",
   "pildoraListo": "Listo",
   "pildoraReleer": "Releer la píldora",
+  "escuchar": "Escuchar",
+  "escucharSeguir": "Reproducir",
+  "escucharPausar": "Pausar",
+  "escucharCerrar": "Cerrar el audio",
+  "escucharFallo": "No llega el audio. Dale otra vez al play.",
+  "escucharVelocidad": "Velocidad {velocidad}. Cambiar",
+  "@escucharVelocidad": {
+    "placeholders": {
+      "velocidad": {
+        "type": "String"
+      }
+    }
+  },
   "pildoraAlReto": "Venga, el reto",
   "retoTitulo": "El reto",
   "retoComprobar": "Comprobar",

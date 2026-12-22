@@ -3,6 +3,7 @@ import 'package:conocimiento_app_mobile/models/lectura.dart';
 import 'package:conocimiento_app_mobile/models/pestana.dart';
 import 'package:conocimiento_app_mobile/models/pildora.dart';
 import 'package:conocimiento_app_mobile/models/premio.dart';
+import 'package:conocimiento_app_mobile/models/reto.dart';
 import 'package:conocimiento_app_mobile/screens/pildora_screen.dart';
 import 'package:conocimiento_app_mobile/services/api_conocimiento.dart';
 import 'package:conocimiento_app_mobile/widgets/barra_segmentos.dart';
@@ -472,4 +473,157 @@ void main() {
       });
     }
   }
+
+  group('Escuchar', () {
+    const url = 'https://ejemplo.test/audio.mp3';
+    PildoraCompleta conAudio({Reto? reto}) =>
+        pildoraPrueba(audioUrl: url, audioSegundos: 185, retoInmediato: reto);
+    Future<void> abrirAudio(WidgetTester tester) async {
+      await tester.tap(clave('pildora_escuchar').first);
+      await asentar(tester);
+    }
+
+    testWidgets('sin audio, o con la url en blanco, no hay botón', (
+      tester,
+    ) async {
+      pantalla(tester, tamano: const Size(390, 844));
+      var m = await abrir(tester);
+      expect(clave('pildora_escuchar'), findsNothing);
+      expect(m.reproductores, isEmpty);
+      await tester.pumpWidget(const SizedBox());
+      m = await abrir(tester, pildora: pildoraPrueba(audioUrl: '  '));
+      expect(clave('pildora_escuchar'), findsNothing);
+      expect(m.reproductores, isEmpty);
+    });
+
+    testWidgets('con audio, el botón sale y no hay reproductor hasta tocarlo', (
+      tester,
+    ) async {
+      pantalla(tester, tamano: const Size(390, 844));
+      final m = await abrir(tester, pildora: conAudio());
+      expect(clave('pildora_escuchar'), findsOneWidget);
+      expect(clave('pildora_audio'), findsNothing);
+      expect(m.reproductores, isEmpty);
+      await abrirAudio(tester);
+      expect(clave('pildora_audio'), findsOneWidget);
+      expect(m.reproductores.single.llamadas, ['reproducir $url']);
+      expect(
+        tester.widget<IconButton>(clave('pildora_escuchar').first).onPressed,
+        isNull,
+      );
+    });
+
+    testWidgets('pasar de tarjeta no para el audio, y el botón sigue ahí', (
+      tester,
+    ) async {
+      pantalla(tester, tamano: const Size(390, 844));
+      final m = await abrir(tester, pildora: conAudio());
+      await abrirAudio(tester);
+      await tester.tap(clave('pildora_siguiente'));
+      await asentar(tester);
+      expect(clave('pildora_escuchar'), findsOneWidget);
+      expect(clave('pildora_audio'), findsOneWidget);
+      expect(m.reproductores, hasLength(1));
+      expect(m.reproductores.single.llamadas, ['reproducir $url']);
+    });
+
+    testWidgets('cerrar la barra cierra el reproductor', (tester) async {
+      pantalla(tester, tamano: const Size(390, 844));
+      final m = await abrir(tester, pildora: conAudio());
+      await abrirAudio(tester);
+      await tester.tap(clave('escuchar_cerrar'));
+      await asentar(tester);
+      expect(clave('pildora_audio'), findsNothing);
+      expect(m.reproductores.single.llamadas.last, 'cerrar');
+    });
+
+    testWidgets('acabar el audio es terminar: una lectura y al fin', (
+      tester,
+    ) async {
+      pantalla(tester, tamano: const Size(390, 844));
+      final m = await abrir(tester, pildora: conAudio());
+      await abrirAudio(tester);
+      m.reproductores.single.acabar();
+      await asentar(tester);
+      final l = m.api.lecturas.single;
+      expect((l.clave, l.pildoraId, l.leidaUtc), ('clave-1', 3, m.ahora));
+      expect(find.byType(LineaGanado), findsOneWidget);
+      expect(m.servicios.cambios.value, 1);
+      expect(clave('pildora_audio'), findsNothing);
+      expect(m.reproductores.single.llamadas.last, 'cerrar');
+    });
+
+    testWidgets('acabar el audio lleva al reto si lo hay', (tester) async {
+      pantalla(tester, tamano: const Size(390, 844));
+      final m = await abrir(tester, pildora: conAudio(reto: retoPrueba()));
+      await abrirAudio(tester);
+      m.reproductores.single.acabar();
+      await asentar(tester);
+      expect(m.api.lecturas, hasLength(1));
+      expect(clave('reto_opcion_0'), findsOneWidget);
+      expect(m.reproductores.single.llamadas.last, 'cerrar');
+    });
+
+    testWidgets('acabar el audio sin red va a la cola', (tester) async {
+      pantalla(tester, tamano: const Size(390, 844));
+      final m = await abrir(
+        tester,
+        pildora: conAudio(),
+        antes: (m) {
+          m.api.envios.addAll([const LecturaFallida(sinRed)]);
+          m.api.errores['hoy'] = sinRed;
+        },
+      );
+      await abrirAudio(tester);
+      m.reproductores.single.acabar();
+      await asentar(tester);
+      expect(find.text('Leída está. Me la guardo'), findsOneWidget);
+      expect(m.cola.pendientes.value.single.clave, 'clave-1');
+    });
+
+    testWidgets('acabar el audio tras pulsar Terminar no manda otra lectura', (
+      tester,
+    ) async {
+      pantalla(tester, tamano: const Size(390, 844));
+      final m = await abrir(tester, pildora: conAudio());
+      await abrirAudio(tester);
+      await hastaElFinal(tester);
+      await tester.tap(clave('pildora_terminar'));
+      m.reproductores.single.acabar();
+      await asentar(tester);
+      expect(m.api.lecturas, hasLength(1));
+    });
+
+    testWidgets('al salir de la pantalla, el audio se cierra', (tester) async {
+      pantalla(tester, tamano: const Size(390, 844));
+      final m = await abrir(tester, pildora: conAudio());
+      await abrirAudio(tester);
+      await tester.pumpWidget(const SizedBox());
+      expect(m.reproductores.single.llamadas.last, 'cerrar');
+    });
+
+    for (final identidad in identidadesPrueba) {
+      testWidgets('$identidad, letra x2 a 320, con la barra abierta', (
+        tester,
+      ) async {
+        pantalla(tester, identidad: identidad, letra: 2);
+        await abrir(tester, pildora: conAudio());
+        await abrirAudio(tester);
+        expect(tester.takeException(), isNull);
+        for (var i = 0; i < 4; i++) {
+          expect(
+            tester.getRect(clave('pildora_siguiente')).bottom,
+            lessThanOrEqualTo(640),
+          );
+          await tester.tap(clave('pildora_siguiente'));
+          await asentar(tester);
+          expect(tester.takeException(), isNull);
+        }
+        expect(
+          tester.getRect(clave('pildora_terminar')).bottom,
+          lessThanOrEqualTo(640),
+        );
+      });
+    }
+  });
 }

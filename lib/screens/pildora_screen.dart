@@ -15,6 +15,7 @@ import '../services/api_conocimiento.dart';
 import '../services/entrada.dart';
 import '../services/servicios_conocimiento.dart';
 import '../theme/color_rama.dart';
+import '../widgets/barra_escuchar.dart';
 import '../widgets/barra_segmentos.dart';
 import 'bandeja_screen.dart';
 import '../widgets/error_carga.dart';
@@ -73,6 +74,9 @@ class _PildoraScreenState extends State<PildoraScreen> {
   PildoraResumen? _siguiente;
   bool _saliendo = false;
 
+  /// La barra de «Escuchar» está puesta.
+  bool _audioAbierto = false;
+
   int get _total => _tarjetas.length + 1;
 
   @override
@@ -129,6 +133,13 @@ class _PildoraScreenState extends State<PildoraScreen> {
         ),
       );
     }
+  }
+
+  /// Escucharla hasta el final es leerla: lo mismo que «Terminar». Si ya no se
+  /// está leyendo (ya se pulsó), no se manda otra.
+  void _alTerminarAudio() {
+    if (_fase != _Fase.leyendo) return;
+    unawaited(_terminar());
   }
 
   Future<void> _terminar() async {
@@ -370,6 +381,22 @@ class _PildoraScreenState extends State<PildoraScreen> {
               itemBuilder: (_, i) => i == 0 ? _portada(rama) : _hoja(i, rama),
             ),
           ),
+          if (_audioAbierto && _fase == _Fase.leyendo)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.xs,
+                AppSpacing.md,
+                0,
+              ),
+              child: BarraEscuchar(
+                key: const ValueKey('pildora_audio'),
+                url: _pildora!.audioUrl!,
+                segundos: _pildora!.audioSegundos,
+                alTerminar: _alTerminarAudio,
+                alCerrar: () => setState(() => _audioAbierto = false),
+              ),
+            ),
           SafeArea(top: false, child: _botones()),
         ],
       ),
@@ -457,7 +484,18 @@ class _PildoraScreenState extends State<PildoraScreen> {
   List<Widget> _acciones(Color color, {bool portada = false}) {
     final l = AppLocalizations.of(context)!;
     final guardada = _pildora!.resumen.guardada;
+    final audio = _pildora!.audioUrl;
     return [
+      if (audio != null && audio.trim().isNotEmpty && _fase == _Fase.leyendo)
+        IconButton(
+          key: const ValueKey('pildora_escuchar'),
+          onPressed: _audioAbierto
+              ? null
+              : () => setState(() => _audioAbierto = true),
+          color: color,
+          tooltip: l.escuchar,
+          icon: const Icon(LucideIcons.headphones),
+        ),
       if (portada) ...[
         IconButton(
           key: const ValueKey('pildora_fuentes'),
@@ -616,7 +654,10 @@ class _PildoraScreenState extends State<PildoraScreen> {
           if (sinLeer)
             TextButton(
               key: const ValueKey('pildora_releer'),
-              onPressed: () => setState(() => _fase = _Fase.leyendo),
+              onPressed: () => setState(() {
+                _audioAbierto = false;
+                _fase = _Fase.leyendo;
+              }),
               child: Text(l.pildoraReleer),
             ),
           TarjetaReto(
