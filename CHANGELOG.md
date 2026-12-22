@@ -36,7 +36,8 @@ comparte las monedas, a Nori y las identidades. (Cómo se construyó, en
   uno.
 - **Nori:** su cuarto, la tienda, la comida y la ropa, los mismos que en las
   otras apps. Leer y contestar da monedas y experiencia, con un tope al día.
-  Nueve logros propios.
+  Y 26 logros propios: por aprender, por acordarte días después y por volver a
+  tu ritmo. Ninguno castiga fallar.
 - **El aviso diario:** uno como mucho, a la hora que elijas, y solo si ese día
   no has pasado y hay algo que cuidar.
 - **Sin conexión:** si se corta mientras lees, la lectura se guarda y se envía
