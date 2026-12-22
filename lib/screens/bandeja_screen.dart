@@ -6,6 +6,7 @@ import 'package:norday_flutter_core/norday_flutter_core.dart';
 import '../l10n/app_localizations.dart';
 import '../models/premio.dart';
 import '../models/reto.dart';
+import '../services/logros_por_celebrar.dart';
 import '../services/servicios_conocimiento.dart';
 import '../widgets/error_carga.dart';
 import '../widgets/nori_dice.dart';
@@ -28,6 +29,9 @@ class BandejaScreen extends StatefulWidget {
 class _BandejaScreenState extends State<BandejaScreen> {
   final ScrollController _scroll = ScrollController();
   ServiciosConocimiento? _servicios;
+
+  /// Los logros de todos los retos, juntos hasta el resumen.
+  late final LogrosPorCelebrar _logros;
   bool _cargando = true;
   Object? _error;
   List<Reto> _retos = const [];
@@ -42,11 +46,13 @@ class _BandejaScreenState extends State<BandejaScreen> {
     super.didChangeDependencies();
     if (_servicios != null) return;
     _servicios = AmbitoConocimiento.de(context);
+    _logros = LogrosPorCelebrar(_servicios!.celebrar);
     unawaited(_cargar());
   }
 
   @override
   void dispose() {
+    _logros.cerrar();
     _scroll.dispose();
     super.dispose();
   }
@@ -77,6 +83,12 @@ class _BandejaScreenState extends State<BandejaScreen> {
   void _siguiente() {
     setState(() => _indice++);
     if (_scroll.hasClients) _scroll.jumpTo(0);
+    // Al pasar del último reto sale el resumen: se celebra con él debajo.
+    if (_indice >= _retos.length) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _logros.celebrar();
+      });
+    }
   }
 
   /// Días de calendario desde [leida] hasta hoy.
@@ -173,6 +185,7 @@ class _BandejaScreenState extends State<BandejaScreen> {
                 textoContinuar: ultimo ? l.bandejaTerminar : l.bandejaSiguiente,
                 alContinuar: _siguiente,
                 alResponder: (r) => _respuestas = [..._respuestas, r],
+                alGanarLogros: _logros.anotar,
               ),
             ],
           ),

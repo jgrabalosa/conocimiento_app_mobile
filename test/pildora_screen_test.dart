@@ -592,6 +592,75 @@ void main() {
       expect(find.byType(PildoraScreen), findsNothing);
     });
 
+    group('los logros se celebran al llegar al final', () {
+      const conLogro = LecturaAceptada(
+        ResultadoLectura(premio: Premio(monedas: 5, logros: ['L1'])),
+        nueva: true,
+      );
+      const respuestaConLogro = RespuestaReto(
+        acierto: true,
+        correcta: 1,
+        premio: Premio(monedas: 5, logros: ['L2']),
+      );
+
+      Future<Montaje> hastaElReto(WidgetTester tester) async {
+        pantalla(tester, tamano: const Size(390, 844));
+        final m = await abrir(
+          tester,
+          pildora: pildoraPrueba(retoInmediato: retoPrueba()),
+          antes: (m) {
+            m.api.envios.add(conLogro);
+            m.api.respuestaDada = respuestaConLogro;
+          },
+        );
+        await hastaElFinal(tester);
+        await tocar(tester, 'pildora_terminar');
+        return m;
+      }
+
+      testWidgets('leer y contestar: nada en el reto ni en la corrección; '
+          'juntos al pulsar «Listo»', (tester) async {
+        final m = await hastaElReto(tester);
+        expect(find.text('El reto'), findsOneWidget);
+        expect(m.celebrados, isEmpty);
+        await tocar(tester, 'reto_opcion_1');
+        await tocar(tester, 'reto_comprobar');
+        expect(find.text('Eso es'), findsOneWidget);
+        expect(m.celebrados, isEmpty);
+        await tocar(tester, 'reto_continuar');
+        expect(find.text('Hecha. Y no se te ha caído nada'), findsOneWidget);
+        expect(m.celebrados, ['L1', 'L2']);
+      });
+
+      testWidgets('cerrar con la X en el reto no pierde lo ganado', (
+        tester,
+      ) async {
+        final m = await hastaElReto(tester);
+        expect(m.celebrados, isEmpty);
+        await tocar(tester, 'pildora_cerrar');
+        expect(find.byType(PildoraScreen), findsNothing);
+        expect(m.celebrados, ['L1']);
+      });
+
+      testWidgets('dejarlo para luego: lo de la lectura, al llegar al final', (
+        tester,
+      ) async {
+        final m = await hastaElReto(tester);
+        await tocar(tester, 'reto_dejarlo');
+        expect(find.text('El reto se queda aquí'), findsOneWidget);
+        expect(m.celebrados, ['L1']);
+      });
+
+      testWidgets('sin reto inmediato: en el final', (tester) async {
+        pantalla(tester, tamano: const Size(390, 844));
+        final m = await abrir(tester, antes: (m) => m.api.envios.add(conLogro));
+        await hastaElFinal(tester);
+        await tocar(tester, 'pildora_terminar');
+        expect(clave('fin_volver'), findsOneWidget);
+        expect(m.celebrados, ['L1']);
+      });
+    });
+
     testWidgets('leída y sin contestar se abre en el reto, sin otra lectura', (
       tester,
     ) async {

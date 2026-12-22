@@ -12,8 +12,9 @@ core; aquí solo se enchufan (`perfil_conocimiento_screen.dart`).
   llevan `alIrANori`: cierran lo que haya encima del shell y abren el cuarto.
 - **TU LECTURA**: Tus ramas (`RamasScreen`: un interruptor
   por rama, se guarda al tocar y siempre queda una encendida) y el aviso diario.
-- **TU CUENTA**: Mi cuenta (`PerfilScreen`, con `mostrarAvisosApp` y cerrar
-  sesión) y Cómo funciona (`ComoFuncionaScreen`).
+- **TU CUENTA**: Mi cuenta (`PerfilScreen`, con cerrar sesión y **sin**
+  `mostrarAvisosApp`: «Avisos de Norday» es de Habits; el de Conocimiento
+  está en «Avisos») y Cómo funciona (`ComoFuncionaScreen`).
 - Solo a un **invitado**: «Guarda a Nori». Se mira al montar, al pasar a
   activa, al subir `cuentaGuardada` y al volver de Mi cuenta. Si guarda (aquí o
   en Mi cuenta) se llama a `avisarCuentaGuardada()` sin mirar `mounted`: es lo
@@ -30,7 +31,8 @@ core; aquí solo se enchufan (`perfil_conocimiento_screen.dart`).
 - Al cambiar algo se pinta ya, se guarda el objeto entero y se queda lo que
   devuelve el servidor; si falla, vuelve a lo de antes y avisa. Mientras guarda,
   interruptor y hora no se tocan.
-- Los avisos de Norday que se apagan en la cuenta también callan este.
+- Tiene su propio interruptor en «Avisos»; en «Mi cuenta» no hay otro que lo
+  apague.
 - Sin Firebase (otra tarea) todavía no llega ningún aviso.
 
 ## Los logros

@@ -37,5 +37,6 @@ saludo. La app no guarda días ni los suma.
   «Memoria» sin icono propio.
 - **Sus textos van a la vez aquí y en el backend**: si uno cambia, cambia en los
   dos. Un logro nuevo del backend sin texto aquí sale con el nombre que manda él.
-- Se celebran con `CelebracionService`, del core, al llegar en un premio.
+- Se celebran con `CelebracionService`, del core, al llegar en un premio, pero juntos
+  y al acabar la píldora o los retos, no a mitad (`LogrosPorCelebrar`).
 - La pantalla de Logros es la del core y enseña también los comunes.

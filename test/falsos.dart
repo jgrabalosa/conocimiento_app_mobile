@@ -162,6 +162,9 @@ class ApiFalsa implements ApiConocimiento {
   /// Se gastan en orden; agotados, una lectura aceptada con premio.
   final List<ResultadoEnvioLectura> envios = [];
   final List<({int retoId, String clave, int opcion})> respuestas = [];
+
+  /// Se gastan en orden, antes que `respuestaDada`.
+  final List<RespuestaReto> respuestasEnOrden = [];
   final List<List<PreferenciaCategoria>> preferenciasGuardadas = [];
   final List<AvisoDiario> avisosGuardados = [];
 
@@ -236,6 +239,7 @@ class ApiFalsa implements ApiConocimiento {
   }) async {
     respuestas.add((retoId: retoId, clave: clave, opcion: opcion));
     await _entrar('responder', [retoId, opcion]);
+    if (respuestasEnOrden.isNotEmpty) return respuestasEnOrden.removeAt(0);
     return respuestaDada ??
         RespuestaReto(
           acierto: opcion == 1,

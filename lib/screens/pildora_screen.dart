@@ -14,6 +14,7 @@ import '../models/reto.dart';
 import '../services/analytics_conocimiento.dart';
 import '../services/api_conocimiento.dart';
 import '../services/entrada.dart';
+import '../services/logros_por_celebrar.dart';
 import '../services/servicios_conocimiento.dart';
 import '../theme/barras_sistema.dart';
 import '../theme/color_rama.dart';
@@ -56,6 +57,9 @@ class PildoraScreen extends StatefulWidget {
 class _PildoraScreenState extends State<PildoraScreen> {
   final PageController _paginas = PageController();
   ServiciosConocimiento? _servicios;
+
+  /// Los logros de lectura y reto, juntos hasta el final.
+  late final LogrosPorCelebrar _logros;
   _Fase _fase = _Fase.cargando;
   Object? _error;
   PildoraCompleta? _pildora;
@@ -96,6 +100,7 @@ class _PildoraScreenState extends State<PildoraScreen> {
     super.didChangeDependencies();
     if (_servicios != null) return;
     _servicios = AmbitoConocimiento.de(context);
+    _logros = LogrosPorCelebrar(_servicios!.celebrar);
     unawaited(_cargar());
   }
 
@@ -112,6 +117,7 @@ class _PildoraScreenState extends State<PildoraScreen> {
         ),
       );
     }
+    _logros.cerrar();
     _paginas.dispose();
     super.dispose();
   }
@@ -213,9 +219,7 @@ class _PildoraScreenState extends State<PildoraScreen> {
       case LecturaAceptada(:final resultado):
         s.avisarCambio();
         solicitarRefrescoMascota();
-        if (resultado.premio.logros.isNotEmpty) {
-          unawaited(s.celebrar(resultado.premio.logros));
-        }
+        _logros.anotar(resultado.premio.logros);
         if (!mounted) return;
         final reto = resultado.retoInmediato ?? _pildora!.retoInmediato;
         _premio = resultado.premio;
@@ -254,6 +258,10 @@ class _PildoraScreenState extends State<PildoraScreen> {
       _fase = _Fase.fin;
     });
     unawaited(_buscarSiguiente());
+    // Con el final ya pintado debajo. Si se cierra antes, lo hace `cerrar`.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _logros.celebrar();
+    });
   }
 
   /// Sin red, o sin más píldoras, el botón no sale y ya está.
@@ -770,6 +778,7 @@ class _PildoraScreenState extends State<PildoraScreen> {
             reto: reto,
             textoContinuar: l.pildoraListo,
             alResponder: (r) => _premio = _premio + r.premio,
+            alGanarLogros: _logros.anotar,
             alContinuar: () => _acabar(_Final.hecha),
             alDejarlo: () {
               unawaited(AnalyticsConocimiento.retoDejado(widget.pildoraId));
