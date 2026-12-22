@@ -6,6 +6,7 @@ import 'package:norday_flutter_core/norday_flutter_core.dart';
 import 'package:share_plus/share_plus.dart';
 import 'entorno.dart';
 import 'l10n/app_localizations.dart';
+import 'l10n/logros_conocimiento.dart';
 import 'l10n/textos_conocimiento.dart';
 import 'services/api_conocimiento.dart';
 import 'services/arranque.dart';
@@ -32,6 +33,7 @@ Future<void> main() async {
   // backend de qué app son los catálogos que pide.
   ApiServiceCore.appId = 'conocimiento';
   registrarTextosConocimiento();
+  registrarLogrosConocimiento();
   VersionMinimaService.vigilarAlVolver();
   // Las siete familias van empaquetadas en google_fonts/. Sin esto el paquete
   // se las baja por HTTP en el primer arranque: la app se ve con la fuente por
