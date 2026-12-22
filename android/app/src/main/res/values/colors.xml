@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- El acento de las notificaciones: Verde Esmeralda, como en Habits. -->
+    <color name="notificacion_acento">#27C76F</color>
+</resources>

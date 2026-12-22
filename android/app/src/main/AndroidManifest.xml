@@ -6,6 +6,8 @@
          Los manifests de debug y profile la declaran aparte, para el tooling
          de Flutter, y esos no llegan a release. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Android 13+: el aviso diario. Se pide desde la app, no al abrirla. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
         android:label="${appLabel}"
         android:name="${applicationName}"
@@ -33,6 +35,15 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- El icono pequeño de los avisos (FCM): Nori en blanco sobre
+             transparente, el mismo que en Habits. Con el de la app, Android
+             pintaría un cuadrado. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_stat_norday" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/notificacion_acento" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

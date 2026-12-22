@@ -51,14 +51,13 @@ variantes):
 2. **La APK de prueba en el móvil** (Quim; `README.md`): lo primero, la entrada,
    una píldora entera con su reto, la animación, el arranque y los bordes de la
    pantalla.
-3. **Firebase y Google** (Quim crea las apps y los clientes; Claude, el código):
-   sin ello no hay «Continuar con Google», avisos, Crashlytics ni medición
-   (`variantes-y-entornos.md`).
+3. **Firebase**: las apps y el código, puestos (`variantes-y-entornos.md`). Falta
+   verlo en el móvil: que llega un aviso y que se mide. Y pedir el permiso de
+   avisos tras el primer reto. **Google**: el cliente de la clave de subida.
 4. **La APK en release**: la clave de subida, y mirar que R8 no se lleva nada
    (el audio y las animaciones, lo primero).
-5. **El arranque propio**, como en Focus (Nori sobre un círculo del color de la
-   app). El icono ya está; el arranque nativo es aún el fondo blanco de Flutter y
-   después sale el común con Nori.
+5. **El arranque propio**, puesto como en Habits y Focus (Nori con el libro sobre
+   terracota, la marca abajo). Falta verlo en el móvil.
 6. **El audio con la pantalla apagada** y sus controles en el bloqueo: parte
    nativa sin hacer (`escuchar.md`).
 7. **`main`**: un PR en cada repo (app, backend), con un sí por cada uno.

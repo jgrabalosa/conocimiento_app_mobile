@@ -45,3 +45,4 @@ comparte las monedas, a Nori y las identidades. (Cómo se construyó, en
 - **«Cómo funciona»** lo explica todo, y desde ahí se escribe a Norday.
 - **Tres identidades** (Profundidad, Neotokyo+ y Dulce), letra grande, «reducir
   movimiento» y TalkBack.
+- La entrada es como la de Norday Habits y Norday Focus: Nori con su libro, el fondo azul noche y la marca abajo, desde el primer instante.

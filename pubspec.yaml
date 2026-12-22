@@ -35,6 +35,11 @@ dependencies:
   audioplayers: ^6.1.0
   # Los dibujos que se mueven. Ya llegaba del core, con la misma restricción.
   lottie: ^3.1.2
+  # Avisos, medición y errores. Ya llegaba del core, con la misma restricción;
+  # aquí directa porque es la app quien arranca Firebase.
+  firebase_core: ^4.11.0
+  # Los errores no controlados (services/crashlytics_service.dart).
+  firebase_crashlytics: ^5.2.6
 
 dev_dependencies:
   flutter_test:
@@ -52,3 +57,34 @@ flutter:
     # el que las sirve la API de Google. Son las mismas que en Norday Focus.
     # Sin itálicas: ninguna identidad pide `FontStyle.italic`.
     - google_fonts/
+    # El arranque: Nori con el libro en el centro y la marca Norday abajo, como
+    # en Habits y Focus. Lo pintan el nativo y el de Flutter (SplashGenerico).
+    - assets/branding/
+    # El Nori del icono, en la bienvenida. Tal cual desde store/, sin copiarlo.
+    - store/icono_conocimiento_legado_512.png
+
+# El arranque nativo, igual que el de Norday Habits y Norday Focus. El paquete
+# (flutter_native_splash 2.4.8) no está en las dependencias: con las versiones de
+# este pubspec.lock no compila. Para rehacerlo, en una copia de la carpeta:
+# `flutter pub add --dev flutter_native_splash image:^4.13.1`,
+# `dart run flutter_native_splash:create` y traer solo android/app/src/main/res.
+flutter_native_splash:
+  color: "0A1628"
+  # El oscuro, igual que el claro.
+  color_dark: "0A1628"
+  # Android 7-11: el Nori del icono (store/icono_conocimiento_frente.png) sobre
+  # un círculo terracota de 683 px de 1024. El mismo PNG lo pinta SplashGenerico.
+  image: assets/branding/arranque_centro.png
+  # La marca abajo, la misma que Habits y Focus: 200x80 dp, a 60 dp del borde.
+  branding: assets/branding/arranque_marca.png
+  branding_bottom_padding: 60
+  android_12:
+    color: "0A1628"
+    color_dark: "0A1628"
+    # arranque_centro.png a 1152x1152, con el círculo ya dentro (768 px, los
+    # 192 dp que enseña). Nunca con icon_background_color: HyperOS lo pinta
+    # cuadrado.
+    image: store/arranque_android12.png
+    branding: assets/branding/arranque_marca.png
+  ios: false
+  web: false

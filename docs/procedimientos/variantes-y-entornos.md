@@ -38,19 +38,21 @@ Una APK no sustituye a otra con distinta firma: al pasar de `--profile` a
 `--release` hay que desinstalar antes «Conocimiento PRUEBA» del móvil. Un
 invitado pierde entonces sus datos de prueba.
 
-## Lo que falta: Firebase y Google
+## Firebase y Google
 
-Los paquetes de Firebase llegan por el core, pero esta app aún no los inicia.
-**Sin Firebase no se rompe nada**: el core y `AnalyticsConocimiento` tragan el
-fallo. Lo que no hay es avisos, Crashlytics ni medición, y «Continuar con Google»
-sale en la bienvenida pero no funciona. Para ponerlo, como en Focus:
-
-1. Las dos apps (`com.norday.conocimiento` y `….prueba`) en el **mismo proyecto
-   de Firebase** que Habits y Focus: el login con Google del core usa su cliente
-   web y los avisos los manda ese backend.
-2. `android/app/google-services.json` con las dos. No se versiona.
-3. Un **cliente OAuth de Android por paquete y huella** en Google Cloud
-   (depuración, subida y, ya en Play, las de firma de Play). Firebase no los crea
-   al añadir huellas.
-4. El plugin de Google Services y el de Crashlytics en Gradle, y
-   `Firebase.initializeApp()` en `main()`, después de comprobar el entorno.
+- **Las dos apps** (`com.norday.conocimiento` y `….prueba`) están en el **mismo
+  proyecto de Firebase** que Habits y Focus (`habitos-app-5a054`): el login con
+  Google del core usa su cliente web y los avisos los manda ese backend.
+- **`android/app/google-services.json`**, con las dos. No se versiona. **Sin él,
+  Gradle no compila** (plugin de Google Services): se baja de Firebase,
+  Configuración del proyecto.
+- `arrancarFirebase()` (`main.dart`) va después de comprobar el entorno. Si
+  Firebase no arranca, la app sigue, sin avisos, medición ni errores.
+- **Crashlytics** (`services/crashlytics_service.dart`) solo recoge en release.
+- **El móvil se registra para los avisos** al entrar (el core) y al abrir la app
+  con la sesión guardada (`registrarMovil`), solo si el permiso ya está dado.
+  **Todavía nadie pide el permiso**: irá tras el primer reto.
+- **Google** necesita un **cliente OAuth de Android por paquete y huella** en
+  Google Cloud (depuración, subida y, ya en Play, las de firma de Play): Firebase
+  no los crea al añadir huellas. Hoy está el de la de prueba con la clave de
+  depuración del PC.

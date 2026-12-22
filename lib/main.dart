@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart'
@@ -15,6 +16,7 @@ import 'l10n/textos_conocimiento.dart';
 import 'services/api_conocimiento.dart';
 import 'services/arranque.dart';
 import 'services/cola_lecturas.dart';
+import 'services/crashlytics_service.dart';
 import 'services/entrada.dart';
 import 'services/identidad_al_volver.dart';
 import 'services/servicios_conocimiento.dart';
@@ -48,6 +50,7 @@ Future<void> main() async {
   // defecto hasta que llegan, y sin red no llegan nunca.
   GoogleFonts.config.allowRuntimeFetching = false;
   LicenseRegistry.addLicense(licenciasDeFuentes);
+  await arrancarFirebase();
   await SonidoService.cargarPreferencia();
   // La sesión caduca con la app abierta: el core ya la ha borrado; aquí solo se
   // lleva al login con el aviso.
@@ -83,6 +86,18 @@ Future<void> main() async {
       ),
     ),
   );
+}
+
+/// Avisos, medición y errores. Va después de comprobar el entorno y antes de lo
+/// demás, para que un fallo de lo de abajo ya llegue a Crashlytics. Si Firebase
+/// no arranca, la app sigue: solo se queda sin avisos ni medición.
+Future<void> arrancarFirebase() async {
+  try {
+    await Firebase.initializeApp();
+    await CrashlyticsService.inicializar();
+  } catch (e) {
+    debugPrint('Firebase no ha arrancado: $e');
+  }
 }
 
 /// La OFL obliga a distribuir la licencia con la fuente: una por familia.
@@ -169,11 +184,18 @@ class SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // El del core: sin `rutaImagen` pinta a Nori (D-133). El icono y el
-    // arranque propios de Conocimiento llegan con su arte.
+    // La entrada de Norday Habits y Norday Focus con el Nori de esta app.
+    // Igual que la pantalla del sistema (`flutter_native_splash` en el
+    // pubspec): Nori con el libro a 288 dp y la marca abajo, a 60 dp del
+    // borde. Sin wordmark: el «Norday» ya va en la marca.
     return SplashGenerico<Sesion>(
+      rutaImagen: 'assets/branding/arranque_centro.png',
       colorFondo: const Color(0xFF0A1628),
-      wordmark: 'Norday Conocimiento',
+      anchoImagen: 288,
+      rutaMarca: 'assets/branding/arranque_marca.png',
+      anchoMarca: 200,
+      altoMarca: 80,
+      margenInferiorMarca: 60,
       tarea: comprobarSesion,
       onListo: (context, sesion) {
         if (sesion.actualizar) {

@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 import '../widgets/portal_conocimiento.dart';
+import 'crashlytics_service.dart';
 
 /// Adónde va el core cuando la sesión ya es buena. `mostrarOnboarding` se
 /// ignora: dice que la cuenta es nueva, no que falten las ramas de esta app.
@@ -65,6 +68,18 @@ class ArranqueInvitado {
   }
 }
 
+/// Registra el móvil para los avisos si el permiso ya está dado. Nunca lanza.
+@visibleForTesting
+Future<void> Function(int usuarioId) registrarMovil = _registrarMovil;
+
+Future<void> _registrarMovil(int usuarioId) async {
+  try {
+    await NotificacionesService.registrarSiHayPermiso(usuarioId);
+  } catch (e) {
+    debugPrint('Avisos: no se pudo registrar el móvil: $e');
+  }
+}
+
 /// Lo que el arranque averigua antes de decidir adónde ir.
 class Sesion {
   const Sesion({
@@ -97,6 +112,10 @@ Future<Sesion> comprobarSesion() async {
     // Pinta la identidad y las prendas. Si no tiene ninguna, no se le para:
     // se le ofrece al acabar su primer reto.
     await Equipamiento.cargarDeUsuarioSiSePuede(id);
+    // El login ya registra el móvil para los avisos; esto cubre a quien abre
+    // la app con la sesión guardada. No pide el permiso.
+    unawaited(registrarMovil(id));
+    unawaited(CrashlyticsService.identificarUsuario(id));
     return Sesion(usuarioId: id);
   }
   final invitado = await ArranqueInvitado.intentar();
