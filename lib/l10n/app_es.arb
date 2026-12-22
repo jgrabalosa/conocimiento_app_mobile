@@ -214,5 +214,29 @@
       "hechas": {"type": "int"},
       "total": {"type": "int"}
     }
-  }
+  },
+  "explorarAyuda": "Elige ruta. Se empieza por abajo y se sube sin prisa.",
+  "explorarRamaVacia": "Aquí aún no hay rutas. Nori está desbrozando.",
+  "explorarVacioTitulo": "Todavía no hay rutas",
+  "explorarVacioTexto": "En cuanto haya una, la tienes aquí.",
+  "rutaCompleta": "Ruta completa",
+  "rutaNivel": "Nivel {nivel}",
+  "@rutaNivel": {
+    "placeholders": {
+      "nivel": {"type": "int"}
+    }
+  },
+  "rutaCerrado": "{faltan, plural, =1{Haz 1 más del nivel de antes para abrirlo} other{Haz {faltan} más del nivel de antes para abrirlo}}",
+  "@rutaCerrado": {
+    "placeholders": {
+      "faltan": {"type": "int"}
+    }
+  },
+  "rutaCerradoSinCuenta": "Se abre al avanzar en el nivel de antes",
+  "rutaNoEstaTitulo": "Esta ruta ya no está",
+  "rutaNoEstaTexto": "La hemos retirado. Lo que leíste sigue en tu biblioteca.",
+  "estadoEnCola": "Para leer",
+  "estadoFaltaReto": "Falta el reto",
+  "estadoHecha": "Hecha",
+  "estadoBloqueada": "Cerrada"
 }

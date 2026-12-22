@@ -13,6 +13,7 @@ import '../widgets/error_carga.dart';
 import '../widgets/nori_dice.dart';
 import 'bandeja_screen.dart';
 import 'pildora_screen.dart';
+import 'ruta_screen.dart';
 
 /// Hoy: el cuerpo de la pestaña (el shell pone el fondo y la barra).
 class HoyScreen extends StatefulWidget {
@@ -336,8 +337,7 @@ class _Contenido extends StatelessWidget {
     final t = tokens(context);
     return SuperficieIdentidad(
       key: const ValueKey('hoy_ruta'),
-      // T-334 la llevará a su ruta.
-      onTap: () => servicios.pedirPestana(PestanaConocimiento.explorar),
+      onTap: () => unawaited(abrirRuta(context, ruta.id)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
