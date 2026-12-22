@@ -62,3 +62,4 @@ comparte las monedas, a Nori y las identidades. (Cómo se construyó, en
   hay bastante que filtrar. La ruta lleva la cabecera en el color de su rama y
   destaca una sola píldora, la siguiente, con su botón; los niveles cerrados
   dicen qué falta para abrirlos.
+- La primera vez, Nori se presenta y eliges tu primera píldora entre tres.
