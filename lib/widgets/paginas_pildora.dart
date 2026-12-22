@@ -10,6 +10,7 @@ import '../theme/color_rama.dart';
 import 'dibujo_portada.dart';
 import 'nori_dice.dart';
 import 'texto_pildora.dart';
+import 'visual_animado.dart';
 import 'visual_pildora.dart';
 
 /// La portada: el color de la rama arriba, con el dibujo, el gancho en grande
@@ -21,7 +22,11 @@ class PortadaPildora extends StatelessWidget {
     required this.rama,
     required this.cabecera,
     required this.alto,
+    this.activa = true,
   });
+
+  /// Es la que se está viendo.
+  final bool activa;
 
   final PildoraCompleta pildora;
   final Color rama;
@@ -81,6 +86,8 @@ class PortadaPildora extends StatelessWidget {
                           svg: svg,
                           rama: rama,
                           alto: math.min(250, math.max(120, alto * 0.3)),
+                          animado: apertura?.visualAnimado,
+                          activo: activa,
                         ),
                         const SizedBox(height: AppSpacing.md),
                       ],
@@ -151,11 +158,15 @@ class PaginaContenido extends StatelessWidget {
     required this.tarjeta,
     required this.rama,
     this.altoVisual = 420,
+    this.activa = true,
   });
 
   final Tarjeta tarjeta;
   final Color rama;
   final double altoVisual;
+
+  /// Es la que se está viendo.
+  final bool activa;
 
   @override
   Widget build(BuildContext context) {
@@ -187,11 +198,24 @@ class PaginaContenido extends StatelessWidget {
           hueco,
         ],
         if (svg != null) ...[
-          VisualPildora(
-            svg: svg,
-            colores: ColoresDibujo.pagina(context, rama),
-            altoMaximo: altoVisual,
-          ),
+          if (tarjeta.visualAnimado case final json?)
+            VisualAnimado(
+              json: json,
+              quieto: VisualPildora(
+                svg: svg,
+                colores: ColoresDibujo.pagina(context, rama),
+                altoMaximo: altoVisual,
+              ),
+              activo: activa,
+              colores: ColoresDibujo.pagina(context, rama),
+              altoMaximo: altoVisual,
+            )
+          else
+            VisualPildora(
+              svg: svg,
+              colores: ColoresDibujo.pagina(context, rama),
+              altoMaximo: altoVisual,
+            ),
           hueco,
         ],
         if (leido.cuerpo.isNotEmpty) TextoPildora(leido.cuerpo),

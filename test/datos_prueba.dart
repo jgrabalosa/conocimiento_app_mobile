@@ -107,6 +107,10 @@ const svgPrueba =
     '<text x="160" y="126" font-size="18" text-anchor="middle" fill="currentColor">farola</text>'
     '</svg>';
 
+/// Tres figuras que giran dos segundos, una de cada color (aquí, rojas).
+const animacionPrueba =
+    '{"v":"5.7.0","fr":30,"ip":0,"op":60,"w":100,"h":100,"nm":"p","ddd":0,"assets":[],"layers":[{"ty":4,"nm":"c","ind":1,"ip":0,"op":60,"st":0,"sr":1,"bm":0,"ks":{"o":{"a":0,"k":100},"r":{"a":1,"k":[{"t":0,"s":[0],"i":{"x":[1],"y":[1]},"o":{"x":[0],"y":[0]}},{"t":60,"s":[360]}]},"p":{"a":0,"k":[50,50,0]},"a":{"a":0,"k":[50,50,0]},"s":{"a":0,"k":[100,100,100]}},"shapes":[{"ty":"gr","nm":"a","it":[{"ty":"rc","d":1,"p":{"a":0,"k":[20,50]},"s":{"a":0,"k":[20,40]},"r":{"a":0,"k":0}},{"ty":"fl","c":{"a":0,"k":[1,0,0,1]},"o":{"a":0,"k":100},"r":1,"nm":"texto"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100}}]},{"ty":"gr","nm":"b","it":[{"ty":"rc","d":1,"p":{"a":0,"k":[50,50]},"s":{"a":0,"k":[20,40]},"r":{"a":0,"k":0}},{"ty":"st","c":{"a":0,"k":[1,0,0,1]},"o":{"a":0,"k":100},"w":{"a":0,"k":10},"lc":2,"lj":2,"nm":"acento"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100}}]},{"ty":"gr","nm":"d","it":[{"ty":"rc","d":1,"p":{"a":0,"k":[80,50]},"s":{"a":0,"k":[20,40]},"r":{"a":0,"k":0}},{"ty":"fl","c":{"a":0,"k":[1,0,0,1]},"o":{"a":0,"k":100},"r":1,"nm":"exito"},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100}}]}]}]}';
+
 PildoraCompleta pildoraPrueba({
   int id = 3,
   bool leida = false,
@@ -115,6 +119,8 @@ PildoraCompleta pildoraPrueba({
   bool guardada = false,
   String? visualSvg,
   String? visualApertura,
+  String? visualAnimado,
+  String? aperturaAnimada,
   String? audioUrl,
   int? audioSegundos,
 }) => PildoraCompleta(
@@ -133,6 +139,7 @@ PildoraCompleta pildoraPrueba({
       tipo: TipoTarjeta.noriApertura,
       texto: 'He bostezado yo y ahora no para la calle entera.',
       visualSvg: visualApertura,
+      visualAnimado: aperturaAnimada,
     ),
     const Tarjeta(
       orden: 2,
@@ -147,6 +154,7 @@ PildoraCompleta pildoraPrueba({
           '### Bruno Harina\n## Pídele poco a la luz\nCuanto menos alumbra, '
           'menos se cansa. **Una vela** la tienes cerca.',
       visualSvg: visualSvg,
+      visualAnimado: visualAnimado,
     ),
     const Tarjeta(
       orden: 4,

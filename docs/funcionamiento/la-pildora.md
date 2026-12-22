@@ -35,6 +35,29 @@ resto es Markdown. `TextoFinal.leer` aparta el párrafo `**Cómo aplicarlo hoy:*
 identidad; `sobreRama` es la letra encima. En el dibujo `currentColor` es el
 texto, `#D9663F` el acento de la rama y `#27C76F` el acierto (`ColoresDibujo`).
 
+## Los dibujos que se mueven
+
+Una tarjeta (o la portada, la `NORI_APERTURA`) puede traer, además de
+`visualSvg`, un `visualAnimado`: un Lottie como texto JSON, en la misma
+respuesta (`VisualAnimado`, `lib/widgets/visual_animado.dart`). Va en bucle, con
+un botón «Pausar» / «Mover». Sin `visualAnimado`, nada se mueve.
+
+- **El SVG es obligatorio debajo:** es lo que se ve con «reducir movimiento» y
+  si el JSON está roto. Sin `visualSvg` no hay animación, aunque venga.
+- **Los colores son los de la identidad:** en el JSON, cada relleno y cada trazo
+  dice su color con el nombre (`nm`): `texto`, `acento` o `exito`. La app los
+  cambia al pintar (`ColoresDibujo`); lo que no lleve nombre se queda como venga.
+- **Solo se mueve la que se ve:** `PortadaPildora` y `PaginaContenido` reciben
+  `activa` (`_pagina` de la pantalla). Al pasar de tarjeta, también a medio
+  arrastrar, se para; con otra ruta encima o la app en segundo plano, tampoco
+  gasta. Quien pausa, pausa: al volver a la tarjeta empieza de nuevo y no se
+  guarda nada.
+- **«Reducir movimiento»:** sale el dibujo y el botón dice «Mover»; si se pulsa,
+  se mueve.
+- **JSON roto** (vacío, mal formado, sin capas, sin duración): sale el dibujo,
+  sin botón y sin excepción.
+- Sin `pumpAndSettle` en los tests donde haya una en marcha: no acaba nunca.
+
 ## Lectura
 
 Cada vez que se llega al final se envía una. Se crea una vez (`clave` y hora) y
