@@ -29,6 +29,8 @@ dependencies:
   # Compartir la píldora desde el detalle. La 13 ya no usa `Share.share`:
   # es `SharePlus.instance.share(ShareParams(...))`, lo otro está deprecado.
   share_plus: ^13.3.1
+  # El dibujo de una tarjeta de la píldora, que llega como texto SVG.
+  flutter_svg: ^2.6.0
 
 dev_dependencies:
   flutter_test:

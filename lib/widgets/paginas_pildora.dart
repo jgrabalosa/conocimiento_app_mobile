@@ -1,0 +1,280 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:norday_flutter_core/norday_flutter_core.dart';
+
+import '../l10n/app_localizations.dart';
+import '../models/pildora.dart';
+import '../models/texto_tarjeta.dart';
+import '../theme/color_rama.dart';
+import 'dibujo_portada.dart';
+import 'nori_dice.dart';
+import 'texto_pildora.dart';
+import 'visual_pildora.dart';
+
+/// La portada: el color de la rama arriba, con el dibujo, el gancho en grande
+/// y el título en pequeño, y debajo Nori con su frase. No hace scroll.
+class PortadaPildora extends StatelessWidget {
+  const PortadaPildora({
+    super.key,
+    required this.pildora,
+    required this.rama,
+    required this.cabecera,
+    required this.alto,
+  });
+
+  final PildoraCompleta pildora;
+  final Color rama;
+
+  /// Cerrar y las acciones: van dentro del color.
+  final Widget cabecera;
+
+  /// El alto de la pantalla: el dibujo se lleva un tercio, como mucho.
+  final double alto;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final id = identidad(context);
+    final texto = Theme.of(context).textTheme;
+    final encima = sobreRama(rama);
+    final r = pildora.resumen;
+    final apertura = pildora.tarjetas
+        .where((t) => t.tipo == TipoTarjeta.noriApertura)
+        .firstOrNull;
+    final svg = apertura?.visualSvg;
+    final frase = apertura?.texto.trim() ?? '';
+    // Sin gancho (no debería), el título hace de gancho.
+    final gancho = r.gancho.trim().isEmpty ? r.titulo : r.gancho;
+    return Column(
+      // El color arriba, y Nori en medio de lo que quede.
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          constraints: BoxConstraints(minHeight: alto * 0.6),
+          decoration: BoxDecoration(
+            color: rama,
+            borderRadius: BorderRadius.vertical(
+              bottom: Radius.circular(id.radioHero),
+            ),
+          ),
+          child: SafeArea(
+            bottom: false,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                cabecera,
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    AppSpacing.sm,
+                    AppSpacing.lg,
+                    AppSpacing.lg,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (svg != null) ...[
+                        DibujoPortada(
+                          svg: svg,
+                          rama: rama,
+                          alto: math.min(250, math.max(120, alto * 0.3)),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                      ],
+                      Text(
+                        [
+                          ?r.rama?.nombre,
+                          l.pildoraMinutos(r.minutos),
+                        ].join(' · '),
+                        style: texto.labelLarge?.copyWith(color: encima),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          gancho,
+                          style: texto.headlineLarge?.copyWith(
+                            color: encima,
+                            height: 1.15,
+                          ),
+                        ),
+                      ),
+                      if (gancho != r.titulo) ...[
+                        const SizedBox(height: AppSpacing.ms),
+                        Text(
+                          r.titulo,
+                          style: texto.labelLarge?.copyWith(color: encima),
+                        ),
+                      ],
+                      if (pildora.autores.isNotEmpty)
+                        Text(
+                          _enumerar(l, pildora.autores),
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: texto.bodyMedium?.copyWith(color: encima),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (frase.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: NoriDice(texto: frase, tamano: 112, enFila: true),
+          ),
+        const SizedBox.shrink(),
+      ],
+    );
+  }
+
+  /// «Ana, Bruno y Carla».
+  static String _enumerar(AppLocalizations l, List<String> nombres) =>
+      nombres.length == 1
+      ? nombres.first
+      : l.pildoraAutores(
+          nombres.take(nombres.length - 1).join(', '),
+          nombres.last,
+        );
+}
+
+/// Una tarjeta de contenido: antetítulo, titular, el dibujo y el texto. Sin
+/// dibujo, el titular va más grande y en el color de la rama.
+class PaginaContenido extends StatelessWidget {
+  const PaginaContenido({
+    super.key,
+    required this.tarjeta,
+    required this.rama,
+    this.altoVisual = 420,
+  });
+
+  final Tarjeta tarjeta;
+  final Color rama;
+  final double altoVisual;
+
+  @override
+  Widget build(BuildContext context) {
+    final leido = TextoTarjeta.leer(tarjeta.texto);
+    final letra = Theme.of(context).textTheme;
+    final svg = tarjeta.visualSvg;
+    final hueco = SizedBox(height: svg == null ? AppSpacing.lg : AppSpacing.ms);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (leido.antetitulo case final antetitulo?) ...[
+          Text(antetitulo, style: letra.labelLarge?.copyWith(color: rama)),
+          SizedBox(height: svg == null ? AppSpacing.md : AppSpacing.sm),
+        ],
+        if (leido.titular case final titular?) ...[
+          Semantics(
+            header: true,
+            child: Text(
+              titular,
+              style: svg == null
+                  ? letra.displaySmall?.copyWith(color: rama, height: 1.1)
+                  : letra.headlineLarge?.copyWith(
+                      color: tokens(context).text,
+                      height: 1.15,
+                    ),
+            ),
+          ),
+          hueco,
+        ],
+        if (svg != null) ...[
+          VisualPildora(
+            svg: svg,
+            colores: ColoresDibujo.pagina(context, rama),
+            altoMaximo: altoVisual,
+          ),
+          hueco,
+        ],
+        if (leido.cuerpo.isNotEmpty) TextoPildora(leido.cuerpo),
+      ],
+    );
+  }
+}
+
+/// La última: la idea sobre el color de la rama y, aparte, «Pruébalo hoy».
+class PaginaFinal extends StatelessWidget {
+  const PaginaFinal({
+    super.key,
+    required this.tarjeta,
+    required this.rama,
+    this.acciones = const [],
+  });
+
+  final Tarjeta tarjeta;
+  final Color rama;
+
+  /// Las fuentes y compartir.
+  final List<Widget> acciones;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final letra = Theme.of(context).textTheme;
+    final leido = TextoFinal.leer(tarjeta.texto);
+    final encima = sobreRama(rama);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (leido.idea.isNotEmpty)
+          DecoratedBox(
+            decoration: ShapeDecoration(
+              color: rama,
+              shape: formaIdentidad(
+                identidad(context),
+                radio: identidad(context).radioHero,
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    l.pildoraIdea,
+                    style: letra.labelLarge?.copyWith(color: encima),
+                  ),
+                  const SizedBox(height: AppSpacing.ms),
+                  TextoPildora(
+                    leido.idea,
+                    // Una frase, en grande; si es más larga, que quepa.
+                    estilo:
+                        (leido.idea.length <= 120
+                                ? letra.headlineLarge
+                                : letra.headlineSmall)
+                            ?.copyWith(height: 1.2),
+                    color: encima,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        if (leido.aplicarlo case final aplicarlo?) ...[
+          const SizedBox(height: AppSpacing.lg),
+          Semantics(
+            header: true,
+            child: Text(
+              l.pildoraPruebalo,
+              style: letra.titleMedium?.copyWith(color: tokens(context).text),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          TextoPildora(aplicarlo),
+        ],
+        if (acciones.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.md),
+          Wrap(spacing: AppSpacing.sm, children: acciones),
+        ],
+      ],
+    );
+  }
+}

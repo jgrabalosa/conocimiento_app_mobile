@@ -13,13 +13,17 @@ import 'biblioteca_screen.dart';
 import 'explorar_screen.dart';
 import 'hoy_screen.dart';
 import 'match_screen.dart';
+import 'pildora_screen.dart';
 import 'perfil_conocimiento_screen.dart';
 
 /// El armazón de la app: cinco pestañas y la barra de abajo. Cada pestaña se
 /// monta la primera vez que se visita y luego sigue viva. Sin `PageView`: Match
 /// es una tarjeta que se arrastra de lado y chocaría con el deslizamiento.
 class HomeShell extends StatefulWidget {
-  const HomeShell({super.key});
+  const HomeShell({super.key, this.abrirPrimera = false});
+
+  /// Recién elegidas las ramas: abre la primera píldora sin pasar por Hoy.
+  final bool abrirPrimera;
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -62,6 +66,21 @@ class _HomeShellState extends State<HomeShell> {
     });
     if (id > 0) unawaited(s.cargarMascota(id));
     _atenderPedido();
+    if (widget.abrirPrimera && !_primeraPedida) {
+      _primeraPedida = true;
+      unawaited(_abrirPrimera());
+    }
+  }
+
+  bool _primeraPedida = false;
+
+  Future<void> _abrirPrimera() async {
+    try {
+      final primera = (await _servicios!.api.hoy()).siguiente;
+      if (primera != null && mounted) await abrirPildora(context, primera.id);
+    } catch (_) {
+      // Sin red se queda en Hoy, que ya enseña su error.
+    }
   }
 
   /// Alguien pide una pestaña, quizá desde una pantalla de encima: se cierra

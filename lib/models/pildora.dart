@@ -25,15 +25,18 @@ enum TipoTarjeta {
 
   /// `FINAL` en el backend (palabra reservada en Dart).
   ultima,
-  noriCierre;
+  noriCierre,
 
-  /// Lo desconocido es [contenido].
+  /// Una que esta versión no conoce: la pantalla se la salta.
+  desconocida;
+
+  /// Lo que no se conoce es [desconocida].
   static TipoTarjeta de(Object? v) => switch (v) {
     'NORI_APERTURA' => noriApertura,
     'CONTENIDO' => contenido,
     'FINAL' => ultima,
     'NORI_CIERRE' => noriCierre,
-    _ => contenido,
+    _ => desconocida,
   };
 }
 
@@ -182,12 +185,16 @@ class Tarjeta {
     this.tipo = TipoTarjeta.contenido,
     this.texto = '',
     this.visualSvg,
+    this.visualAnimado,
   });
 
   final int orden;
   final TipoTarjeta tipo;
   final String texto;
   final String? visualSvg;
+
+  /// Un Lottie, en texto. Solo viene si hay también [visualSvg].
+  final String? visualAnimado;
 
   factory Tarjeta.fromJson(Object? json) {
     final m = _mapaOError(json, 'Tarjeta');
@@ -196,6 +203,7 @@ class Tarjeta {
       tipo: TipoTarjeta.de(m['tipo']),
       texto: textoDe(m['texto']) ?? '',
       visualSvg: _sinBlancos(m['visualSvg']),
+      visualAnimado: _sinBlancos(m['visualAnimado']),
     );
   }
 }
@@ -243,6 +251,19 @@ class PildoraCompleta {
   final int? audioSegundos;
   final bool leida;
   final Reto? retoInmediato;
+
+  /// La misma, con [guardada] cambiada.
+  PildoraCompleta conGuardada(bool guardada) => PildoraCompleta(
+    resumen: resumen.copia(guardada: guardada),
+    tipo: tipo,
+    tarjetas: tarjetas,
+    fuentes: fuentes,
+    autores: autores,
+    audioUrl: audioUrl,
+    audioSegundos: audioSegundos,
+    leida: leida,
+    retoInmediato: retoInmediato,
+  );
 
   factory PildoraCompleta.fromJson(Object? json) {
     final m = _mapaOError(json, 'PildoraCompleta');
