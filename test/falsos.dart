@@ -12,9 +12,57 @@ import 'package:conocimiento_app_mobile/models/ruta.dart';
 import 'package:conocimiento_app_mobile/models/siguiente_match.dart';
 import 'package:conocimiento_app_mobile/services/api_conocimiento.dart';
 import 'package:conocimiento_app_mobile/services/cola_lecturas.dart';
+import 'package:conocimiento_app_mobile/services/reproductor_audio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 /// Un almacén en memoria que puede fallar al leer o al escribir.
+class ReproductorFalso implements ReproductorAudio {
+  final ValueNotifier<EstadoReproductor> _estado = ValueNotifier(
+    const EstadoReproductor(),
+  );
+  final StreamController<void> _fin = StreamController.broadcast(sync: true);
+  final List<String> llamadas = [];
+
+  void poner(EstadoReproductor e) => _estado.value = e;
+
+  void acabar() {
+    poner(_estado.value.copia(sonando: false, posicion: Duration.zero));
+    _fin.add(null);
+  }
+
+  @override
+  ValueListenable<EstadoReproductor> get estado => _estado;
+  @override
+  Stream<void> get terminados => _fin.stream;
+  @override
+  Future<void> reproducir(String url) async {
+    llamadas.add('reproducir $url');
+    poner(_estado.value.copia(sonando: true, fallo: false));
+  }
+
+  @override
+  Future<void> pausar() async {
+    llamadas.add('pausar');
+    poner(_estado.value.copia(sonando: false));
+  }
+
+  @override
+  Future<void> saltarA(Duration posicion) async {
+    llamadas.add('saltarA ${posicion.inSeconds}');
+    poner(_estado.value.copia(posicion: posicion));
+  }
+
+  @override
+  Future<void> cambiarVelocidad(double velocidad) async {
+    llamadas.add('velocidad $velocidad');
+    poner(_estado.value.copia(velocidad: velocidad));
+  }
+
+  @override
+  Future<void> cerrar() async => llamadas.add('cerrar');
+}
+
 class AlmacenFalso implements AlmacenCola {
   final Map<String, String> datos = {};
   int lecturasQueFallan = 0;
