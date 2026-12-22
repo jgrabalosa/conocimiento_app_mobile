@@ -153,7 +153,7 @@ void main() {
     await volver();
   });
 
-  testWidgets('Mi cuenta lleva los avisos de la app y cerrar sesión', (
+  testWidgets('Mi cuenta no lleva los avisos de Habits y sí cerrar sesión', (
     tester,
   ) async {
     pantalla(tester, tamano: const Size(400, 1800));
@@ -163,7 +163,7 @@ void main() {
 
     final cuenta = tester.widget<PerfilScreen>(find.byType(PerfilScreen));
     expect(cuenta.usuarioId, 42);
-    expect(cuenta.mostrarAvisosApp, isTrue);
+    expect(cuenta.mostrarAvisosApp, isFalse);
     expect(cuenta.alCerrarSesion, isNotNull);
   });
 

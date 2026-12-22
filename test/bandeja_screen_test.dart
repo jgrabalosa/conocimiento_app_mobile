@@ -98,6 +98,46 @@ void main() {
     expect(find.text('abrir'), findsOneWidget);
   });
 
+  RespuestaReto conLogro(String codigo) => RespuestaReto(
+    acierto: true,
+    correcta: 1,
+    premio: Premio(monedas: 5, logros: [codigo]),
+  );
+
+  testWidgets('los logros de los retos se celebran juntos en el resumen', (
+    tester,
+  ) async {
+    pantalla(tester, tamano: const Size(390, 844));
+    final m = await abrir(
+      tester,
+      antes: (m) =>
+          m.api.respuestasEnOrden.addAll([conLogro('L1'), conLogro('L2')]),
+    );
+    await contestar(tester, 'Alumbra');
+    expect(m.celebrados, isEmpty);
+    await continuar(tester);
+    await contestar(tester, 'Alumbra');
+    expect(m.celebrados, isEmpty);
+    await continuar(tester);
+    expect(clave('bandeja_resumen'), findsOneWidget);
+    expect(m.celebrados, ['L1', 'L2']);
+  });
+
+  testWidgets('salir tras el primero celebra solo ese', (tester) async {
+    pantalla(tester, tamano: const Size(390, 844));
+    final m = await abrir(
+      tester,
+      antes: (m) =>
+          m.api.respuestasEnOrden.addAll([conLogro('L1'), conLogro('L2')]),
+    );
+    await contestar(tester, 'Alumbra');
+    expect(m.celebrados, isEmpty);
+    await tester.tap(find.byType(BackButton));
+    await asentar(tester);
+    expect(find.text('abrir'), findsOneWidget);
+    expect(m.celebrados, ['L1']);
+  });
+
   testWidgets('de dónde sale: ayer y hace 3 días', (tester) async {
     pantalla(tester, tamano: const Size(390, 844));
     // El reloj de Montaje es el 18 de noviembre a las 9 (UTC).

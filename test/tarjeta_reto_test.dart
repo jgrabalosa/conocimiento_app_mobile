@@ -13,8 +13,10 @@ Finder clave(String k) => find.byKey(ValueKey(k));
 void main() {
   late Montaje m;
   late int continuado;
+  late List<List<String>> ganados;
   Future<void> montar(WidgetTester tester, {VoidCallback? alDejarlo}) async {
     continuado = 0;
+    ganados = [];
     await tester.pumpWidget(
       m.pestana(
         SingleChildScrollView(
@@ -23,6 +25,7 @@ void main() {
             textoContinuar: 'Listo',
             alContinuar: () => continuado++,
             alDejarlo: alDejarlo,
+            alGanarLogros: ganados.add,
           ),
         ),
       ),
@@ -129,7 +132,10 @@ void main() {
     expect(find.text('Tu respuesta'), findsOneWidget);
     // El inmediato no vuelve: sin «Vuelve…».
     expect(find.textContaining('Vuelve'), findsNothing);
-    expect(m.celebrados, ['L1']);
+    expect(ganados, [
+      ['L1'],
+    ]);
+    expect(m.celebrados, isEmpty);
   });
 
   testWidgets('sin red se reintenta con la misma clave y la misma opción', (

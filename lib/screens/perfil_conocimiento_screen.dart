@@ -95,7 +95,6 @@ class _PerfilConocimientoScreenState extends State<PerfilConocimientoScreen> {
       PerfilScreen(
         usuarioId: widget.usuarioId,
         destinoTrasLogin: destinoTrasLogin,
-        mostrarAvisosApp: true,
         alCerrarSesion: () => unawaited(cerrarSesion(context)),
       ),
     );

@@ -22,6 +22,7 @@ class TarjetaReto extends StatefulWidget {
     required this.textoContinuar,
     required this.alContinuar,
     this.alResponder,
+    this.alGanarLogros,
     this.alDejarlo,
   });
 
@@ -33,6 +34,10 @@ class TarjetaReto extends StatefulWidget {
 
   /// La corrección ha llegado.
   final ValueChanged<RespuestaReto>? alResponder;
+
+  /// Los logros que da la respuesta, también si la pantalla ya se cerró. No se
+  /// celebran aquí: lo hace quien la monta, al acabar.
+  final ValueChanged<List<String>>? alGanarLogros;
 
   /// Con él, mientras no se conteste sale «Dejarlo para luego».
   final VoidCallback? alDejarlo;
@@ -74,6 +79,7 @@ class _TarjetaRetoState extends State<TarjetaReto> {
     if (_respuesta != null || _yaContestado) return;
     final s = _servicios;
     final clave = _clave ??= s.nuevaClave();
+    final alGanarLogros = widget.alGanarLogros;
     setState(() {
       _enviando = true;
       _error = null;
@@ -86,7 +92,8 @@ class _TarjetaRetoState extends State<TarjetaReto> {
       );
       s.avisarCambio();
       solicitarRefrescoMascota();
-      if (r.premio.logros.isNotEmpty) unawaited(s.celebrar(r.premio.logros));
+      // Antes de mirar `mounted`: la pantalla puede haberse cerrado ya.
+      if (r.premio.logros.isNotEmpty) alGanarLogros?.call(r.premio.logros);
       if (!mounted) return;
       setState(() {
         _enviando = false;
