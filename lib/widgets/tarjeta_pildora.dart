@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 
@@ -113,6 +116,7 @@ class _TarjetaPildoraState extends State<TarjetaPildora>
   void _lanzarFuera({required bool haciaDerecha}) {
     if (_decidido) return;
     setState(() => _decidido = true);
+    unawaited(HapticFeedback.lightImpact());
     final ancho = MediaQuery.sizeOf(context).width;
     // Con «reducir movimiento» la tarjeta se va de golpe, pero el aviso llega.
     final quieta = MediaQuery.maybeDisableAnimationsOf(context) ?? false;

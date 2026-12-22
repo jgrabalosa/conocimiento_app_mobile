@@ -1,12 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/reto.dart';
 import '../services/api_conocimiento.dart';
 import '../services/servicios_conocimiento.dart';
+import 'brinco.dart';
 import 'opcion_respuesta.dart';
 
 /// Un reto: el enunciado, las opciones en otro orden cada vez y, al
@@ -123,14 +125,19 @@ class _TarjetaRetoState extends State<TarjetaReto> {
         ),
         const SizedBox(height: AppSpacing.md),
         for (final i in _orden!) ...[
-          OpcionRespuesta(
-            key: ValueKey('reto_opcion_$i'),
-            texto: widget.reto.opciones[i],
-            nota: _nota(l, i),
-            estado: _estadoDe(i),
-            alPulsar: _clave == null && !acabado
-                ? () => setState(() => _elegida = i)
-                : null,
+          Brinco(
+            senal: r != null && r.acierto && i == r.correcta ? 1 : 0,
+            crece: 1.04,
+            alSaltar: () => unawaited(HapticFeedback.lightImpact()),
+            child: OpcionRespuesta(
+              key: ValueKey('reto_opcion_$i'),
+              texto: widget.reto.opciones[i],
+              nota: _nota(l, i),
+              estado: _estadoDe(i),
+              alPulsar: _clave == null && !acabado
+                  ? () => setState(() => _elegida = i)
+                  : null,
+            ),
           ),
           const SizedBox(height: AppSpacing.sm),
         ],

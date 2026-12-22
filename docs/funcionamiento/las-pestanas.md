@@ -121,3 +121,27 @@ La fila común de una píldora en una lista (la ruta, «Para leer» y la
 Biblioteca, después): icono y texto por estado, título a dos líneas, `conRama`
 para anteponer la rama y `accion` a la derecha, que se toca sin disparar
 `alTocar`. TalkBack lee título y estado como un solo botón.
+
+## Lo que se nota
+
+Cuatro momentos se notan con una vibración corta y un brinco pequeño de lo que
+ha cambiado. Nada más: ni sonidos ni confeti. Fallar un reto no vibra ni se
+mueve.
+
+| Momento | Vibración | Movimiento |
+|---|---|---|
+| Acertar un reto | `lightImpact` | la opción buena, hasta 1,04 |
+| Decidir en Match (dedo o botón) | `lightImpact` | el que ya tiene la tarjeta |
+| Completar un nivel, al verlo en su ruta | `heavyImpact` | la cabecera del nivel, hasta 1,08 |
+| Subir la racha, al verlo en Hoy | ninguna | la llama, hasta 1,25 |
+
+Lo hace `Brinco` (`lib/widgets/brinco.dart`): salta cuando cambia su `senal`.
+Si en ese momento está tapado por otra pantalla o en una pestaña que no se ve
+(`TickerMode` apagado), **espera a verse**: el nivel que se completa dentro de
+una píldora salta, con su vibración, al volver a la ruta. Con «reducir
+movimiento» no se mueve, pero la vibración llega (Android la calla si el móvil
+tiene apagada la de los toques; la app no pregunta ni pide permisos).
+
+Solo salta lo que **sube** respecto a lo que se estaba viendo: al entrar en la
+pantalla o con una recarga que trae lo mismo, no. La ruta compara `hechas` y
+`total` de cada nivel (los del servidor); Hoy, `racha.dias`.

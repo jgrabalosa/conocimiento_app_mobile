@@ -8,6 +8,7 @@ import '../l10n/app_localizations.dart';
 import '../models/hoy.dart';
 import '../models/pestana.dart';
 import '../services/servicios_conocimiento.dart';
+import '../widgets/brinco.dart';
 import '../widgets/cartel_pildora.dart';
 import '../widgets/error_carga.dart';
 import '../widgets/nori_dice.dart';
@@ -34,6 +35,9 @@ class _HoyScreenState extends State<HoyScreen> {
 
   /// Cuenta las peticiones: solo la última pedida pinta lo que llega.
   int _vuelta = 0;
+
+  /// Cuántas veces ha subido la racha desde que se abrió la pantalla.
+  int _subidas = 0;
 
   @override
   void didChangeDependencies() {
@@ -73,7 +77,10 @@ class _HoyScreenState extends State<HoyScreen> {
     try {
       final nuevo = await _servicios!.api.hoy();
       if (!mounted || vuelta != _vuelta) return null;
+      final antes = _hoy;
       setState(() {
+        // Solo cuenta lo que sube respecto a lo que ya se estaba viendo.
+        if (antes != null && nuevo.racha.dias > antes.racha.dias) _subidas++;
         _hoy = nuevo;
         _error = null;
       });
@@ -114,7 +121,11 @@ class _HoyScreenState extends State<HoyScreen> {
           Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 560),
-              child: _Contenido(hoy: hoy, servicios: _servicios!),
+              child: _Contenido(
+                hoy: hoy,
+                servicios: _servicios!,
+                subidas: _subidas,
+              ),
             ),
           ),
         ],
@@ -124,10 +135,17 @@ class _HoyScreenState extends State<HoyScreen> {
 }
 
 class _Contenido extends StatelessWidget {
-  const _Contenido({required this.hoy, required this.servicios});
+  const _Contenido({
+    required this.hoy,
+    required this.servicios,
+    required this.subidas,
+  });
 
   final Hoy hoy;
   final ServiciosConocimiento servicios;
+
+  /// Señal del brinco de la llama.
+  final int subidas;
 
   @override
   Widget build(BuildContext context) {
@@ -295,9 +313,12 @@ class _Contenido extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
-                LucideIcons.flame,
-                color: racha.hoyCuenta ? t.points : t.textMuted,
+              Brinco(
+                senal: subidas,
+                child: Icon(
+                  LucideIcons.flame,
+                  color: racha.hoyCuenta ? t.points : t.textMuted,
+                ),
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(

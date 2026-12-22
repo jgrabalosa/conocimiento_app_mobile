@@ -116,6 +116,48 @@ void main() {
     expect(descartes, 0);
   });
 
+  testWidgets('el botón vibra una vez', (tester) async {
+    pantalla(tester, tamano: const Size(400, 800));
+    final vibraciones = escucharVibracion(tester);
+    await tester.pumpWidget(app());
+
+    await tester.tap(find.text('Para leer'));
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tap(find.text('Para leer'), warnIfMissed: false);
+    await _salir(tester);
+
+    expect(vibraciones, ['HapticFeedbackType.lightImpact']);
+  });
+
+  testWidgets('arrastrar 200 vibra una vez', (tester) async {
+    pantalla(tester, tamano: const Size(400, 800));
+    final vibraciones = escucharVibracion(tester);
+    await tester.pumpWidget(app());
+
+    await tester.drag(
+      find.text('¿Por qué el cielo es azul?'),
+      const Offset(200, 0),
+    );
+    await _salir(tester);
+
+    expect(vibraciones, ['HapticFeedbackType.lightImpact']);
+  });
+
+  testWidgets('arrastrar 40 y soltar no vibra', (tester) async {
+    pantalla(tester, tamano: const Size(400, 800));
+    final vibraciones = escucharVibracion(tester);
+    await tester.pumpWidget(app());
+
+    await tester.drag(
+      find.text('¿Por qué el cielo es azul?'),
+      const Offset(40, 0),
+    );
+    await _salir(tester);
+
+    expect(matches, 0);
+    expect(vibraciones, isEmpty);
+  });
+
   testWidgets('enseña la rama, los minutos y el gancho', (tester) async {
     pantalla(tester, tamano: const Size(400, 800));
     await tester.pumpWidget(app());

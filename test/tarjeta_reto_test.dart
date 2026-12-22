@@ -67,6 +67,53 @@ void main() {
     expect(continuado, 1);
   });
 
+  testWidgets('acertar vibra una vez, suave', (tester) async {
+    pantalla(tester);
+    final vibraciones = escucharVibracion(tester);
+    await montar(tester);
+    await tocar(tester, 'reto_opcion_1');
+    expect(vibraciones, isEmpty);
+    await tocar(tester, 'reto_comprobar');
+    expect(vibraciones, ['HapticFeedbackType.lightImpact']);
+  });
+
+  testWidgets('fallar no vibra', (tester) async {
+    pantalla(tester);
+    final vibraciones = escucharVibracion(tester);
+    m.api.respuestaDada = const RespuestaReto(
+      acierto: false,
+      correcta: 1,
+      premio: Premio(monedas: 0),
+    );
+    await montar(tester);
+    await tocar(tester, 'reto_opcion_0');
+    await tocar(tester, 'reto_comprobar');
+    expect(find.text('Correcta'), findsOneWidget);
+    expect(vibraciones, isEmpty);
+  });
+
+  testWidgets('ya contestado no vibra', (tester) async {
+    pantalla(tester);
+    final vibraciones = escucharVibracion(tester);
+    m.api.errores['responder'] = errorApi(MotivoError.retoNoPendiente);
+    await montar(tester);
+    await tocar(tester, 'reto_opcion_1');
+    await tocar(tester, 'reto_comprobar');
+    expect(find.textContaining('ya lo tenías contestado'), findsOneWidget);
+    expect(vibraciones, isEmpty);
+  });
+
+  testWidgets('sin red no vibra', (tester) async {
+    pantalla(tester);
+    final vibraciones = escucharVibracion(tester);
+    m.api.errores['responder'] = sinRed;
+    await montar(tester);
+    await tocar(tester, 'reto_opcion_1');
+    await tocar(tester, 'reto_comprobar');
+    expect(find.textContaining('Sin conexión'), findsOneWidget);
+    expect(vibraciones, isEmpty);
+  });
+
   testWidgets('el fallo enseña la correcta y la suya', (tester) async {
     pantalla(tester);
     m.api.respuestaDada = const RespuestaReto(

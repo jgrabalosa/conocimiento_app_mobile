@@ -144,6 +144,72 @@ void main() {
     },
   );
 
+  group('completar un nivel', () {
+    /// La ruta de prueba con el nivel 1 completo (3 de 3).
+    RutaDetalle conNivel1Completo() {
+      final base = rutaDetallePrueba();
+      final n = base.niveles[0];
+      return RutaDetalle(
+        ruta: base.ruta,
+        niveles: [
+          NivelRuta(
+            nivel: 1,
+            abierto: true,
+            hechas: 3,
+            total: 3,
+            pildoras: n.pildoras,
+          ),
+          base.niveles[1],
+        ],
+      );
+    }
+
+    Future<void> recargar(WidgetTester tester, Montaje m) async {
+      m.servicios.avisarCambio();
+      await tester.pump();
+      await asentar(tester);
+    }
+
+    testWidgets('al entrar con un nivel ya completo, ninguna', (tester) async {
+      final vibraciones = escucharVibracion(tester);
+      final m = Montaje();
+      m.api.rutaDada = conNivel1Completo();
+      await _abrir(tester, montaje: m);
+      expect(vibraciones, isEmpty);
+    });
+
+    testWidgets('al completarse a la vista, una heavyImpact; repetir no', (
+      tester,
+    ) async {
+      final vibraciones = escucharVibracion(tester);
+      final m = await _abrir(tester);
+      expect(vibraciones, isEmpty);
+      m.api.rutaDada = conNivel1Completo();
+      await recargar(tester, m);
+      expect(vibraciones, ['HapticFeedbackType.heavyImpact']);
+      await recargar(tester, m);
+      expect(vibraciones, hasLength(1));
+    });
+
+    testWidgets('con otra ruta encima espera hasta el pop', (tester) async {
+      final vibraciones = escucharVibracion(tester);
+      final m = await _abrir(tester);
+      final navegador = tester.state<NavigatorState>(find.byType(Navigator));
+      navegador.push(
+        MaterialPageRoute<void>(
+          builder: (_) => const Scaffold(body: Text('encima')),
+        ),
+      );
+      await asentar(tester);
+      m.api.rutaDada = conNivel1Completo();
+      await recargar(tester, m);
+      expect(vibraciones, isEmpty);
+      navegador.pop();
+      await asentar(tester);
+      expect(vibraciones, ['HapticFeedbackType.heavyImpact']);
+    });
+  });
+
   testWidgets('404: la ruta ya no está y «Volver» cierra', (tester) async {
     pantalla(tester, tamano: const Size(400, 2400));
     final m = Montaje();
