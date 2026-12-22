@@ -2,6 +2,8 @@ import 'package:conocimiento_app_mobile/models/premio.dart';
 import 'package:conocimiento_app_mobile/models/reto.dart';
 import 'package:conocimiento_app_mobile/screens/bandeja_screen.dart';
 import 'package:conocimiento_app_mobile/services/api_conocimiento.dart';
+import 'package:conocimiento_app_mobile/theme/papel.dart';
+import 'package:conocimiento_app_mobile/widgets/con_mas.dart';
 import 'package:conocimiento_app_mobile/widgets/tarjeta_reto.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -65,7 +67,127 @@ Future<void> continuar(WidgetTester tester) async {
 String? estadoNori(WidgetTester tester) =>
     tester.widget<MascotaAnimadaViva>(find.byType(MascotaAnimadaViva)).estado;
 
+/// Comprueba sin tocar el scroll: lo que se vea después lo ha puesto la app.
+Future<void> contestarSinMover(WidgetTester tester, String opcion) async {
+  await tester.tap(find.text(opcion));
+  await tester.pump();
+  await tester.tap(clave('reto_comprobar'));
+  await asentar(tester);
+}
+
+RespuestaReto conExplicacion(int palabras) => RespuestaReto(
+  acierto: true,
+  correcta: 1,
+  explicacion: List.generate(palabras, (i) => 'palabra${i % 7}').join(' '),
+  premio: const Premio(monedas: 5),
+  vuelveEnDias: 3,
+);
+
 void main() {
+  setUpAll(cargarLiterata);
+
+  group('la corrección a la vista', () {
+    for (final letra in [1.0, 1.3]) {
+      testWidgets('360 × 740, ×$letra, 45 palabras: se ve el principio', (
+        tester,
+      ) async {
+        pantalla(tester, tamano: const Size(360, 740), letra: letra);
+        await abrir(
+          tester,
+          antes: (m) => m.api.respuestaDada = conExplicacion(45),
+        );
+        await contestarSinMover(tester, 'Alumbra');
+        final r = tester.getRect(find.text('Eso es'));
+        expect(r.top, greaterThanOrEqualTo(0));
+        expect(r.bottom, lessThanOrEqualTo(740));
+      });
+    }
+
+    testWidgets('con «reducir movimiento», igual', (tester) async {
+      pantalla(tester, tamano: const Size(360, 740), letra: 1.3);
+      final m = Montaje();
+      m.api.bandejaDada = Bandeja(retos: retos(2));
+      m.api.respuestaDada = conExplicacion(45);
+      await tester.pumpWidget(
+        m.app(
+          Builder(
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(disableAnimations: true),
+              child: TextButton(
+                onPressed: () => abrirBandeja(context),
+                child: const Text('abrir'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('abrir'));
+      await asentar(tester);
+      await contestarSinMover(tester, 'Alumbra');
+      final r = tester.getRect(find.text('Eso es'));
+      expect(r.top, greaterThanOrEqualTo(0));
+      expect(r.bottom, lessThanOrEqualTo(740));
+    });
+
+    testWidgets('corta y ×1: también el botón', (tester) async {
+      pantalla(tester, tamano: const Size(360, 740));
+      await abrir(
+        tester,
+        antes: (m) => m.api.respuestaDada = conExplicacion(8),
+      );
+      await contestarSinMover(tester, 'Alumbra');
+      expect(tester.getRect(find.text('Eso es')).top, greaterThanOrEqualTo(0));
+      expect(
+        tester.getRect(clave('reto_continuar')).bottom,
+        lessThanOrEqualTo(740),
+      );
+    });
+
+    testWidgets('ya contestado y el fallo de red, a la vista', (tester) async {
+      pantalla(tester, tamano: const Size(360, 740), letra: 1.3);
+      final m = await abrir(
+        tester,
+        antes: (m) =>
+            m.api.errores['responder'] = errorApi(MotivoError.retoNoPendiente),
+      );
+      await contestarSinMover(tester, 'Alumbra');
+      var r = tester.getRect(find.textContaining('ya lo tenías contestado'));
+      expect(r.bottom, lessThanOrEqualTo(740));
+      expect(r.top, greaterThanOrEqualTo(0));
+      await tester.tap(clave('reto_continuar'));
+      await asentar(tester);
+      m.api.errores['responder'] = sinRed;
+      await contestarSinMover(tester, 'Alumbra');
+      r = tester.getRect(find.textContaining('Sin conexión'));
+      expect(r.bottom, lessThanOrEqualTo(740));
+      expect(r.top, greaterThanOrEqualTo(0));
+    });
+  });
+
+  testWidgets('contestando va en papel; el resumen, no', (tester) async {
+    pantalla(tester, tamano: const Size(390, 844));
+    await abrir(tester, dados: retos(1));
+    expect(find.byType(HojaPapel), findsOneWidget);
+    await contestar(tester, 'Alumbra');
+    await continuar(tester);
+    expect(clave('bandeja_resumen'), findsOneWidget);
+    expect(find.byType(HojaPapel), findsNothing);
+  });
+
+  testWidgets('a 360 × 740 con letra ×2 sale «Hay más»', (tester) async {
+    pantalla(tester, tamano: const Size(360, 740), letra: 2);
+    await abrir(tester);
+    expect(find.byKey(ConMas.claveBoton), findsOneWidget);
+  });
+
+  testWidgets('el origen va en Literata, a 15 o más', (tester) async {
+    pantalla(tester, tamano: const Size(390, 844));
+    await abrir(tester, dados: retos(1, leidaEl: DateTime(2026, 11, 17)));
+    final e = tester.widget<Text>(find.textContaining('De «Farolas»')).style!;
+    expect(e.fontFamily, 'Literata');
+    expect(e.fontSize, greaterThanOrEqualTo(15));
+  });
+
   testWidgets('dos retos: se contestan y el resumen suma lo ganado', (
     tester,
   ) async {
@@ -255,7 +377,7 @@ void main() {
   });
 
   for (final codigo in identidadesPrueba) {
-    for (final letra in [1.0, 2.0]) {
+    for (final letra in [1.0, 1.3, 2.0]) {
       testWidgets('$codigo, letra ×$letra, a 320, sin desbordes', (
         tester,
       ) async {

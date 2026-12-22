@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 
@@ -8,7 +9,11 @@ import '../l10n/app_localizations.dart';
 import '../models/reto.dart';
 import '../services/api_conocimiento.dart';
 import '../services/servicios_conocimiento.dart';
+import '../theme/color_rama.dart';
+import '../theme/letra_lectura.dart';
+import '../theme/papel.dart';
 import 'brinco.dart';
+import 'caja_papel.dart';
 import 'opcion_respuesta.dart';
 
 /// Un reto: el enunciado, las opciones en otro orden cada vez y, al
@@ -61,7 +66,48 @@ class _TarjetaRetoState extends State<TarjetaReto> {
   bool _yaContestado = false;
   RespuestaReto? _respuesta;
 
+  /// Lo que hay que ver al contestar: la corrección (o el aviso) y el botón.
+  final GlobalKey _claveAviso = GlobalKey();
+  final GlobalKey _claveBoton = GlobalKey();
+
   ServiciosConocimiento get _servicios => AmbitoConocimiento.de(context);
+
+  /// Tras pintar la respuesta (o el aviso), baja el scroll que la contiene:
+  /// si caben la corrección y el botón, hasta verlos; si no, con el principio
+  /// de la corrección arriba. Si ya se veía todo, no se mueve; sin scroll,
+  /// nada.
+  void _mostrarCorreccion() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final scroll = Scrollable.maybeOf(context);
+      final aviso = _claveAviso.currentContext?.findRenderObject();
+      final boton = _claveBoton.currentContext?.findRenderObject();
+      if (scroll == null || aviso == null || boton == null) return;
+      final visor = RenderAbstractViewport.maybeOf(aviso);
+      if (visor == null) return;
+      final position = scroll.position;
+      // El desplazamiento con el que el principio del aviso queda arriba, y el
+      // que deja el final del botón abajo.
+      final arriba = visor.getOffsetToReveal(aviso, 0).offset;
+      final abajo = visor.getOffsetToReveal(boton, 1).offset;
+      final destino =
+          (abajo <= arriba ? position.pixels.clamp(abajo, arriba) : arriba)
+              .clamp(position.minScrollExtent, position.maxScrollExtent)
+              .toDouble();
+      if ((destino - position.pixels).abs() < 0.5) return;
+      if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+        position.jumpTo(destino);
+      } else {
+        unawaited(
+          position.animateTo(
+            destino,
+            duration: AppMovimiento.medio,
+            curve: AppMovimiento.curva,
+          ),
+        );
+      }
+    });
+  }
 
   @override
   void didChangeDependencies() {
@@ -99,6 +145,7 @@ class _TarjetaRetoState extends State<TarjetaReto> {
         _enviando = false;
         _respuesta = r;
       });
+      _mostrarCorreccion();
       widget.alResponder?.call(r);
     } catch (e) {
       if (!mounted) return;
@@ -110,14 +157,16 @@ class _TarjetaRetoState extends State<TarjetaReto> {
           _error = e;
         }
       });
+      _mostrarCorreccion();
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final t = tokens(context);
+    final t = tintas(context);
     final texto = Theme.of(context).textTheme;
+    final lectura = LetraLectura(t.text);
     final r = _respuesta;
     final acabado = r != null || _yaContestado;
     return Column(
@@ -150,50 +199,66 @@ class _TarjetaRetoState extends State<TarjetaReto> {
         ],
         const SizedBox(height: AppSpacing.sm),
         if (r != null)
-          _correccion(l, t, texto, r)
+          KeyedSubtree(key: _claveAviso, child: _correccion(l, t, r))
         else if (_yaContestado)
-          Text(
-            l.retoYaContestado,
-            style: texto.bodyMedium?.copyWith(color: t.text),
+          KeyedSubtree(
+            key: _claveAviso,
+            child: Text(l.retoYaContestado, style: lectura.mediana),
           )
         else if (_error != null)
-          Text(
-            _sinRed(_error!)
-                ? l.retoSinRed
-                : MensajesError.de(
-                    context,
-                    _error!,
-                    generico: l.retoErrorResponder,
-                  ),
-            style: texto.bodyMedium?.copyWith(color: t.text),
+          KeyedSubtree(
+            key: _claveAviso,
+            child: Text(
+              _sinRed(_error!)
+                  ? l.retoSinRed
+                  : MensajesError.de(
+                      context,
+                      _error!,
+                      generico: l.retoErrorResponder,
+                    ),
+              style: lectura.mediana,
+            ),
           ),
         const SizedBox(height: AppSpacing.md),
-        if (acabado)
-          ElevatedButton(
-            key: const ValueKey('reto_continuar'),
-            onPressed: widget.alContinuar,
-            child: Text(widget.textoContinuar),
-          )
-        else ...[
-          ElevatedButton(
-            key: ValueKey(
-              _error == null ? 'reto_comprobar' : 'reto_reintentar',
-            ),
-            onPressed: _elegida == null || _enviando ? null : _comprobar,
-            child: _enviando
-                ? const SizedBox.square(
-                    dimension: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : Text(_error == null ? l.retoComprobar : l.retoReintentar),
-          ),
-          if (widget.alDejarlo != null)
-            TextButton(
-              key: const ValueKey('reto_dejarlo'),
-              onPressed: _enviando ? null : widget.alDejarlo,
-              child: Text(l.retoDejarlo),
-            ),
-        ],
+        Column(
+          key: _claveBoton,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (acabado)
+              ElevatedButton(
+                key: const ValueKey('reto_continuar'),
+                onPressed: widget.alContinuar,
+                child: Text(widget.textoContinuar),
+              )
+            else ...[
+              ElevatedButton(
+                key: ValueKey(
+                  _error == null ? 'reto_comprobar' : 'reto_reintentar',
+                ),
+                // Apagado, el rótulo se lee: el de serie queda a 38 %.
+                style: ElevatedButton.styleFrom(
+                  disabledBackgroundColor: t.surface2,
+                  disabledForegroundColor: ajustarContraste(t.textMuted, [
+                    t.surface2,
+                  ]),
+                ),
+                onPressed: _elegida == null || _enviando ? null : _comprobar,
+                child: _enviando
+                    ? const SizedBox.square(
+                        dimension: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Text(_error == null ? l.retoComprobar : l.retoReintentar),
+              ),
+              if (widget.alDejarlo != null)
+                TextButton(
+                  key: const ValueKey('reto_dejarlo'),
+                  onPressed: _enviando ? null : widget.alDejarlo,
+                  child: Text(l.retoDejarlo),
+                ),
+            ],
+          ],
+        ),
       ],
     );
   }
@@ -222,12 +287,12 @@ class _TarjetaRetoState extends State<TarjetaReto> {
   Widget _correccion(
     AppLocalizations l,
     TokensContextuales t,
-    TextTheme texto,
     RespuestaReto r,
   ) {
+    final texto = Theme.of(context).textTheme;
     final explicacion = r.explicacion;
     final dias = r.vuelveEnDias;
-    return SuperficieIdentidad(
+    return CajaPapel(
       elegible: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -243,21 +308,18 @@ class _TarjetaRetoState extends State<TarjetaReto> {
           ),
           if (explicacion != null) ...[
             const SizedBox(height: AppSpacing.sm),
-            Text(explicacion, style: texto.bodyLarge?.copyWith(color: t.text)),
+            Text(
+              explicacion,
+              style: LetraLectura(t.text).mediana.copyWith(height: 1.5),
+            ),
           ],
           if (r.premio.topeAlcanzado) ...[
             const SizedBox(height: AppSpacing.xs),
-            Text(
-              l.retoTope,
-              style: texto.bodySmall?.copyWith(color: t.textMuted),
-            ),
+            Text(l.retoTope, style: LetraLectura(t.textMuted).nota),
           ],
           if (dias != null) ...[
             const SizedBox(height: AppSpacing.xs),
-            Text(
-              l.retoVuelve(dias),
-              style: texto.bodySmall?.copyWith(color: t.textMuted),
-            ),
+            Text(l.retoVuelve(dias), style: LetraLectura(t.textMuted).nota),
           ],
         ],
       ),

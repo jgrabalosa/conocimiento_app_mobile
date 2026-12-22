@@ -3,6 +3,8 @@ import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/pregunta.dart';
+import '../theme/color_rama.dart';
+import '../theme/letra_lectura.dart';
 import '../theme/papel.dart';
 import 'caja_papel.dart';
 import 'opcion_respuesta.dart';
@@ -38,7 +40,10 @@ class TarjetaPregunta extends StatelessWidget {
       children: [
         Text(
           l.preguntaAntetitulo,
-          style: texto.titleSmall?.copyWith(color: rama),
+          // A 7:1 sobre el papel, que es letra pequeña y en negrita.
+          style: LetraLectura(
+            ajustarContraste(rama, [t.bg, t.surface], minimo: 7),
+          ).antetitulo,
         ),
         const SizedBox(height: AppSpacing.ms),
         Semantics(
@@ -63,7 +68,7 @@ class TarjetaPregunta extends StatelessWidget {
           pregunta.opciones.any((o) => o.autor != null)
               ? l.preguntaNotaAutores
               : l.preguntaNota,
-          style: texto.bodySmall?.copyWith(color: t.textMuted),
+          style: LetraLectura(t.textMuted).nota,
         ),
       ],
     );
@@ -92,7 +97,6 @@ class SigoPensando extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final t = tintas(context);
-    final texto = Theme.of(context).textTheme;
     final autor = opcion.autor;
     return CajaPapel(
       elegible: true,
@@ -101,12 +105,14 @@ class SigoPensando extends StatelessWidget {
         children: [
           Text(
             autor == null ? l.sigoPensabas : l.sigoPensabasComo(autor),
-            style: texto.titleSmall?.copyWith(color: rama),
+            style: LetraLectura(
+              ajustarContraste(rama, [t.bg, t.surface], minimo: 7),
+            ).antetitulo,
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
             l.sigoPregunta(opcion.texto),
-            style: texto.bodyLarge?.copyWith(color: t.text),
+            style: LetraLectura(t.text).mediana,
           ),
           const SizedBox(height: AppSpacing.ms),
           // Una debajo de otra si la letra grande no deja que quepan.
@@ -124,7 +130,7 @@ class SigoPensando extends StatelessWidget {
               liveRegion: true,
               child: Text(
                 sigue! ? l.sigoRespuestaSi : l.sigoRespuestaNo,
-                style: texto.bodySmall?.copyWith(color: t.textMuted),
+                style: LetraLectura(t.textMuted).nota,
               ),
             ),
           ],
