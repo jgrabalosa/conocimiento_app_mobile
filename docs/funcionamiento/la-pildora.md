@@ -88,9 +88,10 @@ identidad. Dentro de las tarjetas no hay estrellas, tejados ni manuscrita.
 ### «Seguir leyendo» (`ConMas`)
 
 `lib/widgets/con_mas.dart`: el scroll de una tarjeta, que avisa si hay más. Si no
-cabe, los últimos 32 del borde se funden con el papel y, en el centro, un botón
+cabe, el texto se funde con el papel en los últimos 80 y, donde ya
+no queda texto a la vista (no tapa palabras), un botón
 redondo de 48 (`pildora_hay_mas`, `lecturaHayMas`, `chevronDown`) baja lo que se ve
-menos dos renglones (de golpe con «reducir movimiento»). Desaparece al llegar
+menos un renglón (de golpe con «reducir movimiento»). Desaparece al llegar
 abajo y no sale si todo cabe; el último renglón queda por encima del fundido. Se
 vuelve a mirar solo, por las notificaciones del scroll, al cambiar la ventana, la
 letra o el contenido (el dibujo tarda). «Siguiente» no cambia. Lo usa también el

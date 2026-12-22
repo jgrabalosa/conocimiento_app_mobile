@@ -9,10 +9,10 @@ import '../theme/letra_lectura.dart';
 import '../theme/papel.dart';
 
 /// Un contenido con su scroll, a lo ancho de una columna de lectura, que **avisa
-/// si hay más debajo**: cuando no cabe, los últimos [alturaFundido] del borde se
-/// funden con el papel y, encima, en el centro, un botón redondo («Seguir
-/// leyendo») baja lo que se ve menos dos renglones. Desaparece al llegar abajo
-/// y no sale si todo cabe.
+/// si hay más debajo**: cuando no cabe, el texto se funde con el papel en los
+/// últimos [alturaFundido] y, donde ya no queda texto a la vista, un botón
+/// redondo («Seguir leyendo») baja lo que se lee menos un renglón. El botón
+/// no tapa ninguna palabra. Desaparece al llegar abajo y no sale si todo cabe.
 ///
 /// Se vuelve a mirar solo cuando cambia la ventana, la letra o el contenido
 /// (el dibujo tarda): lo avisa el propio scroll.
@@ -25,13 +25,16 @@ class ConMas extends StatefulWidget {
   final bool arriba;
 
   /// Lo que se funde con el papel por abajo.
-  static const double alturaFundido = AppSpacing.xl;
+  static const double alturaFundido = 80;
+
+  /// Desde qué parte del fundido ya es todo papel: ahí va el botón.
+  static const double inicioLiso = 0.4;
 
   /// El botón.
   static const double lado = 48;
 
-  /// Cuántos renglones se dejan a la vista al bajar.
-  static const int renglonesQueSeQuedan = 2;
+  /// Cuántos renglones de los que se leían siguen a la vista al bajar.
+  static const int renglonesQueSeQuedan = 1;
 
   /// La clave del botón.
   static const Key claveBoton = ValueKey('pildora_hay_mas');
@@ -76,7 +79,9 @@ class _ConMasState extends State<ConMas> {
       p.pixels +
           math.max(
             renglon,
-            p.viewportDimension - renglon * ConMas.renglonesQueSeQuedan,
+            p.viewportDimension -
+                ConMas.alturaFundido -
+                renglon * ConMas.renglonesQueSeQuedan,
           ),
     );
     if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
@@ -104,15 +109,14 @@ class _ConMasState extends State<ConMas> {
                 AppSpacing.lg,
                 AppSpacing.sm,
                 AppSpacing.lg,
-                // Que el último renglón, al llegar abajo, quede fuera del
-                // fundido.
-                ConMas.alturaFundido,
+                // Al llegar abajo el fundido se va: basta con un respiro.
+                AppSpacing.md,
               ),
               child: ConstrainedBox(
                 constraints: BoxConstraints(
                   minHeight: math.max(
                     0,
-                    hueco.maxHeight - AppSpacing.sm - ConMas.alturaFundido,
+                    hueco.maxHeight - AppSpacing.sm - AppSpacing.md,
                   ),
                 ),
                 child: Align(
@@ -140,6 +144,7 @@ class _ConMasState extends State<ConMas> {
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [t.bg.withValues(alpha: 0), t.bg],
+                      stops: const [0, ConMas.inicioLiso],
                     ),
                   ),
                 ),
@@ -148,7 +153,7 @@ class _ConMasState extends State<ConMas> {
             Positioned(
               left: 0,
               right: 0,
-              bottom: AppSpacing.xs,
+              bottom: 0,
               child: Center(child: _boton(context, t)),
             ),
           ],

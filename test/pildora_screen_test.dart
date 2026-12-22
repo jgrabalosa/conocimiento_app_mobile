@@ -1169,7 +1169,7 @@ void main() {
       await asentar(tester);
       final p = scroll(tester).position;
       expect(p.pixels, greaterThan(0));
-      // Baja lo que se ve menos dos renglones: no se pierde el hilo.
+      // Baja lo que se lee menos un renglón: no se pierde el hilo.
       expect(p.pixels, lessThan(p.viewportDimension));
       for (
         var i = 0;
@@ -1181,12 +1181,40 @@ void main() {
       }
       expect(clave('pildora_hay_mas'), findsNothing);
       expect(p.extentAfter, lessThan(1));
-      // Lo último que se lee no queda debajo del fundido.
+      // Lo último que se lee queda entero, con su respiro.
       final fin = tester.getRect(
         find.textContaining('fin', skipOffstage: false),
       );
       final alturaVisible = tester.getRect(find.byType(ConMas)).bottom;
-      expect(fin.bottom, lessThanOrEqualTo(alturaVisible - 32 + 1));
+      expect(fin.bottom, lessThanOrEqualTo(alturaVisible - AppSpacing.md + 1));
+    });
+
+    testWidgets('el botón no tapa palabras: va donde el fundido ya es todo '
+        'papel', (tester) async {
+      pantalla(tester, tamano: const Size(360, 740));
+      await abrir(tester, pildora: conTarjeta(90, svg: svgPrueba));
+      await tester.tap(clave('pildora_siguiente'));
+      await asentar(tester);
+      final fundido = find.descendant(
+        of: find.byType(ConMas),
+        matching: find.byWidgetPredicate(
+          (w) =>
+              w is DecoratedBox &&
+              (w.decoration is BoxDecoration) &&
+              (w.decoration as BoxDecoration).gradient != null,
+        ),
+      );
+      final zona = tester.getRect(fundido);
+      final g =
+          (tester.widget<DecoratedBox>(fundido).decoration as BoxDecoration)
+                  .gradient!
+              as LinearGradient;
+      final liso = zona.top + zona.height * (g.stops?.last ?? 1);
+      expect(g.colors.last, papelAJuego().bg);
+      expect(
+        tester.getRect(clave('pildora_hay_mas')).top,
+        greaterThanOrEqualTo(liso),
+      );
     });
 
     testWidgets('«Seguir leyendo» tiene su etiqueta', (tester) async {
