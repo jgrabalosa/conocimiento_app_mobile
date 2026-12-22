@@ -231,6 +231,7 @@ class PaginaFinal extends StatelessWidget {
     required this.tarjeta,
     required this.rama,
     this.acciones = const [],
+    this.entre,
   });
 
   final Tarjeta tarjeta;
@@ -238,6 +239,9 @@ class PaginaFinal extends StatelessWidget {
 
   /// Las fuentes y compartir.
   final List<Widget> acciones;
+
+  /// Entre la idea y «Pruébalo hoy» («¿Sigues ahí?»).
+  final Widget? entre;
 
   @override
   Widget build(BuildContext context) {
@@ -282,6 +286,7 @@ class PaginaFinal extends StatelessWidget {
               ),
             ),
           ),
+        if (entre != null) ...[const SizedBox(height: AppSpacing.md), entre!],
         if (leido.aplicarlo case final aplicarlo?) ...[
           const SizedBox(height: AppSpacing.lg),
           Semantics(

@@ -8,6 +8,7 @@ import 'package:norday_flutter_core/norday_flutter_core.dart';
 import '../l10n/app_localizations.dart';
 import '../models/lectura.dart';
 import '../models/pildora.dart';
+import '../models/pregunta.dart';
 import '../models/pestana.dart';
 import '../models/premio.dart';
 import '../models/reto.dart';
@@ -23,6 +24,7 @@ import '../widgets/fin_pildora.dart';
 import '../widgets/hoja_fuentes.dart';
 import '../widgets/nori_dice.dart';
 import '../widgets/paginas_pildora.dart';
+import '../widgets/tarjeta_pregunta.dart';
 import '../widgets/tarjeta_reto.dart';
 import '../widgets/vista_freno.dart';
 
@@ -77,6 +79,12 @@ class _PildoraScreenState extends State<PildoraScreen> {
   /// La barra de «Escuchar» está puesta.
   bool _audioAbierto = false;
 
+  // «¿Tú qué crees?»: ni se guardan ni se envían; viven y mueren con la
+  // pantalla.
+  PreguntaPildora? _pregunta;
+  int? _elegida;
+  bool? _sigue;
+
   int get _total => _tarjetas.length + 1;
 
   @override
@@ -100,12 +108,24 @@ class _PildoraScreenState extends State<PildoraScreen> {
       if (!mounted) return;
       setState(() {
         _pildora = p;
-        _tarjetas = [
-          for (final t in p.tarjetas)
-            if (t.tipo != TipoTarjeta.noriApertura &&
-                t.tipo != TipoTarjeta.desconocida)
-              t,
-        ];
+        _pregunta = null;
+        _elegida = null;
+        _sigue = null;
+        final tarjetas = <Tarjeta>[];
+        for (final t in p.tarjetas) {
+          if (t.tipo == TipoTarjeta.pregunta) {
+            // Solo la primera que se entienda; las demás se saltan.
+            if (_pregunta != null) continue;
+            final leida = PreguntaPildora.de(t.texto);
+            if (leida == null) continue;
+            _pregunta = leida;
+            tarjetas.add(t);
+          } else if (t.tipo != TipoTarjeta.noriApertura &&
+              t.tipo != TipoTarjeta.desconocida) {
+            tarjetas.add(t);
+          }
+        }
+        _tarjetas = tarjetas;
         // Leída y sin contestar: el reto la estaba esperando.
         _reto = p.leida ? p.retoInmediato : null;
         _fase = _reto == null ? _Fase.leyendo : _Fase.reto;
@@ -458,6 +478,23 @@ class _PildoraScreenState extends State<PildoraScreen> {
                   tarjeta: tarjeta,
                   rama: rama,
                   acciones: [_botonFuentes(), _botonCompartir()],
+                  entre: _elegida == null
+                      ? null
+                      : SigoPensando(
+                          opcion: _pregunta!.opciones[_elegida!],
+                          sigue: _sigue,
+                          rama: rama,
+                          alDecidir: (v) => setState(() => _sigue = v),
+                        ),
+                ),
+                TipoTarjeta.pregunta => TarjetaPregunta(
+                  pregunta: _pregunta!,
+                  elegida: _elegida,
+                  rama: rama,
+                  alElegir: (i) => setState(() {
+                    _elegida = i;
+                    _sigue = null;
+                  }),
                 ),
                 TipoTarjeta.noriCierre => NoriDice(
                   texto: tarjeta.texto,
@@ -544,48 +581,74 @@ class _PildoraScreenState extends State<PildoraScreen> {
     final l = AppLocalizations.of(context)!;
     final enviando = _fase == _Fase.enviando;
     final ultima = _pagina == _total - 1;
+    final enPregunta =
+        _pagina > 0 &&
+        _pagina <= _tarjetas.length &&
+        _tarjetas[_pagina - 1].tipo == TipoTarjeta.pregunta;
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.md),
-      child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (_pagina > 0) ...[
-            IconButton.outlined(
-              key: const ValueKey('pildora_anterior'),
-              onPressed: enviando ? null : () => _irA(_pagina - 1),
-              tooltip: l.pildoraAnterior,
-              style: IconButton.styleFrom(
-                minimumSize: const Size(48, 48),
-                shape: formaBotonIdentidad(identidad(context)),
-                side: BorderSide(color: tokens(context).aroVacio),
+          Row(
+            children: [
+              if (_pagina > 0) ...[
+                IconButton.outlined(
+                  key: const ValueKey('pildora_anterior'),
+                  onPressed: enviando ? null : () => _irA(_pagina - 1),
+                  tooltip: l.pildoraAnterior,
+                  style: IconButton.styleFrom(
+                    minimumSize: const Size(48, 48),
+                    shape: formaBotonIdentidad(identidad(context)),
+                    side: BorderSide(color: tokens(context).aroVacio),
+                  ),
+                  icon: const Icon(LucideIcons.chevronLeft),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+              ],
+              Expanded(
+                child: ElevatedButton(
+                  key: ValueKey(
+                    ultima ? 'pildora_terminar' : 'pildora_siguiente',
+                  ),
+                  onPressed: enviando
+                      ? null
+                      : ultima
+                      ? _terminar
+                      : () => _irA(_pagina + 1),
+                  child: enviando
+                      ? const SizedBox.square(
+                          dimension: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Text(
+                          ultima
+                              ? _pildora!.retoInmediato == null
+                                    ? l.pildoraTerminar
+                                    : l.pildoraAlReto
+                              : _pagina == 0
+                              ? l.pildoraEmpezar
+                              : enPregunta
+                              ? l.preguntaSeguir
+                              : l.pildoraSiguiente,
+                        ),
+                ),
               ),
-              icon: const Icon(LucideIcons.chevronLeft),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-          ],
-          Expanded(
-            child: ElevatedButton(
-              key: ValueKey(ultima ? 'pildora_terminar' : 'pildora_siguiente'),
-              onPressed: enviando
-                  ? null
-                  : ultima
-                  ? _terminar
-                  : () => _irA(_pagina + 1),
-              child: enviando
-                  ? const SizedBox.square(
-                      dimension: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Text(
-                      ultima
-                          ? _pildora!.retoInmediato == null
-                                ? l.pildoraTerminar
-                                : l.pildoraAlReto
-                          : _pagina == 0
-                          ? l.pildoraEmpezar
-                          : l.pildoraSiguiente,
-                    ),
-            ),
+            ],
           ),
+          if (enPregunta && !ultima)
+            TextButton(
+              key: const ValueKey('pregunta_saltar'),
+              onPressed: () {
+                setState(() {
+                  _elegida = null;
+                  _sigue = null;
+                });
+                _irA(_pagina + 1);
+              },
+              child: Text(l.preguntaSaltar),
+            ),
         ],
       ),
     );
