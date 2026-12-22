@@ -34,6 +34,8 @@ dependencies:
   # El audio de la píldora. Ya llegaba del core (SonidoService), con la misma
   # restricción; aquí directa porque la app tiene su propio reproductor.
   audioplayers: ^6.1.0
+  # Los dibujos que se mueven. Ya llegaba del core, con la misma restricción.
+  lottie: ^3.1.2
 
 dev_dependencies:
   flutter_test:
