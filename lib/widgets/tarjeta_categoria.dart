@@ -24,6 +24,7 @@ class TarjetaCategoria extends StatelessWidget {
   final String nombre;
   final String? icono;
   final String? color;
+  final String? descripcion;
   final String estado;
   final ValueChanged<String> onCambio;
 
@@ -34,81 +35,89 @@ class TarjetaCategoria extends StatelessWidget {
     required this.onCambio,
     this.icono,
     this.color,
+    this.descripcion,
   });
 
   @override
   Widget build(BuildContext context) {
     final t = tokens(context);
+    final textos = Theme.of(context).textTheme;
+    final l = AppLocalizations.of(context)!;
     final colorCategoria = colorDeCategoria(color, t);
-    final colorEstado = switch (estado) {
-      estadoQuiere => t.success,
-      estadoNoQuiere => Theme.of(context).colorScheme.error,
-      _ => t.textMuted,
-    };
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: colorCategoria.withValues(alpha: 0.18),
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
-                  ),
-                  child: iconoDeCategoria(icono, colorCategoria),
+    Widget opcion(String valor, String titulo) => OpcionElegible(
+      key: ValueKey('interes_$valor'),
+      titulo: titulo,
+      centrada: true,
+      elegida: estado == valor,
+      alPulsar: () => onCambio(valor),
+    );
+
+    final opciones = [
+      opcion(estadoQuiere, l.categoriaSi),
+      opcion(estadoNeutral, l.categoriaNeutral),
+      opcion(estadoNoQuiere, l.categoriaNo),
+    ];
+    // A 320 de ancho «Neutral» no cabe con letra grande: en columna.
+    final enColumna = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+
+    return SuperficieIdentidad(
+      margen: const EdgeInsets.only(bottom: AppSpacing.sm),
+      relleno: const EdgeInsets.all(AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: colorCategoria.withValues(alpha: 0.18),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    nombre,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: t.text,
+                child: iconoDeCategoria(icono, colorCategoria),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      nombre,
+                      style: textos.titleMedium?.copyWith(color: t.text),
                     ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: SegmentedButton<String>(
-                showSelectedIcon: false,
-                segments: [
-                  ButtonSegment(
-                    value: estadoQuiere,
-                    label: Text(AppLocalizations.of(context)!.categoriaSi),
-                  ),
-                  ButtonSegment(
-                    value: estadoNeutral,
-                    label: Text(AppLocalizations.of(context)!.categoriaNeutral),
-                  ),
-                  ButtonSegment(
-                    value: estadoNoQuiere,
-                    label: Text(AppLocalizations.of(context)!.categoriaNo),
-                  ),
-                ],
-                selected: {estado},
-                onSelectionChanged: (seleccion) => onCambio(seleccion.first),
-                style: SegmentedButton.styleFrom(
-                  foregroundColor: t.textMuted,
-                  selectedForegroundColor: colorEstado,
-                  selectedBackgroundColor: colorEstado.withValues(alpha: 0.18),
-                  side: BorderSide(color: t.textMuted.withValues(alpha: 0.3)),
+                    if (descripcion != null && descripcion!.isNotEmpty)
+                      Text(
+                        descripcion!,
+                        style: textos.bodySmall?.copyWith(color: t.textMuted),
+                      ),
+                  ],
                 ),
               ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          if (enColumna)
+            Column(
+              children: [
+                for (var i = 0; i < opciones.length; i++) ...[
+                  if (i > 0) const SizedBox(height: AppSpacing.sm),
+                  opciones[i],
+                ],
+              ],
+            )
+          else
+            Row(
+              children: [
+                for (var i = 0; i < opciones.length; i++) ...[
+                  if (i > 0) const SizedBox(width: AppSpacing.sm),
+                  Expanded(child: opciones[i]),
+                ],
+              ],
             ),
-          ],
-        ),
+        ],
       ),
     );
   }

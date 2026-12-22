@@ -15,6 +15,7 @@ class ServiciosConocimiento {
     required this.celebrar,
     required this.compartir,
     required this.preguntarComoNosConociste,
+    required this.ofrecerIdentidad,
     this.flavor,
     DateTime Function()? ahora,
     String Function()? nuevaClave,
@@ -39,6 +40,10 @@ class ServiciosConocimiento {
 
   /// «¿Cómo nos conociste?» del core, una vez por móvil.
   final Future<void> Function(BuildContext context) preguntarComoNosConociste;
+
+  /// Ofrece elegir identidad si el usuario no tiene ninguna (hasta tres veces).
+  final Future<void> Function(BuildContext context, int usuarioId)
+  ofrecerIdentidad;
 
   final String? flavor;
   final DateTime Function() ahora;

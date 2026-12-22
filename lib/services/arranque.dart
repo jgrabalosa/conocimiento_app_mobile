@@ -1,0 +1,116 @@
+import 'package:flutter/material.dart';
+import 'package:norday_flutter_core/norday_flutter_core.dart';
+
+import '../widgets/portal_conocimiento.dart';
+
+/// Adónde va el core cuando la sesión ya es buena. `mostrarOnboarding` se
+/// ignora: dice que la cuenta es nueva, no que falten las ramas de esta app.
+/// Eso lo decide [PortalConocimiento] preguntando al backend.
+Widget destinoTrasLogin(BuildContext context, bool mostrarOnboarding) =>
+    const PortalConocimiento();
+
+/// Adónde va el invitado que entra desde la bienvenida: a la app. La identidad
+/// se le ofrece después de su primer reto (`preguntasDeEntrada`); hasta
+/// entonces ve la de serie.
+Widget destinoTrasInvitado(
+  BuildContext context,
+  bool esNuevo,
+  bool? posee,
+  int usuarioId,
+) => const PortalConocimiento();
+
+Widget bienvenida() => const BienvenidaScreen(
+  destinoTrasLogin: destinoTrasLogin,
+  destinoTrasInvitado: destinoTrasInvitado,
+);
+
+/// Cierra la sesión y deja solo la bienvenida.
+Future<void> cerrarSesion(BuildContext context) async {
+  final navegador = Navigator.of(context);
+  await ApiServiceCore.logout();
+  navegador.pushAndRemoveUntil(
+    MaterialPageRoute<void>(builder: (_) => bienvenida()),
+    (_) => false,
+  );
+}
+
+/// Entrar solo con el invitado que guarda este móvil. Copiado de Norday Focus.
+class ArranqueInvitado {
+  const ArranqueInvitado._();
+
+  @visibleForTesting
+  static Future<({Usuario usuario, bool esNuevo, bool? posee})> Function()
+  entrar = SesionInvitado.entrarComoInvitadoEnLaApp;
+
+  @visibleForTesting
+  static Future<bool> Function() hayInvitadoGuardado =
+      ApiServiceCore.hayInvitadoGuardado;
+
+  @visibleForTesting
+  static void restaurar() {
+    entrar = SesionInvitado.entrarComoInvitadoEnLaApp;
+    hayInvitadoGuardado = ApiServiceCore.hayInvitadoGuardado;
+  }
+
+  /// `null` si no hay invitado guardado o si no se ha podido entrar (sin
+  /// red): entonces se abre la bienvenida.
+  static Future<({Usuario usuario, bool esNuevo, bool? posee})?>
+  intentar() async {
+    try {
+      if (!await hayInvitadoGuardado()) return null;
+      return await entrar();
+    } catch (_) {
+      return null;
+    }
+  }
+}
+
+/// Lo que el arranque averigua antes de decidir adónde ir.
+class Sesion {
+  const Sesion({
+    this.usuarioId,
+    this.caducada = false,
+    this.actualizar = false,
+  });
+
+  /// `null`: sin sesión.
+  final int? usuarioId;
+
+  /// Había sesión, pero ya no vale: al login, con el aviso.
+  final bool caducada;
+
+  /// La versión instalada está por debajo de la mínima.
+  final bool actualizar;
+}
+
+Future<Sesion> comprobarSesion() async {
+  if (await VersionMinimaService.hayQueActualizar()) {
+    return const Sesion(actualizar: true);
+  }
+  if (await ApiServiceCore.descartarSesionCaducada()) {
+    return const Sesion(caducada: true);
+  }
+  // El token va cifrado, fuera de SharedPreferences: solo lo da el core.
+  final usuario = await ApiServiceCore.getUsuarioLocal();
+  final id = usuario?['usuarioId'];
+  if (id is int && id > 0) {
+    // Pinta la identidad y las prendas. Si no tiene ninguna, no se le para:
+    // se le ofrece al acabar su primer reto.
+    await Equipamiento.cargarDeUsuarioSiSePuede(id);
+    return Sesion(usuarioId: id);
+  }
+  final invitado = await ArranqueInvitado.intentar();
+  return Sesion(usuarioId: invitado?.usuario.usuarioId);
+}
+
+/// La pantalla que toca según [sesion]. Con `actualizar` no se llama.
+Widget destinoDe(BuildContext context, Sesion sesion) {
+  if (sesion.usuarioId != null) return const PortalConocimiento();
+  if (sesion.caducada) {
+    return const LoginScreen(
+      destinoTrasLogin: destinoTrasLogin,
+      sesionCaducada: true,
+    );
+  }
+  return bienvenida();
+}

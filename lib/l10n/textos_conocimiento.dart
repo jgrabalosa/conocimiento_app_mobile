@@ -3,6 +3,23 @@ import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 import 'app_localizations.dart';
 
+/// Pone los textos de esta app donde el core pondría los de hábitos. Sin
+/// llamarlo, a un invitado se le habla de «Nori y tus hábitos»: es obligatorio.
+void registrarTextosConocimiento() {
+  TextosApp.registrar(
+    nombre: (c) => AppLocalizations.of(c)!.appNombre,
+    lemaLogin: (c) => AppLocalizations.of(c)!.loginLema,
+    actualizacionObligatoria: (c) =>
+        AppLocalizations.of(c)!.actualizacionObligatoriaTexto,
+    eliminarCuenta: (c) => AppLocalizations.of(c)!.eliminarCuentaCuerpo,
+    pieBienvenida: (c) => AppLocalizations.of(c)!.bienvenidaPie,
+    invitadoGuardar: (c) => AppLocalizations.of(c)!.invitadoGuardarTexto,
+    invitadoPerfil: (c) => AppLocalizations.of(c)!.invitadoPerfilTexto,
+    invitadoBorrar: (c) => AppLocalizations.of(c)!.invitadoBorrarTexto,
+    pestanas: pestanasConocimiento,
+  );
+}
+
 /// Las pestañas de la barra de abajo, en el orden de `PestanaConocimiento`.
 final List<PestanaDeApp> pestanasConocimiento = [
   (icono: LucideIcons.sun, texto: (c) => AppLocalizations.of(c)!.navHoy),
