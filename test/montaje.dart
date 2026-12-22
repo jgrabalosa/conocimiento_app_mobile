@@ -2,6 +2,7 @@ import 'package:conocimiento_app_mobile/l10n/app_localizations.dart';
 import 'package:conocimiento_app_mobile/services/cola_lecturas.dart';
 import 'package:conocimiento_app_mobile/services/servicios_conocimiento.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
@@ -95,6 +96,23 @@ Future<void> asentar(WidgetTester tester) async {
   for (var i = 0; i < 8; i++) {
     await tester.pump(const Duration(milliseconds: 100));
   }
+}
+
+/// Las vibraciones que lanza la app en este test, como
+/// `'HapticFeedbackType.lightImpact'`.
+List<String> escucharVibracion(WidgetTester tester) {
+  final vibraciones = <String>[];
+  final mensajero = tester.binding.defaultBinaryMessenger;
+  mensajero.setMockMethodCallHandler(SystemChannels.platform, (llamada) async {
+    if (llamada.method == 'HapticFeedback.vibrate') {
+      vibraciones.add('${llamada.arguments}');
+    }
+    return null;
+  });
+  addTearDown(
+    () => mensajero.setMockMethodCallHandler(SystemChannels.platform, null),
+  );
+  return vibraciones;
 }
 
 const identidadesPrueba = [
