@@ -188,7 +188,8 @@ class PaginaContenido extends StatelessWidget {
         if (leido.antetitulo case final antetitulo?) ...[
           Text(
             antetitulo,
-            style: LetraLectura(
+            style: LetraLectura.en(
+              context,
               // 7:1 sobre el papel, que es letra pequeña.
               ajustarContraste(rama, [t.bg, t.surface], minimo: 7),
             ).antetitulo,
@@ -200,7 +201,9 @@ class PaginaContenido extends StatelessWidget {
             header: true,
             child: Text(
               titular,
-              style: letra.headlineLarge?.copyWith(color: t.text, height: 1.15),
+              style: LetraLectura.en(context, t.text).titular(
+                letra.headlineLarge?.copyWith(color: t.text, height: 1.15),
+              ),
             ),
           ),
           hueco,

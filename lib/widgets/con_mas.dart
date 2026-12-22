@@ -67,7 +67,7 @@ class _ConMasState extends State<ConMas> {
     if (!_scroll.hasClients) return;
     final p = _scroll.position;
     // Un renglón: lo que mide el cuerpo con la letra del sistema.
-    final cuerpo = LetraLectura(Colors.transparent).cuerpo;
+    final cuerpo = LetraLectura.en(context, Colors.transparent).cuerpo;
     final renglon =
         MediaQuery.textScalerOf(context).scale(cuerpo.fontSize!) *
         cuerpo.height!;

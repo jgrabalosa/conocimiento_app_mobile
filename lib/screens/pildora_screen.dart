@@ -12,6 +12,7 @@ import '../models/pregunta.dart';
 import '../models/pestana.dart';
 import '../models/premio.dart';
 import '../models/reto.dart';
+import '../services/ajustes_lectura.dart';
 import '../services/analytics_conocimiento.dart';
 import '../services/api_conocimiento.dart';
 import '../services/entrada.dart';
@@ -27,6 +28,7 @@ import 'bandeja_screen.dart';
 import '../widgets/error_carga.dart';
 import '../widgets/fin_pildora.dart';
 import '../widgets/hoja_fuentes.dart';
+import '../widgets/hoja_lectura.dart';
 import '../widgets/nori_dice.dart';
 import '../widgets/paginas_pildora.dart';
 import '../widgets/tarjeta_avisos.dart';
@@ -114,6 +116,7 @@ class _PildoraScreenState extends State<PildoraScreen> {
     super.didChangeDependencies();
     if (_servicios != null) return;
     _servicios = AmbitoConocimiento.de(context);
+    _servicios!.lectura.addListener(_alCambiarLectura);
     _logros = LogrosPorCelebrar(_servicios!.celebrar);
     unawaited(_cargar());
   }
@@ -131,6 +134,7 @@ class _PildoraScreenState extends State<PildoraScreen> {
         ),
       );
     }
+    _servicios?.lectura.removeListener(_alCambiarLectura);
     _logros.cerrar();
     _paginas.dispose();
     super.dispose();
@@ -446,8 +450,37 @@ class _PildoraScreenState extends State<PildoraScreen> {
     unawaited(_servicios!.compartir('${r.titulo}\n\n${r.gancho}\n\n$firma'));
   }
 
-  /// El papel de las tarjetas: el de la identidad equipada, una sola vez.
-  late final TokensContextuales _papel = papelAJuego();
+  /// Cómo se lee: lo elegido en «Aa».
+  AjustesLectura get _ajustes => _servicios!.lectura.value;
+
+  (Papel, TokensContextuales)? _papelGuardado;
+
+  /// El papel de las tarjetas y del reto: el elegido, sobre la identidad
+  /// equipada. Se calcula una vez por papel.
+  TokensContextuales get _papel {
+    final papel = _ajustes.papel;
+    final guardado = _papelGuardado;
+    if (guardado != null && guardado.$1 == papel) return guardado.$2;
+    final nuevo = papelDe(papel);
+    _papelGuardado = (papel, nuevo);
+    return nuevo;
+  }
+
+  /// Cambia el tamaño o el papel con la hoja abierta: se repinta en el sitio,
+  /// la misma tarjeta (el `PageController` es el mismo).
+  void _alCambiarLectura() {
+    if (mounted) setState(() {});
+  }
+
+  void _abrirLectura() => unawaited(HojaLectura.mostrar(context));
+
+  Widget _botonLectura(Color color) => IconButton(
+    key: const ValueKey('lectura_ajustes'),
+    onPressed: _abrirLectura,
+    color: color,
+    tooltip: AppLocalizations.of(context)!.lecturaAjustes,
+    icon: const Icon(LucideIcons.aLargeSmall),
+  );
 
   /// Hay una tarjeta de papel a la vista: el fondo de la identidad, que no se
   /// ve, no se anima.
@@ -480,6 +513,7 @@ class _PildoraScreenState extends State<PildoraScreen> {
             abajo: _papel.bg,
             child: HojaPapel(
               papel: _papel,
+              factor: _ajustes.factor,
               child: Builder(
                 builder: (_) => _marco(
                   _vistaReto(),
@@ -514,8 +548,13 @@ class _PildoraScreenState extends State<PildoraScreen> {
                       ),
                     ),
                   ),
-                // Lo que ocupa cerrar, para que el título quede en medio.
-                if (titulo != null) const SizedBox(width: 48),
+                // «Aa» en el reto, que ocupa lo mismo que cerrar: el título
+                // queda en medio.
+                if (titulo != null)
+                  if (papel != null)
+                    _botonLectura(papel.text)
+                  else
+                    const SizedBox(width: 48),
               ],
             ),
             Expanded(child: hijo),
@@ -611,7 +650,10 @@ class _PildoraScreenState extends State<PildoraScreen> {
             ),
           ),
           // Los botones, en el papel cuando se está en una tarjeta.
-          if (enPapel) HojaPapel(papel: _papel, child: abajo) else abajo,
+          if (enPapel)
+            HojaPapel(papel: _papel, factor: _ajustes.factor, child: abajo)
+          else
+            abajo,
         ],
       ),
     );
@@ -644,6 +686,7 @@ class _PildoraScreenState extends State<PildoraScreen> {
   /// Una tarjeta, en papel: su fondo liso, su tema y sus tintas.
   Widget _hoja(int i) => HojaPapel(
     papel: _papel,
+    factor: _ajustes.factor,
     child: Builder(builder: (context) => _contenidoHoja(context, i)),
   );
 
@@ -651,8 +694,10 @@ class _PildoraScreenState extends State<PildoraScreen> {
     final tarjeta = _tarjetas[i - 1];
     final t = tintas(context);
     final rama = colorDeRama(context, _pildora!.resumen.rama?.color);
-    // Con la letra muy grande, el dibujo cede sitio al texto.
-    final grande = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    // Con la letra muy grande (la del sistema o la de «Aa»), el dibujo cede
+    // sitio al texto.
+    final grande =
+        MediaQuery.textScalerOf(context).scale(1) * _ajustes.factor > 1.3;
     return SafeArea(
       bottom: false,
       child: Column(
@@ -671,6 +716,7 @@ class _PildoraScreenState extends State<PildoraScreen> {
                   )!.pildoraProgreso(i + 1, _total),
                 ),
               ),
+              _botonLectura(t.text),
               ..._acciones(t.text),
             ],
           ),
@@ -822,6 +868,13 @@ class _PildoraScreenState extends State<PildoraScreen> {
                   key: ValueKey(
                     ultima ? 'pildora_terminar' : 'pildora_siguiente',
                   ),
+                  // Sobre el papel, el relleno se distingue a 3:1; si no (un
+                  // papel oscuro con una identidad oscura), lleva borde.
+                  style: _pagina > 0 && contraste(_papel.primary, _papel.bg) < 3
+                      ? ElevatedButton.styleFrom(
+                          side: BorderSide(color: _papel.aroVacio),
+                        )
+                      : null,
                   onPressed: enviando
                       ? null
                       : ultima

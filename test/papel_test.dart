@@ -1,3 +1,4 @@
+import 'package:conocimiento_app_mobile/services/ajustes_lectura.dart';
 import 'package:conocimiento_app_mobile/theme/color_rama.dart';
 import 'package:conocimiento_app_mobile/theme/papel.dart';
 import 'package:flutter/material.dart';
@@ -60,6 +61,94 @@ void main() {
         },
       );
     });
+  }
+
+  // Los cuatro papeles de «Aa» por las tres identidades: 12 casos.
+  const colores = {
+    Papel.claro: (
+      Color(0xFFFAF8F4),
+      Color(0xFF1C1C1E),
+      Color(0xFF4E4E54),
+      Color(0xFFFFFFFF),
+    ),
+    Papel.sepia: (
+      Color(0xFFF3E8D2),
+      Color(0xFF392D20),
+      Color(0xFF55472F),
+      Color(0xFFFBF3E2),
+    ),
+    Papel.oscuro: (
+      Color(0xFF14161C),
+      Color(0xFFE6E1D8),
+      Color(0xFFB4AFA6),
+      Color(0xFF22252E),
+    ),
+  };
+  for (final codigo in identidadesPrueba) {
+    for (final papel in Papel.values) {
+      group('papelDe($papel) en $codigo', () {
+        late TokensContextuales p;
+        late TokensContextuales id;
+        setUp(() {
+          aplicarIdentidadEquipada(codigo);
+          p = papelDe(papel);
+          id = identidadEquipadaNotifier.value.tokens;
+        });
+
+        test('lleva sus colores (a juego, los de la identidad)', () {
+          if (papel == Papel.aJuego) {
+            final (bg, text) = fondosEsperados[codigo]!;
+            expect(p.bg, bg);
+            expect(p.text, text);
+            return;
+          }
+          final (bg, text, muted, surface) = colores[papel]!;
+          expect(p.bg, bg);
+          expect(p.text, text);
+          expect(p.textMuted, muted);
+          expect(p.surface, surface);
+        });
+
+        test('todos los mínimos, sobre el papel y su superficie', () {
+          void como(String nombre, Color c, double minimo) {
+            for (final fondo in [p.bg, p.surface]) {
+              expect(
+                contraste(c, fondo),
+                greaterThanOrEqualTo(minimo),
+                reason: '$nombre sobre ${fondo.toARGB32().toRadixString(16)}',
+              );
+            }
+          }
+
+          como('text', p.text, 11);
+          como('textMuted', p.textMuted, 7);
+          como('successText', p.successText, 4.5);
+          como('streakText', p.streakText, 4.5);
+          como('pointsText', p.pointsText, 4.5);
+          como('success', p.success, 3);
+          como('primaryTrazo', p.primaryTrazo, 3);
+          como('aroVacio', p.aroVacio, 3);
+        });
+
+        test('primary y tinta, los de la identidad', () {
+          expect(p.primary, id.primary);
+          expect(p.tinta, id.tinta);
+        });
+
+        test('el color de tres ramas, a 7:1 como antetítulo', () {
+          for (final rama in const [
+            Color(0xFFD9663F),
+            Color(0xFF27C76F),
+            Color(0xFF3B82F6),
+          ]) {
+            final c = ajustarContraste(rama, [p.bg, p.surface], minimo: 7);
+            for (final fondo in [p.bg, p.surface]) {
+              expect(contraste(c, fondo), greaterThanOrEqualTo(7));
+            }
+          }
+        });
+      });
+    }
   }
 
   testWidgets('tintas: fuera de un papel, los de la identidad', (tester) async {

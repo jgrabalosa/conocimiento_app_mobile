@@ -72,7 +72,7 @@ class NoriDice extends StatelessWidget {
       child: TextoPildora(
         texto,
         estilo: enLaPildora
-            ? LetraLectura(tintas(context).text).mediana
+            ? LetraLectura.en(context, tintas(context).text).mediana
             : Theme.of(context).textTheme.bodyLarge?.copyWith(height: 1.55),
       ),
     );

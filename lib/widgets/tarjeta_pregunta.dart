@@ -41,7 +41,8 @@ class TarjetaPregunta extends StatelessWidget {
         Text(
           l.preguntaAntetitulo,
           // A 7:1 sobre el papel, que es letra pequeña y en negrita.
-          style: LetraLectura(
+          style: LetraLectura.en(
+            context,
             ajustarContraste(rama, [t.bg, t.surface], minimo: 7),
           ).antetitulo,
         ),
@@ -50,7 +51,10 @@ class TarjetaPregunta extends StatelessWidget {
           header: true,
           child: Text(
             pregunta.enunciado,
-            style: texto.headlineSmall?.copyWith(color: t.text),
+            style: LetraLectura.en(
+              context,
+              t.text,
+            ).titular(texto.headlineSmall?.copyWith(color: t.text)),
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
@@ -68,7 +72,7 @@ class TarjetaPregunta extends StatelessWidget {
           pregunta.opciones.any((o) => o.autor != null)
               ? l.preguntaNotaAutores
               : l.preguntaNota,
-          style: LetraLectura(t.textMuted).nota,
+          style: LetraLectura.en(context, t.textMuted).nota,
         ),
       ],
     );
@@ -105,14 +109,15 @@ class SigoPensando extends StatelessWidget {
         children: [
           Text(
             autor == null ? l.sigoPensabas : l.sigoPensabasComo(autor),
-            style: LetraLectura(
+            style: LetraLectura.en(
+              context,
               ajustarContraste(rama, [t.bg, t.surface], minimo: 7),
             ).antetitulo,
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
             l.sigoPregunta(opcion.texto),
-            style: LetraLectura(t.text).mediana,
+            style: LetraLectura.en(context, t.text).mediana,
           ),
           const SizedBox(height: AppSpacing.ms),
           // Una debajo de otra si la letra grande no deja que quepan.
@@ -130,7 +135,7 @@ class SigoPensando extends StatelessWidget {
               liveRegion: true,
               child: Text(
                 sigue! ? l.sigoRespuestaSi : l.sigoRespuestaNo,
-                style: LetraLectura(t.textMuted).nota,
+                style: LetraLectura.en(context, t.textMuted).nota,
               ),
             ),
           ],
