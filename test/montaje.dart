@@ -32,6 +32,7 @@ class Montaje {
       colaLecturas: cola,
       usuarioActual: () async => usuario,
       cargarMascota: (id) async => mascotasPedidas.add(id),
+      recargarIdentidad: (id) async => identidadesRecargadas.add(id),
       celebrar: (codigos) async => celebrados.addAll(codigos),
       compartir: (texto) async => compartidos.add(texto),
       preguntarComoNosConociste: (_) async => preguntasComoNosConociste++,
@@ -63,6 +64,7 @@ class Montaje {
   final List<String> celebrados = [];
   final List<String> compartidos = [];
   final List<int> mascotasPedidas = [];
+  final List<int> identidadesRecargadas = [];
   int preguntasComoNosConociste = 0;
   final List<int> identidadesOfrecidas = [];
 

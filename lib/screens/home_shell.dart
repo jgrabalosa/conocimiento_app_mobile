@@ -47,12 +47,13 @@ class _HomeShellState extends State<HomeShell> {
     _pendientesAntes = s.colaLecturas.pendientes.value.length;
     s.colaLecturas.pendientes.addListener(_alCambiarPendientes);
     refrescoMascotaNotifier.addListener(_releerNori);
-    // Al volver a la app, lo que esté guardado se intenta enviar y Nori se
-    // vuelve a leer: pudo crecer o cambiar desde otra app de Norday.
+    // Al volver a la app, lo que esté guardado se intenta enviar y Nori y
+    // lo puesto se vuelven a leer: pudieron cambiar desde otra app de Norday.
     _ciclo = AppLifecycleListener(
       onResume: () {
         unawaited(s.colaLecturas.procesar(forzar: true));
         _releerNori();
+        if (_usuarioId > 0) unawaited(s.recargarIdentidad(_usuarioId));
       },
     );
     unawaited(_cargarUsuario());

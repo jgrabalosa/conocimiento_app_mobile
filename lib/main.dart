@@ -13,6 +13,7 @@ import 'services/api_conocimiento.dart';
 import 'services/arranque.dart';
 import 'services/cola_lecturas.dart';
 import 'services/entrada.dart';
+import 'services/identidad_al_volver.dart';
 import 'services/servicios_conocimiento.dart';
 import 'services/usuario_actual.dart';
 
@@ -63,6 +64,7 @@ Future<void> main() async {
         colaLecturas: ColaLecturas(api: api, usuarioActual: usuarioIdActual),
         usuarioActual: usuarioIdActual,
         cargarMascota: cargarMascotaDelBackend,
+        recargarIdentidad: recargarIdentidadAlVolver,
         celebrar: CelebracionService.mostrar,
         compartir: (texto) async {
           await SharePlus.instance.share(ShareParams(text: texto));

@@ -15,6 +15,7 @@ class ServiciosConocimiento {
     required this.colaLecturas,
     required this.usuarioActual,
     required this.cargarMascota,
+    required this.recargarIdentidad,
     required this.celebrar,
     required this.compartir,
     required this.preguntarComoNosConociste,
@@ -39,6 +40,9 @@ class ServiciosConocimiento {
 
   /// Lee a Nori del backend para que las pantallas la pinten con su fase.
   final Future<void> Function(int usuarioId) cargarMascota;
+
+  /// Vuelve a leer lo puesto (identidad, ropa y cuarto) al volver a la app.
+  final Future<void> Function(int usuarioId) recargarIdentidad;
 
   /// Celebra logros (en la app, `CelebracionService.mostrar`).
   final Future<void> Function(List<String> codigos) celebrar;

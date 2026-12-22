@@ -86,6 +86,7 @@ Montaje _montajeCon(ApiFalsa api) {
     colaLecturas: m.cola,
     usuarioActual: () async => m.usuario,
     cargarMascota: (_) async {},
+    recargarIdentidad: (_) async {},
     celebrar: (_) async {},
     compartir: (_) async {},
     preguntarComoNosConociste: (_) async {},
