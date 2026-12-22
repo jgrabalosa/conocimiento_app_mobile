@@ -67,3 +67,5 @@ comparte las monedas, a Nori y las identidades. (Cómo se construyó, en
 - La primera vez, Nori se presenta y eliges tu primera píldora entre tres.
 - Leer, más cómodo: letra de libro, más grande, sobre un fondo liso, y se ve si
   hay más texto debajo.
+- Al contestar, la explicación sale a la vista sin tener que buscarla. Los
+  retos y «¿Tú qué crees?» también van en letra de libro, sobre papel.
