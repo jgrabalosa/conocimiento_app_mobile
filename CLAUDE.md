@@ -74,7 +74,7 @@ la palabra entera, salvo lo ganado (`LineaGanado`, del core).
 
 - **`--flavor` siempre** (`produccion` o `prueba`, esta contra staging).
   `lib/entorno.dart` para la app si el flavor y la URL no cuadran: no se quita.
-- **El core va por tag** (hoy `v0.73.0`); `pubspec.lock` se versiona y de él
+- **El core va por tag** (hoy `v0.74.0`); `pubspec.lock` se versiona y de él
   solo cambian las líneas del core; `pubspec_overrides.yaml` no se commitea.
   Sin mover el lock: `flutter pub get --enforce-lockfile`.
 - Una dependencia nueva, solo si la tarea la nombra.

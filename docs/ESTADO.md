@@ -8,7 +8,7 @@ condición. Cuando la app quede en pausa, este fichero pasa a ser su
 
 - App Android de píldoras: `com.norday.conocimiento`; la de prueba,
   `com.norday.conocimiento.prueba`, contra staging. Qué hace: `README.md`.
-- **Programada entera en la rama `wip-conocimiento`** (1.0.0+1, core `v0.73.0`).
+- **Programada entera en la rama `wip-conocimiento`** (1.0.0+1, core `v0.74.0`).
   `main` tiene la app de antes, sin nada de esto.
 - **La primera APK de prueba** (`22bddda`, `--profile`) la instaló Quim el
   22-dic-2026. Lo hecho después, sin ver en un móvil.
@@ -16,7 +16,7 @@ condición. Cuando la app quede en pausa, este fichero pasa a ser su
   en staging desde el 22-dic-2026, con dos píldoras. Sin él la app no funciona; y sin píldoras cargadas
   (`importar-contenido`, en `docs/despliegue.md` de ese repo) no hay nada
   que leer.
-- **Tests**: 42 ficheros `_test.dart` (507 tests, el 22-dic-2026);
+- **Tests**: 45 ficheros `_test.dart` (598 tests, el 22-dic-2026);
   `flutter analyze` y `flutter test` en verde.
 
 ## Decisiones en vigor

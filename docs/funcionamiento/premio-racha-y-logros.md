@@ -32,9 +32,8 @@ saludo. La app no guarda días ni los suma.
 - **Habla Nori**, en primera persona, y el texto tiene que valer antes de
   conseguirlo («Por conseguir») y al celebrarlo.
 - **17 van en seis series con medalla** (memoria, aciertos, racha, días, píldoras
-  y rutas). «Tus series» las pinta el core, y necesita uno **posterior al
-  `v0.73.0`**: con ese, salen sueltos en «Por conseguir», con la categoría
-  «Memoria» sin icono propio.
+  y rutas). «Tus series» las pinta el core desde el `v0.74.0`, que trae
+  sus nombres y la categoría «Memoria».
 - **Sus textos van a la vez aquí y en el backend**: si uno cambia, cambia en los
   dos. Un logro nuevo del backend sin texto aquí sale con el nombre que manda él.
 - Se celebran con `CelebracionService`, del core, al llegar en un premio, pero juntos

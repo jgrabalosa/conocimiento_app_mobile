@@ -625,11 +625,11 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "v0.73.0"
-      resolved-ref: "601436e85faeaf401781323848240962d5ae06a9"
+      ref: "v0.74.0"
+      resolved-ref: "55e58bc091fd739ff5a424a5b21bf68e6e20a59e"
       url: "https://github.com/jgrabalosa/norday_flutter_core.git"
     source: git
-    version: "0.73.0"
+    version: "0.74.0"
   objective_c:
     dependency: transitive
     description:
