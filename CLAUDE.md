@@ -17,6 +17,8 @@ se consume por tag. **Nunca publicada y en construcción.** Este repo es
 - **El servidor manda**: el freno, los candados, qué reto vence y si una
   respuesta acierta los decide el backend. La app no los calcula.
 - Antes de tocar `screens/`, lee `docs/funcionamiento/estructura-de-la-app.md`.
+- Antes de tocar una pestaña (`hoy_screen.dart`, cómo recarga), lee
+  `docs/funcionamiento/las-pestanas.md`.
 - Antes de tocar `pildora_screen.dart` o sus piezas (`paginas_pildora`,
   `visual_pildora`, `color_rama`…), lee `docs/funcionamiento/la-pildora.md`.
 - Antes de tocar `cola_lecturas.dart` o cómo se envía una lectura, lee

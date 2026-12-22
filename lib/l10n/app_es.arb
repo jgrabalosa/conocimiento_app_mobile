@@ -162,5 +162,57 @@
   "frenoLeidas": "Lo que ya has leído sigue abierto en tu biblioteca.",
   "fuentesTitulo": "De dónde sale todo esto",
   "fuentesAutores": "Quién lo pensó",
-  "fuentesVacio": "Esta píldora aún no tiene las fuentes puestas."
+  "fuentesVacio": "Esta píldora aún no tiene las fuentes puestas.",
+  "hoySaludo": "¿Tienes dos minutos? Te cuento una cosa que esta mañana no sabías.",
+  "hoySaludoProtegida": "Ayer no te vi, así que puse un protector y tu racha sigue entera. De nada.",
+  "hoySaludoFreno": "Se nos han quedado unos retos de otros días. Un par de minutos y seguimos.",
+  "hoySaludoReto": "Hay un reto pegado a su píldora. Medio minuto y la das por hecha.",
+  "hoySaludoRetos": "Te he guardado unos retos para que lo leído no se escape por la ventana.",
+  "hoySaludoNada": "Te lo has leído todo. Voy a fingir que yo también.",
+  "hoySaludoHechas": "{n, plural, =1{Una píldora hecha hoy. Ya puedo ponerme la toga.} other{{n} píldoras hechas hoy. Voy a necesitar una cabeza más grande.}}",
+  "@hoySaludoHechas": {
+    "placeholders": {
+      "n": {"type": "int"}
+    }
+  },
+  "hoyMotivoReto": "TE FALTA EL RETO DE",
+  "hoyMotivoRuta": "SIGUE TU RUTA",
+  "hoyMotivoCola": "LA TENÍAS PARA LEER",
+  "hoyMotivoNueva": "LA PÍLDORA DE HOY",
+  "hoyLeer": "Leer",
+  "hoyContestar": "Contestar el reto",
+  "hoyNadaTitulo": "Nada nuevo por aquí",
+  "hoyNadaTexto": "Cuando haya otra píldora, será la primera que veas. Mientras, mira qué hay en las rutas.",
+  "hoyIrExplorar": "Ir a Explorar",
+  "hoyBandeja": "{n, plural, =1{1 reto esperando} other{{n} retos esperando}}",
+  "@hoyBandeja": {
+    "placeholders": {
+      "n": {"type": "int"}
+    }
+  },
+  "hoyBandejaVacia": "Ni un reto esperando. Nori se aburre un poco.",
+  "hoyResponder": "Responder",
+  "hoyRacha": "{dias, plural, =0{Racha por estrenar} =1{1 día seguido} other{{dias} días seguidos}}",
+  "@hoyRacha": {
+    "placeholders": {
+      "dias": {"type": "int"}
+    }
+  },
+  "hoyRachaCuenta": "Hoy ya cuenta.",
+  "hoyRachaFalta": "Hoy suma con una píldora o un reto.",
+  "hoyRachaCero": "Vale con una píldora o un reto.",
+  "hoyProtectores": "{n, plural, =1{1 protector guardado} other{{n} protectores guardados}}",
+  "@hoyProtectores": {
+    "placeholders": {
+      "n": {"type": "int"}
+    }
+  },
+  "hoyRuta": "Tu ruta",
+  "hoyRutaProgreso": "{hechas} de {total}",
+  "@hoyRutaProgreso": {
+    "placeholders": {
+      "hechas": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  }
 }
