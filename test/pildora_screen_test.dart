@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:conocimiento_app_mobile/models/hoy.dart';
 import 'package:conocimiento_app_mobile/models/lectura.dart';
 import 'package:conocimiento_app_mobile/models/pestana.dart';
@@ -38,6 +40,15 @@ Future<void> hastaElFinal(WidgetTester tester) async {
   while (clave('pildora_siguiente').evaluate().isNotEmpty) {
     await tester.tap(clave('pildora_siguiente'));
     await asentar(tester);
+  }
+}
+
+/// Una API cuyo `hoy()` no contesta nunca: ni racha ni siguiente.
+class _ApiSinHoy extends ApiFalsa {
+  @override
+  Future<Hoy> hoy() {
+    llamadas.add('hoy');
+    return Completer<Hoy>().future;
   }
 }
 
@@ -600,6 +611,154 @@ void main() {
       expect(m.preguntasComoNosConociste, 0);
       expect(m.servicios.pestanaPedida.value, PestanaConocimiento.hoy);
       expect(find.byType(PildoraScreen), findsNothing);
+    });
+
+    group('guardar la cuenta al salir del fin', () {
+      /// Hasta el fin con el reto hecho, otro día, con el permiso de avisos
+      /// dado (para que solo pueda tocar guardar, la identidad o la encuesta).
+      Future<Montaje> finHecho(
+        WidgetTester tester, {
+        required int racha,
+        bool invitado = true,
+        Map<String, Object> prefs = const {},
+        ApiFalsa? api,
+      }) async {
+        pantalla(tester, tamano: const Size(390, 844));
+        SharedPreferences.setMockInitialValues({
+          '${clavePrimerReto}7': '2026-11-17',
+          if (invitado) 'proveedorAuth': ApiServiceCore.proveedorInvitado,
+          ...prefs,
+        });
+        final m = Montaje(api: api);
+        m.permisoAvisos = true;
+        m.api.pildorasDadas = {
+          3: pildoraPrueba(retoInmediato: retoPrueba()),
+          4: pildoraPrueba(id: 4),
+        };
+        m.api.envios.add(aceptada);
+        m.api.hoyDado = Hoy(
+          racha: Racha(dias: racha),
+          siguiente: resumenPrueba(id: 4),
+        );
+        await tester.pumpWidget(m.app(const PildoraScreen(pildoraId: 3)));
+        await asentar(tester);
+        await hastaElFinal(tester);
+        await tocar(tester, 'pildora_terminar');
+        await tocar(tester, 'reto_opcion_1');
+        await tocar(tester, 'reto_comprobar');
+        await tocar(tester, 'reto_continuar');
+        expect(find.text('Hecha. Y no se te ha caído nada'), findsOneWidget);
+        return m;
+      }
+
+      Future<List<String>?> guardadoDe(int usuario) async =>
+          (await SharedPreferences.getInstance()).getStringList(
+            '$claveGuardar$usuario',
+          );
+
+      testWidgets('invitado con 3 días: se ofrece con racha_3 y luego va a la '
+          'siguiente, sin otra pregunta', (tester) async {
+        final m = await finHecho(tester, racha: 3);
+        await tocar(tester, 'fin_siguiente');
+        expect(m.guardarOfrecidos, ['racha_3']);
+        expect(m.identidadesOfrecidas, isEmpty);
+        expect(m.api.llamadas.last, 'pildora 4');
+        expect(find.text('Empezar'), findsOneWidget);
+        // Cerrada sin elegir, también queda apuntada, por usuario.
+        expect(await guardadoDe(7), contains('3'));
+        expect(await guardadoDe(8), isNull);
+      });
+
+      testWidgets('con 7 días: racha_7', (tester) async {
+        final m = await finHecho(tester, racha: 7);
+        await tocar(tester, 'fin_siguiente');
+        expect(m.guardarOfrecidos, ['racha_7']);
+        expect(await guardadoDe(7), contains('7'));
+        expect(m.api.llamadas.last, 'pildora 4');
+      });
+
+      testWidgets('con 7 días y la de 3 sin salir, sale la de 7 y no más', (
+        tester,
+      ) async {
+        final m = await finHecho(tester, racha: 8);
+        await tocar(tester, 'fin_siguiente');
+        expect(m.guardarOfrecidos, ['racha_7']);
+      });
+
+      testWidgets('con cuenta, no se ofrece y se sigue con lo de siempre', (
+        tester,
+      ) async {
+        final m = await finHecho(tester, racha: 3, invitado: false);
+        await tocar(tester, 'fin_siguiente');
+        expect(m.guardarOfrecidos, isEmpty);
+        expect(m.identidadesOfrecidas, [7]);
+        expect(m.api.llamadas.last, 'pildora 4');
+      });
+
+      testWidgets('con 2 días, todavía no', (tester) async {
+        final m = await finHecho(tester, racha: 2);
+        await tocar(tester, 'fin_siguiente');
+        expect(m.guardarOfrecidos, isEmpty);
+      });
+
+      testWidgets('la segunda salida del mismo día no la repite', (
+        tester,
+      ) async {
+        final m = await finHecho(tester, racha: 3);
+        await tocar(tester, 'fin_siguiente');
+        expect(m.guardarOfrecidos, ['racha_3']);
+        // Otra píldora con su reto, el mismo día y con la misma racha.
+        m.api.pildorasDadas[5] = pildoraPrueba(
+          id: 5,
+          retoInmediato: retoPrueba(),
+        );
+        m.api.envios.add(aceptada);
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpWidget(m.app(const PildoraScreen(pildoraId: 5)));
+        await asentar(tester);
+        await hastaElFinal(tester);
+        await tocar(tester, 'pildora_terminar');
+        await tocar(tester, 'reto_opcion_1');
+        await tocar(tester, 'reto_comprobar');
+        await tocar(tester, 'reto_continuar');
+        await tocar(tester, 'fin_siguiente');
+        expect(m.guardarOfrecidos, ['racha_3']);
+      });
+
+      testWidgets('sin la racha en un segundo, se sale sin ofrecerlo', (
+        tester,
+      ) async {
+        final m = await finHecho(tester, racha: 3, api: _ApiSinHoy());
+        expect(clave('fin_siguiente'), findsNothing);
+        await tester.tap(clave('fin_volver'));
+        await tester.pump(const Duration(milliseconds: 900));
+        // Aún espera la racha: no se ha ido ni se ha ofrecido.
+        expect(find.byType(PildoraScreen), findsOneWidget);
+        expect(m.guardarOfrecidos, isEmpty);
+        await tester.pump(const Duration(milliseconds: 300));
+        await asentar(tester);
+        expect(m.guardarOfrecidos, isEmpty);
+        expect(find.byType(PildoraScreen), findsNothing);
+        expect(m.servicios.pestanaPedida.value, PestanaConocimiento.hoy);
+        expect(await guardadoDe(7), isNull);
+      });
+
+      testWidgets('tras guardar con otra cuenta, la pantalla ya no está y no '
+          'navega ni lanza', (tester) async {
+        final m = await finHecho(tester, racha: 3);
+        m.resultadoGuardar = ResultadoGuardaANori.guardada;
+        m.esperaGuardar = Completer<void>();
+        await tester.tap(clave('fin_siguiente'));
+        await asentar(tester);
+        expect(m.guardarOfrecidos, ['racha_3']);
+        // El core quita todas las pantallas.
+        await tester.pumpWidget(const SizedBox());
+        m.esperaGuardar!.complete();
+        await asentar(tester);
+        expect(tester.takeException(), isNull);
+        expect(m.api.llamadas, isNot(contains('pildora 4')));
+        expect(m.servicios.pestanaPedida.value, isNull);
+      });
     });
 
     group('los logros se celebran al llegar al final', () {
