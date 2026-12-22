@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../models/preferencia_categoria.dart';
-import '../screens/home_conocimiento_screen.dart';
+import '../screens/home_shell.dart';
 import '../screens/onboarding_categorias_screen.dart';
-import '../services/api_service_conocimiento.dart';
+import '../services/servicios_conocimiento.dart';
 import 'error_carga.dart';
 
 /// Punto de entrada único tras login y tras restaurar sesión. Decide contra
@@ -29,16 +29,19 @@ class PortalConocimiento extends StatefulWidget {
 }
 
 class _PortalConocimientoState extends State<PortalConocimiento> {
-  late Future<List<PreferenciaCategoria>> _futuro;
+  Future<List<PreferenciaCategoria>>? _futuro;
 
   @override
-  void initState() {
-    super.initState();
-    _futuro = ApiServiceConocimiento.getPreferencias();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _futuro ??= AmbitoConocimiento.de(context).api.preferencias();
   }
 
   void _reintentar() {
-    setState(() => _futuro = ApiServiceConocimiento.getPreferencias());
+    final futuro = AmbitoConocimiento.de(context).api.preferencias();
+    setState(() {
+      _futuro = futuro;
+    });
   }
 
   @override
@@ -60,7 +63,7 @@ class _PortalConocimientoState extends State<PortalConocimiento> {
         }
         final yaEligio = snapshot.data!.any((p) => p.estado == 'QUIERE');
         return yaEligio
-            ? const HomeConocimientoScreen()
+            ? const HomeShell()
             : const OnboardingCategoriasScreen();
       },
     );

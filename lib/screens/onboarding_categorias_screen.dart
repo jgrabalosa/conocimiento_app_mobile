@@ -6,7 +6,7 @@ import '../models/preferencia_categoria.dart';
 import '../services/api_service_conocimiento.dart';
 import '../widgets/error_carga.dart';
 import '../widgets/tarjeta_categoria.dart';
-import 'home_conocimiento_screen.dart';
+import 'home_shell.dart';
 import '../l10n/app_localizations.dart';
 
 /// Primera pantalla de la app: el usuario dice de qué quiere recibir píldoras.
@@ -74,7 +74,7 @@ class _OnboardingCategoriasScreenState
       if (!mounted) return;
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => const HomeConocimientoScreen()),
+        MaterialPageRoute(builder: (_) => const HomeShell()),
       );
     } catch (e) {
       if (!mounted) return;

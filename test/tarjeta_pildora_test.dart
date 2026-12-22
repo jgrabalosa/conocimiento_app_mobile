@@ -1,15 +1,12 @@
 import 'package:conocimiento_app_mobile/l10n/app_localizations.dart';
-import 'package:conocimiento_app_mobile/models/pildora_preview.dart';
+import 'package:conocimiento_app_mobile/models/pildora.dart';
 import 'package:conocimiento_app_mobile/widgets/tarjeta_pildora.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Sin `imagenUrl`: en un test `Image.network` no puede resolver nada, y para
 /// lo que se prueba aquí la imagen da igual.
-final _pildora = PildoraPreview(
-  pildoraId: 7,
-  previewCorto: '¿Por qué el cielo es azul?',
-);
+const _pildora = PildoraResumen(id: 7, gancho: '¿Por qué el cielo es azul?');
 
 void main() {
   late int matches;

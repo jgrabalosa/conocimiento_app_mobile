@@ -1,0 +1,194 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:norday_flutter_core/norday_flutter_core.dart';
+
+import '../l10n/app_localizations.dart';
+import '../l10n/textos_conocimiento.dart';
+import '../models/pestana.dart';
+import '../services/servicios_conocimiento.dart';
+import '../widgets/barra_navegacion.dart';
+import 'biblioteca_screen.dart';
+import 'explorar_screen.dart';
+import 'hoy_screen.dart';
+import 'match_screen.dart';
+import 'perfil_conocimiento_screen.dart';
+
+/// El armazón de la app: cinco pestañas y la barra de abajo. Cada pestaña se
+/// monta la primera vez que se visita y luego sigue viva. Sin `PageView`: Match
+/// es una tarjeta que se arrastra de lado y chocaría con el deslizamiento.
+class HomeShell extends StatefulWidget {
+  const HomeShell({super.key});
+
+  @override
+  State<HomeShell> createState() => _HomeShellState();
+}
+
+class _HomeShellState extends State<HomeShell> {
+  PestanaConocimiento _pestana = PestanaConocimiento.hoy;
+  final Set<PestanaConocimiento> _visitadas = {PestanaConocimiento.hoy};
+  int _usuarioId = 0;
+  bool _cargando = true;
+  DateTime? _ultimoAtras;
+  ServiciosConocimiento? _servicios;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_servicios != null) return;
+    final s = _servicios = AmbitoConocimiento.de(context);
+    s.pestanaPedida.addListener(_atenderPedido);
+    s.cuentaGuardada.addListener(_alGuardarCuenta);
+    unawaited(_cargarUsuario());
+  }
+
+  @override
+  void dispose() {
+    _servicios?.pestanaPedida.removeListener(_atenderPedido);
+    _servicios?.cuentaGuardada.removeListener(_alGuardarCuenta);
+    super.dispose();
+  }
+
+  void _alGuardarCuenta() => unawaited(_cargarUsuario());
+
+  Future<void> _cargarUsuario() async {
+    final s = _servicios!;
+    final id = await s.usuarioActual() ?? 0;
+    if (!mounted) return;
+    setState(() {
+      _usuarioId = id;
+      _cargando = false;
+    });
+    if (id > 0) unawaited(s.cargarMascota(id));
+    _atenderPedido();
+  }
+
+  /// Alguien pide una pestaña, quizá desde una pantalla de encima: se cierra
+  /// todo hasta este shell y se va a ella.
+  void _atenderPedido() {
+    final s = _servicios!;
+    final pedida = s.pestanaPedida.value;
+    if (pedida == null || !mounted || _cargando) return;
+    s.soltarPestanaPedida();
+    final propia = ModalRoute.of(context);
+    Navigator.of(context).popUntil((r) => r == propia || r.isFirst);
+    _irA(pedida);
+  }
+
+  void _irA(PestanaConocimiento p) => setState(() {
+    _pestana = p;
+    _visitadas.add(p);
+  });
+
+  /// Atrás: desde otra pestaña, a Hoy; en Hoy, dos veces seguidas para salir.
+  void _manejarAtras() {
+    if (_pestana != PestanaConocimiento.hoy) {
+      _irA(PestanaConocimiento.hoy);
+      return;
+    }
+    final ahora = _servicios!.ahora();
+    final ultimo = _ultimoAtras;
+    if (ultimo != null &&
+        ahora.difference(ultimo) < const Duration(seconds: 2)) {
+      SystemNavigator.pop();
+      return;
+    }
+    _ultimoAtras = ahora;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(AppLocalizations.of(context)!.shellPulsaAtras),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
+  Widget _pantalla(PestanaConocimiento p, {required bool activa}) {
+    final clave = ValueKey('${p.name}_$_usuarioId');
+    return switch (p) {
+      PestanaConocimiento.hoy => HoyScreen(key: clave, activa: activa),
+      PestanaConocimiento.explorar => ExplorarScreen(
+        key: clave,
+        activa: activa,
+      ),
+      PestanaConocimiento.match => MatchScreen(key: clave, activa: activa),
+      PestanaConocimiento.biblioteca => BibliotecaScreen(
+        key: clave,
+        activa: activa,
+      ),
+      PestanaConocimiento.perfil => PerfilConocimientoScreen(
+        key: clave,
+        activa: activa,
+        usuarioId: _usuarioId,
+      ),
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (hecho, _) {
+        if (!hecho) _manejarAtras();
+      },
+      child: Scaffold(
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            const Positioned.fill(child: FondoIdentidad()),
+            SafeArea(
+              bottom: false,
+              child: _cargando
+                  ? const Center(child: CircularProgressIndicator())
+                  : IndexedStack(
+                      index: _pestana.index,
+                      sizing: StackFit.expand,
+                      children: [
+                        for (final p in PestanaConocimiento.values)
+                          TickerMode(
+                            key: ValueKey('pestana_${p.name}'),
+                            enabled: p == _pestana,
+                            child: _visitadas.contains(p)
+                                ? _pantalla(p, activa: p == _pestana)
+                                : const SizedBox.shrink(),
+                          ),
+                      ],
+                    ),
+            ),
+          ],
+        ),
+        bottomNavigationBar: _barra(context),
+      ),
+    );
+  }
+
+  /// Las cinco etiquetas caben a 320 de ancho: la letra crece lo que deja el
+  /// hueco de cada una (con el tope de Material, 1,3), y si no, se partían.
+  Widget _barra(BuildContext context) {
+    final hueco =
+        MediaQuery.sizeOf(context).width / PestanaConocimiento.values.length;
+    final texto = Theme.of(context).textTheme;
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: (hueco / 66).clamp(1.0, 1.3),
+      child: NavigationBarTheme(
+        data: barraNavegacionIdentidad(
+          identidad(context),
+          tokens(context),
+          texto.labelMedium,
+          pesoElegida: texto.titleMedium?.fontWeight,
+        ),
+        child: NavigationBar(
+          selectedIndex: _pestana.index,
+          onDestinationSelected: (i) => _irA(PestanaConocimiento.values[i]),
+          destinations: [
+            for (final p in pestanasConocimiento)
+              NavigationDestination(
+                icon: Icon(p.icono),
+                label: p.texto(context),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

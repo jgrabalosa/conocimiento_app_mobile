@@ -1,10 +1,7 @@
 import 'dart:convert';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 import '../models/categoria_conocimiento.dart';
-import '../models/pildora_coleccion_item.dart';
-import '../models/pildora_detalle.dart';
 import '../models/preferencia_categoria.dart';
-import '../models/siguiente_pildora.dart';
 
 /// Disparadores: los endpoints que sí saben de píldoras, categorías y
 /// preferencias. Todo lo genérico —sesión, usuario, gamificación, tienda,
@@ -16,6 +13,8 @@ import '../models/siguiente_pildora.dart';
 ///
 /// Ningún método lleva `usuarioId`: el backend saca al usuario del token, y
 /// pasárselo además solo abriría la puerta a que no coincidieran.
+///
+/// Queda solo lo que usa el onboarding hasta que se rehaga.
 class ApiServiceConocimiento {
   static const String _baseUrl = ApiServiceCore.baseUrl;
 
@@ -68,108 +67,6 @@ class ApiServiceConocimiento {
     return ApiServiceCore.parsear(() {
       final List<dynamic> data = jsonDecode(response.body);
       return data.map((json) => PreferenciaCategoria.fromJson(json)).toList();
-    });
-  }
-
-  // ── El bucle ───────────────────────────────────────────
-  static Future<SiguientePildora> getSiguientePildora() async {
-    final headers = await ApiServiceCore.getHeaders();
-    final response = await ApiServiceCore.enviar(
-      () => ApiServiceCore.cliente.get(
-        Uri.parse('$_baseUrl/conocimiento/pildoras/siguiente'),
-        headers: headers,
-      ),
-    );
-    ApiServiceCore.verificar(response);
-    return ApiServiceCore.parsear(
-      () => SiguientePildora.fromJson(jsonDecode(response.body)),
-    );
-  }
-
-  /// El usuario destapa la píldora. Es la única llamada que devuelve el
-  /// contenido completo.
-  static Future<PildoraDetalle> match(int pildoraId) async {
-    final headers = await ApiServiceCore.getHeaders();
-    final response = await ApiServiceCore.enviar(
-      () => ApiServiceCore.cliente.post(
-        Uri.parse('$_baseUrl/conocimiento/pildoras/$pildoraId/match'),
-        headers: headers,
-      ),
-    );
-    ApiServiceCore.verificar(response);
-    return ApiServiceCore.parsear(
-      () => PildoraDetalle.fromJson(jsonDecode(response.body)),
-    );
-  }
-
-  static Future<void> descartar(int pildoraId) async {
-    final headers = await ApiServiceCore.getHeaders();
-    final response = await ApiServiceCore.enviar(
-      () => ApiServiceCore.cliente.post(
-        Uri.parse('$_baseUrl/conocimiento/pildoras/$pildoraId/descartar'),
-        headers: headers,
-      ),
-    );
-    ApiServiceCore.verificar(response);
-  }
-
-  static Future<void> guardar(int pildoraId, bool guardar) async {
-    final headers = await ApiServiceCore.getHeaders();
-    final response = await ApiServiceCore.enviar(
-      () => ApiServiceCore.cliente.put(
-        Uri.parse('$_baseUrl/conocimiento/pildoras/$pildoraId/guardar'),
-        headers: headers,
-        body: jsonEncode({'guardar': guardar}),
-      ),
-    );
-    ApiServiceCore.verificar(response);
-  }
-
-  /// La nota es privada del usuario, no una reseña pública. Si viene a null la
-  /// clave se omite: mandar `null` literal borraría una nota ya escrita.
-  static Future<void> valorar(
-    int pildoraId,
-    int puntuacion, {
-    String? notaPersonal,
-  }) async {
-    final headers = await ApiServiceCore.getHeaders();
-    final body = <String, dynamic>{'puntuacion': puntuacion};
-    if (notaPersonal != null) {
-      body['notaPersonal'] = notaPersonal;
-    }
-    final response = await ApiServiceCore.enviar(
-      () => ApiServiceCore.cliente.post(
-        Uri.parse('$_baseUrl/conocimiento/pildoras/$pildoraId/valoracion'),
-        headers: headers,
-        body: jsonEncode(body),
-      ),
-    );
-    ApiServiceCore.verificar(response);
-  }
-
-  // ── Colección ──────────────────────────────────────────
-  /// Los dos filtros son opcionales. Los que vengan a null no se mandan: el
-  /// backend distingue "sin filtrar" de un filtro vacío.
-  static Future<List<PildoraColeccionItem>> getColeccion({
-    int? categoriaId,
-    String? estado,
-  }) async {
-    final headers = await ApiServiceCore.getHeaders();
-    final query = <String, String>{};
-    if (categoriaId != null) query['categoriaId'] = categoriaId.toString();
-    if (estado != null) query['estado'] = estado;
-
-    final uri = Uri.parse(
-      '$_baseUrl/conocimiento/pildoras/coleccion',
-    ).replace(queryParameters: query.isEmpty ? null : query);
-
-    final response = await ApiServiceCore.enviar(
-      () => ApiServiceCore.cliente.get(uri, headers: headers),
-    );
-    ApiServiceCore.verificar(response);
-    return ApiServiceCore.parsear(() {
-      final List<dynamic> data = jsonDecode(response.body);
-      return data.map((json) => PildoraColeccionItem.fromJson(json)).toList();
     });
   }
 }
