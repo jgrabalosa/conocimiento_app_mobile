@@ -1220,6 +1220,33 @@ void main() {
       );
     });
 
+    testWidgets('al contestar, el botón de seguir no lo tapa el fundido', (
+      tester,
+    ) async {
+      pantalla(tester, tamano: const Size(320, 480), letra: 1.3);
+      final m = await abrir(
+        tester,
+        pildora: pildoraPrueba(retoInmediato: retoPrueba()),
+        antes: (m) => m.permisoAvisos = true,
+      );
+      expect(m.api.respuestas, isEmpty);
+      await hastaElFinal(tester);
+      await tester.tap(clave('pildora_terminar'));
+      await asentar(tester);
+      for (final k in ['reto_opcion_1', 'reto_comprobar']) {
+        await tester.ensureVisible(clave(k));
+        await asentar(tester);
+        await tester.tap(clave(k));
+        await asentar(tester);
+      }
+      final p = scroll(tester).position;
+      expect(p.maxScrollExtent, greaterThan(0));
+      final boton = tester.getRect(clave('reto_continuar'));
+      final visor = tester.getRect(find.byType(ConMas));
+      expect(boton.bottom, lessThanOrEqualTo(visor.bottom));
+      expect(clave('pildora_hay_mas'), findsNothing);
+    });
+
     testWidgets('«Seguir leyendo» tiene su etiqueta', (tester) async {
       pantalla(tester, tamano: const Size(360, 740));
       await abrir(tester, pildora: conTarjeta(90, svg: svgPrueba));

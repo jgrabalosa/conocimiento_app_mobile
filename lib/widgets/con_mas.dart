@@ -30,6 +30,9 @@ class ConMas extends StatefulWidget {
   /// Desde qué parte del fundido ya es todo papel: ahí va el botón.
   static const double inicioLiso = 0.4;
 
+  /// El aire de debajo del contenido.
+  static const double respiro = AppSpacing.md;
+
   /// El botón.
   static const double lado = 48;
 
@@ -60,7 +63,8 @@ class _ConMasState extends State<ConMas> {
       _ => null,
     };
     if (m != null && m.axis == Axis.vertical) {
-      final hay = m.extentAfter > 1;
+      // Lo que queda por debajo del último renglón (o del botón) es solo aire.
+      final hay = m.extentAfter > ConMas.respiro + 1;
       if (hay != _hayMas) setState(() => _hayMas = hay);
     }
     return false;
@@ -110,13 +114,13 @@ class _ConMasState extends State<ConMas> {
                 AppSpacing.sm,
                 AppSpacing.lg,
                 // Al llegar abajo el fundido se va: basta con un respiro.
-                AppSpacing.md,
+                ConMas.respiro,
               ),
               child: ConstrainedBox(
                 constraints: BoxConstraints(
                   minHeight: math.max(
                     0,
-                    hueco.maxHeight - AppSpacing.sm - AppSpacing.md,
+                    hueco.maxHeight - AppSpacing.sm - ConMas.respiro,
                   ),
                 ),
                 child: Align(
