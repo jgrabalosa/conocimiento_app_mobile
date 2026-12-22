@@ -345,6 +345,27 @@ void main() {
       expect(MotivoHoy.de('otro'), isNull);
     });
 
+    test('Hoy lee portadaSvg, protectores y protegidaAyer', () {
+      final h = Hoy.fromJson({
+        'portadaSvg': '<svg></svg>',
+        'racha': {'dias': 4, 'protectores': 2, 'protegidaAyer': true},
+      });
+      expect(h.portadaSvg, '<svg></svg>');
+      expect(h.racha.protectores, 2);
+      expect(h.racha.protegidaAyer, isTrue);
+    });
+
+    test('Hoy sin los campos nuevos usa sus valores por defecto', () {
+      final h = Hoy.fromJson({
+        'racha': {'dias': 4},
+      });
+      expect(h.portadaSvg, isNull);
+      expect(h.racha.protectores, 0);
+      expect(h.racha.protegidaAyer, isFalse);
+      expect(Hoy.fromJson({'portadaSvg': '  '}).portadaSvg, isNull);
+      expect(Hoy.fromJson({'bandeja': {}}).bandeja.faltan, 0);
+    });
+
     test('SiguienteMatch y AvisoDiario', () {
       final s = SiguienteMatch.fromJson({
         'pildora': _resumen,

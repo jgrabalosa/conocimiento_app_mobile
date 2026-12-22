@@ -36,10 +36,21 @@ class BandejaResumen {
 }
 
 class Racha {
-  const Racha({this.dias = 0, this.hoyCuenta = false});
+  const Racha({
+    this.dias = 0,
+    this.hoyCuenta = false,
+    this.protectores = 0,
+    this.protegidaAyer = false,
+  });
 
   final int dias;
   final bool hoyCuenta;
+
+  /// Los que tiene guardados; los cuenta el servidor.
+  final int protectores;
+
+  /// Ayer no pasó y un protector salvó la racha.
+  final bool protegidaAyer;
 
   factory Racha.fromJson(Object? json) {
     final m = mapaDe(json);
@@ -47,6 +58,8 @@ class Racha {
     return Racha(
       dias: enteroDe(m['dias']) ?? 0,
       hoyCuenta: boolDe(m['hoyCuenta']) ?? false,
+      protectores: enteroDe(m['protectores']) ?? 0,
+      protegidaAyer: boolDe(m['protegidaAyer']) ?? false,
     );
   }
 }
@@ -82,6 +95,7 @@ class RutaEnCurso {
 class Hoy {
   const Hoy({
     this.siguiente,
+    this.portadaSvg,
     this.motivo,
     this.bandeja = const BandejaResumen(),
     this.racha = const Racha(),
@@ -90,6 +104,9 @@ class Hoy {
   });
 
   final PildoraResumen? siguiente;
+
+  /// El dibujo de la portada de [siguiente], si lo tiene.
+  final String? portadaSvg;
   final MotivoHoy? motivo;
   final BandejaResumen bandeja;
   final Racha racha;
@@ -117,6 +134,9 @@ class Hoy {
     }
     return Hoy(
       siguiente: siguiente,
+      portadaSvg: (textoDe(m['portadaSvg'])?.trim().isEmpty ?? true)
+          ? null
+          : textoDe(m['portadaSvg']),
       motivo: MotivoHoy.de(m['motivo']),
       bandeja: BandejaResumen.fromJson(m['bandeja']),
       racha: Racha.fromJson(m['racha']),
