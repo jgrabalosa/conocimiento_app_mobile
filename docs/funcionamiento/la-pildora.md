@@ -93,6 +93,13 @@ usará la bandeja). Solo con la lectura aceptada; con `LecturaRechazada`, al fin
 sin reto. El reto sale de `ResultadoLectura.retoInmediato` o, si no viene, del
 de la píldora.
 
+- **Los logros se celebran al llegar al final**, no cuando contesta el
+  servidor: `TarjetaReto` los entrega por `alGanarLogros` (antes de mirar
+  `mounted`) y la pantalla los junta en un `LogrosPorCelebrar`, con los de la
+  lectura. `_acabar` los celebra juntos, en el frame siguiente (el final ya se
+  ve debajo). Si se cierra antes (la X en el reto), `dispose` llama a `cerrar()`
+  y se celebran en una microtarea; una respuesta que llega con la pantalla ya
+  cerrada también. Ninguno se repite (el reintento de «Probar otra vez»).
 - **Las opciones se barajan** en pantalla cada vez, pero al servidor va siempre
   el **índice original**, y `correcta` también viene en índices originales.
 - **La clave congela la opción:** desde el primer envío no se puede cambiar de

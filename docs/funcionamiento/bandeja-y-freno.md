@@ -30,7 +30,9 @@ pegado a su píldora (`la-pildora.md`) hasta que se contesta.
 `BandejaScreen` (`abrirBandeja`): pide la bandeja al abrir; sin red no enseña
 preguntas. Cada reto usa `TarjetaReto` sin «dejarlo» (para salir está atrás; lo
 contestado ya está en el servidor). Al acabar, resumen con Nori (nunca triste) y
-lo ganado. Si la última respuesta trae `pendientes > 0`, «Quedan más» vuelve a
+lo ganado. Los logros de los retos se juntan (`LogrosPorCelebrar`) y se
+celebran al pasar del último, al salir el resumen; si se sale antes, al cerrar
+la pantalla. «Quedan más» usa el mismo objeto. Si la última respuesta trae `pendientes > 0`, «Quedan más» vuelve a
 pedir la bandeja.
 
 ## La vuelta desde el freno

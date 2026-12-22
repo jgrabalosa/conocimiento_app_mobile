@@ -45,3 +45,4 @@ comparte las monedas, a Nori y las identidades. (Cómo se construyó, en
 - **«Cómo funciona»** lo explica todo, y desde ahí se escribe a Norday.
 - **Tres identidades** (Profundidad, Neotokyo+ y Dulce), letra grande, «reducir
   movimiento» y TalkBack.
+- Los logros se celebran juntos al acabar la píldora o los retos, no a mitad.
