@@ -28,6 +28,18 @@ String _dia(DateTime t) {
   return '${l.year}-${dos(l.month)}-${dos(l.day)}';
 }
 
+/// Un servidor que tarda [tarda] en decir la hora del aviso.
+class _ApiConRed extends ApiFalsa {
+  _ApiConRed(this.tarda);
+  final Duration tarda;
+
+  @override
+  Future<AvisoDiario> aviso() async {
+    await Future<void>.delayed(tarda);
+    return super.aviso();
+  }
+}
+
 /// El día del reloj de los tests.
 final String _hoy = _dia(DateTime.utc(2026, 11, 18, 9));
 const String _ayer = '2026-11-17';
@@ -41,8 +53,9 @@ Future<void> _tocar(WidgetTester tester, String k) async {
 Future<Montaje> _abrir(
   WidgetTester tester, {
   void Function(Montaje m)? antes,
+  ApiFalsa? api,
 }) async {
-  final m = Montaje();
+  final m = Montaje(api: api);
   m.api.pildorasDadas = {
     3: pildoraPrueba(retoInmediato: retoPrueba(), visualSvg: svgPrueba),
   };
@@ -221,6 +234,26 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+
+    testWidgets('con la red lenta la tarjeta sale igual: la hora se pide al '
+        'contestar, y si no ha llegado va sin ella', (tester) async {
+      pantalla(tester, tamano: const Size(390, 844));
+      await _abrir(tester, api: _ApiConRed(const Duration(milliseconds: 700)));
+      await _hastaElFin(tester);
+      expect(find.byType(TarjetaAvisos), findsOneWidget);
+      expect(find.textContaining('a las 20:00'), findsOneWidget);
+    });
+
+    testWidgets('con la red muy lenta, la tarjeta sale sin la hora', (
+      tester,
+    ) async {
+      pantalla(tester, tamano: const Size(390, 844));
+      await _abrir(tester, api: _ApiConRed(const Duration(seconds: 20)));
+      await _hastaElFin(tester);
+      expect(find.byType(TarjetaAvisos), findsOneWidget);
+      expect(find.textContaining('a las'), findsNothing);
+      await tester.pump(const Duration(seconds: 20));
     });
 
     testWidgets('sin red del todo, se sale igual', (tester) async {

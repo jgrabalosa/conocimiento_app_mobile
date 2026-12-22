@@ -94,6 +94,7 @@ class _PildoraScreenState extends State<PildoraScreen> {
   /// Concedido: el fin dice «Apuntado» con la hora.
   bool _apuntado = false;
   AvisoDiario? _aviso;
+  Future<bool>? _tocaAvisos;
 
   /// La barra de «Escuchar» está puesta.
   bool _audioAbierto = false;
@@ -276,36 +277,39 @@ class _PildoraScreenState extends State<PildoraScreen> {
   Future<void> _acabarHecha() async {
     if (_decidiendoFin) return;
     _decidiendoFin = true;
-    try {
-      final r = await _decidirAvisos().timeout(
-        const Duration(milliseconds: 300),
-        onTimeout: () => null,
-      );
-      if (r != null) {
-        _tarjetaAvisos = true;
-        _aviso = r.aviso;
-      }
-    } catch (e) {
-      debugPrint('Avisos: sin tarjeta: $e');
-    }
+    _mirarAvisos();
+    _tarjetaAvisos = await _tocaAvisos!.timeout(
+      const Duration(milliseconds: 300),
+      onTimeout: () => false,
+    );
     _decidiendoFin = false;
     if (mounted) _ponerFin(_Final.hecha);
   }
 
-  /// `null`: no toca, o no se sabe. Nunca lanza.
-  Future<({AvisoDiario? aviso})?> _decidirAvisos() async {
+  /// Al llegar la corrección, para que al pulsar «Listo» ya se sepa: si toca
+  /// ofrecer los avisos (solo mira el móvil) y, aparte, a qué hora van (que es
+  /// del servidor: si no ha llegado, la tarjeta sale sin ella).
+  void _mirarAvisos() => _tocaAvisos ??= _decidirAvisos();
+
+  /// `false`: no toca, o no se sabe. Nunca lanza.
+  Future<bool> _decidirAvisos() async {
     try {
       final s = _servicios!;
       final usuarioId = await s.usuarioActual();
-      if (usuarioId == null || !await tocanAvisos(s, usuarioId)) return null;
-      AvisoDiario? aviso;
-      try {
-        aviso = await s.api.aviso();
-      } catch (_) {}
-      return (aviso: aviso);
+      if (usuarioId == null || !await tocanAvisos(s, usuarioId)) return false;
+      unawaited(_leerAviso());
+      return true;
     } catch (_) {
-      return null;
+      return false;
     }
+  }
+
+  /// Sin `setState`: lo ya pintado no salta.
+  Future<void> _leerAviso() async {
+    try {
+      final aviso = await _servicios!.api.aviso();
+      _aviso ??= aviso;
+    } catch (_) {}
   }
 
   /// «Sí, avísame»: el diálogo del sistema; si lo dan, el aviso queda
@@ -881,7 +885,10 @@ class _PildoraScreenState extends State<PildoraScreen> {
             key: ValueKey('reto_${reto.id}'),
             reto: reto,
             textoContinuar: l.pildoraListo,
-            alResponder: (r) => _premio = _premio + r.premio,
+            alResponder: (r) {
+              _premio = _premio + r.premio;
+              _mirarAvisos();
+            },
             alGanarLogros: _logros.anotar,
             alContinuar: () => _acabar(_Final.hecha),
             alDejarlo: () {

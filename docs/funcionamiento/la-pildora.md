@@ -131,8 +131,10 @@ de la píldora.
   red, sin más píldoras o si es esta misma, el botón no sale.
 - **La tarjeta de los avisos** (`TarjetaAvisos`): solo con `_Final.hecha` y
   `queToca == avisos` (sin preguntar y sin permiso, también el primer día). Se
-  decide **antes** de pintar el fin (`_acabarHecha`, tres décimas como mucho; si no
-  se sabe, sin tarjeta) para que nada salte. `FinPildora.pregunta` la pone en lugar
+  mira al llegar la corrección (`_mirarAvisos`) y se decide **antes** de pintar el
+  fin (`_acabarHecha`, tres décimas como mucho; si no se sabe, sin tarjeta) para
+  que nada salte. Decidir solo mira el móvil: la hora, que es del servidor, va
+  aparte y nunca la frena. `FinPildora.pregunta` la pone en lugar
   de la agenda y los botones, con el título `finMananaTitulo` (o `finHecha` si
   ningún reto vuelve mañana), lo ganado y «¿Te aviso cuando toque?» con la hora de
   `GET /aviso` (sin ella, `avisosTextoSinHora`).
