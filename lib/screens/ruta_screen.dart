@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 
@@ -9,6 +10,7 @@ import '../models/pildora.dart';
 import '../models/ruta.dart';
 import '../services/servicios_conocimiento.dart';
 import '../theme/color_rama.dart';
+import '../widgets/brinco.dart';
 import '../widgets/error_carga.dart';
 import '../widgets/fila_pildora.dart';
 import '../widgets/paso_ruta.dart';
@@ -37,6 +39,10 @@ class _RutaScreenState extends State<RutaScreen> {
   /// Cuenta las peticiones: solo la última pedida pinta lo que llega.
   int _vuelta = 0;
 
+  /// Cuántas veces se ha completado cada nivel (por su número) mientras esta
+  /// pantalla estaba abierta: la señal del brinco de su cabecera.
+  final Map<int, int> _completados = {};
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -59,13 +65,28 @@ class _RutaScreenState extends State<RutaScreen> {
     try {
       final nuevo = await _servicios!.api.ruta(widget.rutaId);
       if (!mounted || vuelta != _vuelta) return;
+      final antes = _detalle;
       setState(() {
+        if (antes != null) _contarCompletados(antes, nuevo);
         _detalle = nuevo;
         _error = null;
       });
     } catch (e) {
       if (!mounted || vuelta != _vuelta) return;
       if (_detalle == null) setState(() => _error = e);
+    }
+  }
+
+  /// Suma uno a cada nivel que antes estaba a medias y ahora está completo.
+  /// Solo mira `hechas` y `total`, que vienen del servidor.
+  void _contarCompletados(RutaDetalle antes, RutaDetalle ahora) {
+    final previos = {for (final n in antes.niveles) n.nivel: n};
+    for (final n in ahora.niveles) {
+      final p = previos[n.nivel];
+      if (p == null) continue;
+      if (p.hechas < p.total && n.total > 0 && n.hechas >= n.total) {
+        _completados[n.nivel] = (_completados[n.nivel] ?? 0) + 1;
+      }
     }
   }
 
@@ -102,7 +123,13 @@ class _RutaScreenState extends State<RutaScreen> {
   }
 
   Widget _cuerpo(BuildContext context, RutaDetalle? detalle, Object? error) {
-    if (detalle != null) return _Camino(detalle: detalle, alTocar: _tocar);
+    if (detalle != null) {
+      return _Camino(
+        detalle: detalle,
+        completados: _completados,
+        alTocar: _tocar,
+      );
+    }
     if (error == null) return const Center(child: CircularProgressIndicator());
     final l = AppLocalizations.of(context)!;
     if (error is ApiException && error.codigoEstado == 404) {
@@ -121,9 +148,14 @@ String _textoCandado(AppLocalizations l, NivelRuta nivel) =>
     nivel.faltan > 0 ? l.rutaCerrado(nivel.faltan) : l.rutaCerradoSinCuenta;
 
 class _Camino extends StatelessWidget {
-  const _Camino({required this.detalle, required this.alTocar});
+  const _Camino({
+    required this.detalle,
+    required this.completados,
+    required this.alTocar,
+  });
 
   final RutaDetalle detalle;
+  final Map<int, int> completados;
   final void Function(PildoraResumen, NivelRuta) alTocar;
 
   @override
@@ -156,7 +188,11 @@ class _Camino extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 for (final nivel in detalle.niveles)
-                  _Nivel(nivel: nivel, alTocar: alTocar),
+                  _Nivel(
+                    nivel: nivel,
+                    completado: completados[nivel.nivel] ?? 0,
+                    alTocar: alTocar,
+                  ),
               ],
             ),
           ),
@@ -167,9 +203,16 @@ class _Camino extends StatelessWidget {
 }
 
 class _Nivel extends StatelessWidget {
-  const _Nivel({required this.nivel, required this.alTocar});
+  const _Nivel({
+    required this.nivel,
+    required this.completado,
+    required this.alTocar,
+  });
 
   final NivelRuta nivel;
+
+  /// Señal del brinco de la cabecera.
+  final int completado;
   final void Function(PildoraResumen, NivelRuta) alTocar;
 
   @override
@@ -183,23 +226,31 @@ class _Nivel extends StatelessWidget {
       key: ValueKey('nivel_${nivel.nivel}'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            if (cerrado) ...[
-              Icon(LucideIcons.lock, size: 16, color: t.textMuted),
-              const SizedBox(width: AppSpacing.sm),
-            ],
-            Expanded(
-              child: Semantics(
-                header: true,
-                child: Text(l.rutaNivel(nivel.nivel), style: texto.titleMedium),
+        Brinco(
+          senal: completado,
+          crece: 1.08,
+          alSaltar: () => unawaited(HapticFeedback.heavyImpact()),
+          child: Row(
+            children: [
+              if (cerrado) ...[
+                Icon(LucideIcons.lock, size: 16, color: t.textMuted),
+                const SizedBox(width: AppSpacing.sm),
+              ],
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    l.rutaNivel(nivel.nivel),
+                    style: texto.titleMedium,
+                  ),
+                ),
               ),
-            ),
-            Text(
-              l.hoyRutaProgreso(nivel.hechas, nivel.total),
-              style: texto.bodySmall?.copyWith(color: t.textMuted),
-            ),
-          ],
+              Text(
+                l.hoyRutaProgreso(nivel.hechas, nivel.total),
+                style: texto.bodySmall?.copyWith(color: t.textMuted),
+              ),
+            ],
+          ),
         ),
         if (cerrado)
           Padding(
