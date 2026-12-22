@@ -7,6 +7,7 @@ import 'package:conocimiento_app_mobile/models/lectura.dart';
 import 'package:conocimiento_app_mobile/models/pildora.dart';
 import 'package:conocimiento_app_mobile/models/premio.dart';
 import 'package:conocimiento_app_mobile/models/preferencia_categoria.dart';
+import 'package:conocimiento_app_mobile/models/primera_pildora.dart';
 import 'package:conocimiento_app_mobile/models/reto.dart';
 import 'package:conocimiento_app_mobile/models/ruta.dart';
 import 'package:conocimiento_app_mobile/models/siguiente_match.dart';
@@ -273,6 +274,15 @@ class ApiFalsa implements ApiConocimiento {
             hayContenido: true,
             portadaSvg: portadasMatch[matchDados.first.id],
           );
+  }
+
+  /// Lo que devuelve `primeras()`.
+  List<PrimeraPildora> primerasDadas = [];
+
+  @override
+  Future<List<PrimeraPildora>> primeras() async {
+    await _entrar('primeras');
+    return primerasDadas;
   }
 
   @override

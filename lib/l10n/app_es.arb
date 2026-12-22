@@ -225,7 +225,35 @@
   "hoySaludoFreno": "Se nos han quedado unos retos de otros días. Un par de minutos y seguimos.",
   "hoySaludoReto": "Hay un reto pegado a su píldora. Medio minuto y la das por hecha.",
   "hoySaludoRetos": "El otro día te pedí dos minutos. Hoy, medio: ¿te acuerdas de lo que leíste?",
-  "hoySaludoPrimero": "Te cuento una cosa en dos minutos. Mañana te pregunto, a ver qué te queda.",
+  "entradaTitulo": "Hola, soy Nori",
+  "entradaTituloNombre": "Hola, soy {nombre}",
+  "@entradaTituloNombre": {
+    "placeholders": {
+      "nombre": {"type": "String"}
+    }
+  },
+  "entradaTexto": "Te cuento una idea en dos minutos. Mañana te pregunto, para que no se te vaya.",
+  "entradaHuevo": "Ahora estoy en el huevo. Crezco con lo que leas.",
+  "entradaVamos": "Vamos",
+  "entradaElige": "¿Cuál te pica más?",
+  "entradaEligeTexto": "Toca una y la abrimos. Las otras dos te las guardo.",
+  "entradaEligeTextoDos": "Toca una y la abrimos. La otra te la guardo.",
+  "entradaPortadaEtiqueta": "{rama}, {minutos} min, {gancho}",
+  "@entradaPortadaEtiqueta": {
+    "placeholders": {
+      "rama": {"type": "String"},
+      "minutos": {"type": "int"},
+      "gancho": {"type": "String"}
+    }
+  },
+  "entradaRamaMinutos": "{rama} · {minutos} min",
+  "@entradaRamaMinutos": {
+    "placeholders": {
+      "rama": {"type": "String"},
+      "minutos": {"type": "int"}
+    }
+  },
+  "hoySaludoPrimero":"Te cuento una cosa en dos minutos. Mañana te pregunto, a ver qué te queda.",
   "hoySaludoRuta": "Te he dejado abierta la siguiente de tu ruta.",
   "hoySaludoNada": "Te lo has leído todo. Voy a fingir que yo también.",
   "hoySaludoHechas": "{n, plural, =1{Una píldora hecha hoy. Ya puedo ponerme la toga.} other{{n} píldoras hechas hoy. Voy a necesitar una cabeza más grande.}}",

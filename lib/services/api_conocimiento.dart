@@ -10,6 +10,7 @@ import '../models/json.dart';
 import '../models/lectura.dart';
 import '../models/pildora.dart';
 import '../models/preferencia_categoria.dart';
+import '../models/primera_pildora.dart';
 import '../models/reto.dart';
 import '../models/ruta.dart';
 import '../models/siguiente_match.dart';
@@ -40,6 +41,10 @@ abstract interface class ApiConocimiento {
   Future<List<RutaResumen>> rutas({int? ramaId});
   Future<RutaDetalle> ruta(int id);
   Future<SiguienteMatch> siguienteMatch();
+
+  /// Las portadas entre las que se elige la primera píldora. Un servidor sin
+  /// actualizar contesta 400 o 404.
+  Future<List<PrimeraPildora>> primeras();
   Future<void> ponerEnCola(int id);
   Future<void> quitarDeCola(int id);
   Future<List<PildoraResumen>> cola();
@@ -301,6 +306,10 @@ class ApiConocimientoHttp implements ApiConocimiento {
   @override
   Future<SiguienteMatch> siguienteMatch() async =>
       _leer(await _get('pildoras/siguiente'), SiguienteMatch.fromJson);
+
+  @override
+  Future<List<PrimeraPildora>> primeras() async =>
+      _leer(await _get('pildoras/primeras'), PrimeraPildora.lista);
 
   @override
   Future<void> ponerEnCola(int id) async {
