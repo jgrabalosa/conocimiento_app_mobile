@@ -33,7 +33,9 @@ variantes):
 - **Lo que se lee va en papel**: la portada, los titulares, los botones y el fin
   llevan la identidad; el texto de las tarjetas, Literata a 20 sobre un fondo
   liso del tono de cada identidad (`la-pildora.md`). Si no cabe, se ve y se baja
-  con «Seguir leyendo».
+  con «Seguir leyendo». También el reto (en la píldora y en la bandeja): en
+  papel, con la letra de lectura, y al comprobar la corrección sale a la vista
+  sin tener que buscarla.
 - **«¿Tú qué crees?» no sale del móvil**: ni se envía, ni se guarda, ni se mide.
 - **Hecha = leída y con su reto inmediato contestado**, se acierte o no. Ese
   reto se queda pegado a su píldora y no va a la bandeja.

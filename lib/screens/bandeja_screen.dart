@@ -8,6 +8,10 @@ import '../models/premio.dart';
 import '../models/reto.dart';
 import '../services/logros_por_celebrar.dart';
 import '../services/servicios_conocimiento.dart';
+import '../theme/barras_sistema.dart';
+import '../theme/letra_lectura.dart';
+import '../theme/papel.dart';
+import '../widgets/con_mas.dart';
 import '../widgets/error_carga.dart';
 import '../widgets/nori_dice.dart';
 import '../widgets/tarjeta_reto.dart';
@@ -27,7 +31,8 @@ class BandejaScreen extends StatefulWidget {
 }
 
 class _BandejaScreenState extends State<BandejaScreen> {
-  final ScrollController _scroll = ScrollController();
+  /// El papel sobre el que se contesta, el de la identidad equipada.
+  late final TokensContextuales _papel = papelAJuego();
   ServiciosConocimiento? _servicios;
 
   /// Los logros de todos los retos, juntos hasta el resumen.
@@ -53,7 +58,6 @@ class _BandejaScreenState extends State<BandejaScreen> {
   @override
   void dispose() {
     _logros.cerrar();
-    _scroll.dispose();
     super.dispose();
   }
 
@@ -82,7 +86,6 @@ class _BandejaScreenState extends State<BandejaScreen> {
 
   void _siguiente() {
     setState(() => _indice++);
-    if (_scroll.hasClients) _scroll.jumpTo(0);
     // Al pasar del último reto sale el resumen: se celebra con él debajo.
     if (_indice >= _retos.length) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -112,15 +115,24 @@ class _BandejaScreenState extends State<BandejaScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    return Scaffold(
+    // Mientras se contesta, todo en papel; el resumen, el freno y los errores,
+    // con el fondo de la identidad.
+    final contestando = !_cargando && _error == null && _indice < _retos.length;
+    final pantalla = Scaffold(
       appBar: AppBar(title: Text(l.bandejaTitulo)),
       body: Stack(
         fit: StackFit.expand,
         children: [
-          const Positioned.fill(child: FondoIdentidad()),
+          if (!contestando) const Positioned.fill(child: FondoIdentidad()),
           SafeArea(child: _cuerpo(l)),
         ],
       ),
+    );
+    if (!contestando) return pantalla;
+    return BarrasSistema(
+      arriba: _papel.bg,
+      abajo: _papel.bg,
+      child: HojaPapel(papel: _papel, child: pantalla),
     );
   }
 
@@ -147,7 +159,7 @@ class _BandejaScreenState extends State<BandejaScreen> {
       EstadoVacio(titulo: l.bandejaVaciaTitulo, texto: l.bandejaVaciaTexto);
 
   Widget _reto(AppLocalizations l) {
-    final t = tokens(context);
+    final t = _papel;
     final letra = Theme.of(context).textTheme;
     final reto = _retos[_indice];
     final ultimo = _indice == _retos.length - 1;
@@ -156,40 +168,33 @@ class _BandejaScreenState extends State<BandejaScreen> {
     final origen = titulo != null && hace != null
         ? l.bandejaOrigen(titulo, hace)
         : titulo ?? hace;
-    return SingleChildScrollView(
-      controller: _scroll,
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                l.bandejaProgreso(_indice + 1, _retos.length),
-                style: letra.labelLarge?.copyWith(color: t.text),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              BarraProgreso(valor: _indice / _retos.length),
-              if (origen != null) ...[
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  origen,
-                  style: letra.bodySmall?.copyWith(color: t.textMuted),
-                ),
-              ],
-              const SizedBox(height: AppSpacing.md),
-              TarjetaReto(
-                key: ValueKey('reto_${reto.id}'),
-                reto: reto,
-                textoContinuar: ultimo ? l.bandejaTerminar : l.bandejaSiguiente,
-                alContinuar: _siguiente,
-                alResponder: (r) => _respuestas = [..._respuestas, r],
-                alGanarLogros: _logros.anotar,
-              ),
-            ],
+    // Uno por reto: el siguiente empieza arriba.
+    return ConMas(
+      key: ValueKey('bandeja_reto_$_indice'),
+      arriba: true,
+      hijo: (_) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l.bandejaProgreso(_indice + 1, _retos.length),
+            style: letra.labelLarge?.copyWith(color: t.text),
           ),
-        ),
+          const SizedBox(height: AppSpacing.xs),
+          BarraProgreso(valor: _indice / _retos.length),
+          if (origen != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(origen, style: LetraLectura(t.textMuted).nota),
+          ],
+          const SizedBox(height: AppSpacing.md),
+          TarjetaReto(
+            key: ValueKey('reto_${reto.id}'),
+            reto: reto,
+            textoContinuar: ultimo ? l.bandejaTerminar : l.bandejaSiguiente,
+            alContinuar: _siguiente,
+            alResponder: (r) => _respuestas = [..._respuestas, r],
+            alGanarLogros: _logros.anotar,
+          ),
+        ],
       ),
     );
   }

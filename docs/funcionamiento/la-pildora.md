@@ -162,6 +162,20 @@ usará la bandeja). Solo con la lectura aceptada; con `LecturaRechazada`, al fin
 sin reto. El reto sale de `ResultadoLectura.retoInmediato` o, si no viene, del
 de la píldora.
 
+- **En papel y a la vista:** la fase `reto` va en `HojaPapel(papelAJuego())`
+  con las barras del sistema a juego, dentro de `ConMas` (si no cabe, sale el
+  «Seguir leyendo»). El enunciado se queda en `headlineMedium`; las opciones,
+  en `LetraLectura.mediana` (la elegida y la correcta, en negrita, con el sitio
+  de la negrita ya reservado para que la caja no cambie de alto); la
+  explicación, en `mediana` con interlineado 1,5, dentro de una `CajaPapel`; y
+  «Correcta», «Tu respuesta», «Vuelve en…» y el tope, en `nota`. «Comprobar»
+  sin elegir lleva su propio color apagado, a 4,5:1.
+- **La corrección se ve sola:** al llegar la respuesta (o el aviso de «ya
+  contestado» o de error), `TarjetaReto` baja el `Scrollable` que la contiene
+  (`Scrollable.maybeOf`; sin él, nada) tras pintarla: si caben la corrección y
+  el botón, hasta verlos; si no, con el principio de la corrección arriba. Si ya
+  se veía todo, no se mueve. `AppMovimiento.medio`, o de golpe con «reducir
+  movimiento». La misma pieza sirve a la bandeja.
 - **Los logros se celebran al llegar al final**, no cuando contesta el
   servidor: `TarjetaReto` los entrega por `alGanarLogros` (antes de mirar
   `mounted`) y la pantalla los junta en un `LogrosPorCelebrar`, con los de la

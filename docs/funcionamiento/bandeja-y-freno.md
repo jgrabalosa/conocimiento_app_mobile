@@ -35,7 +35,12 @@ preguntas. Cada reto usa `TarjetaReto` sin «dejarlo» (para salir está atrás;
 contestado ya está en el servidor). Al acabar, resumen con Nori (nunca triste) y
 lo ganado. Los logros de los retos se juntan (`LogrosPorCelebrar`) y se
 celebran al pasar del último, al salir el resumen; si se sale antes, al cerrar
-la pantalla. «Quedan más» usa el mismo objeto. Si la última respuesta trae `pendientes > 0`, «Quedan más» vuelve a
+la pantalla. Mientras se contesta, la pantalla va en papel (`HojaPapel`, barras
+del sistema a juego) y dentro de `ConMas` (uno por reto, que empieza arriba);
+el resumen, el freno y los errores siguen con el fondo de la identidad. El
+origen («De «…» · leída ayer») va en `LetraLectura.nota`. Al comprobar, la
+corrección se ve sola (`la-pildora.md`, «El reto»). «Quedan más» usa el mismo
+objeto. Si la última respuesta trae `pendientes > 0`, «Quedan más» vuelve a
 pedir la bandeja.
 
 ## La vuelta desde el freno

@@ -336,7 +336,10 @@ void main() {
           await asentar(tester);
           expect(clave('pregunta_saltar'), findsOneWidget);
           await tester.ensureVisible(clave('pregunta_opcion_0'));
-          await tester.tap(clave('pregunta_opcion_0'), warnIfMissed: false);
+          // Por un lado: en el centro puede quedar el botón «Seguir leyendo».
+          await tester.tapAt(
+            tester.getTopLeft(clave('pregunta_opcion_0')) + const Offset(16, 8),
+          );
           await asentar(tester);
           await alFinal(tester);
           expect(clave('sigo_si'), findsOneWidget);

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 
+import '../theme/letra_lectura.dart';
 import '../theme/papel.dart';
 
 /// Cómo se ve una [OpcionRespuesta].
@@ -45,7 +46,10 @@ class OpcionRespuesta extends StatelessWidget {
   Widget build(BuildContext context) {
     final id = identidad(context);
     final t = tintas(context);
-    final letra = Theme.of(context).textTheme;
+    final destacada =
+        estado == EstadoOpcion.elegida ||
+        estado == EstadoOpcion.correcta ||
+        estado == EstadoOpcion.fallada;
     final marca = acento ?? t.primaryTrazo;
     final (Color borde, Color relleno, IconData? icono) = switch (estado) {
       EstadoOpcion.normal => (t.aroVacio, t.surface, null),
@@ -95,19 +99,9 @@ class OpcionRespuesta extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          texto,
-                          style: letra.titleMedium?.copyWith(
-                            color: apagada ? t.textMuted : t.text,
-                          ),
-                        ),
+                        _texto(context, t, apagada, destacada),
                         if (nota case final nota?)
-                          Text(
-                            nota,
-                            style: letra.bodySmall?.copyWith(
-                              color: t.textMuted,
-                            ),
-                          ),
+                          Text(nota, style: LetraLectura(t.textMuted).nota),
                       ],
                     ),
                   ),
@@ -127,6 +121,35 @@ class OpcionRespuesta extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  /// El texto, en negrita si [destacada]. La caja se pinta con el alto de la
+  /// negrita (que es la más ancha) aunque no se vea, para que al elegir no
+  /// baje nada.
+  Widget _texto(
+    BuildContext context,
+    TokensContextuales t,
+    bool apagada,
+    bool destacada,
+  ) {
+    final base = LetraLectura(apagada ? t.textMuted : t.text).mediana;
+    final negrita = base.copyWith(fontWeight: FontWeight.w700);
+    return Stack(
+      children: [
+        // `RichText`, no `Text`: es solo para medir.
+        Visibility(
+          visible: false,
+          maintainSize: true,
+          maintainAnimation: true,
+          maintainState: true,
+          child: RichText(
+            text: TextSpan(text: texto, style: negrita),
+            textScaler: MediaQuery.textScalerOf(context),
+          ),
+        ),
+        Text(texto, style: destacada ? negrita : base),
+      ],
     );
   }
 }
