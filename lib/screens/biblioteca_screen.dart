@@ -28,6 +28,12 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
   static const _leidas = 'leidas';
   static const _guardadas = 'guardadas';
 
+  /// La fila de ramas solo sale con más píldoras que estas (sin filtrar).
+  static const int minimoParaFiltrar = 12;
+
+  /// Cuántas tiene cada pestaña sin filtrar, cuando la lista lo ha dicho.
+  final Map<String, int> _cuentas = {};
+
   ServiciosConocimiento? _servicios;
 
   /// `null` hasta que se decide con cuál abre (una sola vez, al montarse).
@@ -51,6 +57,11 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
     if (!anterior.activa && widget.activa && _ramas == null) {
       unawaited(_cargarRamas());
     }
+  }
+
+  void _contar(String pestana, int n) {
+    if (!mounted || _cuentas[pestana] == n) return;
+    setState(() => _cuentas[pestana] = n);
   }
 
   Future<void> _decidirPestana() async {
@@ -81,9 +92,27 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final pestana = _pestana;
+    final cuenta = pestana == null ? null : _cuentas[pestana];
+    final conFiltro =
+        _ramaId != null || (cuenta != null && cuenta > minimoParaFiltrar);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.sm,
+          ),
+          child: Semantics(
+            header: true,
+            child: Text(
+              l.navBiblioteca,
+              style: Theme.of(context).textTheme.headlineLarge,
+            ),
+          ),
+        ),
         PestanasBotones(
           prefijoClave: 'biblioteca_',
           elegida: pestana ?? '',
@@ -106,7 +135,7 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
             ),
           ],
         ),
-        _filaRamas(l),
+        if (conFiltro) _filaRamas(l),
         Expanded(child: _cuerpo(pestana)),
       ],
     );
@@ -146,10 +175,14 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
       case null:
         return const Center(child: CircularProgressIndicator());
       case _paraLeer:
-        return ListaParaLeer(ramaId: _ramaId);
+        return ListaParaLeer(
+          ramaId: _ramaId,
+          alContar: (n) => _contar(_paraLeer, n),
+        );
       default:
         return ListaColeccion(
           key: ValueKey('$pestana-$_ramaId'),
+          alContar: (n) => _contar(pestana, n),
           estado: pestana == _leidas
               ? EstadoColeccion.leida
               : EstadoColeccion.guardada,
