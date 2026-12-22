@@ -95,6 +95,10 @@ class ApiFalsa implements ApiConocimiento {
   List<PildoraResumen> matchDados = [];
   List<PildoraResumen> colaDada = [];
 
+  /// Con `false`, `quitarDeCola` no cambia `colaDada` (la fila sigue en la
+  /// siguiente recarga, como si el servidor tardara).
+  bool quitarSaca = true;
+
   /// El dibujo de portada por id de píldora, para `siguienteMatch()`.
   Map<int, String> portadasMatch = {};
   List<PildoraResumen> coleccionDada = [];
@@ -228,6 +232,12 @@ class ApiFalsa implements ApiConocimiento {
   @override
   Future<void> quitarDeCola(int id) async {
     await _entrar('quitarDeCola', [id]);
+    if (quitarSaca) {
+      colaDada = [
+        for (final p in colaDada)
+          if (p.id != id) p,
+      ];
+    }
   }
 
   @override
