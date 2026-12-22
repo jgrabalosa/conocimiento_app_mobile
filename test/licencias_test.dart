@@ -5,9 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   testWidgets('cada fuente empaquetada lleva su licencia', (tester) async {
-    final ficheros = Directory(
-      'google_fonts',
-    ).listSync().where((f) => f.path.contains('OFL-')).length;
+    final ficheros = ['google_fonts', 'assets/letras']
+        .expand((d) => Directory(d).listSync())
+        .where((f) => f.path.contains('OFL-'))
+        .length;
     final licencias = await tester.runAsync(
       () => licenciasDeFuentes().toList(),
     );

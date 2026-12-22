@@ -57,11 +57,25 @@ flutter:
     # el que las sirve la API de Google. Son las mismas que en Norday Focus.
     # Sin itálicas: ninguna identidad pide `FontStyle.italic`.
     - google_fonts/
+    # La licencia de la letra de lectura (abajo, en `fonts`).
+    - assets/letras/OFL-Literata.txt
     # El arranque: Nori con el libro en el centro y la marca Norday abajo, como
     # en Habits y Focus. Lo pintan el nativo y el de Flutter (SplashGenerico).
     - assets/branding/
     # El Nori del icono, en la bienvenida. Tal cual desde store/, sin copiarlo.
     - store/icono_conocimiento_legado_512.png
+  # La letra de lectura de las píldoras, la misma en las tres identidades. Aquí
+  # sí va en `fonts:`, con su negrita y su cursiva de verdad: así basta con
+  # `fontWeight` y `fontStyle`. Sale de la Literata variable de Google Fonts
+  # (opsz 12), con latín, griego y puntuación.
+  fonts:
+    - family: Literata
+      fonts:
+        - asset: assets/letras/Literata-Regular.ttf
+        - asset: assets/letras/Literata-Italic.ttf
+          style: italic
+        - asset: assets/letras/Literata-Bold.ttf
+          weight: 700
 
 # El arranque nativo, igual que el de Norday Habits y Norday Focus. El paquete
 # (flutter_native_splash 2.4.8) no está en las dependencias: con las versiones de

@@ -115,6 +115,9 @@ Stream<LicenseEntry> licenciasDeFuentes() async* {
       'google_fonts',
     ], await rootBundle.loadString('google_fonts/OFL-$familia.txt'));
   }
+  yield LicenseEntryWithLineBreaks([
+    'Literata',
+  ], await rootBundle.loadString('assets/letras/OFL-Literata.txt'));
 }
 
 class ConocimientoApp extends StatelessWidget {
