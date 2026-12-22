@@ -1,3 +1,4 @@
+import 'package:conocimiento_app_mobile/models/pildora.dart';
 import 'package:conocimiento_app_mobile/models/ruta.dart';
 import 'package:conocimiento_app_mobile/screens/pildora_screen.dart';
 import 'package:conocimiento_app_mobile/screens/ruta_screen.dart';
@@ -5,6 +6,8 @@ import 'package:conocimiento_app_mobile/widgets/error_carga.dart';
 import 'package:conocimiento_app_mobile/widgets/paso_ruta.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 import 'montaje.dart';
 
@@ -35,12 +38,25 @@ void main() {
     tester,
   ) async {
     await _abrir(tester);
-    expect(find.byType(PasoRuta), findsNWidgets(5));
+    // La bloqueada (21) del nivel cerrado no sale.
+    expect(find.byType(PasoRuta), findsNWidgets(4));
     expect(
       [
-        for (final id in [11, 12, 13, 21, 22]) _paso(tester, id).hecho,
+        for (final id in [11, 12, 13, 22]) _paso(tester, id).hecho,
       ],
-      [true, false, false, false, true],
+      [true, false, false, true],
+    );
+    // Las hechas llevan su check dentro del punto.
+    expect(
+      find.descendant(
+        of: find.byType(PasoRuta),
+        matching: find.byIcon(LucideIcons.check),
+      ),
+      findsNWidgets(2),
+    );
+    expect(
+      tester.getSize(find.byKey(const ValueKey('paso_punto')).first).width,
+      28,
     );
   });
 
@@ -48,16 +64,228 @@ void main() {
     await _abrir(tester);
     expect(
       [
-        for (final id in [11, 12, 13, 21, 22]) _paso(tester, id).primero,
+        for (final id in [11, 12, 13, 22]) _paso(tester, id).primero,
       ],
-      [true, false, false, true, false],
+      [true, false, false, true],
     );
     expect(
       [
-        for (final id in [11, 12, 13, 21, 22]) _paso(tester, id).ultimo,
+        for (final id in [11, 12, 13, 22]) _paso(tester, id).ultimo,
       ],
-      [false, false, true, false, true],
+      [false, false, true, true],
     );
+  });
+
+  group('siguienteDe', () {
+    NivelRuta nivel(int n, bool abierto, List<EstadoPildora> estados) =>
+        NivelRuta(
+          nivel: n,
+          abierto: abierto,
+          pildoras: [
+            for (var i = 0; i < estados.length; i++)
+              resumenPrueba(id: n * 10 + i, estado: estados[i]),
+          ],
+        );
+    RutaDetalle de(List<NivelRuta> ns) =>
+        RutaDetalle(ruta: rutaPrueba(), niveles: ns);
+
+    test('falta el reto antes que una nueva', () {
+      final r = de([
+        nivel(1, true, [
+          EstadoPildora.hecha,
+          EstadoPildora.nueva,
+          EstadoPildora.faltaReto,
+        ]),
+      ]);
+      expect(siguienteDe(r)?.id, 12);
+    });
+
+    test('sin retos pendientes, la primera nueva o en cola', () {
+      final r = de([
+        nivel(1, true, [
+          EstadoPildora.hecha,
+          EstadoPildora.enCola,
+          EstadoPildora.nueva,
+        ]),
+      ]);
+      expect(siguienteDe(r)?.id, 11);
+    });
+
+    test('nunca una de un nivel cerrado', () {
+      final r = de([
+        nivel(1, true, [EstadoPildora.hecha]),
+        nivel(2, false, [EstadoPildora.faltaReto, EstadoPildora.nueva]),
+      ]);
+      expect(siguienteDe(r), isNull);
+    });
+
+    test('el reto de un nivel abierto gana a una nueva de uno anterior', () {
+      final r = de([
+        nivel(1, true, [EstadoPildora.nueva]),
+        nivel(2, true, [EstadoPildora.faltaReto]),
+      ]);
+      expect(siguienteDe(r)?.id, 20);
+    });
+
+    test('ruta completa: null', () {
+      final r = de([
+        nivel(1, true, [EstadoPildora.hecha, EstadoPildora.hecha]),
+      ]);
+      expect(siguienteDe(r), isNull);
+    });
+  });
+
+  testWidgets('una sola destacada, con su botón, y abre la suya', (
+    tester,
+  ) async {
+    await _abrir(tester);
+    final t = await textos();
+    expect(_clave('ruta_seguir'), findsOneWidget);
+    // La destacada es la 12 (le falta el reto).
+    expect(
+      find.descendant(
+        of: _clave('pildora_12'),
+        matching: _clave('ruta_seguir'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text(t.hoyContestar), findsOneWidget);
+    expect(find.byType(SuperficieIdentidad), findsOneWidget);
+
+    await tester.tap(_clave('ruta_seguir'));
+    await asentar(tester);
+    expect(find.byType(PildoraScreen), findsOneWidget);
+    expect(
+      tester.widget<PildoraScreen>(find.byType(PildoraScreen)).pildoraId,
+      12,
+    );
+  });
+
+  testWidgets('la destacada nueva dice «Leer»', (tester) async {
+    final m = Montaje();
+    final base = rutaDetallePrueba();
+    m.api.rutaDada = RutaDetalle(
+      ruta: base.ruta,
+      niveles: [
+        NivelRuta(
+          nivel: 1,
+          abierto: true,
+          total: 2,
+          pildoras: [
+            resumenPrueba(id: 11, titulo: 'Primera'),
+            resumenPrueba(id: 12, titulo: 'Segunda'),
+          ],
+        ),
+      ],
+    );
+    await _abrir(tester, montaje: m);
+    final t = await textos();
+    expect(find.text(t.hoyLeer), findsOneWidget);
+    expect(
+      find.descendant(
+        of: _clave('pildora_11'),
+        matching: _clave('ruta_seguir'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('ruta completa: sin destacada y la cabecera lo dice', (
+    tester,
+  ) async {
+    final m = Montaje();
+    m.api.rutaDada = RutaDetalle(
+      ruta: rutaPrueba(hechas: 2, total: 2),
+      niveles: [
+        NivelRuta(
+          nivel: 1,
+          abierto: true,
+          hechas: 2,
+          total: 2,
+          pildoras: [
+            resumenPrueba(id: 11, estado: EstadoPildora.hecha),
+            resumenPrueba(id: 12, estado: EstadoPildora.hecha),
+          ],
+        ),
+      ],
+    );
+    await _abrir(tester, montaje: m);
+    final t = await textos();
+    expect(_clave('ruta_seguir'), findsNothing);
+    expect(find.text(t.rutaCompleta), findsOneWidget);
+  });
+
+  testWidgets('el nivel cerrado no enseña la bloqueada y sí la leída', (
+    tester,
+  ) async {
+    await _abrir(tester);
+    final t = await textos();
+    expect(find.text('Cuarta'), findsNothing);
+    expect(_clave('pildora_21'), findsNothing);
+    expect(_clave('pildora_22'), findsOneWidget);
+    expect(find.text(t.rutaCerrado(1)), findsOneWidget);
+    expect(find.byIcon(LucideIcons.lock), findsOneWidget);
+    expect(find.text(t.hoyRutaProgreso(1, 2)), findsOneWidget);
+  });
+
+  testWidgets('la cabecera: en el color de la rama y sin AppBar', (
+    tester,
+  ) async {
+    await _abrir(tester);
+    expect(find.byType(AppBar), findsNothing);
+    expect(_clave('ruta_cabecera'), findsOneWidget);
+    expect(tester.getTopLeft(_clave('ruta_cabecera')).dy, 0);
+    expect(tester.getSize(_clave('ruta_cabecera')).width, 400);
+    await tester.tap(_clave('ruta_atras'));
+    await asentar(tester);
+  });
+
+  testWidgets('al volver con otra hecha, la destacada cambia sin rueda', (
+    tester,
+  ) async {
+    final m = await _abrir(tester);
+    expect(
+      find.descendant(
+        of: _clave('pildora_12'),
+        matching: _clave('ruta_seguir'),
+      ),
+      findsOneWidget,
+    );
+    final base = rutaDetallePrueba();
+    final n = base.niveles[0];
+    m.api.rutaDada = RutaDetalle(
+      ruta: base.ruta,
+      niveles: [
+        NivelRuta(
+          nivel: 1,
+          abierto: true,
+          hechas: 3,
+          total: 3,
+          pildoras: [
+            n.pildoras[0],
+            resumenPrueba(
+              id: 12,
+              titulo: 'Segunda',
+              estado: EstadoPildora.hecha,
+            ),
+            n.pildoras[2],
+          ],
+        ),
+        base.niveles[1],
+      ],
+    );
+    m.servicios.avisarCambio();
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    await asentar(tester);
+    expect(
+      find.descendant(
+        of: _clave('pildora_13'),
+        matching: _clave('ruta_seguir'),
+      ),
+      findsOneWidget,
+    );
+    expect(_clave('ruta_seguir'), findsOneWidget);
   });
 
   testWidgets('el nivel cerrado dice cuántas faltan; el abierto, nada', (
@@ -78,8 +306,26 @@ void main() {
     );
   });
 
-  testWidgets('tocar la bloqueada avisa y no abre la píldora', (tester) async {
-    await _abrir(tester);
+  testWidgets('una bloqueada en un nivel abierto avisa y no abre la píldora', (
+    tester,
+  ) async {
+    // El nivel cerrado no las enseña; si llegara una en uno abierto, avisa.
+    final m = Montaje();
+    m.api.rutaDada = RutaDetalle(
+      ruta: rutaPrueba(),
+      niveles: [
+        NivelRuta(
+          nivel: 1,
+          abierto: true,
+          total: 2,
+          pildoras: [
+            resumenPrueba(id: 21, estado: EstadoPildora.bloqueada),
+            resumenPrueba(id: 22),
+          ],
+        ),
+      ],
+    );
+    await _abrir(tester, montaje: m);
     final t = await textos();
     await tester.tap(_clave('pildora_21'));
     await tester.pump();
@@ -88,7 +334,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(SnackBar),
-        matching: find.text(t.rutaCerrado(1)),
+        matching: find.text(t.rutaCerradoSinCuenta),
       ),
       findsOneWidget,
     );

@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/pildora.dart';
+import '../theme/color_rama.dart';
+import '../theme/icono_rama.dart';
 
-/// Una píldora en una lista: el estado, el título y una línea de detalle. La
-/// usan la ruta, «Para leer» y la Biblioteca.
+/// Una píldora en una lista: el cuadro de su rama, el título y una línea de
+/// detalle. La usan «Para leer» y la Biblioteca (dentro de una `ListaPildoras`).
 class FilaPildora extends StatelessWidget {
   const FilaPildora({
     super.key,
@@ -14,6 +15,7 @@ class FilaPildora extends StatelessWidget {
     required this.alTocar,
     this.conRama = false,
     this.accion,
+    this.suelta = true,
   });
 
   final PildoraResumen pildora;
@@ -25,32 +27,53 @@ class FilaPildora extends StatelessWidget {
   /// A la derecha; se toca aparte.
   final Widget? accion;
 
+  /// Con `false` no pinta su superficie ni su margen: va dentro de una lista.
+  final bool suelta;
+
+  /// El lado del cuadro de la rama.
+  static const double cuadro = 48;
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final t = tokens(context);
+    final id = identidad(context);
     final texto = Theme.of(context).textTheme;
     final estado = pildora.estado;
-    final (icono, detalle) = switch (estado) {
-      EstadoPildora.nueva => (
-        LucideIcons.circle,
-        l.pildoraMinutos(pildora.minutos),
-      ),
-      EstadoPildora.enCola => (LucideIcons.bookmarkPlus, l.estadoEnCola),
-      EstadoPildora.faltaReto => (LucideIcons.circleAlert, l.estadoFaltaReto),
-      EstadoPildora.hecha => (LucideIcons.circleCheckBig, l.estadoHecha),
-      EstadoPildora.bloqueada => (LucideIcons.lock, l.estadoBloqueada),
+    final minutos = l.pildoraMinutos(pildora.minutos);
+    final faltaReto = estado == EstadoPildora.faltaReto;
+    // Lo que oye TalkBack: el estado, aunque ya no se vea.
+    final dicho = switch (estado) {
+      EstadoPildora.nueva => minutos,
+      EstadoPildora.enCola => l.estadoEnCola,
+      EstadoPildora.faltaReto => l.estadoFaltaReto,
+      EstadoPildora.hecha => l.estadoHecha,
+      EstadoPildora.bloqueada => l.estadoBloqueada,
     };
     final rama = pildora.rama?.nombre ?? '';
-    final linea = conRama && rama.isNotEmpty ? '$rama · $detalle' : detalle;
+    final visto = faltaReto
+        ? l.estadoFaltaReto
+        : conRama && rama.isNotEmpty
+        ? '$rama · $minutos'
+        : minutos;
     final bloqueada = estado == EstadoPildora.bloqueada;
+    final colorRama = colorDeRama(context, pildora.rama?.color);
     final contenido = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(
-          icono,
-          size: 20,
-          color: estado == EstadoPildora.hecha ? t.success : t.textMuted,
+        Material(
+          key: const ValueKey('fila_cuadro'),
+          color: colorRama,
+          shape: formaIdentidad(id, radio: id.radioSecundario),
+          child: SizedBox(
+            width: cuadro,
+            height: cuadro,
+            child: Icon(
+              iconoDeRama(pildora.rama?.codigo),
+              size: 24,
+              color: sobreRama(colorRama),
+            ),
+          ),
         ),
         const SizedBox(width: AppSpacing.md),
         Expanded(
@@ -65,32 +88,50 @@ class FilaPildora extends StatelessWidget {
                   color: bloqueada ? t.textMuted : null,
                 ),
               ),
-              Text(linea, style: texto.bodySmall?.copyWith(color: t.textMuted)),
+              Text(
+                visto,
+                style: texto.bodySmall?.copyWith(
+                  color: faltaReto ? t.pointsText : t.textMuted,
+                ),
+              ),
             ],
           ),
         ),
       ],
     );
+    final fila = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 56),
+      child: Row(
+        children: [
+          Expanded(
+            child: Semantics(
+              button: true,
+              excludeSemantics: true,
+              label: '${pildora.titulo}, $dicho',
+              onTap: alTocar,
+              child: contenido,
+            ),
+          ),
+          ?accion,
+        ],
+      ),
+    );
+    if (!suelta) {
+      return InkWell(
+        onTap: alTocar,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm,
+          ),
+          child: fila,
+        ),
+      );
+    }
     return SuperficieIdentidad(
       onTap: alTocar,
       margen: const EdgeInsets.only(bottom: AppSpacing.sm),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 56),
-        child: Row(
-          children: [
-            Expanded(
-              child: Semantics(
-                button: true,
-                excludeSemantics: true,
-                label: '${pildora.titulo}, $detalle',
-                onTap: alTocar,
-                child: contenido,
-              ),
-            ),
-            ?accion,
-          ],
-        ),
-      ),
+      child: fila,
     );
   }
 }

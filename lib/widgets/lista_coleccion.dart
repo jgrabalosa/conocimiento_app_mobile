@@ -5,12 +5,14 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 import '../l10n/app_localizations.dart';
+import '../models/pestana.dart';
 import '../models/pildora.dart';
 import '../screens/pildora_screen.dart';
 import '../services/api_conocimiento.dart';
 import '../services/servicios_conocimiento.dart';
 import 'error_carga.dart';
 import 'fila_pildora.dart';
+import 'lista_pildoras.dart';
 
 /// Lo leído o lo guardado, en el orden en que lo manda el servidor (que es
 /// quien filtra por rama). La Biblioteca la monta con una clave por pestaña y
@@ -21,7 +23,11 @@ class ListaColeccion extends StatefulWidget {
     required this.estado,
     required this.activa,
     this.ramaId,
+    this.alContar,
   });
+
+  /// Cuántas tiene, solo cuando no está filtrada por rama.
+  final ValueChanged<int>? alContar;
 
   final EstadoColeccion estado;
 
@@ -40,6 +46,9 @@ class _ListaColeccionState extends State<ListaColeccion> {
 
   /// Cuenta las peticiones: solo la última pedida pinta lo que llega.
   int _vuelta = 0;
+
+  /// Lo último que se avisó con `alContar`.
+  int? _contado;
 
   /// Las que se están marcando o desmarcando: ese botón no hace nada.
   final Set<int> _cambiando = {};
@@ -122,19 +131,56 @@ class _ListaColeccionState extends State<ListaColeccion> {
       }
       return ErrorCarga(error: error, onReintentar: _reintentar);
     }
+    _contar(lista.length);
+    final leidas = widget.estado == EstadoColeccion.leida;
     if (lista.isEmpty) {
-      final leidas = widget.estado == EstadoColeccion.leida;
+      final conRama = widget.ramaId != null;
       return EstadoVacio(
+        ilustracion: noriDelVacio(),
         titulo: leidas
             ? l.bibliotecaSinLeidasTitulo
             : l.bibliotecaSinGuardadasTitulo,
-        texto: widget.ramaId != null
+        texto: conRama
             ? l.bibliotecaVacioRama
             : leidas
             ? l.bibliotecaSinLeidasTexto
             : l.bibliotecaSinGuardadasTexto,
+        textoAccion: leidas && !conRama ? l.bibliotecaLeerPrimera : null,
+        alAccion: leidas && !conRama
+            ? () => _servicios!.pedirPestana(PestanaConocimiento.hoy)
+            : null,
       );
     }
+    Widget fila(PildoraResumen p) => FilaPildora(
+      key: ValueKey('coleccion_${p.id}'),
+      pildora: p,
+      conRama: true,
+      suelta: false,
+      alTocar: () => unawaited(abrirPildora(context, p.id)),
+      accion: IconButton(
+        key: ValueKey('guardar_${p.id}'),
+        tooltip: p.guardada ? l.guardadoQuitar : l.guardadoPoner,
+        icon: Icon(
+          p.guardada ? LucideIcons.bookmarkCheck : LucideIcons.bookmark,
+          color: p.guardada ? t.primaryTrazo : t.textMuted,
+        ),
+        onPressed: () => unawaited(_alternar(p)),
+      ),
+    );
+    // En «Leídas», las que esperan su reto van primero; dentro de cada grupo,
+    // el orden del servidor.
+    final grupos = leidas
+        ? [
+            [
+              for (final p in lista)
+                if (p.estado == EstadoPildora.faltaReto) p,
+            ],
+            [
+              for (final p in lista)
+                if (p.estado != EstadoPildora.faltaReto) p,
+            ],
+          ]
+        : [lista];
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.md),
       children: [
@@ -144,29 +190,27 @@ class _ListaColeccionState extends State<ListaColeccion> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final p in lista)
-                  FilaPildora(
-                    key: ValueKey('coleccion_${p.id}'),
-                    pildora: p,
-                    conRama: true,
-                    alTocar: () => unawaited(abrirPildora(context, p.id)),
-                    accion: IconButton(
-                      key: ValueKey('guardar_${p.id}'),
-                      tooltip: p.guardada ? l.guardadoQuitar : l.guardadoPoner,
-                      icon: Icon(
-                        p.guardada
-                            ? LucideIcons.bookmarkCheck
-                            : LucideIcons.bookmark,
-                        color: p.guardada ? t.primaryTrazo : t.textMuted,
-                      ),
-                      onPressed: () => unawaited(_alternar(p)),
+                for (final g in grupos)
+                  if (g.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                      child: ListaPildoras(filas: [for (final p in g) fila(p)]),
                     ),
-                  ),
               ],
             ),
           ),
         ),
       ],
     );
+  }
+
+  /// Avisa de cuántas hay, sin filtrar y ya pintado (nunca dentro de `build`).
+  void _contar(int n) {
+    final aviso = widget.alContar;
+    if (aviso == null || widget.ramaId != null || _contado == n) return;
+    _contado = n;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) aviso(n);
+    });
   }
 }

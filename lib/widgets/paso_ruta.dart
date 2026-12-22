@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
+
+import '../theme/color_rama.dart';
 
 /// Un paso del camino de una ruta: el punto y el trozo de línea que lo une
 /// con el de antes y el de después, a la izquierda de su contenido.
@@ -16,17 +19,17 @@ class PasoRuta extends StatelessWidget {
   /// El de la rama; en un nivel cerrado, `inactivo`.
   final Color color;
 
-  /// El punto va relleno.
+  /// El punto va relleno y con un check.
   final bool hecho;
   final bool primero;
   final bool ultimo;
   final Widget child;
 
-  static const double _carril = 32;
-  static const double _punto = 16;
+  static const double _carril = 44;
+  static const double _punto = 28;
 
-  /// A qué altura queda el punto: la del título de la fila.
-  static const double _altura = 20;
+  /// A qué altura queda el punto: el centro de una fila de 56.
+  static const double _altura = 14;
 
   @override
   Widget build(BuildContext context) => Stack(
@@ -51,6 +54,9 @@ class PasoRuta extends StatelessWidget {
             color: hecho ? color : tokens(context).bg,
             border: Border.all(color: color, width: 2),
           ),
+          child: hecho
+              ? Icon(LucideIcons.check, size: 16, color: sobreRama(color))
+              : null,
         ),
       ),
       Padding(
