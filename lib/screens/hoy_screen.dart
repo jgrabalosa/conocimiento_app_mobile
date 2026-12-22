@@ -7,16 +7,20 @@ import 'package:norday_flutter_core/norday_flutter_core.dart';
 import '../l10n/app_localizations.dart';
 import '../models/hoy.dart';
 import '../models/pestana.dart';
+import '../services/estado_nori.dart';
 import '../services/servicios_conocimiento.dart';
+import '../theme/color_rama.dart';
+import '../widgets/barra_avance.dart';
 import '../widgets/brinco.dart';
 import '../widgets/cartel_pildora.dart';
+import '../widgets/dibujo_portada.dart';
 import '../widgets/error_carga.dart';
 import '../widgets/nori_dice.dart';
 import 'bandeja_screen.dart';
 import 'pildora_screen.dart';
-import 'ruta_screen.dart';
 
-/// Hoy: el cuerpo de la pestaña (el shell pone el fondo y la barra).
+/// Hoy: el cuerpo de la pestaña (el shell pone el fondo y la barra). Una sola
+/// cosa grande y un botón; lo demás, pequeño o fuera.
 class HoyScreen extends StatefulWidget {
   const HoyScreen({super.key, required this.activa});
 
@@ -147,16 +151,29 @@ class _Contenido extends StatelessWidget {
   /// Señal del brinco de la llama.
   final int subidas;
 
+  bool get _conRetos => hoy.bandeja.pendientes > 0;
+  bool get _freno => hoy.bandeja.faltan > 0;
+  MotivoHoy get _motivo => hoy.motivo ?? MotivoHoy.nueva;
+
+  /// La ruta que la píldora siguiente continúa, si es la que se lleva en curso.
+  RutaEnCurso? get _rutaDeLaSiguiente {
+    final ruta = hoy.rutaEnCurso;
+    if (ruta == null || _motivo != MotivoHoy.ruta) return null;
+    return hoy.siguiente?.ruta?.id == ruta.id ? ruta : null;
+  }
+
+  /// El primer día: nada hecho, ni racha, y la píldora es una nueva.
+  bool get _primerDia =>
+      hoy.racha.dias == 0 && hoy.hechasHoy == 0 && _motivo == MotivoHoy.nueva;
+
   @override
   Widget build(BuildContext context) {
-    final freno = hoy.bandeja.faltan > 0;
+    final grande = MediaQuery.textScalerOf(context).scale(1) > 1.5;
     final piezas = <Widget>[
-      _nori(context),
-      if (freno) _bandeja(context, freno),
-      _pildora(context),
-      if (!freno) _bandeja(context, freno),
-      _racha(context),
-      if (hoy.rutaEnCurso != null) _ruta(context, hoy.rutaEnCurso!),
+      _cabecera(context),
+      _nori(context, grande),
+      if (_conRetos) _retos(context) else _pildora(context),
+      ..._despues(context),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -173,22 +190,232 @@ class _Contenido extends StatelessWidget {
     if (hoy.racha.protegidaAyer && hoy.hechasHoy == 0) {
       return l.hoySaludoProtegida;
     }
-    if (hoy.bandeja.faltan > 0) return l.hoySaludoFreno;
+    if (_freno) return l.hoySaludoFreno;
+    if (_conRetos) return l.hoySaludoRetos;
     if (hoy.motivo == MotivoHoy.faltaReto) return l.hoySaludoReto;
-    if (hoy.bandeja.pendientes > 0) return l.hoySaludoRetos;
     if (hoy.siguiente == null) return l.hoySaludoNada;
+    if (_primerDia) return l.hoySaludoPrimero;
     if (hoy.hechasHoy > 0) return l.hoySaludoHechas(hoy.hechasHoy);
+    if (_motivo == MotivoHoy.ruta) return l.hoySaludoRuta;
     return l.hoySaludo;
   }
 
-  Widget _nori(BuildContext context) {
+  // ---- Cabecera y racha ----
+
+  Widget _cabecera(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    return NoriDice(
-      texto: _saludo(l),
-      tamano: 72,
-      estado: hoy.hechasHoy > 0 ? 'exultante' : 'feliz',
-      etiquetaNori: l.perfilNori,
-      alTocarNori: () => servicios.pedirPestana(PestanaConocimiento.nori),
+    return Row(
+      children: [
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: Text(
+              l.navHoy,
+              style: Theme.of(context).textTheme.headlineLarge,
+            ),
+          ),
+        ),
+        if (hoy.racha.dias > 0) _racha(context),
+      ],
+    );
+  }
+
+  Widget _racha(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final texto = Theme.of(context).textTheme;
+    final t = tokens(context);
+    final racha = hoy.racha;
+    final etiqueta = [
+      l.hoyRacha(racha.dias),
+      if (racha.protectores > 0) l.hoyProtectores(racha.protectores),
+    ].join('. ');
+    return Semantics(
+      container: true,
+      button: true,
+      label: etiqueta,
+      excludeSemantics: true,
+      onTap: () => unawaited(_abrirRacha(context)),
+      child: InkWell(
+        key: const ValueKey('hoy_racha'),
+        borderRadius: BorderRadius.circular(AppRadius.capsula),
+        onTap: () => unawaited(_abrirRacha(context)),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Brinco(
+                  senal: subidas,
+                  child: Icon(
+                    LucideIcons.flame,
+                    color: racha.hoyCuenta ? t.points : t.textMuted,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                Text(l.hoyRachaCorta(racha.dias), style: texto.titleMedium),
+                if (racha.protectores > 0) ...[
+                  const SizedBox(width: AppSpacing.sm),
+                  Icon(LucideIcons.shield, size: 16, color: t.success),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _abrirRacha(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final racha = hoy.racha;
+    return showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) {
+        final texto = Theme.of(context).textTheme;
+        return SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              0,
+              AppSpacing.lg,
+              AppSpacing.lg,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l.hoyRacha(racha.dias), style: texto.titleLarge),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  racha.hoyCuenta ? l.hoyRachaCuenta : l.hoyRachaFalta,
+                  style: texto.bodyMedium,
+                ),
+                if (racha.protectores > 0) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  Row(
+                    key: const ValueKey('hoy_protectores'),
+                    children: [
+                      Icon(
+                        LucideIcons.shield,
+                        size: 16,
+                        color: tokens(context).success,
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Text(
+                          l.hoyProtectores(racha.protectores),
+                          style: texto.bodyMedium,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  // ---- Nori ----
+
+  Widget _nori(BuildContext context, bool grande) {
+    final l = AppLocalizations.of(context)!;
+    return ValueListenableBuilder<String?>(
+      valueListenable: estadoNoriNotifier,
+      builder: (context, cara, _) => NoriDice(
+        texto: _saludo(l),
+        tamano: 96,
+        enFila: !grande,
+        estado: hoy.hechasHoy > 0 ? 'exultante' : (cara ?? 'feliz'),
+        etiquetaNori: l.perfilNori,
+        alTocarNori: () => servicios.pedirPestana(PestanaConocimiento.nori),
+      ),
+    );
+  }
+
+  // ---- La cosa grande ----
+
+  Widget _retos(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final texto = Theme.of(context).textTheme;
+    final primero = hoy.bandeja.primero;
+    final n = hoy.bandeja.pendientes;
+    final Color? tinta;
+    Color? rama;
+    if (primero != null) {
+      rama = colorDeRama(context, primero.rama?.color);
+      tinta = sobreRama(rama);
+    } else {
+      tinta = null;
+    }
+    final titulo = n == 1 ? primero?.titulo : null;
+    final contenido = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (primero != null && rama != null) ...[
+          Center(
+            child: ExcludeSemantics(
+              child: DibujoPortada(
+                svg: primero.portadaSvg,
+                rama: rama,
+                codigoRama: primero.rama?.codigo,
+                alto: 104,
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+        ],
+        Text(l.hoyRetosDe, style: texto.labelLarge?.copyWith(color: tinta)),
+        Semantics(
+          header: true,
+          child: Text(
+            l.hoyRetos(n),
+            style: texto.headlineLarge?.copyWith(color: tinta),
+          ),
+        ),
+        if (titulo != null && titulo.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Text(titulo, style: texto.titleMedium?.copyWith(color: tinta)),
+        ],
+        const SizedBox(height: AppSpacing.sm),
+        Text(l.hoyRetosNota, style: texto.bodyMedium?.copyWith(color: tinta)),
+      ],
+    );
+    final Widget tarjeta;
+    if (rama == null) {
+      tarjeta = SuperficieIdentidad(
+        key: const ValueKey('hoy_bandeja'),
+        protagonista: true,
+        child: contenido,
+      );
+    } else {
+      final id = identidad(context);
+      final forma = formaIdentidad(id, radio: id.radioHero);
+      tarjeta = DecoratedBox(
+        key: const ValueKey('hoy_bandeja'),
+        decoration: ShapeDecoration(color: rama, shape: forma),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: contenido,
+        ),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        tarjeta,
+        const SizedBox(height: AppSpacing.md),
+        ElevatedButton(
+          key: const ValueKey('hoy_responder'),
+          onPressed: () => unawaited(abrirBandeja(context)),
+          child: Text(l.hoyContestarRetos),
+        ),
+      ],
     );
   }
 
@@ -218,25 +445,18 @@ class _Contenido extends StatelessWidget {
         ),
       );
     }
-    final motivo = hoy.motivo ?? MotivoHoy.nueva;
-    final antetitulo = switch (motivo) {
-      MotivoHoy.faltaReto => l.hoyMotivoReto,
-      MotivoHoy.ruta => l.hoyMotivoRuta,
-      MotivoHoy.cola => l.hoyMotivoCola,
-      MotivoHoy.nueva => l.hoyMotivoNueva,
-    };
+    final motivo = _motivo;
+    final textoBoton = motivo == MotivoHoy.faltaReto
+        ? l.hoyContestar
+        : _primerDia
+        ? l.hoyEmpezar
+        : l.hoyLeer;
     void abrir() => unawaited(abrirPildora(context, siguiente.id));
+    final ruta = _rutaDeLaSiguiente;
     return Column(
       key: const ValueKey('hoy_pildora'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          antetitulo,
-          style: Theme.of(
-            context,
-          ).textTheme.titleSmall?.copyWith(color: tokens(context).successText),
-        ),
-        const SizedBox(height: AppSpacing.sm),
         GestureDetector(
           excludeFromSemantics: true,
           onTap: abrir,
@@ -244,144 +464,108 @@ class _Contenido extends StatelessWidget {
             pildora: siguiente,
             portadaSvg: hoy.portadaSvg,
             conGancho: motivo != MotivoHoy.faltaReto,
+            pie: ruta == null ? null : _avanceRuta(context, ruta),
           ),
         ),
         const SizedBox(height: AppSpacing.md),
         ElevatedButton(
           key: const ValueKey('hoy_abrir'),
           onPressed: abrir,
-          child: Text(
-            motivo == MotivoHoy.faltaReto ? l.hoyContestar : l.hoyLeer,
-          ),
+          child: Text(textoBoton),
         ),
       ],
     );
   }
 
-  Widget _bandeja(BuildContext context, bool freno) {
+  /// El avance de la ruta, dentro del cartel y en su tinta.
+  Widget _avanceRuta(BuildContext context, RutaEnCurso ruta) {
     final l = AppLocalizations.of(context)!;
     final texto = Theme.of(context).textTheme;
-    final pendientes = hoy.bandeja.pendientes;
-    void abrir() => unawaited(abrirBandeja(context));
-    return SuperficieIdentidad(
-      key: const ValueKey('hoy_bandeja'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(l.bandejaTitulo, style: texto.titleMedium),
-          const SizedBox(height: AppSpacing.xs),
-          if (pendientes == 0)
-            Text(l.hoyBandejaVacia, style: texto.bodyMedium)
-          else ...[
-            Text(l.hoyBandeja(pendientes), style: texto.bodyMedium),
-            if (freno) ...[
-              const SizedBox(height: AppSpacing.xs),
-              Text(l.frenoTexto(hoy.bandeja.faltan), style: texto.bodyMedium),
-            ],
-            const SizedBox(height: AppSpacing.md),
-            if (freno)
-              ElevatedButton(
-                key: const ValueKey('hoy_responder'),
-                onPressed: abrir,
-                child: Text(l.hoyResponder),
-              )
-            else
-              OutlinedButton(
-                key: const ValueKey('hoy_responder'),
-                onPressed: abrir,
-                child: Text(l.hoyResponder),
+    final tinta = sobreRama(colorDeRama(context, hoy.siguiente?.rama?.color));
+    return Column(
+      key: const ValueKey('hoy_ruta'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Text(
+                ruta.titulo,
+                style: texto.labelLarge?.copyWith(color: tinta),
               ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Text(
+              l.hoyRutaProgreso(ruta.hechas, ruta.total),
+              style: texto.labelLarge?.copyWith(color: tinta),
+            ),
           ],
-        ],
-      ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        BarraAvance(hechas: ruta.hechas, total: ruta.total, tinta: tinta),
+      ],
     );
   }
 
-  Widget _racha(BuildContext context) {
+  // ---- Y después ----
+
+  List<Widget> _despues(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final texto = Theme.of(context).textTheme;
-    final t = tokens(context);
-    final racha = hoy.racha;
-    final detalle = racha.hoyCuenta
-        ? l.hoyRachaCuenta
-        : racha.dias > 0
-        ? l.hoyRachaFalta
-        : l.hoyRachaCero;
-    return SuperficieIdentidad(
-      key: const ValueKey('hoy_racha'),
-      child: Column(
+    final siguiente = hoy.siguiente;
+    if (!_conRetos || siguiente == null) return const [];
+    if (_freno) {
+      return [
+        Text(
+          l.frenoTexto(hoy.bandeja.faltan),
+          key: const ValueKey('hoy_freno'),
+          style: texto.bodyMedium,
+        ),
+      ];
+    }
+    final rama = colorDeRama(context, siguiente.rama?.color);
+    final rotulo = [
+      ?siguiente.rama?.nombre,
+      l.pildoraMinutos(siguiente.minutos),
+    ].join(' · ');
+    return [
+      Column(
+        key: const ValueKey('hoy_despues'),
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Brinco(
-                senal: subidas,
-                child: Icon(
-                  LucideIcons.flame,
-                  color: racha.hoyCuenta ? t.points : t.textMuted,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(l.hoyRacha(racha.dias), style: texto.titleMedium),
-                    Text(detalle, style: texto.bodyMedium),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          if (racha.protectores > 0) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Wrap(
-              key: const ValueKey('hoy_protectores'),
-              spacing: AppSpacing.sm,
-              crossAxisAlignment: WrapCrossAlignment.center,
+          Text(l.hoyDespues, style: texto.titleSmall),
+          const SizedBox(height: AppSpacing.sm),
+          SuperficieIdentidad(
+            onTap: () => unawaited(abrirPildora(context, siguiente.id)),
+            child: Row(
               children: [
-                Icon(LucideIcons.shield, size: 16, color: t.success),
-                Text(
-                  l.hoyProtectores(racha.protectores),
-                  style: texto.bodySmall,
+                ExcludeSemantics(
+                  child: SizedBox.square(
+                    dimension: 48,
+                    child: DibujoPortada(
+                      svg: hoy.portadaSvg,
+                      rama: rama,
+                      codigoRama: siguiente.rama?.codigo,
+                      alto: 48,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(siguiente.titulo, style: texto.titleMedium),
+                      Text(rotulo, style: texto.bodySmall),
+                    ],
+                  ),
                 ),
               ],
             ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _ruta(BuildContext context, RutaEnCurso ruta) {
-    final l = AppLocalizations.of(context)!;
-    final texto = Theme.of(context).textTheme;
-    final t = tokens(context);
-    return SuperficieIdentidad(
-      key: const ValueKey('hoy_ruta'),
-      onTap: () => unawaited(abrirRuta(context, ruta.id)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Icon(LucideIcons.route, size: 16, color: t.textMuted),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(child: Text(l.hoyRuta, style: texto.bodySmall)),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(ruta.titulo, style: texto.titleMedium),
-          const SizedBox(height: AppSpacing.sm),
-          BarraProgreso(valor: ruta.total == 0 ? 0 : ruta.hechas / ruta.total),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            l.hoyRutaProgreso(ruta.hechas, ruta.total),
-            style: texto.bodySmall,
           ),
         ],
       ),
-    );
+    ];
   }
 }

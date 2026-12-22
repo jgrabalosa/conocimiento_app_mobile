@@ -16,7 +16,12 @@ class CartelPildora extends StatelessWidget {
     this.portadaSvg,
     this.conGancho = true,
     this.llenar = false,
+    this.pie,
   });
+
+  /// Lo que va al pie del cartel (en Hoy, el avance de la ruta). Lo pinta quien
+  /// lo pasa, con [sobreRama] si quiere la tinta del cartel. Solo sin [llenar].
+  final Widget? pie;
 
   final PildoraResumen pildora;
   final String? portadaSvg;
@@ -57,6 +62,10 @@ class CartelPildora extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.md),
                     _texto(context, rama),
+                    if (pie != null) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      pie!,
+                    ],
                   ],
                 ),
               ),

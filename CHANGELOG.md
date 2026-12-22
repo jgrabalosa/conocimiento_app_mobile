@@ -27,7 +27,11 @@ comparte las monedas, a Nori y las identidades. (Cómo se construyó, en
   quita nada. Si lo dejas para luego, te espera pegado a la píldora.
 - **El freno de Nori:** con cinco retos atrasados, contestas unos pocos y te
   abre la siguiente. Los de hoy no cuentan y lo ya leído sigue abierto.
-- **Hoy:** tu píldora, tus retos, tu racha y la ruta que llevas.
+- **Hoy:** enseña una sola cosa: lo que toca. El primer día, Nori y tu primera
+  píldora; con retos esperando, los retos primero y la píldora debajo, en
+  pequeño; con los retos al día, la siguiente píldora (con tu avance en la ruta
+  si la llevas). La racha es una llama pequeña arriba y no sale a cero. Nori
+  pone la cara que tiene de verdad.
 - **Explorar:** las rutas de cada rama, por niveles, con su color y su dibujo.
   Al avanzar en un nivel se abre el siguiente.
 - **Match:** Nori te enseña una; a la derecha, a «Para leer»; a la izquierda, no.
