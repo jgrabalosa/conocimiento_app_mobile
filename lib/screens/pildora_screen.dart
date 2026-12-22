@@ -19,8 +19,10 @@ import '../services/logros_por_celebrar.dart';
 import '../services/servicios_conocimiento.dart';
 import '../theme/barras_sistema.dart';
 import '../theme/color_rama.dart';
+import '../theme/papel.dart';
 import '../widgets/barra_escuchar.dart';
 import '../widgets/barra_segmentos.dart';
+import '../widgets/con_mas.dart';
 import 'bandeja_screen.dart';
 import '../widgets/error_carga.dart';
 import '../widgets/fin_pildora.dart';
@@ -471,12 +473,26 @@ class _PildoraScreenState extends State<PildoraScreen> {
     unawaited(_servicios!.compartir('${r.titulo}\n\n${r.gancho}\n\n$firma'));
   }
 
+  /// El papel de las tarjetas: el de la identidad equipada, una sola vez.
+  late final TokensContextuales _papel = papelAJuego();
+
+  /// Hay una tarjeta de papel a la vista: el fondo de la identidad, que no se
+  /// ve, no se anima.
+  bool get _papelAlaVista =>
+      _pagina > 0 &&
+      _tarjetas.isNotEmpty &&
+      (_fase == _Fase.leyendo || _fase == _Fase.enviando);
+
+  /// La barra de «Escuchar» sigue siendo la misma al pasar de la portada a una
+  /// tarjeta, aunque cambie lo que tiene por encima.
+  final GlobalKey _claveAudio = GlobalKey();
+
   @override
   Widget build(BuildContext context) => Scaffold(
     body: Stack(
       fit: StackFit.expand,
       children: [
-        const FondoIdentidad(),
+        TickerMode(enabled: !_papelAlaVista, child: const FondoIdentidad()),
         switch (_fase) {
           _Fase.cargando => _marco(
             const Center(child: CircularProgressIndicator()),
@@ -508,7 +524,7 @@ class _PildoraScreenState extends State<PildoraScreen> {
                   titulo,
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: tokens(context).textMuted,
+                    color: tintas(context).textMuted,
                   ),
                 ),
               ),
@@ -524,7 +540,7 @@ class _PildoraScreenState extends State<PildoraScreen> {
   Widget _botonCerrar([Color? color]) => IconButton(
     key: const ValueKey('pildora_cerrar'),
     onPressed: _cerrar,
-    color: color ?? tokens(context).text,
+    color: color ?? tintas(context).text,
     tooltip: AppLocalizations.of(context)!.pildoraCerrar,
     icon: const Icon(LucideIcons.x),
   );
@@ -568,22 +584,15 @@ class _PildoraScreenState extends State<PildoraScreen> {
       );
     }
     final rama = colorDeRama(context, _pildora!.resumen.rama?.color);
-    final bg = tokens(context).bg;
-    return BarrasSistema(
-      arriba: _pagina == 0 ? rama : bg,
-      abajo: bg,
-      child: Column(
-        children: [
-          Expanded(
-            child: PageView.builder(
-              controller: _paginas,
-              itemCount: _total,
-              onPageChanged: _alPasar,
-              itemBuilder: (_, i) => i == 0 ? _portada(rama) : _hoja(i, rama),
-            ),
-          ),
-          if (_audioAbierto && _fase == _Fase.leyendo)
-            Padding(
+    final enPapel = _pagina > 0;
+    final bg = enPapel ? _papel.bg : tokens(context).bg;
+    final abajo = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (_audioAbierto && _fase == _Fase.leyendo)
+          KeyedSubtree(
+            key: _claveAudio,
+            child: Padding(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.md,
                 AppSpacing.xs,
@@ -598,7 +607,25 @@ class _PildoraScreenState extends State<PildoraScreen> {
                 alCerrar: () => setState(() => _audioAbierto = false),
               ),
             ),
-          SafeArea(top: false, child: _botones()),
+          ),
+        SafeArea(top: false, child: _botones()),
+      ],
+    );
+    return BarrasSistema(
+      arriba: _pagina == 0 ? rama : bg,
+      abajo: bg,
+      child: Column(
+        children: [
+          Expanded(
+            child: PageView.builder(
+              controller: _paginas,
+              itemCount: _total,
+              onPageChanged: _alPasar,
+              itemBuilder: (_, i) => i == 0 ? _portada(rama) : _hoja(i),
+            ),
+          ),
+          // Los botones, en el papel cuando se está en una tarjeta.
+          if (enPapel) HojaPapel(papel: _papel, child: abajo) else abajo,
         ],
       ),
     );
@@ -628,15 +655,25 @@ class _PildoraScreenState extends State<PildoraScreen> {
     );
   }
 
-  Widget _hoja(int i, Color rama) {
+  /// Una tarjeta, en papel: su fondo liso, su tema y sus tintas.
+  Widget _hoja(int i) => HojaPapel(
+    papel: _papel,
+    child: Builder(builder: (context) => _contenidoHoja(context, i)),
+  );
+
+  Widget _contenidoHoja(BuildContext context, int i) {
     final tarjeta = _tarjetas[i - 1];
+    final t = tintas(context);
+    final rama = colorDeRama(context, _pildora!.resumen.rama?.color);
+    // Con la letra muy grande, el dibujo cede sitio al texto.
+    final grande = MediaQuery.textScalerOf(context).scale(1) > 1.3;
     return SafeArea(
       bottom: false,
       child: Column(
         children: [
           Row(
             children: [
-              _botonCerrar(),
+              _botonCerrar(t.text),
               Expanded(
                 child: BarraSegmentos(
                   key: const ValueKey('pildora_progreso'),
@@ -648,13 +685,15 @@ class _PildoraScreenState extends State<PildoraScreen> {
                   )!.pildoraProgreso(i + 1, _total),
                 ),
               ),
-              ..._acciones(tokens(context).text),
+              ..._acciones(t.text),
             ],
           ),
           Expanded(
-            child: _conScroll(
-              arriba: tarjeta.visualSvg != null,
-              (alto) => switch (tarjeta.tipo) {
+            child: ConMas(
+              // Todas empiezan arriba, a la misma altura; solo el cierre de
+              // Nori va en medio.
+              arriba: tarjeta.tipo != TipoTarjeta.noriCierre,
+              hijo: (alto) => switch (tarjeta.tipo) {
                 TipoTarjeta.ultima => PaginaFinal(
                   tarjeta: tarjeta,
                   rama: rama,
@@ -680,6 +719,7 @@ class _PildoraScreenState extends State<PildoraScreen> {
                 TipoTarjeta.noriCierre => NoriDice(
                   texto: tarjeta.texto,
                   tamano: 160,
+                  enLaPildora: true,
                 ),
                 TipoTarjeta.contenido ||
                 TipoTarjeta.noriApertura ||
@@ -688,7 +728,10 @@ class _PildoraScreenState extends State<PildoraScreen> {
                   rama: rama,
                   activa: _pagina == i,
                   // Que debajo del dibujo se vea que hay texto.
-                  altoVisual: (alto * 0.55).clamp(120.0, 420.0),
+                  altoVisual: (alto * (grande ? 0.35 : 0.55)).clamp(
+                    120.0,
+                    420.0,
+                  ),
                 ),
               },
             ),
@@ -780,7 +823,9 @@ class _PildoraScreenState extends State<PildoraScreen> {
                   style: IconButton.styleFrom(
                     minimumSize: const Size(48, 48),
                     shape: formaBotonIdentidad(identidad(context)),
-                    side: BorderSide(color: tokens(context).aroVacio),
+                    side: BorderSide(
+                      color: (_pagina > 0 ? _papel : tokens(context)).aroVacio,
+                    ),
                   ),
                   icon: const Icon(LucideIcons.chevronLeft),
                 ),

@@ -9,8 +9,10 @@ import 'package:conocimiento_app_mobile/models/reto.dart';
 import 'package:conocimiento_app_mobile/screens/pildora_screen.dart';
 import 'package:conocimiento_app_mobile/services/api_conocimiento.dart';
 import 'package:conocimiento_app_mobile/services/entrada.dart';
+import 'package:conocimiento_app_mobile/theme/papel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:conocimiento_app_mobile/widgets/barra_segmentos.dart';
+import 'package:conocimiento_app_mobile/widgets/con_mas.dart';
 import 'package:conocimiento_app_mobile/widgets/error_carga.dart';
 import 'package:conocimiento_app_mobile/widgets/opcion_respuesta.dart';
 import 'package:conocimiento_app_mobile/widgets/visual_pildora.dart';
@@ -445,10 +447,11 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('los colores del dibujo son los de la identidad', (tester) async {
+  testWidgets('los colores del dibujo son los del papel de la identidad', (
+    tester,
+  ) async {
     pantalla(tester, tamano: const Size(390, 844));
     await abrir(tester);
-    final contexto = tester.element(find.byType(PageView));
     await tester.tap(clave('pildora_siguiente'));
     await asentar(tester);
     await tester.tap(clave('pildora_siguiente'));
@@ -457,7 +460,10 @@ void main() {
     final svg = colorearSvg(v.svg, v.colores).toLowerCase();
     expect(svg, isNot(contains('#d9663f')));
     expect(svg, contains('currentcolor'));
-    expect(v.colores.texto, tokens(contexto).text);
+    // Antes era el texto de la identidad (`tokens`); ahora, el del papel.
+    final contexto = tester.element(find.byType(VisualPildora));
+    expect(v.colores.texto, tintas(contexto).text);
+    expect(v.colores.texto, isNot(tokens(contexto).text));
   });
 
   testWidgets('el freno lleva a la bandeja y, al volver, se pide otra vez', (
@@ -982,12 +988,15 @@ void main() {
   });
 
   for (final codigo in identidadesPrueba) {
-    for (final letra in [1.0, 2.0]) {
+    for (final letra in [1.0, 1.3, 2.0]) {
       testWidgets('entera en $codigo, letra ×$letra, a 320', (tester) async {
         pantalla(tester, identidad: codigo, letra: letra);
         await abrir(
           tester,
           pildora: pildoraPrueba(
+            // Las cinco clases de tarjeta: con dibujo, sin él, la pregunta, la
+            // final y el cierre de Nori.
+            pregunta: '¿Y si apagan las farolas?\n\n- Salgo igual\n- Me quedo',
             visualSvg: svgPrueba,
             visualAnimado: animacionPrueba,
             visualApertura: svgPrueba,
@@ -1008,7 +1017,7 @@ void main() {
           await asentar(tester);
         }
 
-        for (var i = 0; i < 4; i++) {
+        for (var i = 0; i < 5; i++) {
           final boton = tester.getRect(clave('pildora_siguiente'));
           expect(boton.bottom, lessThanOrEqualTo(640));
           await tocar('pildora_siguiente');
@@ -1025,6 +1034,226 @@ void main() {
       });
     }
   }
+
+  group('Leer en papel', () {
+    // Con la letra de verdad: en Ahem nada de lo que cabe, cabe.
+    setUpAll(cargarLiterata);
+
+    /// Palabras sin sentido para llenar una tarjeta; la última, `fin`.
+    String palabras(int n) => '${List.filled(n - 1, 'farola').join(' ')} fin';
+
+    PildoraCompleta conTarjeta(int n, {String? svg}) {
+      final p = pildoraPrueba();
+      return PildoraCompleta(
+        resumen: p.resumen,
+        tarjetas: [
+          p.tarjetas.first,
+          Tarjeta(
+            orden: 2,
+            texto: '### Ana Miga\n## Una tarjeta\n\n${palabras(n)}',
+            visualSvg: svg,
+          ),
+        ],
+      );
+    }
+
+    ScrollableState scroll(WidgetTester tester) => tester.state(
+      find
+          .descendant(
+            of: find.byType(ConMas),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+
+    bool fondoAnimado(WidgetTester tester) => TickerMode.valuesOf(
+      tester.element(find.byType(FondoIdentidad)),
+    ).enabled;
+
+    for (final codigo in identidadesPrueba) {
+      testWidgets('la tarjeta, en papel liso y el fondo parado; la portada y '
+          'el fin, como estaban ($codigo)', (tester) async {
+        pantalla(tester, identidad: codigo, tamano: const Size(390, 844));
+        await abrir(
+          tester,
+          pildora: pildoraPrueba(retoInmediato: retoPrueba()),
+          antes: (m) => m.permisoAvisos = true,
+        );
+        expect(find.byType(HojaPapel), findsNothing);
+        expect(fondoAnimado(tester), isTrue);
+        await tester.tap(clave('pildora_siguiente'));
+        await asentar(tester);
+        final papel = papelAJuego();
+        final hojas = tester.widgetList<HojaPapel>(find.byType(HojaPapel));
+        expect(hojas, isNotEmpty);
+        for (final h in hojas) {
+          expect(h.papel.bg, papel.bg);
+        }
+        // Sin parpadeo: la página lleva su fondo liso.
+        expect(
+          find.ancestor(
+            of: find.text('Una farola no hace verano'),
+            matching: find.byWidgetPredicate(
+              (w) => w is ColoredBox && w.color == papel.bg,
+            ),
+          ),
+          findsWidgets,
+        );
+        expect(fondoAnimado(tester), isFalse);
+        // El texto, en el color del papel y no en el de la identidad.
+        final titular = tester.widget<Text>(
+          find.text('Una farola no hace verano'),
+        );
+        expect(titular.style?.color, papel.text);
+        await hastaElFinal(tester);
+        await tester.tap(clave('pildora_terminar'));
+        await asentar(tester);
+        await tester.tap(clave('reto_opcion_0'));
+        await asentar(tester);
+        await tester.tap(clave('reto_comprobar'));
+        await asentar(tester);
+        await tester.tap(clave('reto_continuar'));
+        await asentar(tester);
+        expect(clave('fin_volver'), findsOneWidget);
+        expect(find.byType(HojaPapel), findsNothing);
+        expect(fondoAnimado(tester), isTrue);
+      });
+    }
+
+    testWidgets('dos tarjetas de largo distinto empiezan a la misma altura', (
+      tester,
+    ) async {
+      pantalla(tester, tamano: const Size(390, 844));
+      await abrir(tester);
+      await tester.tap(clave('pildora_siguiente'));
+      await asentar(tester);
+      // La 2.ª, corta y sin dibujo; la 3.ª, con dibujo.
+      final sinDibujo = tester.getTopLeft(find.text('Ana Miga')).dy;
+      await tester.drag(find.byType(PageView), const Offset(-300, 0));
+      await asentar(tester);
+      final conDibujo = tester.getTopLeft(find.text('Bruno Harina')).dy;
+      expect(conDibujo, sinDibujo);
+      // La final: la caja de la idea arranca ahí también.
+      await tester.tap(clave('pildora_siguiente'));
+      await asentar(tester);
+      final caja =
+          tester.getTopLeft(find.text('Quédate con esto')).dy - AppSpacing.lg;
+      expect(caja, closeTo(sinDibujo, 0.5));
+    });
+
+    testWidgets('la píldora lleva su titular en el color del papel, con '
+        'dibujo y sin él', (tester) async {
+      pantalla(tester, tamano: const Size(390, 844));
+      await abrir(tester);
+      await tester.tap(clave('pildora_siguiente'));
+      await asentar(tester);
+      final papel = papelAJuego();
+      Text titular(String t) => tester.widget<Text>(find.text(t));
+      expect(titular('Una farola no hace verano').style?.color, papel.text);
+      final sin = titular('Una farola no hace verano').style?.fontSize;
+      await tester.drag(find.byType(PageView), const Offset(-300, 0));
+      await asentar(tester);
+      expect(titular('Pídele poco a la luz').style?.color, papel.text);
+      expect(titular('Pídele poco a la luz').style?.fontSize, sin);
+    });
+
+    testWidgets('90 palabras con dibujo a 360 × 740: «Seguir leyendo» sale, '
+        'baja y al final no está', (tester) async {
+      pantalla(tester, tamano: const Size(360, 740));
+      await abrir(tester, pildora: conTarjeta(90, svg: svgPrueba));
+      await tester.tap(clave('pildora_siguiente'));
+      await asentar(tester);
+      expect(clave('pildora_hay_mas'), findsOneWidget);
+      expect(scroll(tester).position.pixels, 0);
+      await tester.tap(clave('pildora_hay_mas'));
+      await asentar(tester);
+      final p = scroll(tester).position;
+      expect(p.pixels, greaterThan(0));
+      // Baja lo que se ve menos dos renglones: no se pierde el hilo.
+      expect(p.pixels, lessThan(p.viewportDimension));
+      for (
+        var i = 0;
+        i < 6 && clave('pildora_hay_mas').evaluate().isNotEmpty;
+        i++
+      ) {
+        await tester.tap(clave('pildora_hay_mas'));
+        await asentar(tester);
+      }
+      expect(clave('pildora_hay_mas'), findsNothing);
+      expect(p.extentAfter, lessThan(1));
+      // Lo último que se lee no queda debajo del fundido.
+      final fin = tester.getRect(
+        find.textContaining('fin', skipOffstage: false),
+      );
+      final alturaVisible = tester.getRect(find.byType(ConMas)).bottom;
+      expect(fin.bottom, lessThanOrEqualTo(alturaVisible - 32 + 1));
+    });
+
+    testWidgets('«Seguir leyendo» tiene su etiqueta', (tester) async {
+      pantalla(tester, tamano: const Size(360, 740));
+      await abrir(tester, pildora: conTarjeta(90, svg: svgPrueba));
+      await tester.tap(clave('pildora_siguiente'));
+      await asentar(tester);
+      expect(find.byTooltip('Seguir leyendo'), findsOneWidget);
+      expect(tester.getSize(clave('pildora_hay_mas')), const Size(48, 48));
+    });
+
+    testWidgets('una tarjeta corta no lo tiene', (tester) async {
+      pantalla(tester, tamano: const Size(360, 740));
+      await abrir(tester, pildora: conTarjeta(20));
+      await tester.tap(clave('pildora_siguiente'));
+      await asentar(tester);
+      expect(clave('pildora_hay_mas'), findsNothing);
+    });
+
+    testWidgets('60 palabras sin dibujo caben enteras a 390 × 844', (
+      tester,
+    ) async {
+      pantalla(tester, tamano: const Size(390, 844));
+      await abrir(tester, pildora: conTarjeta(60));
+      await tester.tap(clave('pildora_siguiente'));
+      await asentar(tester);
+      expect(clave('pildora_hay_mas'), findsNothing);
+      expect(scroll(tester).position.maxScrollExtent, 0);
+      // Es la última página: el botón es «Terminar».
+      final boton = tester.getRect(clave('pildora_terminar'));
+      expect(
+        tester.getRect(find.textContaining('fin')).bottom,
+        lessThan(boton.top),
+      );
+    });
+
+    testWidgets('con «reducir movimiento», baja de golpe', (tester) async {
+      pantalla(tester, tamano: const Size(360, 740));
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await abrir(tester, pildora: conTarjeta(90, svg: svgPrueba));
+      await tester.tap(clave('pildora_siguiente'));
+      await asentar(tester);
+      expect(clave('pildora_hay_mas'), findsOneWidget);
+      await tester.tap(clave('pildora_hay_mas'));
+      // Un solo fotograma, sin esperar a ninguna animación.
+      await tester.pump();
+      expect(scroll(tester).position.pixels, greaterThan(0));
+    });
+
+    testWidgets('con la letra a ×2 el dibujo no se come la tarjeta', (
+      tester,
+    ) async {
+      pantalla(tester, tamano: const Size(390, 844), letra: 2);
+      await abrir(tester, pildora: conTarjeta(40, svg: svgPrueba));
+      await tester.tap(clave('pildora_siguiente'));
+      await asentar(tester);
+      final alto = tester.getRect(find.byType(ConMas)).height;
+      expect(
+        tester.getRect(find.byType(VisualPildora)).height,
+        lessThanOrEqualTo(alto * 0.35 + 0.5),
+      );
+    });
+  });
 
   group('Escuchar', () {
     const url = 'https://ejemplo.test/audio.mp3';

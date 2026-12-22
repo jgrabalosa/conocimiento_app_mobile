@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 
+import '../theme/papel.dart';
+
 /// Por dónde va la lectura: un segmento por página, los ya vistos en [color].
 class BarraSegmentos extends StatelessWidget {
   const BarraSegmentos({
@@ -18,7 +20,7 @@ class BarraSegmentos extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final apagado = tokens(context).inactivo;
+    final apagado = tintas(context).inactivo;
     return Semantics(
       label: etiquetaSemantica,
       child: Row(

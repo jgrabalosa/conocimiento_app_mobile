@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 
+import 'papel.dart';
+
 /// El contraste entre dos colores opacos, como lo mide WCAG (de 1 a 21).
 double contraste(Color a, Color b) {
   final la = a.computeLuminance();
@@ -27,15 +29,16 @@ Color ajustarContraste(Color color, List<Color> fondos, {double minimo = 4.5}) {
 }
 
 /// El color de una rama (`#RRGGBB`) para escribir, trazar o rellenar en la
-/// identidad equipada: 4,5:1 sobre el fondo y sobre las tarjetas. Sin color,
-/// o si no se entiende, el acento de la identidad.
-Color colorDeRama(BuildContext context, String? hex) {
-  final t = tokens(context);
+/// identidad equipada (o en el papel, si lo hay): [minimo] (4,5:1) sobre el
+/// fondo y sobre las tarjetas. Sin color, o si no se entiende, el acento.
+Color colorDeRama(BuildContext context, String? hex, {double minimo = 4.5}) {
+  final t = tintas(context);
   final limpio = (hex ?? '').replaceFirst('#', '').trim();
   final valor = limpio.length == 6 ? int.tryParse(limpio, radix: 16) : null;
   return ajustarContraste(
     valor == null ? t.primary : Color(0xFF000000 | valor),
     [t.bg, t.surface],
+    minimo: minimo,
   );
 }
 
@@ -67,7 +70,7 @@ class ColoresDibujo {
 
   /// Sobre el fondo de la pantalla.
   factory ColoresDibujo.pagina(BuildContext context, Color rama) {
-    final t = tokens(context);
+    final t = tintas(context);
     return ColoresDibujo(texto: t.text, acento: rama, exito: t.success);
   }
 

@@ -62,6 +62,8 @@ se consume por tag. **Nunca publicada y en construcción.** Este repo es
   `FondoIdentidad`. Paleta por `tokens(context)`, iconos Lucide, `AppSpacing`
   (rejilla de 4) y letra por roles de `textTheme`, nunca `fontSize`. Un
   `ListTile` no va dentro de un `DecoratedBox` con color.
+- **Lo que se lee va en papel** (`HojaPapel`, `tintas(context)`; `lib/theme/papel.dart`)
+  **y en `LetraLectura`**, el único sitio con `fontSize` (`letra_lectura.dart`).
 
 ## Textos
 

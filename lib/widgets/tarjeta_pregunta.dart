@@ -3,6 +3,8 @@ import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/pregunta.dart';
+import '../theme/papel.dart';
+import 'caja_papel.dart';
 import 'opcion_respuesta.dart';
 
 /// «¿Tú qué crees?»: la pregunta de antes de leer. Sin respuesta buena, sin
@@ -29,7 +31,7 @@ class TarjetaPregunta extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final t = tokens(context);
+    final t = tintas(context);
     final texto = Theme.of(context).textTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -89,10 +91,10 @@ class SigoPensando extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final t = tokens(context);
+    final t = tintas(context);
     final texto = Theme.of(context).textTheme;
     final autor = opcion.autor;
-    return SuperficieIdentidad(
+    return CajaPapel(
       elegible: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

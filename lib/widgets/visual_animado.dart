@@ -3,10 +3,9 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:norday_flutter_core/norday_flutter_core.dart';
-
 import '../l10n/app_localizations.dart';
 import '../theme/color_rama.dart';
+import '../theme/papel.dart';
 
 /// La animación de una tarjeta (un Lottie que llega como texto), con su botón
 /// de pausar. Lleva siempre [quieto], el dibujo SVG de esa misma tarjeta: es
@@ -126,7 +125,7 @@ class _VisualAnimadoState extends State<VisualAnimado>
     final envolver = widget.envolver ?? (Widget dibujo) => dibujo;
     if (composicion == null) return envolver(widget.quieto);
     final l = AppLocalizations.of(context)!;
-    final color = widget.colorBoton ?? tokens(context).textMuted;
+    final color = widget.colorBoton ?? tintas(context).textMuted;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [

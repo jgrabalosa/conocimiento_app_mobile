@@ -103,7 +103,7 @@ botón en Explorar.
 ## Las barras de Android
 `BarrasSistema` (`theme/barras_sistema.dart`) las deja sin fondo, en el `builder`
 del `MaterialApp`; la píldora la usa otra vez porque su portada cambia el color de
-arriba. **`systemNavigationBarContrastEnforced: false`**: sin eso, Android pone un
+arriba, y en una tarjeta sigue al papel (`la-pildora.md`). **`systemNavigationBarContrastEnforced: false`**: sin eso, Android pone un
 velo casi negro detrás de los tres botones y la barra de la app se ve cortada. Un
 `AnnotatedRegion<SystemUiOverlayStyle>` nuevo sale siempre de `estiloBarras`. La
 hora y la batería van claras u oscuras según el fondo; una pantalla con otro

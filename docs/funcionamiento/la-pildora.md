@@ -22,8 +22,11 @@ calcula. Salir a medias no pregunta ni envía nada.
    `productividad` diana, lo demás un libro; en `sobreRama`, sin semántica). Un
    SVG que no se puede pintar sigue sin verse: `VisualPildora` lo oculta y no
    cae al icono.
-2. **Contenido** (`PaginaContenido`): antetítulo, titular, dibujo y texto. Sin
-   dibujo, el titular va grande y en el color de la rama.
+2. **Contenido** (`PaginaContenido`): antetítulo, titular, dibujo y texto. El
+   antetítulo, en el color de la rama a 7:1 sobre el papel; el titular, siempre
+   en `headlineLarge` y en la tinta del papel, con dibujo y sin él. **Todas las
+   tarjetas empiezan arriba**, a la misma altura (solo el cierre de Nori va en
+   medio).
 3. **Final** (`PaginaFinal`): «Quédate con esto» sobre la rama y «Pruébalo hoy».
 4. **Cierre**: Nori, si hay tarjeta `NORI_CIERRE`.
 
@@ -35,11 +38,70 @@ salta; el servidor puede ir por delante.
 `TextoTarjeta.leer`: una línea `### Antetítulo` y otra `## Titular` arriba; el
 resto es Markdown. `TextoFinal.leer` aparta el párrafo `**Cómo aplicarlo hoy:**`.
 
+## El papel y la letra
+
+La identidad manda en la **portada, los titulares, los botones y el fin**; lo
+que se lee va en **papel**: Literata a 20, sobre un fondo liso del tono de cada
+identidad. Dentro de las tarjetas no hay estrellas, tejados ni manuscrita.
+
+- **`lib/theme/papel.dart`.** `tokens(context)` del core lee un valor global y no
+  se puede cambiar para una sola pantalla, así que `EnPapel` (un
+  `InheritedWidget`) lleva unos `TokensContextuales`, y **`tintas(context)`**
+  da los del papel si lo hay por encima y, si no, `tokens(context)`. Todo lo que
+  se ve dentro de una tarjeta (`paginas_pildora`, `texto_pildora`,
+  `barra_segmentos`, `barra_escuchar`, `visual_animado`, `nori_dice`,
+  `tarjeta_pregunta`, `opcion_respuesta`, `ColoresDibujo.pagina`,
+  `colorDeRama`) pinta con `tintas`: **fuera de un papel nada cambia de color**.
+  - `papelAJuego()`: los de la identidad equipada con otro `bg` y otro `text`
+    (Profundidad `#0D1524` / `#E6E9EF`; Neotokyo+ `#120C1F` / `#ECE6F4`; Dulce
+    `#FFFCF5` / `#38242F`), `textMuted` a 7:1, `successText`, `streakText` y
+    `pointsText` a 4,5:1, y `success`, `primaryTrazo` y `aroVacio` a 3:1
+    (`ajustarContraste`). `primary` y `tinta` son los de la identidad: los
+    botones no cambian. **Un papel nuevo es otra entrada en `_papelDe`.**
+  - `HojaPapel`: `EnPapel` + `Theme(AppTheme.deTema(papel))` + el color liso.
+  - `CajaPapel` (`widgets/caja_papel.dart`): la caja de dentro del papel (el
+    bocadillo de Nori, `SigoPensando`, la barra de «Escuchar»), con la forma de
+    la identidad, `surface` y borde `aroVacio`. `SuperficieIdentidad` no conoce
+    el papel; fuera de uno, `CajaPapel` es ella.
+- **`lib/theme/letra_lectura.dart`**: el **único sitio con tamaños de lectura**.
+  `LetraLectura(color, factor: 1)`: `cuerpo` 20 / 1,5; `mediana` 18 / 1,4 (lo que
+  Nori dice, y las opciones de un reto); `nota` 15 / 1,4; `antetitulo` 15 en
+  negrita / 1,3. Todo en Literata (regular, cursiva y negrita de verdad, en el
+  `pubspec.yaml`), sin tracking, y crece con la letra del sistema. Un tamaño
+  nuevo es otro `factor`. **No se pide por `GoogleFonts`.**
+- **`TextoPildora`** escribe en `cuerpo`, con 16 entre párrafos y a la izquierda.
+  Con un `estilo` de fuera (la idea del final, en la letra de titulares) la
+  negrita sale con el fichero de su peso (`GoogleFonts.getFont(familia,
+  textStyle: …)`): un `copyWith(fontWeight:)` sobre una letra de `google_fonts`
+  cambia el número y sigue pintando el fichero regular.
+- **Nori**: su frase de la portada y su cierre son texto de la píldora
+  (`mediana`, `NoriDice(enLaPildora: true)`); lo que dice **fuera** (Hoy,
+  bandeja, freno) se queda en la letra de la identidad.
+- **En la pantalla**: todas las tarjetas menos la portada van en `HojaPapel`, y
+  los botones de abajo mientras se está en una de ellas. La portada, el fin y los
+  errores siguen en `FondoIdentidad`, que con una tarjeta a la vista no se anima
+  (`TickerMode`). `BarrasSistema` sigue al papel. La barra de «Escuchar» no se
+  reinicia al pasar de la portada a una tarjeta (`GlobalKey`).
+- **Con letra grande**, el dibujo de una tarjeta ocupa 0,55 del alto como mucho;
+  con la letra del sistema por encima de 1,3, 0,35.
+
+### «Seguir leyendo» (`ConMas`)
+
+`lib/widgets/con_mas.dart`: el scroll de una tarjeta, que avisa si hay más. Si no
+cabe, los últimos 32 del borde se funden con el papel y, en el centro, un botón
+redondo de 48 (`pildora_hay_mas`, `lecturaHayMas`, `chevronDown`) baja lo que se ve
+menos dos renglones (de golpe con «reducir movimiento»). Desaparece al llegar
+abajo y no sale si todo cabe; el último renglón queda por encima del fundido. Se
+vuelve a mirar solo, por las notificaciones del scroll, al cambiar la ventana, la
+letra o el contenido (el dibujo tarda). «Siguiente» no cambia. Lo usa también el
+reto (T-355).
+
 ## Color
 
-`colorDeRama` da el de la rama legible (4,5:1) sobre fondo y tarjetas de la
-identidad; `sobreRama` es la letra encima. En el dibujo `currentColor` es el
-texto, `#D9663F` el acento de la rama y `#27C76F` el acierto (`ColoresDibujo`).
+`colorDeRama` da el de la rama legible (4,5:1, o el `minimo` que se le pida)
+sobre fondo y tarjetas de la identidad o del papel; `sobreRama` es la letra
+encima. En el dibujo `currentColor` es el texto, `#D9663F` el acento de la rama
+y `#27C76F` el acierto (`ColoresDibujo`).
 
 ## Los dibujos que se mueven
 

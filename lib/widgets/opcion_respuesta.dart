@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 
+import '../theme/papel.dart';
+
 /// Cómo se ve una [OpcionRespuesta].
 enum EstadoOpcion {
   normal,
@@ -42,7 +44,7 @@ class OpcionRespuesta extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final id = identidad(context);
-    final t = tokens(context);
+    final t = tintas(context);
     final letra = Theme.of(context).textTheme;
     final marca = acento ?? t.primaryTrazo;
     final (Color borde, Color relleno, IconData? icono) = switch (estado) {

@@ -146,6 +146,17 @@ class Montaje {
   Widget pestana(Widget hijo) => app(Scaffold(body: hijo));
 }
 
+/// Carga Literata de verdad. En un test, las letras del `pubspec.yaml` no se
+/// cargan solas y todo sale en Ahem (cada letra, un cuadrado de 1 em): sirve
+/// para saber si un texto cabe. Una vez por fichero de test, en `setUpAll`.
+Future<void> cargarLiterata() async {
+  final cargador = FontLoader('Literata')
+    ..addFont(rootBundle.load('assets/letras/Literata-Regular.ttf'))
+    ..addFont(rootBundle.load('assets/letras/Literata-Italic.ttf'))
+    ..addFont(rootBundle.load('assets/letras/Literata-Bold.ttf'));
+  await cargador.load();
+}
+
 /// Deja pasar el tiempo sin esperar a que se calme: Nori y el fondo de la
 /// identidad se animan sin fin, `pumpAndSettle` no volvería.
 Future<void> asentar(WidgetTester tester) async {

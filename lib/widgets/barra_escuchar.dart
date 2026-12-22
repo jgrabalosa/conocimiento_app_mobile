@@ -8,6 +8,8 @@ import 'package:norday_flutter_core/norday_flutter_core.dart';
 import '../l10n/app_localizations.dart';
 import '../services/reproductor_audio.dart';
 import '../services/servicios_conocimiento.dart';
+import '../theme/papel.dart';
+import 'caja_papel.dart';
 
 /// El audio de la píldora: suena al aparecer, se pausa al salir de la app y
 /// calla al desaparecer. El reproductor es suyo: lo crea y lo cierra.
@@ -79,7 +81,7 @@ class _BarraEscucharState extends State<BarraEscuchar> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final t = tokens(context);
+    final t = tintas(context);
     final texto = Theme.of(context).textTheme;
     return ValueListenableBuilder<EstadoReproductor>(
       valueListenable: _reproductor!.estado,
@@ -95,7 +97,7 @@ class _BarraEscucharState extends State<BarraEscuchar> {
           total,
         );
         final velocidad = _textoVelocidad(e.velocidad);
-        return SuperficieIdentidad(
+        return CajaPapel(
           relleno: const EdgeInsets.symmetric(
             horizontal: AppSpacing.sm,
             vertical: AppSpacing.xs,
