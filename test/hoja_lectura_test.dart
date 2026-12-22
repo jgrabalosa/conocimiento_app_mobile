@@ -121,7 +121,7 @@ void main() {
     expect(find.bySemanticsLabel('Tamaño 2 de 5'), findsOneWidget);
     expect(
       tester.getSemantics(find.byKey(HojaLectura.clavePapel(Papel.sepia))),
-      containsSemantics(label: 'Sepia', isButton: true, isSelected: true),
+      isSemantics(label: 'Sepia', isButton: true, isSelected: true),
     );
     for (final (p, nombre) in [
       (Papel.aJuego, 'A juego'),
@@ -130,7 +130,7 @@ void main() {
     ]) {
       expect(
         tester.getSemantics(find.byKey(HojaLectura.clavePapel(p))),
-        containsSemantics(label: nombre, isButton: true, isSelected: false),
+        isSemantics(label: nombre, isButton: true, isSelected: false),
       );
     }
     await tester.tap(find.byKey(HojaLectura.claveMayor));

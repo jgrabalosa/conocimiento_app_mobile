@@ -132,3 +132,15 @@ elige en «¿Tú qué crees?»: no sale del móvil.
 | `freno_visto`, `freno_decision` | sale el freno; qué se hace | `faltan`; `decision` |
 | `match_decision` | se decide en Match | `decision` |
 | `pildora_compartida`, `pildora_escuchada` | sus botones | `pildora` |
+| `lectura_ajuste` | se cierra la hoja «Aa» **con algo cambiado** (una vez; si no cambia, nada) | `paso` (0 a 4), `papel` (`aJuego`, `claro`, `sepia`, `oscuro`) |
+
+### Cómo se lee en este móvil (`services/ajustes_lectura.dart`)
+
+`AjustesLectura` (inmutable: `paso` 0 a 4, de serie 1; `papel`, de serie
+`aJuego`) vive en un `ValueNotifier` de `ServiciosConocimiento` (`lectura`). Se
+carga en `main()` sin esperar (`cargarLectura`) y se cambia con `ajustarLectura`,
+que aplica al momento y guarda sin esperar. Va en `SharedPreferences`
+(`conocimiento_lectura_paso`, `conocimiento_lectura_papel` con el nombre del
+enum), **sin id de usuario**: es del móvil, no de la cuenta, y cerrar sesión no
+lo borra (el core solo quita sus cinco claves de sesión). Un valor que no se
+entiende, o un fallo al leer o al guardar, es lo de serie, sin error a la vista.

@@ -5,7 +5,10 @@ import 'package:conocimiento_app_mobile/models/pildora.dart';
 import 'package:conocimiento_app_mobile/models/premio.dart';
 import 'package:conocimiento_app_mobile/models/reto.dart';
 import 'package:conocimiento_app_mobile/screens/pildora_screen.dart';
+import 'package:conocimiento_app_mobile/services/ajustes_lectura.dart';
+import 'package:conocimiento_app_mobile/services/analytics_conocimiento.dart';
 import 'package:conocimiento_app_mobile/services/api_conocimiento.dart';
+import 'package:conocimiento_app_mobile/widgets/hoja_lectura.dart';
 import 'package:conocimiento_app_mobile/services/entrada.dart';
 import 'package:conocimiento_app_mobile/theme/papel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -1249,6 +1252,378 @@ void main() {
           lessThanOrEqualTo(640),
         );
       });
+    }
+  });
+
+  group('«Aa»: cómo lo lees', () {
+    const preg =
+        '¿Sales igual si se apagan las farolas?\n\n- Bastante\n'
+        '- Un poco, si llevo linterna';
+    late List<String> eventos;
+
+    setUp(() {
+      eventos = [];
+      AnalyticsConocimiento.enviarEvento = (nombre, parametros) async {
+        eventos.add('$nombre $parametros');
+      };
+    });
+    tearDown(AnalyticsConocimiento.restaurar);
+
+    Future<Montaje> conAjustes(
+      WidgetTester tester,
+      AjustesLectura a, {
+      PildoraCompleta? pildora,
+      void Function(Montaje m)? antes,
+    }) => abrir(
+      tester,
+      pildora: pildora,
+      antes: (m) {
+        m.servicios.lectura.value = a;
+        antes?.call(m);
+      },
+    );
+
+    Future<void> alSiguiente(WidgetTester tester) async {
+      await tester.tap(clave('pildora_siguiente'));
+      await asentar(tester);
+    }
+
+    Future<void> cerrarHoja(WidgetTester tester) async {
+      await tester.drag(find.text('Cómo lo lees'), const Offset(0, 600));
+      await asentar(tester);
+    }
+
+    double? cuerpoDelAntetitulo(
+      WidgetTester tester, [
+      String autor = 'Ana Miga',
+    ]) => tester.widget<Text>(find.text(autor)).style?.fontSize;
+
+    /// Lo que se ha medido de «Aa» (lo demás, como «empezada», no cuenta).
+    List<String> medidos() =>
+        eventos.where((e) => e.startsWith('lectura_ajuste')).toList();
+
+    TokensContextuales papelPuesto(WidgetTester tester) =>
+        tester.widget<EnPapel>(find.byType(EnPapel).first).papel;
+
+    testWidgets('«Aa» no sale en la portada y sí en las tarjetas', (
+      tester,
+    ) async {
+      pantalla(tester, tamano: const Size(390, 844));
+      await abrir(tester);
+      expect(clave('lectura_ajustes'), findsNothing);
+      await alSiguiente(tester);
+      expect(clave('lectura_ajustes'), findsOneWidget);
+      expect(find.byTooltip('Cómo lo lees'), findsOneWidget);
+      // Guardar va justo después.
+      final aa = tester.getRect(clave('lectura_ajustes'));
+      final guardar = tester.getRect(clave('pildora_guardar'));
+      expect(aa.right, lessThanOrEqualTo(guardar.left));
+    });
+
+    testWidgets('la portada y el fin, como estaban: sin papel', (tester) async {
+      pantalla(tester, tamano: const Size(390, 844));
+      await conAjustes(
+        tester,
+        const AjustesLectura(paso: 4, papel: Papel.oscuro),
+      );
+      expect(find.byType(EnPapel), findsNothing);
+      await hastaElFinal(tester);
+      await tester.tap(clave('pildora_terminar'));
+      await asentar(tester);
+      expect(clave('fin_volver'), findsOneWidget);
+      expect(find.byType(EnPapel), findsNothing);
+      expect(clave('lectura_ajustes'), findsNothing);
+    });
+
+    testWidgets('lo elegido se ve en la tarjeta siguiente, y se sigue en la '
+        'misma', (tester) async {
+      pantalla(tester, tamano: const Size(390, 844));
+      await abrir(tester);
+      await alSiguiente(tester);
+      expect(cuerpoDelAntetitulo(tester), 15);
+      final antes = papelPuesto(tester);
+      await tester.tap(clave('lectura_ajustes'));
+      await asentar(tester);
+      await tester.tap(find.byKey(HojaLectura.claveMayor));
+      await tester.tap(find.byKey(HojaLectura.claveMayor));
+      await tester.tap(find.byKey(HojaLectura.clavePapel(Papel.sepia)));
+      await asentar(tester);
+      // Detrás, mientras se elige: ya cambiado.
+      expect(cuerpoDelAntetitulo(tester), closeTo(15 * 27 / 20, 0.01));
+      expect(papelPuesto(tester).bg, papelDe(Papel.sepia).bg);
+      expect(papelPuesto(tester).bg, isNot(antes.bg));
+      await cerrarHoja(tester);
+      // La misma tarjeta (la 2.ª de 5); la siguiente, igual.
+      expect(
+        tester.widget<BarraSegmentos>(clave('pildora_progreso')).hechos,
+        2,
+      );
+      await alSiguiente(tester);
+      expect(
+        cuerpoDelAntetitulo(tester, 'Bruno Harina'),
+        closeTo(15 * 27 / 20, 0.01),
+      );
+      expect(papelPuesto(tester).bg, papelDe(Papel.sepia).bg);
+    });
+
+    testWidgets('el titular, el mayor entre el de hoy y 1,2 veces el cuerpo', (
+      tester,
+    ) async {
+      pantalla(tester, tamano: const Size(390, 844));
+      await conAjustes(tester, const AjustesLectura(paso: 4));
+      await alSiguiente(tester);
+      final grande = tester
+          .widget<Text>(find.text('Una farola no hace verano'))
+          .style!
+          .fontSize!;
+      expect(grande, greaterThanOrEqualTo(1.2 * 32));
+      await tester.pumpWidget(const SizedBox());
+      await conAjustes(tester, const AjustesLectura());
+      await alSiguiente(tester);
+      final serie = tester
+          .widget<Text>(find.text('Una farola no hace verano'))
+          .style!
+          .fontSize!;
+      // De serie, el de siempre: no baja de lo que había.
+      expect(serie, lessThan(grande));
+      expect(serie, greaterThanOrEqualTo(24));
+    });
+
+    testWidgets('el papel y el tamaño valen para el reto', (tester) async {
+      pantalla(tester, tamano: const Size(390, 844));
+      await conAjustes(
+        tester,
+        const AjustesLectura(paso: 4, papel: Papel.claro),
+        pildora: pildoraPrueba(leida: true, retoInmediato: retoPrueba()),
+      );
+      expect(clave('reto_comprobar'), findsOneWidget);
+      expect(papelPuesto(tester).bg, papelDe(Papel.claro).bg);
+      expect(clave('lectura_ajustes'), findsOneWidget);
+      final enunciado = tester
+          .widget<Text>(find.text('¿Qué hace una farola cuando nadie la mira?'))
+          .style!
+          .fontSize!;
+      expect(enunciado, greaterThanOrEqualTo(1.2 * 32));
+      final opcion = tester
+          .widget<Text>(find.text('Bosteza').first)
+          .style!
+          .fontSize!;
+      expect(opcion, closeTo(18 * 1.6, 0.01));
+      // Cambiarlo en el reto se ve al momento.
+      await tester.tap(clave('lectura_ajustes'));
+      await asentar(tester);
+      await tester.tap(find.byKey(HojaLectura.clavePapel(Papel.oscuro)));
+      await asentar(tester);
+      expect(papelPuesto(tester).bg, papelDe(Papel.oscuro).bg);
+    });
+
+    testWidgets('al abrir otra píldora sigue igual', (tester) async {
+      pantalla(tester, tamano: const Size(390, 844));
+      final m = await conAjustes(
+        tester,
+        const AjustesLectura(paso: 3, papel: Papel.sepia),
+      );
+      m.api.pildorasDadas[4] = pildoraPrueba(id: 4, visualSvg: svgPrueba);
+      await tester.pumpWidget(
+        m.app(const PildoraScreen(key: ValueKey('otra'), pildoraId: 4)),
+      );
+      await asentar(tester);
+      await alSiguiente(tester);
+      expect(cuerpoDelAntetitulo(tester), closeTo(15 * 27 / 20, 0.01));
+      expect(papelPuesto(tester).bg, papelDe(Papel.sepia).bg);
+    });
+
+    testWidgets('con la letra grande, el dibujo se queda en 0,35 del alto', (
+      tester,
+    ) async {
+      pantalla(tester, tamano: const Size(390, 844));
+      await conAjustes(tester, const AjustesLectura(paso: 4));
+      await alSiguiente(tester);
+      await tester.drag(find.byType(PageView), const Offset(-300, 0));
+      await asentar(tester);
+      expect(find.byType(VisualPildora), findsOneWidget);
+      final alto = tester.getSize(find.byType(ConMas)).height;
+      expect(
+        tester.getSize(find.byType(VisualPildora)).height,
+        lessThanOrEqualTo(alto * 0.35 + 0.5),
+      );
+    });
+
+    testWidgets('con la hoja abierta cambiando, el scroll no se sale', (
+      tester,
+    ) async {
+      pantalla(tester, tamano: const Size(360, 740));
+      await conAjustes(
+        tester,
+        const AjustesLectura(paso: 4),
+        pildora: PildoraCompleta(
+          resumen: pildoraPrueba().resumen,
+          tarjetas: [
+            pildoraPrueba().tarjetas.first,
+            Tarjeta(
+              orden: 2,
+              texto:
+                  '### Ana Miga\n## Una tarjeta\n\n'
+                  '${List.filled(90, 'farola').join(' ')} fin',
+            ),
+          ],
+        ),
+      );
+      await alSiguiente(tester);
+      ScrollableState scroll() => tester.state(
+        find
+            .descendant(
+              of: find.byType(ConMas),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      scroll().position.jumpTo(scroll().position.maxScrollExtent);
+      await asentar(tester);
+      expect(scroll().position.pixels, greaterThan(0));
+      await tester.tap(clave('lectura_ajustes'));
+      await asentar(tester);
+      for (var i = 0; i < 4; i++) {
+        await tester.tap(find.byKey(HojaLectura.claveMenor));
+        await asentar(tester);
+        final p = scroll().position;
+        expect(p.pixels, lessThanOrEqualTo(p.maxScrollExtent + 0.01));
+        expect(p.pixels, greaterThanOrEqualTo(0));
+      }
+      expect(
+        tester.widget<BarraSegmentos>(clave('pildora_progreso')).hechos,
+        2,
+      );
+    });
+
+    testWidgets('se mide una vez al cerrar y solo si algo cambia', (
+      tester,
+    ) async {
+      pantalla(tester, tamano: const Size(390, 844));
+      await abrir(tester);
+      await alSiguiente(tester);
+      await tester.tap(clave('lectura_ajustes'));
+      await asentar(tester);
+      await cerrarHoja(tester);
+      expect(medidos(), isEmpty);
+      await tester.tap(clave('lectura_ajustes'));
+      await asentar(tester);
+      await tester.tap(find.byKey(HojaLectura.claveMayor));
+      await tester.tap(find.byKey(HojaLectura.clavePapel(Papel.claro)));
+      await tester.pump();
+      expect(medidos(), isEmpty);
+      await cerrarHoja(tester);
+      expect(medidos(), ['lectura_ajuste {paso: 2, papel: claro}']);
+      await tester.tap(clave('lectura_ajustes'));
+      await asentar(tester);
+      await cerrarHoja(tester);
+      expect(medidos(), hasLength(1));
+    });
+
+    testWidgets('320 de ancho: la barra de avance no baja de 80 ni con el '
+        'audio', (tester) async {
+      pantalla(tester);
+      await abrir(
+        tester,
+        pildora: pildoraPrueba(
+          audioUrl: 'https://example.com/prueba.mp3',
+          audioSegundos: 60,
+        ),
+      );
+      await alSiguiente(tester);
+      expect(clave('pildora_escuchar'), findsOneWidget);
+      expect(clave('lectura_ajustes'), findsOneWidget);
+      expect(
+        tester.getSize(clave('pildora_progreso')).width,
+        greaterThanOrEqualTo(80),
+      );
+    });
+
+    for (final identidad in identidadesPrueba) {
+      for (final papel in Papel.values) {
+        testWidgets(
+          '$identidad, $papel: el paso mayor con la letra del sistema '
+          '×2 a 320, las cinco tarjetas y el reto, sin desbordes y todo '
+          'se lee bajando',
+          (tester) async {
+            pantalla(tester, identidad: identidad, letra: 2);
+            await conAjustes(
+              tester,
+              AjustesLectura(paso: 4, papel: papel),
+              pildora: pildoraPrueba(
+                pregunta: preg,
+                visualSvg: svgPrueba,
+                retoInmediato: retoPrueba(),
+              ),
+              antes: (m) => m.api.envios.add(
+                const LecturaAceptada(
+                  ResultadoLectura(premio: Premio(monedas: 5, xp: 1)),
+                  nueva: true,
+                ),
+              ),
+            );
+            await alSiguiente(tester);
+            // Pregunta, contenido, contenido con dibujo, la idea y Nori.
+            for (var i = 0; i < 5; i++) {
+              expect(
+                tester.takeException(),
+                isNull,
+                reason: 'tarjeta ${i + 1}',
+              );
+              final scroll = tester.state<ScrollableState>(
+                find
+                    .descendant(
+                      of: find.byType(ConMas),
+                      matching: find.byType(Scrollable),
+                    )
+                    .first,
+              );
+              scroll.position.jumpTo(scroll.position.maxScrollExtent);
+              await tester.pump();
+              final ultimo = find
+                  .descendant(
+                    of: find.byType(ConMas),
+                    matching: find.byType(RichText),
+                  )
+                  .last;
+              expect(
+                tester.getRect(ultimo).bottom,
+                lessThanOrEqualTo(tester.getRect(find.byType(ConMas)).bottom),
+                reason: 'tarjeta ${i + 1}: lo último se ve al bajar',
+              );
+              if (i < 4) await alSiguiente(tester);
+            }
+            await tester.tap(clave('pildora_terminar'));
+            await asentar(tester);
+            expect(clave('reto_comprobar'), findsOneWidget);
+            expect(tester.takeException(), isNull);
+            final scroll = tester.state<ScrollableState>(
+              find
+                  .descendant(
+                    of: find.byType(ConMas),
+                    matching: find.byType(Scrollable),
+                  )
+                  .first,
+            );
+            scroll.position.jumpTo(scroll.position.maxScrollExtent);
+            await tester.pump();
+            expect(tester.takeException(), isNull);
+            expect(
+              tester
+                  .getRect(
+                    find
+                        .descendant(
+                          of: find.byType(ConMas),
+                          matching: find.byType(RichText),
+                        )
+                        .last,
+                  )
+                  .bottom,
+              lessThanOrEqualTo(tester.getRect(find.byType(ConMas)).bottom),
+            );
+          },
+        );
+      }
     }
   });
 }

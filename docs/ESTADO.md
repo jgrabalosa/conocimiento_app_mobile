@@ -36,6 +36,10 @@ variantes):
   con «Seguir leyendo». También el reto (en la píldora y en la bandeja): en
   papel, con la letra de lectura, y al comprobar la corrección sale a la vista
   sin tener que buscarla.
+- **«Aa» (cómo lo lees)**: dos ajustes y ni uno más, el tamaño (cinco pasos, de
+  17 a 32) y el papel (a juego, claro, sepia u oscuro). Valen para todas las
+  píldoras, el reto y la bandeja, **en ese móvil** (no van con la cuenta; cerrar
+  sesión no los borra) y se suman a la letra del sistema (`la-pildora.md`).
 - **«¿Tú qué crees?» no sale del móvil**: ni se envía, ni se guarda, ni se mide.
 - **Hecha = leída y con su reto inmediato contestado**, se acierte o no. Ese
   reto se queda pegado a su píldora y no va a la bandeja.
