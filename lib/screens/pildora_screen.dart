@@ -8,15 +8,20 @@ import 'package:norday_flutter_core/norday_flutter_core.dart';
 import '../l10n/app_localizations.dart';
 import '../models/lectura.dart';
 import '../models/pildora.dart';
+import '../models/pestana.dart';
 import '../models/premio.dart';
+import '../models/reto.dart';
 import '../services/api_conocimiento.dart';
+import '../services/entrada.dart';
 import '../services/servicios_conocimiento.dart';
 import '../theme/color_rama.dart';
 import '../widgets/barra_segmentos.dart';
 import '../widgets/error_carga.dart';
+import '../widgets/fin_pildora.dart';
 import '../widgets/hoja_fuentes.dart';
 import '../widgets/nori_dice.dart';
 import '../widgets/paginas_pildora.dart';
+import '../widgets/tarjeta_reto.dart';
 
 /// Abre una píldora por encima de todo. Acaba al cerrarse.
 Future<void> abrirPildora(BuildContext context, int pildoraId) =>
@@ -26,7 +31,10 @@ Future<void> abrirPildora(BuildContext context, int pildoraId) =>
       ),
     );
 
-enum _Fase { cargando, error, leyendo, enviando, falloEnvio, fin }
+enum _Fase { cargando, error, leyendo, enviando, falloEnvio, reto, fin }
+
+/// Cómo se ha llegado al fin: sin reto, con él contestado o dejándolo.
+enum _Final { leida, hecha, pegada }
 
 /// Una píldora: la portada, sus tarjetas de lado y, al terminar, lo ganado.
 class PildoraScreen extends StatefulWidget {
@@ -53,7 +61,14 @@ class _PildoraScreenState extends State<PildoraScreen> {
 
   /// La lectura de esta vez: se crea una vez y los reintentos mandan la misma.
   PeticionLectura? _peticion;
+
+  /// Lo de la lectura más lo del reto.
   Premio _premio = const Premio();
+  List<int> _diasRetos = const [];
+  Reto? _reto;
+  _Final _final = _Final.leida;
+  PildoraResumen? _siguiente;
+  bool _saliendo = false;
 
   int get _total => _tarjetas.length + 1;
 
@@ -84,7 +99,9 @@ class _PildoraScreenState extends State<PildoraScreen> {
                 t.tipo != TipoTarjeta.desconocida)
               t,
         ];
-        _fase = _Fase.leyendo;
+        // Leída y sin contestar: el reto la estaba esperando.
+        _reto = p.leida ? p.retoInmediato : null;
+        _fase = _reto == null ? _Fase.leyendo : _Fase.reto;
       });
     } catch (e) {
       if (!mounted) return;
@@ -129,20 +146,61 @@ class _PildoraScreenState extends State<PildoraScreen> {
         if (resultado.premio.logros.isNotEmpty) {
           unawaited(s.celebrar(resultado.premio.logros));
         }
-        _pasarA(_Fase.fin, premio: resultado.premio);
+        if (!mounted) return;
+        final reto = resultado.retoInmediato ?? _pildora!.retoInmediato;
+        _premio = resultado.premio;
+        _diasRetos = resultado.diasRetos;
+        if (reto == null) return _acabar(_Final.leida);
+        setState(() {
+          _reto = reto;
+          _fase = _Fase.reto;
+        });
       case LecturaRechazada():
-        _pasarA(_Fase.fin);
+        // El servidor no la tiene: tampoco admitiría el reto.
+        if (mounted) _acabar(_Final.leida);
       case LecturaFallida():
-        _pasarA(_Fase.falloEnvio);
+        if (mounted) setState(() => _fase = _Fase.falloEnvio);
     }
   }
 
-  void _pasarA(_Fase fase, {Premio premio = const Premio()}) {
-    if (!mounted) return;
+  void _acabar(_Final como) {
     setState(() {
-      _fase = fase;
-      _premio = premio;
+      _final = como;
+      _fase = _Fase.fin;
     });
+    unawaited(_buscarSiguiente());
+  }
+
+  /// Sin red, o sin más píldoras, el botón no sale y ya está.
+  Future<void> _buscarSiguiente() async {
+    try {
+      final siguiente = (await _servicios!.api.hoy()).siguiente;
+      if (!mounted || siguiente?.id == widget.pildoraId) return;
+      setState(() => _siguiente = siguiente);
+    } catch (_) {}
+  }
+
+  /// Sale del fin: a la [siguiente] o a Hoy. Tras el primer reto contestado,
+  /// antes van las preguntas de quien llega nuevo.
+  Future<void> _salir({int? siguiente}) async {
+    if (_saliendo) return;
+    _saliendo = true;
+    if (_final == _Final.hecha) await preguntasDeEntrada(context);
+    if (!mounted) return;
+    final navegador = Navigator.of(context);
+    if (siguiente != null) {
+      unawaited(
+        navegador.pushReplacement(
+          MaterialPageRoute<void>(
+            builder: (_) => PildoraScreen(pildoraId: siguiente),
+          ),
+        ),
+      );
+      return;
+    }
+    // Primero se cierra ella; el shell cierra lo que hubiera debajo.
+    navegador.pop();
+    _servicios!.pedirPestana(PestanaConocimiento.hoy);
   }
 
   Future<void> _guardar() async {
@@ -192,18 +250,38 @@ class _PildoraScreenState extends State<PildoraScreen> {
           _Fase.error => _marco(_vistaError()),
           _Fase.leyendo || _Fase.enviando => _lectura(),
           _Fase.falloEnvio => _marco(_vistaFallo()),
+          _Fase.reto => _marco(
+            _vistaReto(),
+            titulo: AppLocalizations.of(context)!.retoTitulo,
+          ),
           _Fase.fin => _marco(_vistaFin()),
         },
       ],
     ),
   );
 
-  /// Lo que no es una tarjeta: cerrar arriba y [hijo] debajo.
-  Widget _marco(Widget hijo) => SafeArea(
+  /// Lo que no es una tarjeta: cerrar (y [titulo]) arriba y [hijo] debajo.
+  Widget _marco(Widget hijo, {String? titulo}) => SafeArea(
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Align(alignment: Alignment.centerLeft, child: _botonCerrar()),
+        Row(
+          children: [
+            _botonCerrar(),
+            if (titulo != null)
+              Expanded(
+                child: Text(
+                  titulo,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    color: tokens(context).textMuted,
+                  ),
+                ),
+              ),
+            // Lo que ocupa cerrar, para que el título quede en medio.
+            if (titulo != null) const SizedBox(width: 48),
+          ],
+        ),
         Expanded(child: hijo),
       ],
     ),
@@ -439,7 +517,9 @@ class _PildoraScreenState extends State<PildoraScreen> {
                     )
                   : Text(
                       ultima
-                          ? l.pildoraTerminar
+                          ? _pildora!.retoInmediato == null
+                                ? l.pildoraTerminar
+                                : l.pildoraAlReto
                           : _pagina == 0
                           ? l.pildoraEmpezar
                           : l.pildoraSiguiente,
@@ -476,12 +556,6 @@ class _PildoraScreenState extends State<PildoraScreen> {
     );
   }
 
-  Widget _botonListo() => ElevatedButton(
-    key: const ValueKey('pildora_listo'),
-    onPressed: _cerrar,
-    child: Text(AppLocalizations.of(context)!.pildoraListo),
-  );
-
   Widget _vistaFallo() {
     final l = AppLocalizations.of(context)!;
     return _conScroll(
@@ -507,25 +581,54 @@ class _PildoraScreenState extends State<PildoraScreen> {
     );
   }
 
-  Widget _vistaFin() => _conScroll(
-    (_) => NoriDice(
-      texto: AppLocalizations.of(context)!.pildoraFin,
-      estado: 'exultante',
-      tamano: 160,
-      debajo: Column(
+  Widget _vistaReto() {
+    final l = AppLocalizations.of(context)!;
+    final reto = _reto!;
+    // Se abrió directamente en el reto: por si quiere volver a leerla.
+    final sinLeer = _peticion == null;
+    return _conScroll(
+      arriba: true,
+      (_) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          LineaGanado(
-            monedas: _premio.monedas,
-            xp: _premio.xp,
-            estilo: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: tokens(context).pointsText,
+          if (sinLeer)
+            TextButton(
+              key: const ValueKey('pildora_releer'),
+              onPressed: () => setState(() => _fase = _Fase.leyendo),
+              child: Text(l.pildoraReleer),
             ),
-            ladoMoneda: 20,
+          TarjetaReto(
+            key: ValueKey('reto_${reto.id}'),
+            reto: reto,
+            textoContinuar: l.pildoraListo,
+            alResponder: (r) => _premio = _premio + r.premio,
+            alContinuar: () => _acabar(_Final.hecha),
+            alDejarlo: () => _acabar(_Final.pegada),
           ),
-          const SizedBox(height: AppSpacing.md),
-          SizedBox(width: double.infinity, child: _botonListo()),
         ],
       ),
-    ),
-  );
+    );
+  }
+
+  Widget _vistaFin() {
+    final l = AppLocalizations.of(context)!;
+    final siguiente = _siguiente;
+    final pegada = _final == _Final.pegada;
+    return FinPildora(
+      titulo: switch (_final) {
+        _Final.leida => l.pildoraFin,
+        _Final.hecha => l.finHecha,
+        _Final.pegada => l.finPegada,
+      },
+      texto: pegada ? l.finPegadaTexto : null,
+      estadoNori: pegada ? 'dormida' : 'exultante',
+      premio: _premio,
+      diasRetos: _diasRetos,
+      acento: colorDeRama(context, _pildora!.resumen.rama?.color),
+      alSiguiente: siguiente == null
+          ? null
+          : () => _salir(siguiente: siguiente.id),
+      alVolver: _salir,
+    );
+  }
 }

@@ -40,3 +40,37 @@ texto, `#D9663F` el acento de la rama y `#27C76F` el acierto (`ColoresDibujo`).
 Cada vez que se llega al final se envía una. Se crea una vez (`clave` y hora) y
 los reintentos mandan la misma petición; un doble toque no envía dos. La cola
 sin conexión llega en T-331.
+
+## El reto
+
+Al terminar la lectura sale el reto inmediato (`TarjetaReto`, la misma pieza que
+usará la bandeja). Solo con la lectura aceptada; con `LecturaRechazada`, al fin
+sin reto. El reto sale de `ResultadoLectura.retoInmediato` o, si no viene, del
+de la píldora.
+
+- **Las opciones se barajan** en pantalla cada vez, pero al servidor va siempre
+  el **índice original**, y `correcta` también viene en índices originales.
+- **La clave congela la opción:** desde el primer envío no se puede cambiar de
+  opción (el servidor pudo recibirla aunque la respuesta se perdiera, y la misma
+  clave con otra opción da 409). Los reintentos van con la misma clave.
+- **Sin red no se corrige en el móvil:** la respuesta sigue marcada y se puede
+  reintentar o «Dejarlo para luego». No se guarda nada para enviarlo después.
+- **Pegado a la píldora:** si se deja, el reto ni se pierde ni va a la bandeja;
+  una píldora `leida` con reto inmediato sin contestar se abre directamente en
+  él, sin otra lectura («Releer la píldora» abre la portada).
+- **El inmediato no vuelve:** su respuesta trae `vuelveEnDias: null` y no se
+  dice nada. Si ya estaba contestado (409 `retoNoPendiente`) se dice y se sigue.
+
+## El fin
+
+`FinPildora`: Nori, lo ganado, «Para que no se te olvide», «Siguiente píldora» y
+«Volver a Hoy».
+
+- **Lo ganado** es la suma (`Premio.+`) de la lectura y del reto.
+- **Los días** de «Para que no se te olvide» vienen del servidor en
+  `diasRetos` al enviar la lectura (`[]` al releer: no se dice nada).
+- **La siguiente** es la `siguiente` de `GET /hoy`, pedida al llegar al fin; sin
+  red, sin más píldoras o si es esta misma, el botón no sale.
+- **Preguntas de entrada** (identidad y «¿Cómo nos conociste?»): solo con el reto
+  contestado y al pulsar un botón del fin, no antes, para que primero se vea lo
+  ganado. Con la ✕ o dejando el reto no se hacen. Un doble toque sale una vez.
