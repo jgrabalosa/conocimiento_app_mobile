@@ -8,7 +8,10 @@ demasiados atrasados.
 - `GET /bandeja`: `limite`, `pendientes`, `atrasados`, `faltan` y `retos` (los
   que dé el servidor, hasta ocho, los más antiguos primero).
 - `POST /retos/{id}/respuestas`: además, `faltan` y `pendientes`.
-- `GET /hoy`: `bandeja` con `pendientes`, `limite` y `faltan`.
+- `GET /hoy`: `bandeja` con `pendientes`, `limite`, `faltan` y `primero` (la
+  píldora del reto más viejo: `pildoraId`, `titulo`, `leidaEl`, `rama`,
+  `portadaSvg`; puede faltar). Con retos pendientes, Hoy los enseña en grande;
+  con freno, además, `frenoTexto` en lugar de «Y después».
 - 409 `BANDEJA_LLENA`: `pendientes`, `limite` y `faltan` (en
   `ErrorConocimiento`; `faltan` es `null` si no viene).
 - Un campo que falta vale 0.

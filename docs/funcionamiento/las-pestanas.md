@@ -18,15 +18,51 @@ El shell monta cada pestaña la primera vez que se visita y luego sigue viva;
 ## Hoy
 
 Una sola llamada, `GET /hoy`. Además recarga al volver a primer plano y al tirar
-hacia abajo (esta última avisa si falla). De arriba abajo:
+hacia abajo (esta última avisa si falla). **Una sola cosa grande y un botón;
+lo demás, pequeño o fuera. Nunca un contador a cero.** Se abre a diario, de pie
+y con prisa: en un segundo se sabe qué toca. De arriba abajo:
 
-1. Nori con su saludo (el primero que se cumpla: protegida ayer, freno, reto,
-   retos, nada, hechas hoy, saludo). Tocarlo pide la pestaña de Nori
-   (`pedirPestana(PestanaConocimiento.nori)`).
-2. La píldora (su portada en `CartelPildora`) o «Nada nuevo».
-3. La bandeja. **Con el freno (`faltan > 0`) sube encima de la píldora.**
-4. La racha y sus protectores.
-5. La ruta en curso, si hay; al tocarla abre `RutaScreen` (`abrirRuta`).
+1. **Cabecera:** `navHoy` y, a la derecha, la racha (`hoy_racha`) **solo si
+   `dias > 0`**: llama con su `Brinco`, «N días» (`hoyRachaCorta`) y, con
+   protectores, un escudo. Mínimo 48 de alto; al tocarla, una hoja con la racha,
+   si hoy cuenta o falta, y los protectores. TalkBack la lee como un botón con
+   la racha entera.
+2. **Nori con su saludo, en fila** (`NoriDice(enFila: true, tamano: 96)`; con
+   letra > 1,5, uno encima del otro). Tocarlo pide la pestaña de Nori
+   (`pedirPestana(PestanaConocimiento.nori)`). El saludo, el primero que se
+   cumpla: protegida ayer sin nada hecho, freno, retos, `faltaReto`, sin
+   siguiente, primer día, hechas hoy, siguiente de la ruta, saludo.
+3. **La cosa grande,** la primera que se cumpla:
+   - **`pendientes > 0`: los retos** (`hoy_bandeja`). Tarjeta en el color de la
+     rama de `bandeja.primero` (sin él, `SuperficieIdentidad` protagonista y sin
+     dibujo): el dibujo de su píldora a 104, «Para recordar» y «N retos». Con
+     **un solo** reto, el título de su píldora; con varios, no. Botón
+     «Contestar» (`hoy_responder`, `abrirBandeja`).
+   - **`siguiente`: la píldora** (`hoy_pildora`, `CartelPildora`). Si el motivo
+     es `ruta` y es la `rutaEnCurso`, el cartel lleva al pie el título de la
+     ruta, «5 de 12» y su barra (`CartelPildora.pie`, `BarraAvance`). Botón
+     `hoy_abrir`: «Leer»; «Contestar el reto» con `faltaReto`; «Empezar» el
+     primer día (`racha.dias == 0`, `hechasHoy == 0` y motivo `nueva`). Tocar
+     el cartel también abre.
+   - **nada:** «Nada nuevo» y «Ir a Explorar».
+4. **«Y después»** (`hoy_despues`): solo con los retos en grande, `siguiente` y
+   **sin freno**; una fila con el dibujo a 48, el título y «rama · min» que abre
+   la píldora. **Con freno** (`faltan > 0`), en su lugar, `frenoTexto` y sin
+   fila.
+
+Hay **un solo `ElevatedButton`** por caso. Con los retos al día, la píldora
+sube sola a su sitio al recargar (tras leer, contestar o volver).
+
+`bandeja.primero` (`PrimerReto`: `pildoraId`, `titulo`, `leidaEl`, `rama`,
+`portadaSvg`) puede no venir (servidor viejo): es `null` y la tarjeta sale sin
+título ni dibujo, sin fallar.
+
+**La cara de Nori** en Hoy: `exultante` con `hechasHoy > 0`; si no, la que dio
+el servidor (`estadoNoriNotifier`, de `services/estado_nori.dart`, lo llena
+`cargarMascotaDelBackend` con el `animo` —o `estado`, como `animoDeMascota`— de
+la misma respuesta de la mascota y se vacía si cambia el usuario) y, sin ella,
+`feliz`. El core pinta como `triste` un valor que no conoce, así que
+`caraDeNori` solo deja pasar `triste`, `dormida`, `feliz` y `exultante`.
 
 El freno y los protectores los cuenta el servidor; la app no compara
 `pendientes` con `limite`.
@@ -172,7 +208,7 @@ mueve.
 | Acertar un reto | `lightImpact` | la opción buena, hasta 1,04 |
 | Decidir en Match (dedo o botón) | `lightImpact` | el que ya tiene la tarjeta |
 | Completar un nivel, al verlo en su ruta | `heavyImpact` | la cabecera del nivel, hasta 1,08 |
-| Subir la racha, al verlo en Hoy | ninguna | la llama, hasta 1,25 |
+| Subir la racha, al verlo en Hoy (la llama de la cabecera; con 0 días no hay llama) | ninguna | la llama, hasta 1,25 |
 
 Lo hace `Brinco` (`lib/widgets/brinco.dart`): salta cuando cambia su `senal`.
 Si en ese momento está tapado por otra pantalla o en una pestaña que no se ve
