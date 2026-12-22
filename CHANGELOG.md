@@ -65,3 +65,4 @@ comparte las monedas, a Nori y las identidades. (Cómo se construyó, en
   destaca una sola píldora, la siguiente, con su botón; los niveles cerrados
   dicen qué falta para abrirlos.
 - La primera vez, Nori se presenta y eliges tu primera píldora entre tres.
+- Si usas la app sin cuenta, Nori te propone guardarla con 3 y con 7 días de racha. Siempre puedes dejarlo para más tarde.
