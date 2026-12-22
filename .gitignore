@@ -50,3 +50,6 @@ app.*.map.json
 
 # Los genera flutter gen-l10n a partir de lib/l10n/*.arb
 /lib/l10n/app_localizations*.dart
+
+# El core en local, para probar (docs/procedimientos/tocar-el-paquete.md)
+pubspec_overrides.yaml

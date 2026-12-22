@@ -1,0 +1,35 @@
+# Tocar el paquete (`norday_flutter_core`)
+
+El core va por tag: el `ref:` del `pubspec.yaml`, y su commit en el
+`resolved-ref` del `pubspec.lock`, que se versiona. Hoy, `v0.73.0`
+(`601436e85faeaf401781323848240962d5ae06a9`).
+
+## Pasar a un tag nuevo
+
+Un cambio en `norday_flutter_core` no llega solo:
+
+1. Se mergea y se tagea allí.
+2. Aquí, el `ref:` del `pubspec.yaml` al tag nuevo.
+3. `flutter pub upgrade norday_flutter_core`. Si falla con
+   `package_graph.json`, `git checkout -- pubspec.lock`, `flutter clean` y otra
+   vez.
+4. Comprobar el `pubspec.lock`: el `ref:` nuevo y el `resolved-ref` que da
+   `git rev-parse "<tag>^{commit}"` en el core.
+5. **Del lock solo cambian las tres líneas del core** (`ref`, `resolved-ref`,
+   `version`). Si el `pub get` sube otros paquetes, se dejan como estaban y se
+   comprueba con `flutter pub get --enforce-lockfile`. La excepción es una
+   dependencia nueva que traiga el core.
+6. Leer el `CHANGELOG` del core entre los dos tags: un salto puede dejar algo
+   de aquí repetido en el core, y entonces se quita de aquí.
+
+**Tres paquetes de esta app llegan también por el core** (`lottie`,
+`audioplayers` y `google_fonts`): su restricción en el `pubspec.yaml` se
+mantiene compatible con la del core.
+
+## Probar un core sin tag
+
+- **En local**: `pubspec_overrides.yaml` con la ruta al clon del core
+  (`path: C:/Dev/Norday/norday_flutter_core`: no está al lado de este repo). No
+  se commitea (está en `.gitignore`).
+- **Para una APK de prueba**: el core por commit en una rama `wip-prueba-<fecha>`,
+  que nunca se mergea. A `main` solo llega el core por tag.

@@ -1,0 +1,45 @@
+# Changelog
+
+Lo que cambia en Norday Conocimiento para quien la usa. Va de la versión más
+nueva a la más vieja: arriba, «Sin publicar», con lo que aún no ha salido. Al
+publicar, Quim la renombra con la versión y abre otra «Sin publicar» encima
+(como en el core, en Norday Habits y en Norday Focus).
+
+## Sin publicar
+
+La primera versión de Norday Conocimiento: una idea buena en unos minutos, con
+Nori. Funciona sola; con la misma cuenta que Norday Habits y Norday Focus
+comparte las monedas, a Nori y las identidades. (Cómo se construyó, en
+`git log`.)
+
+- **La entrada:** «Continuar con Google», «Entrar con mi correo» o «Empezar sin
+  cuenta»; eliges tus ramas y ya estás en tu primera píldora. Sin cuenta se usa
+  entera, y «Guarda a Nori» la pasa a una cuenta (si ya existe, junta lo de las
+  dos).
+- **La píldora:** tarjetas que pasas de lado, con su portada, sus dibujos y, en
+  algunas, animaciones que puedes pausar. Al final, la idea en una frase,
+  «Pruébalo hoy» y las fuentes. La puedes guardar y compartir.
+- **«¿Tú qué crees?»:** antes de leer, dices qué piensas; al final, si sigues
+  ahí. Sin respuesta buena, y no sale de tu móvil.
+- **Escuchar:** en las que llevan audio. Oírla hasta el final cuenta como leerla.
+- **Los retos:** uno al terminar, y otros que vuelven a los días. Fallar no
+  quita nada. Si lo dejas para luego, te espera pegado a la píldora.
+- **El freno de Nori:** con cinco retos atrasados, contestas unos pocos y te
+  abre la siguiente. Los de hoy no cuentan y lo ya leído sigue abierto.
+- **Hoy:** tu píldora, tus retos, tu racha y la ruta que llevas.
+- **Explorar:** las rutas de cada rama, por niveles, con su color y su dibujo.
+  Al avanzar en un nivel se abre el siguiente.
+- **Match:** Nori te enseña una; a la derecha, a «Para leer»; a la izquierda, no.
+- **Biblioteca:** para leer, leídas y guardadas, por ramas.
+- **La racha, con protectores:** un día que no vienes no la rompe si te queda
+  uno.
+- **Nori:** su cuarto, la tienda, la comida y la ropa, los mismos que en las
+  otras apps. Leer y contestar da monedas y experiencia, con un tope al día.
+  Nueve logros propios.
+- **El aviso diario:** uno como mucho, a la hora que elijas, y solo si ese día
+  no has pasado y hay algo que cuidar.
+- **Sin conexión:** si se corta mientras lees, la lectura se guarda y se envía
+  al volver la red.
+- **«Cómo funciona»** lo explica todo, y desde ahí se escribe a Norday.
+- **Tres identidades** (Profundidad, Neotokyo+ y Dulce), letra grande, «reducir
+  movimiento» y TalkBack.

@@ -5,7 +5,39 @@ después (repaso espaciado). Tercera app del ecosistema Norday; el dominio se
 llama **conocimiento** en el código y en el backend. Lo genérico vive en
 [norday_flutter_core](https://github.com/jgrabalosa/norday_flutter_core), que
 se consume por tag. **Nunca publicada y en construcción.** Este repo es
-**público**: aquí no van ni el diseño de producto ni las píldoras.
+**público**: aquí no van ni el diseño de producto ni las píldoras. Qué hace:
+`README.md`. En qué estado está, qué se ha decidido y qué falta:
+`docs/ESTADO.md`.
+
+## Antes de tocar…, lee…
+
+- `main.dart`, `home_shell.dart`, `services/servicios_conocimiento.dart`, la
+  entrada o lo que se mide (`AnalyticsConocimiento`):
+  `docs/funcionamiento/estructura-de-la-app.md`.
+- Una pestaña (Hoy, Explorar, Match, Biblioteca), la ruta, `FilaPildora` o
+  `Brinco`: `docs/funcionamiento/las-pestanas.md`.
+- `pildora_screen.dart` o sus piezas (la portada, los dibujos, las animaciones,
+  «¿Tú qué crees?», el reto, el fin, `color_rama.dart`):
+  `docs/funcionamiento/la-pildora.md`.
+- `cola_lecturas.dart` o cómo se envía una lectura:
+  `docs/funcionamiento/cola-de-lecturas.md`.
+- `bandeja_screen.dart`, `vista_freno.dart` o el 409 `BANDEJA_LLENA`:
+  `docs/funcionamiento/bandeja-y-freno.md`.
+- El audio (`barra_escuchar.dart`, `reproductor_audio.dart`):
+  `docs/funcionamiento/escuchar.md`.
+- `perfil_conocimiento_screen.dart` o el aviso diario:
+  `docs/funcionamiento/perfil-y-aviso.md`.
+- El premio (`Premio`, `LineaGanado`), la racha o los logros:
+  `docs/funcionamiento/premio-racha-y-logros.md`.
+- El arranque sin sesión, el invitado, «Guarda a Nori» o cerrar sesión:
+  `docs/funcionamiento/cuenta-invitado-conocimiento.md`.
+- `app_es.arb`, un texto nuevo o «Cómo funciona»:
+  `docs/funcionamiento/textos.md`.
+- El `ref:` del core, el `pubspec.lock` o un core sin tag:
+  `docs/procedimientos/tocar-el-paquete.md`.
+- Flavors, `lib/entorno.dart`, la cinta «PRUEBA», Firebase, Google Sign-In o
+  `build.gradle.kts`: `docs/procedimientos/variantes-y-entornos.md`.
+- Un test o algo que solo falla en release: `docs/lecciones.md`.
 
 ## Motor vs Disparadores
 
@@ -16,19 +48,6 @@ se consume por tag. **Nunca publicada y en construcción.** Este repo es
 - **No conoce ni hábitos ni sesiones de Focus**, y funciona sin las otras apps.
 - **El servidor manda**: el freno, los candados, qué reto vence y si una
   respuesta acierta los decide el backend. La app no los calcula.
-- Antes de tocar `screens/`, lee `docs/funcionamiento/estructura-de-la-app.md`.
-- Antes de tocar una pestaña (`hoy_screen.dart`, cómo recarga), lee
-  `docs/funcionamiento/las-pestanas.md`.
-- Antes de tocar `pildora_screen.dart` o sus piezas (`paginas_pildora`,
-  `visual_pildora`, `color_rama`…), lee `docs/funcionamiento/la-pildora.md`.
-- Antes de tocar `cola_lecturas.dart` o cómo se envía una lectura, lee
-  `docs/funcionamiento/cola-de-lecturas.md`.
-- Antes de tocar `barra_escuchar.dart`, `reproductor_audio.dart` o el botón
-  «Escuchar» de la píldora, lee `docs/funcionamiento/escuchar.md`.
-- Antes de tocar `bandeja_screen.dart`, `vista_freno.dart` o el 409
-  `BANDEJA_LLENA`, lee `docs/funcionamiento/bandeja-y-freno.md`.
-- Antes de tocar `perfil_conocimiento_screen.dart`, `ajuste_aviso.dart` o los
-  textos de los logros, lee `docs/funcionamiento/perfil-y-aviso.md`.
 - Las pantallas cogen todo de `AmbitoConocimiento.de(context)`
   (`ServiciosConocimiento`); en los tests, `Montaje` y `ApiFalsa`
   (`test/montaje.dart`).
@@ -67,7 +86,10 @@ la palabra entera, salvo lo ganado (`LineaGanado`, del core).
   `dart format .`) y después `flutter analyze`. Un cambio que solo reformatea,
   en su propio commit.
 - Un paso a la vez; si algo admite varios diseños, preguntar antes.
-- Todo entra a `main` por PR y solo con el sí de Quim.
+- **Todo entra a `main` por PR** (Claude en `wip-<tema>`) y solo con el sí de
+  Quim.
+- **`CHANGELOG.md`**: lo que nota el usuario, al final de «Sin publicar». Al
+  publicar, Quim la renombra con la versión.
 - `git --no-pager` en `diff` y `log`.
 
 ## Lecciones que valen en cada sesión
