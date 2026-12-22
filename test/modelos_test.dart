@@ -227,6 +227,60 @@ void main() {
       expect(BandejaResumen.fromJson({}).faltan, 0);
     });
 
+    group('BandejaResumen.primero', () {
+      test('completo', () {
+        final p = BandejaResumen.fromJson({
+          'pendientes': 1,
+          'primero': {
+            'pildoraId': 7,
+            'titulo': 'Por qué bostezan las farolas',
+            'leidaEl': '2026-12-21',
+            'rama': {
+              'id': 1,
+              'codigo': 'mente',
+              'nombre': 'Mente',
+              'color': '#8C7BD6',
+            },
+            'portadaSvg': '<svg/>',
+          },
+        }).primero;
+        expect(p, isNotNull);
+        expect(p!.pildoraId, 7);
+        expect(p.titulo, 'Por qué bostezan las farolas');
+        expect(p.leidaEl, '2026-12-21');
+        expect(p.rama?.codigo, 'mente');
+        expect(p.rama?.color, '#8C7BD6');
+        expect(p.portadaSvg, '<svg/>');
+      });
+
+      test('null, ausente o roto: null', () {
+        expect(BandejaResumen.fromJson({'primero': null}).primero, isNull);
+        expect(BandejaResumen.fromJson({'pendientes': 2}).primero, isNull);
+        expect(BandejaResumen.fromJson({'primero': 'raro'}).primero, isNull);
+        expect(BandejaResumen.fromJson({'primero': {}}).primero, isNull);
+        expect(
+          BandejaResumen.fromJson({
+            'primero': {'titulo': 'sin id'},
+          }).primero,
+          isNull,
+        );
+      });
+
+      test('con la rama rota o sin portada, lo demás se queda', () {
+        final p = BandejaResumen.fromJson({
+          'primero': {
+            'pildoraId': 7,
+            'titulo': 'T',
+            'rama': {'codigo': 'sin id'},
+            'portadaSvg': '  ',
+          },
+        }).primero;
+        expect(p?.titulo, 'T');
+        expect(p?.rama, isNull);
+        expect(p?.portadaSvg, isNull);
+      });
+    });
+
     test('RespuestaReto', () {
       final r = RespuestaReto.fromJson({
         'acierto': true,

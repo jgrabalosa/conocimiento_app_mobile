@@ -207,11 +207,16 @@ Hoy hoyPrueba({
   bool protegidaAyer = false,
   RutaEnCurso? rutaEnCurso,
   int hechasHoy = 0,
+  PrimerReto? primero,
 }) => Hoy(
   siguiente: siguiente,
   portadaSvg: portadaSvg,
   motivo: motivo,
-  bandeja: BandejaResumen(pendientes: pendientes, faltan: faltan),
+  bandeja: BandejaResumen(
+    pendientes: pendientes,
+    faltan: faltan,
+    primero: primero,
+  ),
   racha: Racha(
     dias: dias,
     hoyCuenta: hoyCuenta,
