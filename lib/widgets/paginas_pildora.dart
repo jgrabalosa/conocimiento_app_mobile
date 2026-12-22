@@ -7,6 +7,8 @@ import '../l10n/app_localizations.dart';
 import '../models/pildora.dart';
 import '../models/texto_tarjeta.dart';
 import '../theme/color_rama.dart';
+import '../theme/letra_lectura.dart';
+import '../theme/papel.dart';
 import 'dibujo_portada.dart';
 import 'nori_dice.dart';
 import 'texto_pildora.dart';
@@ -132,7 +134,12 @@ class PortadaPildora extends StatelessWidget {
         if (frase.isNotEmpty)
           Padding(
             padding: const EdgeInsets.all(AppSpacing.md),
-            child: NoriDice(texto: frase, tamano: 112, enFila: true),
+            child: NoriDice(
+              texto: frase,
+              tamano: 112,
+              enFila: true,
+              enLaPildora: true,
+            ),
           ),
         const SizedBox.shrink(),
       ],
@@ -149,8 +156,8 @@ class PortadaPildora extends StatelessWidget {
         );
 }
 
-/// Una tarjeta de contenido: antetítulo, titular, el dibujo y el texto. Sin
-/// dibujo, el titular va más grande y en el color de la rama.
+/// Una tarjeta de contenido: antetítulo (en el color de la rama), titular, el
+/// dibujo y el texto. Con dibujo o sin él, el titular es el mismo.
 class PaginaContenido extends StatelessWidget {
   const PaginaContenido({
     super.key,
@@ -171,6 +178,7 @@ class PaginaContenido extends StatelessWidget {
   Widget build(BuildContext context) {
     final leido = TextoTarjeta.leer(tarjeta.texto);
     final letra = Theme.of(context).textTheme;
+    final t = tintas(context);
     final svg = tarjeta.visualSvg;
     final hueco = SizedBox(height: svg == null ? AppSpacing.lg : AppSpacing.ms);
     return Column(
@@ -178,7 +186,13 @@ class PaginaContenido extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (leido.antetitulo case final antetitulo?) ...[
-          Text(antetitulo, style: letra.labelLarge?.copyWith(color: rama)),
+          Text(
+            antetitulo,
+            style: LetraLectura(
+              // 7:1 sobre el papel, que es letra pequeña.
+              ajustarContraste(rama, [t.bg, t.surface], minimo: 7),
+            ).antetitulo,
+          ),
           SizedBox(height: svg == null ? AppSpacing.md : AppSpacing.sm),
         ],
         if (leido.titular case final titular?) ...[
@@ -186,12 +200,7 @@ class PaginaContenido extends StatelessWidget {
             header: true,
             child: Text(
               titular,
-              style: svg == null
-                  ? letra.displaySmall?.copyWith(color: rama, height: 1.1)
-                  : letra.headlineLarge?.copyWith(
-                      color: tokens(context).text,
-                      height: 1.15,
-                    ),
+              style: letra.headlineLarge?.copyWith(color: t.text, height: 1.15),
             ),
           ),
           hueco,
@@ -292,7 +301,7 @@ class PaginaFinal extends StatelessWidget {
             header: true,
             child: Text(
               l.pildoraPruebalo,
-              style: letra.titleMedium?.copyWith(color: tokens(context).text),
+              style: letra.titleMedium?.copyWith(color: tintas(context).text),
             ),
           ),
           const SizedBox(height: AppSpacing.xs),

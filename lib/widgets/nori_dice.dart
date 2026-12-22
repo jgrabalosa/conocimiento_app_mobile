@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 
+import '../theme/letra_lectura.dart';
+import '../theme/papel.dart';
+import 'caja_papel.dart';
 import 'texto_pildora.dart';
 
 /// Nori y su bocadillo. No hace scroll. Con [enFila], Nori a la izquierda y el
@@ -15,7 +18,13 @@ class NoriDice extends StatelessWidget {
     this.debajo,
     this.alTocarNori,
     this.etiquetaNori,
+    this.enLaPildora = false,
   });
+
+  /// Es texto de la píldora (la frase de la portada, el cierre): va en
+  /// `LetraLectura.mediana`. Si no (Hoy, bandeja, freno), en la letra de la
+  /// identidad, como siempre.
+  final bool enLaPildora;
 
   final String texto;
   final String estado;
@@ -58,9 +67,14 @@ class NoriDice extends StatelessWidget {
         child: nori,
       );
     }
-    final bocadillo = SuperficieIdentidad(
+    final bocadillo = CajaPapel(
       elegible: true,
-      child: TextoPildora(texto),
+      child: TextoPildora(
+        texto,
+        estilo: enLaPildora
+            ? LetraLectura(tintas(context).text).mediana
+            : Theme.of(context).textTheme.bodyLarge?.copyWith(height: 1.55),
+      ),
     );
     final despues = debajo;
     return Column(

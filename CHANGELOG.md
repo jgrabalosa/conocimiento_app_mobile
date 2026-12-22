@@ -65,3 +65,5 @@ comparte las monedas, a Nori y las identidades. (Cómo se construyó, en
   destaca una sola píldora, la siguiente, con su botón; los niveles cerrados
   dicen qué falta para abrirlos.
 - La primera vez, Nori se presenta y eliges tu primera píldora entre tres.
+- Leer, más cómodo: letra de libro, más grande, sobre un fondo liso, y se ve si
+  hay más texto debajo.
