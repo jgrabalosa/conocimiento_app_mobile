@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show appFlavor, rootBundle;
+import 'package:flutter/services.dart'
+    show SystemUiOverlayStyle, appFlavor, rootBundle;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
@@ -16,6 +17,7 @@ import 'services/entrada.dart';
 import 'services/identidad_al_volver.dart';
 import 'services/servicios_conocimiento.dart';
 import 'services/usuario_actual.dart';
+import 'theme/barra_estado.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -111,6 +113,8 @@ class ConocimientoApp extends StatelessWidget {
     return ValueListenableBuilder<TokensContextuales>(
       valueListenable: temaEquipadoNotifier,
       builder: (context, tema, _) {
+        final barraEstado = estiloBarraEstadoDe(tema);
+        final aspecto = AppTheme.deTema(tema);
         return MaterialApp(
           // El del paquete, no uno propio: CelebracionService lo necesita.
           navigatorKey: nordayNavigatorKey,
@@ -118,7 +122,13 @@ class ConocimientoApp extends StatelessWidget {
           debugShowCheckedModeBanner: false,
           // Las identidades del ecosistema, como Habits y Focus (decisión 10
           // de la especificación): fuera el tema propio de papel y Fraunces.
-          theme: AppTheme.deTema(tema),
+          // La hora y la batería, legibles sobre el fondo de la identidad: el
+          // `AppBar` transparente del core las pondría siempre blancas.
+          theme: aspecto.copyWith(
+            appBarTheme: aspecto.appBarTheme.copyWith(
+              systemOverlayStyle: barraEstado,
+            ),
+          ),
           // Español fijo: esta app no tiene selector de idioma. El delegate del
           // motor sigue haciendo falta porque sus pantallas compartidas
           // (LoginScreen y compañía) sacan de ahí sus textos.
@@ -131,9 +141,16 @@ class ConocimientoApp extends StatelessWidget {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          // La cinta «PRUEBA» en la de staging, encima de todo.
-          builder: (context, child) =>
-              conCintaDeEntorno(appFlavor, child ?? const SizedBox.shrink()),
+          // Debajo, para las pantallas sin `AppBar`: sin esto se quedaría lo
+          // que puso la última (el cuarto de Nori). La cinta «PRUEBA» de la de
+          // staging, encima de todo.
+          builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+            value: barraEstado,
+            child: conCintaDeEntorno(
+              appFlavor,
+              child ?? const SizedBox.shrink(),
+            ),
+          ),
           home: home ?? const SplashScreen(),
         );
       },
