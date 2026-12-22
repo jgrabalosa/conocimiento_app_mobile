@@ -58,6 +58,27 @@ un botón «Pausar» / «Mover». Sin `visualAnimado`, nada se mueve.
   sin botón y sin excepción.
 - Sin `pumpAndSettle` en los tests donde haya una en marcha: no acaba nunca.
 
+## ¿Tú qué crees?
+
+Una tarjeta `PREGUNTA` (opcional, una por píldora) detrás de la portada: la
+pregunta antes de contar nada. **No es un reto:** no hay respuesta buena, no da
+nada, se puede saltar y no sale del móvil.
+
+- **Formato del texto** (`PreguntaPildora.de`): la pregunta (una o más líneas) y
+  una línea `- opción | Autor` por opción (`| Autor` es opcional; el último `|`
+  separa al autor). Sin espacio tras el guion no es opción. Lo que venga tras
+  las opciones se ignora. Máximos: 200 la pregunta, 120 cada opción, 40 el autor.
+  Las opciones no se barajan.
+- **Qué se guarda:** `_pregunta`, `_elegida` y `_sigue` viven en el estado de la
+  pantalla. Ni se guardan ni se envían; la lectura es la de siempre.
+- **Pasar sin elegir** vale, igual que «Saltar» (que además borra lo elegido).
+  Se puede volver y cambiar: manda lo último y «¿Sigues ahí?» empieza de nuevo.
+- **Al final**, si hay algo elegido, `SigoPensando` va entre la idea y
+  «Pruébalo hoy».
+- **Mal escrita** (sin pregunta o con menos de dos opciones) se salta como un
+  tipo desconocido y no cuenta en la barra. Solo se usa la primera que se
+  entienda.
+
 ## Lectura
 
 Cada vez que se llega al final se envía una. Se crea una vez (`clave` y hora) y

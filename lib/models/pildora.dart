@@ -27,6 +27,9 @@ enum TipoTarjeta {
   ultima,
   noriCierre,
 
+  /// «¿Tú qué crees?», antes de leer. No es un reto.
+  pregunta,
+
   /// Una que esta versión no conoce: la pantalla se la salta.
   desconocida;
 
@@ -36,6 +39,7 @@ enum TipoTarjeta {
     'CONTENIDO' => contenido,
     'FINAL' => ultima,
     'NORI_CIERRE' => noriCierre,
+    'PREGUNTA' => pregunta,
     _ => desconocida,
   };
 }

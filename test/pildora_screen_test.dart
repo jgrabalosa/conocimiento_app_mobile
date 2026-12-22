@@ -8,6 +8,7 @@ import 'package:conocimiento_app_mobile/screens/pildora_screen.dart';
 import 'package:conocimiento_app_mobile/services/api_conocimiento.dart';
 import 'package:conocimiento_app_mobile/widgets/barra_segmentos.dart';
 import 'package:conocimiento_app_mobile/widgets/error_carga.dart';
+import 'package:conocimiento_app_mobile/widgets/opcion_respuesta.dart';
 import 'package:conocimiento_app_mobile/widgets/visual_pildora.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -120,7 +121,7 @@ void main() {
           p.tarjetas.first,
           Tarjeta.fromJson(const {
             'orden': 2,
-            'tipo': 'PREGUNTA',
+            'tipo': 'OTRA_COSA',
             'texto': '¿Y tú?',
           }),
           ...p.tarjetas.skip(1),
@@ -132,6 +133,200 @@ void main() {
     expect(find.textContaining('¿Y tú?'), findsNothing);
     expect(find.text('Una farola no hace verano'), findsOneWidget);
     expect(tester.widget<BarraSegmentos>(clave('pildora_progreso')).total, 5);
+  });
+
+  group('¿Tú qué crees?', () {
+    const preg =
+        '¿Sales igual si se apagan las farolas?\n\n- Bastante | Ana Miga\n'
+        '- Un poco, si llevo linterna';
+
+    Future<Montaje> conPregunta(WidgetTester tester, [String texto = preg]) =>
+        abrir(tester, pildora: pildoraPrueba(pregunta: texto));
+
+    /// Hasta la tarjeta final (la idea), que no es la última: detrás va Nori.
+    Future<void> alFinal(WidgetTester tester) async {
+      await hastaElFinal(tester);
+      await tester.tap(clave('pildora_anterior'));
+      await asentar(tester);
+      expect(find.text('Quédate con esto'), findsOneWidget);
+    }
+
+    testWidgets('sale detrás de la portada, cuenta y no marca nada', (
+      tester,
+    ) async {
+      pantalla(tester, tamano: const Size(390, 844));
+      await conPregunta(tester);
+      await tester.tap(clave('pildora_siguiente'));
+      await asentar(tester);
+      expect(find.text('¿Sales igual si se apagan las farolas?'), findsOne);
+      expect(find.text('Una farola no hace verano'), findsNothing);
+      final barra = tester.widget<BarraSegmentos>(clave('pildora_progreso'));
+      expect((barra.hechos, barra.total), (2, 6));
+      expect(find.text('Vamos a verlo'), findsOneWidget);
+      expect(clave('pregunta_saltar'), findsOneWidget);
+      final textos = [
+        for (final o in tester.widgetList<OpcionRespuesta>(
+          find.byType(OpcionRespuesta),
+        ))
+          o.texto,
+      ];
+      expect(textos, ['Bastante', 'Un poco, si llevo linterna']);
+      for (final o in tester.widgetList<OpcionRespuesta>(
+        find.byType(OpcionRespuesta),
+      )) {
+        expect(o.estado, EstadoOpcion.normal);
+      }
+      // Seguir sin elegir vale.
+      await tester.tap(clave('pildora_siguiente'));
+      await asentar(tester);
+      expect(find.text('Una farola no hace verano'), findsOneWidget);
+    });
+
+    testWidgets('elegir la que tiene autor y llegar a la final', (
+      tester,
+    ) async {
+      pantalla(tester, tamano: const Size(390, 844));
+      await conPregunta(tester);
+      await tester.tap(clave('pildora_siguiente'));
+      await asentar(tester);
+      await tester.tap(clave('pregunta_opcion_0'));
+      await asentar(tester);
+      await alFinal(tester);
+      expect(find.text('Al empezar pensabas como Ana Miga'), findsOneWidget);
+      expect(find.text('«Bastante». ¿Sigues ahí?'), findsOneWidget);
+      expect(find.text('Firme. Y ahora, con motivos.'), findsNothing);
+      await tester.tap(clave('sigo_no'));
+      await asentar(tester);
+      expect(
+        find.text('Cambiar de idea leyendo: para esto estamos.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('elegir la que no tiene autor: sin «como»', (tester) async {
+      pantalla(tester, tamano: const Size(390, 844));
+      await conPregunta(tester);
+      await tester.tap(clave('pildora_siguiente'));
+      await asentar(tester);
+      await tester.tap(clave('pregunta_opcion_1'));
+      await asentar(tester);
+      await alFinal(tester);
+      expect(find.text('Al empezar pensabas'), findsOneWidget);
+      expect(find.textContaining('pensabas como'), findsNothing);
+      await tester.tap(clave('sigo_si'));
+      await asentar(tester);
+      expect(find.text('Firme. Y ahora, con motivos.'), findsOneWidget);
+    });
+
+    testWidgets('Saltar tras elegir borra lo elegido', (tester) async {
+      pantalla(tester, tamano: const Size(390, 844));
+      await conPregunta(tester);
+      await tester.tap(clave('pildora_siguiente'));
+      await asentar(tester);
+      await tester.tap(clave('pregunta_opcion_0'));
+      await asentar(tester);
+      await tester.tap(clave('pregunta_saltar'));
+      await asentar(tester);
+      expect(find.text('Una farola no hace verano'), findsOneWidget);
+      await alFinal(tester);
+      expect(clave('sigo_si'), findsNothing);
+    });
+
+    testWidgets('seguir sin elegir: nada al final', (tester) async {
+      pantalla(tester, tamano: const Size(390, 844));
+      await conPregunta(tester);
+      await alFinal(tester);
+      expect(clave('sigo_si'), findsNothing);
+    });
+
+    testWidgets('volver atrás y cambiar manda lo último, sin marcar', (
+      tester,
+    ) async {
+      pantalla(tester, tamano: const Size(390, 844));
+      await conPregunta(tester);
+      await tester.tap(clave('pildora_siguiente'));
+      await asentar(tester);
+      await tester.tap(clave('pregunta_opcion_0'));
+      await asentar(tester);
+      await tester.tap(clave('pildora_siguiente'));
+      await asentar(tester);
+      await alFinal(tester);
+      await tester.tap(clave('sigo_si'));
+      await asentar(tester);
+      while (find
+          .text('¿Sales igual si se apagan las farolas?')
+          .evaluate()
+          .isEmpty) {
+        await tester.tap(clave('pildora_anterior'));
+        await asentar(tester);
+      }
+      await tester.tap(clave('pregunta_opcion_1'));
+      await asentar(tester);
+      await alFinal(tester);
+      expect(find.text('«Un poco, si llevo linterna». ¿Sigues ahí?'), findsOne);
+      expect(find.text('Firme. Y ahora, con motivos.'), findsNothing);
+    });
+
+    testWidgets('terminar manda una lectura sin rastro de la pregunta', (
+      tester,
+    ) async {
+      pantalla(tester, tamano: const Size(390, 844));
+      final m = await conPregunta(tester);
+      await tester.tap(clave('pildora_siguiente'));
+      await asentar(tester);
+      await tester.tap(clave('pregunta_opcion_0'));
+      await asentar(tester);
+      await alFinal(tester);
+      await tester.tap(clave('sigo_no'));
+      await asentar(tester);
+      await hastaElFinal(tester);
+      await tester.tap(clave('pildora_terminar'));
+      await asentar(tester);
+      expect(m.api.lecturas, hasLength(1));
+      expect(m.api.lecturas.single.toJson().keys.toSet(), {
+        'clave',
+        'pildoraId',
+        'leidaUtc',
+      });
+      await tester.pumpWidget(const SizedBox());
+      final sin = await abrir(tester);
+      await hastaElFinal(tester);
+      await tester.tap(clave('pildora_terminar'));
+      await asentar(tester);
+      expect(m.api.llamadas, sin.api.llamadas);
+    });
+
+    testWidgets('con una sola opción se salta y no cuenta', (tester) async {
+      pantalla(tester, tamano: const Size(390, 844));
+      await conPregunta(tester, '¿Sí?\n- Única');
+      await tester.tap(clave('pildora_siguiente'));
+      await asentar(tester);
+      expect(find.text('Una farola no hace verano'), findsOneWidget);
+      expect(tester.widget<BarraSegmentos>(clave('pildora_progreso')).total, 5);
+    });
+
+    for (final id in identidadesPrueba) {
+      for (final letra in [1.0, 2.0]) {
+        testWidgets('entera, a 320, en $id con letra x$letra', (tester) async {
+          pantalla(tester, identidad: id, letra: letra);
+          final larga = 'x' * 120;
+          await conPregunta(
+            tester,
+            '¿Sales igual si se apagan las farolas?\n- $larga | Ana Miga\n'
+            '- $larga\n- $larga\n- $larga | Bruno Harina',
+          );
+          await tester.tap(clave('pildora_siguiente'));
+          await asentar(tester);
+          expect(clave('pregunta_saltar'), findsOneWidget);
+          await tester.ensureVisible(clave('pregunta_opcion_0'));
+          await tester.tap(clave('pregunta_opcion_0'), warnIfMissed: false);
+          await asentar(tester);
+          await alFinal(tester);
+          expect(clave('sigo_si'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
   });
 
   testWidgets('terminar envía una lectura, aunque se toque dos veces', (

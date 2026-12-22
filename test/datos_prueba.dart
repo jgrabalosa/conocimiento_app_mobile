@@ -123,6 +123,7 @@ PildoraCompleta pildoraPrueba({
   String? aperturaAnimada,
   String? audioUrl,
   int? audioSegundos,
+  String? pregunta,
 }) => PildoraCompleta(
   audioUrl: audioUrl,
   audioSegundos: audioSegundos,
@@ -141,6 +142,8 @@ PildoraCompleta pildoraPrueba({
       visualSvg: visualApertura,
       visualAnimado: aperturaAnimada,
     ),
+    if (pregunta != null)
+      Tarjeta(orden: 2, tipo: TipoTarjeta.pregunta, texto: pregunta),
     const Tarjeta(
       orden: 2,
       texto:

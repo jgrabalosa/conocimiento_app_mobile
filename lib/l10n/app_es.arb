@@ -83,6 +83,28 @@
       "ultimo": {"type": "String"}
     }
   },
+  "preguntaAntetitulo": "Antes de leer: ¿tú qué crees?",
+  "preguntaNota": "Aquí no hay respuesta buena. Al final te lo vuelvo a preguntar.",
+  "preguntaNotaAutores": "Aquí no hay respuesta buena. Al final verás con quién coincides.",
+  "preguntaSeguir": "Vamos a verlo",
+  "preguntaSaltar": "Saltar",
+  "sigoPensabas": "Al empezar pensabas",
+  "sigoPensabasComo": "Al empezar pensabas como {autor}",
+  "@sigoPensabasComo": {
+    "placeholders": {
+      "autor": {"type": "String"}
+    }
+  },
+  "sigoPregunta": "«{opcion}». ¿Sigues ahí?",
+  "@sigoPregunta": {
+    "placeholders": {
+      "opcion": {"type": "String"}
+    }
+  },
+  "sigoSi": "Sí, sigo",
+  "sigoNo": "He cambiado",
+  "sigoRespuestaSi": "Firme. Y ahora, con motivos.",
+  "sigoRespuestaNo": "Cambiar de idea leyendo: para esto estamos.",
   "pildoraEmpezar": "Empezar",
   "pildoraAnterior": "Anterior",
   "pildoraSiguiente": "Siguiente",
