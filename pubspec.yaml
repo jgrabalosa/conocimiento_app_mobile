@@ -31,6 +31,9 @@ dependencies:
   share_plus: ^13.3.1
   # El dibujo de una tarjeta de la píldora, que llega como texto SVG.
   flutter_svg: ^2.6.0
+  # El audio de la píldora. Ya llegaba del core (SonidoService), con la misma
+  # restricción; aquí directa porque la app tiene su propio reproductor.
+  audioplayers: ^6.1.0
 
 dev_dependencies:
   flutter_test:
