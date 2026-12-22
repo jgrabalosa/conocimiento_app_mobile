@@ -86,6 +86,9 @@ class _PildoraScreenState extends State<PildoraScreen> {
   PildoraResumen? _siguiente;
   bool _saliendo = false;
 
+  /// Los días de racha, de la llamada a `hoy()` que se hace al acabar.
+  final Completer<int> _racha = Completer<int>();
+
   // La tarjeta de los avisos, tras el primer reto contestado.
   bool _decidiendoFin = false;
   bool _tarjetaAvisos = false;
@@ -371,10 +374,30 @@ class _PildoraScreenState extends State<PildoraScreen> {
   /// Sin red, o sin más píldoras, el botón no sale y ya está.
   Future<void> _buscarSiguiente() async {
     try {
-      final siguiente = (await _servicios!.api.hoy()).siguiente;
-      if (!mounted || siguiente?.id == widget.pildoraId) return;
+      final hoy = await _servicios!.api.hoy();
+      if (!mounted) return;
+      // De la misma llamada sale la racha, para ofrecer guardar la cuenta.
+      if (!_racha.isCompleted) _racha.complete(hoy.racha.dias);
+      final siguiente = hoy.siguiente;
+      if (siguiente?.id == widget.pildoraId) return;
       setState(() => _siguiente = siguiente);
-    } catch (_) {}
+    } catch (_) {
+      // Sin red no hay racha: no hace falta esperarla al salir.
+      if (!_racha.isCompleted) _racha.complete(0);
+    }
+  }
+
+  /// La racha de `hoy()`, esperando un segundo como mucho. Sin ella, 0: no se
+  /// ofrece nada que dependa de la racha.
+  Future<int> _rachaParaSalir() async {
+    try {
+      return await _racha.future.timeout(
+        const Duration(seconds: 1),
+        onTimeout: () => 0,
+      );
+    } catch (_) {
+      return 0;
+    }
   }
 
   /// Sale del fin: a la [siguiente] o a Hoy. Tras el primer reto contestado,
@@ -382,7 +405,11 @@ class _PildoraScreenState extends State<PildoraScreen> {
   Future<void> _salir({int? siguiente}) async {
     if (_saliendo) return;
     _saliendo = true;
-    if (_final == _Final.hecha) await preguntasDeEntrada(context);
+    if (_final == _Final.hecha) {
+      final racha = await _rachaParaSalir();
+      if (!mounted) return;
+      await preguntasDeEntrada(context, racha: racha);
+    }
     if (!mounted) return;
     final navegador = Navigator.of(context);
     if (siguiente != null) {

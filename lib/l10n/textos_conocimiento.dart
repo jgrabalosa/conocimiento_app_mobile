@@ -4,6 +4,17 @@ import 'package:norday_flutter_core/norday_flutter_core.dart';
 import '../widgets/nori_bienvenida.dart';
 import 'app_localizations.dart';
 
+/// De dónde se abrió la hoja «Guarda a Nori» mientras está abierta; `null`
+/// cuando no lo está. Cambia el texto de la hoja, que el core no deja elegir.
+String? origenGuardarAbierto;
+
+/// El texto de la hoja «Guarda a Nori» según [origenGuardarAbierto].
+String textoGuardar(AppLocalizations l) => switch (origenGuardarAbierto) {
+  'racha_3' => l.guardarRacha3,
+  'racha_7' => l.guardarRacha7,
+  _ => l.invitadoGuardarTexto,
+};
+
 /// Pone los textos de esta app donde el core pondría los de hábitos. Sin
 /// llamarlo, a un invitado se le habla de «Nori y tus hábitos»: es obligatorio.
 void registrarTextosConocimiento() {
@@ -14,7 +25,7 @@ void registrarTextosConocimiento() {
         AppLocalizations.of(c)!.actualizacionObligatoriaTexto,
     eliminarCuenta: (c) => AppLocalizations.of(c)!.eliminarCuentaCuerpo,
     pieBienvenida: (c) => AppLocalizations.of(c)!.bienvenidaPie,
-    invitadoGuardar: (c) => AppLocalizations.of(c)!.invitadoGuardarTexto,
+    invitadoGuardar: (c) => textoGuardar(AppLocalizations.of(c)!),
     invitadoPerfil: (c) => AppLocalizations.of(c)!.invitadoPerfilTexto,
     invitadoBorrar: (c) => AppLocalizations.of(c)!.invitadoBorrarTexto,
     // El Nori con el libro del icono.

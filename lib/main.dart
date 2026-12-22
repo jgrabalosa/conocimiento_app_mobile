@@ -18,6 +18,7 @@ import 'services/arranque.dart';
 import 'services/cola_lecturas.dart';
 import 'services/crashlytics_service.dart';
 import 'services/entrada.dart';
+import 'services/guardar_nori.dart';
 import 'services/identidad_al_volver.dart';
 import 'services/servicios_conocimiento.dart';
 import 'services/usuario_actual.dart';
@@ -86,6 +87,7 @@ Future<void> main() async {
         pedirAvisos: NotificacionesService.pedirYRegistrar,
         encuestaPendiente: () async => !await ComoNosConociste.yaPreguntado(),
         identidadPendiente: identidadPendiente,
+        guardarNori: guardarNoriDeLaApp,
         flavor: appFlavor,
       ),
     ),

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:norday_flutter_core/norday_flutter_core.dart' show generarClave;
+import 'package:norday_flutter_core/norday_flutter_core.dart'
+    show NotificacionesService, ResultadoGuardaANori, generarClave;
 
 import '../models/pestana.dart';
 import 'api_conocimiento.dart';
@@ -25,12 +26,18 @@ class ServiciosConocimiento {
     required this.pedirAvisos,
     required this.encuestaPendiente,
     required this.identidadPendiente,
+    required this.guardarNori,
     this.flavor,
     DateTime Function()? ahora,
     String Function()? nuevaClave,
     void Function(List<int> indices)? barajar,
     ReproductorAudio Function()? nuevoReproductor,
+    Future<bool> Function()? bloqueadoEnAjustes,
+    Future<bool> Function()? abrirAjustes,
   }) : ahora = ahora ?? DateTime.now,
+       bloqueadoEnAjustes =
+           bloqueadoEnAjustes ?? NotificacionesService.bloqueadoEnAjustes,
+       abrirAjustes = abrirAjustes ?? NotificacionesService.abrirAjustes,
        nuevoReproductor = nuevoReproductor ?? ReproductorAudioplayers.new,
        nuevaClave = nuevaClave ?? generarClave,
        barajar = barajar ?? ((indices) => indices.shuffle());
@@ -79,6 +86,20 @@ class ServiciosConocimiento {
   /// El usuario no tiene identidad y aún se le puede ofrecer elegirla. Si no
   /// se sabe (sin red), `false`.
   final Future<bool> Function(int usuarioId) identidadPendiente;
+
+  /// La hoja «Guarda a Nori» del core, con el texto de [origen]. `null`: no es
+  /// invitado y no se abrió. Avisa de la cuenta guardada.
+  final Future<ResultadoGuardaANori?> Function(
+    BuildContext context, {
+    required String origen,
+  })
+  guardarNori;
+
+  /// El sistema ya no enseña su diálogo de avisos: solo queda Ajustes.
+  final Future<bool> Function() bloqueadoEnAjustes;
+
+  /// Abre los ajustes de la app en el sistema.
+  final Future<bool> Function() abrirAjustes;
 
   final String? flavor;
   final DateTime Function() ahora;

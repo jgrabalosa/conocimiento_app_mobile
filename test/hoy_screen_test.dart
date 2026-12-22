@@ -123,6 +123,7 @@ Montaje _montajeCon(ApiFalsa api) {
     pedirAvisos: (_) async => true,
     encuestaPendiente: () async => false,
     identidadPendiente: (_) async => false,
+    guardarNori: (_, {required origen}) async => null,
     ahora: () => m.ahora,
   );
   return m;

@@ -45,19 +45,30 @@ cierra la entrada y queda Hoy. Atrás en Nori lleva a Hoy; en las portadas, a No
 
 **Qué se pide y cuándo.** Nada antes de leer. **El primer día, el aviso; desde el
 segundo, la identidad y «¿Cómo nos conociste?», nunca las dos juntas.** Lo decide
-`queToca(EstadoEntrada)` (`services/que_toca.dart`, función pura): si no se ha
-preguntado por los avisos y el permiso no está dado, `avisos` (también el primer
-día); si es el primer día, nada más; si no, `identidad` y luego `comoNosConociste`.
-Las tarjetas que vengan añaden casos ahí.
+`queToca(EstadoEntrada)` (`services/que_toca.dart`, función pura), por orden: si
+no se ha preguntado por los avisos y el permiso no está dado, `avisos` (también el
+primer día); si es el primer día, nada más; `guardar` (invitado y, o racha ≥ 7 sin
+la de 7 ofrecida, o racha ≥ 3 sin la de 3 ni la de 7); `avisosOtraVez` (dijo que
+no, sin permiso, racha ≥ 3, no se ha hecho ya y hoy no se ha ofrecido guardar);
+`identidad` y `comoNosConociste`. Las tarjetas que vengan añaden casos ahí.
 
 - **Lo que se guarda** (`SharedPreferences`, por usuario, en `services/entrada.dart`):
   el día local del primer reto contestado (`conocimiento_primer_reto_<id>`,
   `yyyy-MM-dd`, se pone una vez con `servicios.ahora()`), si ya se preguntó por los
-  avisos (`conocimiento_avisos_preguntado_<id>`) y las veces que se ofreció la
-  identidad. «Primer día» es que ese día sea hoy.
+  avisos (`conocimiento_avisos_preguntado_<id>`), las veces que se ofreció la
+  identidad, qué se ofreció de guardar la cuenta (`conocimiento_guardar_<id>`: el
+  día y `3`/`7`) y si ya se volvió a ofrecer avisar
+  (`conocimiento_avisos_otra_vez_<id>`). «Primer día» es que ese día sea hoy.
 - **Los avisos** van en el fin de la píldora (`la-pildora.md`, «El fin»), no al salir.
 - **Al salir** (`preguntasDeEntrada`, solo con el reto contestado): una sola cosa,
-  la identidad o la encuesta según `queToca`; el primer día, ninguna. Se mira sin
+  guardar la cuenta, los avisos otra vez, la identidad o la encuesta según
+  `queToca`; el primer día, ninguna. La racha (`racha:`) la pasa la pantalla: sale
+  de la llamada a `hoy()` del fin, y sin ella (un segundo de espera) no se ofrece
+  lo que dependa de ella. «Guarda a Nori» va por `servicios.guardarNori` (ver
+  `cuenta-invitado-conocimiento.md`). Los avisos otra vez son una hoja
+  (`widgets/hoja_avisos.dart`, con la `TarjetaAvisos` del fin): «Sí» pide el
+  permiso o, si el sistema ya no pregunta (`bloqueadoEnAjustes`), abre los
+  ajustes; mide `avisos_pregunta` con `si_2`, `denegado_2` o `no_2`. Se mira sin
   enseñar con `ServiciosConocimiento.identidadPendiente` y `encuestaPendiente`. Sin
   red, o si algo falla, no se pregunta y se sale como siempre.
 - La identidad se ofrece hasta tres veces por usuario y móvil, con «Ahora no»; sin

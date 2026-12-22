@@ -51,17 +51,9 @@ List<List<EntradaMenuNorday>> gruposMenuConocimiento(
     servicios.pedirPestana(PestanaConocimiento.nori);
   }
 
+  // El origen sigue siendo 'perfil': cambiarlo rompería la serie de datos.
   Future<void> guardarNori() async {
-    // Los servicios antes del `await`: al juntarse con otra cuenta el core
-    // quita esta pantalla, y el aviso es el que pasa las lecturas pendientes.
-    final s = AmbitoConocimiento.de(context);
-    final r = await GuardaANori.mostrar(
-      context,
-      // El origen sigue siendo 'perfil': cambiarlo rompería la serie de datos.
-      origen: 'perfil',
-      destinoTrasLogin: destinoTrasLogin,
-    );
-    if (r == ResultadoGuardaANori.guardada) s.avisarCuentaGuardada();
+    await AmbitoConocimiento.de(context).guardarNori(context, origen: 'perfil');
   }
 
   Future<void> abrirCuenta() async {

@@ -26,13 +26,34 @@ Se abre desde «Perfil» del Menú (`PerfilScreen`, del core). El invitado no ti
 
 ## Guardar la cuenta
 
-«Guarda a Nori» sale en el Menú (origen `perfil`, el de siempre) y en «Perfil».
-**No hay ninguna hoja que salte sola**, al contrario que en Focus. Al guardar, el
-id puede ser el mismo (el invitado se convierte en cuenta) u otro (se juntó con
-una que ya existía):
+«Guarda a Nori» sale en el Menú (origen `perfil`, el de siempre), en «Perfil» y,
+**solo a invitados y dos veces, cuando ya tienen algo que guardar**, al salir del
+fin de una píldora con su reto hecho: con **3 días de racha** (origen `racha_3`,
+gana su primer protector) y con **7** (`racha_7`). Lo decide `queToca`
+(`Peticion.guardar`, ver `estructura-de-la-app.md`), una sola cosa por salida y
+después de los avisos. Si la racha llega a 7 sin que haya salido la de 3 (sin red
+aquel día), sale la de 7 y no hay más. Con «Más tarde» no pasa nada: queda la
+segunda y, después, solo el Menú. Lo ofrecido se apunta **por usuario** y por día
+(`conocimiento_guardar_<id>`, antes de abrir la hoja: también cuenta cerrarla sin
+elegir).
 
-- La pantalla llama a `ServiciosConocimiento.avisarCuentaGuardada()`, **sin mirar
-  `mounted`**: al juntarse, el core quita esa pantalla.
+La racha sale de la misma llamada a `hoy()` que ya hace `_buscarSiguiente` al
+acabar (`pildora_screen.dart`); al salir se espera un segundo como mucho, y sin
+ella no se ofrece nada que dependa de la racha.
+
+Todo pasa por `ServiciosConocimiento.guardarNori(context, origen:)`
+(`services/guardar_nori.dart`, falseable en `Montaje`). **El texto de la hoja**
+depende del origen: el core lee `TextosApp.invitadoGuardar`, y esta app lo
+registra para que devuelva `guardarRacha3`, `guardarRacha7` o el de siempre según
+`origenGuardarAbierto`, una variable puesta mientras la hoja está abierta y
+quitada al cerrarse (también si falla). El core no se toca.
+
+Al guardar, el id puede ser el mismo (el invitado se convierte en cuenta) u otro
+(se juntó con una que ya existía):
+
+- `guardarNori` llama a `ServiciosConocimiento.avisarCuentaGuardada()`, **sin
+  mirar `mounted`**: al juntarse, el core quita todas las pantallas, y entonces
+  `_salir` no navega a ningún sitio.
 - `HomeShell` relee el usuario; con otro id, pasa las lecturas pendientes a la
   cuenta (`ColaLecturas.cambiarDueno`, ver `cola-de-lecturas.md`) y vuelve a
   montar las pestañas.

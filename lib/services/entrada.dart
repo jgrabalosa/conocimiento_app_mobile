@@ -3,6 +3,8 @@ import 'package:norday_flutter_core/norday_flutter_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/app_localizations.dart';
+import '../widgets/hoja_avisos.dart';
+import 'guardar_nori.dart';
 import 'que_toca.dart';
 import 'servicios_conocimiento.dart';
 
@@ -64,14 +66,57 @@ Future<bool> tocanAvisos(ServiciosConocimiento s, int usuarioId) async {
   }
 }
 
-/// Lo que se sabe del usuario para [queToca], o `null` si algo falla.
-Future<EstadoEntrada?> estadoDeEntrada(
+/// Qué se ofreció de guardar la cuenta, por usuario: el día de la última
+/// vez (`dia:yyyy-MM-dd`) y, después, `3` y/o `7`.
+const String claveGuardar = 'conocimiento_guardar_';
+
+/// Si ya se le volvió a ofrecer avisar (la segunda y última vez), por usuario.
+const String claveAvisosOtraVez = 'conocimiento_avisos_otra_vez_';
+
+/// Apunta que se ofreció guardar la cuenta con [racha] días (3 o 7), hoy.
+/// Se llama antes de abrir la hoja: cerrarla sin elegir también cuenta.
+Future<void> apuntarGuardarOfrecido(
   ServiciosConocimiento s,
   int usuarioId,
+  int racha,
 ) async {
+  final prefs = await SharedPreferences.getInstance();
+  final clave = '$claveGuardar$usuarioId';
+  final marca = racha >= 7 ? '7' : '3';
+  final antes = prefs.getStringList(clave) ?? const <String>[];
+  await prefs.setStringList(clave, [
+    'dia:${_diaLocal(s.ahora())}',
+    ...antes.where((e) => !e.startsWith('dia:') && e != marca),
+    marca,
+  ]);
+}
+
+/// Apunta que ya se volvió a ofrecer avisar.
+Future<void> apuntarAvisosOtraVez(int usuarioId) async {
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.setBool('$claveAvisosOtraVez$usuarioId', true);
+}
+
+/// Si es invitado. Si no se sabe, `false`: no se ofrece guardar a ciegas.
+Future<bool> _esInvitado() async {
+  try {
+    return await ApiServiceCore.esInvitado();
+  } catch (_) {
+    return false;
+  }
+}
+
+/// Lo que se sabe del usuario para [queToca], o `null` si algo falla. [racha]
+/// son los días de racha tras el reto; 0 si no se sabe.
+Future<EstadoEntrada?> estadoDeEntrada(
+  ServiciosConocimiento s,
+  int usuarioId, {
+  int racha = 0,
+}) async {
   try {
     final prefs = await SharedPreferences.getInstance();
     final primero = prefs.getString('$clavePrimerReto$usuarioId');
+    final guardar = prefs.getStringList('$claveGuardar$usuarioId') ?? const [];
     return EstadoEntrada(
       primerDia: primero == _diaLocal(s.ahora()),
       avisosPreguntados:
@@ -79,6 +124,13 @@ Future<EstadoEntrada?> estadoDeEntrada(
       permisoDado: await s.permisoAvisos(),
       identidadPendiente: await s.identidadPendiente(usuarioId),
       encuestaPendiente: await s.encuestaPendiente(),
+      invitado: await _esInvitado(),
+      racha: racha,
+      ofrecidaCon3: guardar.contains('3'),
+      ofrecidaCon7: guardar.contains('7'),
+      guardarHoy: guardar.contains('dia:${_diaLocal(s.ahora())}'),
+      avisosOtraVezHecha:
+          prefs.getBool('$claveAvisosOtraVez$usuarioId') ?? false,
     );
   } catch (e) {
     debugPrint('Entrada: no se pudo leer el estado: $e');
@@ -103,17 +155,27 @@ Future<bool> identidadPendiente(int usuarioId) async {
 }
 
 /// Lo que se pregunta al salir del fin de una píldora con su reto hecho: una
-/// sola cosa, la que diga [queToca] entre la identidad y «¿Cómo nos
-/// conociste?». El primer día, ninguna. Los avisos van en el fin, no aquí.
-/// Las dos se pueden saltar, y la identidad se ofrece hasta tres veces.
-/// Nunca bloquea: si algo falla, no se pregunta.
-Future<void> preguntasDeEntrada(BuildContext context) async {
+/// sola cosa, la que diga [queToca]: guardar la cuenta (a un invitado, con 3 y
+/// con 7 días de [racha]), los avisos otra vez, la identidad o «¿Cómo nos
+/// conociste?». El primer día, ninguna. Los avisos de la primera vez van en el
+/// fin, no aquí. Todas se pueden saltar, y la identidad se ofrece hasta tres
+/// veces. Nunca bloquea: si algo falla, no se pregunta.
+Future<void> preguntasDeEntrada(BuildContext context, {int racha = 0}) async {
   final s = AmbitoConocimiento.de(context);
   final usuarioId = await s.usuarioActual();
   if (usuarioId == null || !context.mounted) return;
-  final estado = await estadoDeEntrada(s, usuarioId);
+  final estado = await estadoDeEntrada(s, usuarioId, racha: racha);
   if (estado == null || !context.mounted) return;
   switch (queToca(estado)) {
+    case Peticion.guardar:
+      final origen = racha >= 7 ? origenRacha7 : origenRacha3;
+      await apuntarGuardarOfrecido(s, usuarioId, racha);
+      if (!context.mounted) return;
+      await s.guardarNori(context, origen: origen);
+    case Peticion.avisosOtraVez:
+      await apuntarAvisosOtraVez(usuarioId);
+      if (!context.mounted) return;
+      await mostrarHojaAvisos(context, usuarioId: usuarioId);
     case Peticion.identidad:
       await s.ofrecerIdentidad(context, usuarioId);
     case Peticion.comoNosConociste:
