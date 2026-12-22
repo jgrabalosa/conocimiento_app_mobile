@@ -49,10 +49,13 @@ class CartelPildora extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (portadaSvg != null) ...[
-                      DibujoPortada(svg: portadaSvg!, rama: rama, alto: 180),
-                      const SizedBox(height: AppSpacing.md),
-                    ],
+                    DibujoPortada(
+                      svg: portadaSvg,
+                      rama: rama,
+                      codigoRama: pildora.rama?.codigo,
+                      alto: 180,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
                     _texto(context, rama),
                   ],
                 ),
@@ -62,7 +65,7 @@ class CartelPildora extends StatelessWidget {
   }
 
   Widget _lleno(BuildContext context, BoxConstraints caja, Color rama) {
-    final conDibujo = portadaSvg != null && caja.maxHeight >= altoConDibujo;
+    final conDibujo = caja.maxHeight >= altoConDibujo;
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -72,8 +75,9 @@ class CartelPildora extends StatelessWidget {
             left: AppSpacing.md,
             right: AppSpacing.md,
             child: DibujoPortada(
-              svg: portadaSvg!,
+              svg: portadaSvg,
               rama: rama,
+              codigoRama: pildora.rama?.codigo,
               alto: caja.maxHeight * 0.45,
             ),
           ),

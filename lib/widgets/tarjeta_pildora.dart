@@ -198,8 +198,6 @@ class _TarjetaPildoraState extends State<TarjetaPildora>
   }
 
   Widget _botones(TokensContextuales t) {
-    final rojo = Theme.of(context).colorScheme.error;
-
     return Row(
       children: [
         Expanded(
@@ -210,8 +208,6 @@ class _TarjetaPildoraState extends State<TarjetaPildora>
             icon: const Icon(LucideIcons.x, size: 18),
             label: Text(AppLocalizations.of(context)!.tarjetaDescartar),
             style: OutlinedButton.styleFrom(
-              foregroundColor: rojo,
-              side: BorderSide(color: rojo.withValues(alpha: 0.5)),
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.ms),
             ),
           ),

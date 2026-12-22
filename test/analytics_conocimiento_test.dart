@@ -120,7 +120,7 @@ void main() {
     m.api.matchDados = [resumenPrueba(id: 1), resumenPrueba(id: 2)];
     await tester.pumpWidget(m.pestana(const MatchScreen()));
     await asentar(tester);
-    await tester.tap(find.text('No me interesa'));
+    await tester.tap(find.text('Paso'));
     await asentar(tester);
     expect(eventos, ['match_decision {decision: no}']);
   });

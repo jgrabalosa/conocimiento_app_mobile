@@ -81,16 +81,15 @@ class PortadaPildora extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      if (svg != null) ...[
-                        DibujoPortada(
-                          svg: svg,
-                          rama: rama,
-                          alto: math.min(250, math.max(120, alto * 0.3)),
-                          animado: apertura?.visualAnimado,
-                          activo: activa,
-                        ),
-                        const SizedBox(height: AppSpacing.md),
-                      ],
+                      DibujoPortada(
+                        svg: svg,
+                        rama: rama,
+                        codigoRama: r.rama?.codigo,
+                        alto: math.min(250, math.max(120, alto * 0.3)),
+                        animado: apertura?.visualAnimado,
+                        activo: activa,
+                      ),
+                      const SizedBox(height: AppSpacing.md),
                       Text(
                         [
                           ?r.rama?.nombre,

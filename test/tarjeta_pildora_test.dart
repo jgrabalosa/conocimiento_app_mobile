@@ -1,4 +1,6 @@
 import 'package:conocimiento_app_mobile/models/pildora.dart';
+import 'package:conocimiento_app_mobile/theme/color_rama.dart';
+import 'package:conocimiento_app_mobile/theme/icono_rama.dart';
 import 'package:conocimiento_app_mobile/widgets/dibujo_portada.dart';
 import 'package:conocimiento_app_mobile/widgets/tarjeta_pildora.dart';
 import 'package:flutter/material.dart';
@@ -61,13 +63,11 @@ void main() {
     expect(descartes, 0);
   });
 
-  testWidgets('«No me interesa» dispara onDescartar y sólo onDescartar', (
-    tester,
-  ) async {
+  testWidgets('«Paso» dispara onDescartar y sólo onDescartar', (tester) async {
     pantalla(tester, tamano: const Size(400, 800));
     await tester.pumpWidget(app());
 
-    await tester.tap(find.text('No me interesa'));
+    await tester.tap(find.text('Paso'));
     await _salir(tester);
 
     expect(descartes, 1);
@@ -95,7 +95,7 @@ void main() {
     await tester.tap(find.text('Para leer'));
     await tester.pump(const Duration(milliseconds: 50));
     await tester.tap(find.text('Para leer'), warnIfMissed: false);
-    await tester.tap(find.text('No me interesa'), warnIfMissed: false);
+    await tester.tap(find.text('Paso'), warnIfMissed: false);
     await _salir(tester);
 
     expect(matches, 1);
@@ -166,13 +166,53 @@ void main() {
     expect(find.text('¿Por qué el cielo es azul?'), findsOneWidget);
   });
 
-  testWidgets('con portadaSvg hay dibujo; sin él, no', (tester) async {
+  testWidgets('con portadaSvg hay dibujo; sin él, el icono de su rama', (
+    tester,
+  ) async {
     pantalla(tester, tamano: const Size(400, 800));
     await tester.pumpWidget(app(portadaSvg: svgPrueba));
     expect(find.byType(DibujoPortada), findsOneWidget);
+    expect(find.byIcon(iconoDeRama('mente')), findsNothing);
 
     await tester.pumpWidget(app());
-    expect(find.byType(DibujoPortada), findsNothing);
+    expect(find.byType(DibujoPortada), findsOneWidget);
+    expect(find.byIcon(iconoDeRama('mente')), findsOneWidget);
+  });
+
+  testWidgets('sin dibujo, el icono se lee sobre el disco en las tres', (
+    tester,
+  ) async {
+    for (final identidad in identidadesPrueba) {
+      pantalla(tester, identidad: identidad, tamano: const Size(400, 800));
+      await tester.pumpWidget(app());
+      final icono = tester.widget<Icon>(find.byIcon(iconoDeRama('mente')));
+      final rama = tester
+          .widget<DecoratedBox>(
+            find
+                .ancestor(
+                  of: find.byType(DibujoPortada),
+                  matching: find.byType(DecoratedBox),
+                )
+                .last,
+          )
+          .decoration;
+      final color = (rama as ShapeDecoration).color!;
+      expect(
+        contraste(icono.color!, discoDeRama(color)),
+        greaterThanOrEqualTo(3),
+        reason: identidad,
+      );
+    }
+  });
+
+  testWidgets('el botón de descartar ya no va en rojo', (tester) async {
+    pantalla(tester, tamano: const Size(400, 800));
+    await tester.pumpWidget(app());
+    final boton = tester.widget<OutlinedButton>(
+      find.widgetWithText(OutlinedButton, 'Paso'),
+    );
+    expect(boton.style?.foregroundColor, isNull);
+    expect(boton.style?.side, isNull);
   });
 
   testWidgets('con un SVG roto no hay excepción', (tester) async {
