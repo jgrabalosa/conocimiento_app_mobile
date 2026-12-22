@@ -142,6 +142,8 @@ class OpcionRespuesta extends StatelessWidget {
     ).mediana;
     final negrita = base.copyWith(fontWeight: FontWeight.w700);
     return Stack(
+      // Si la negrita ocupa un renglón más, el hueco se reparte arriba y abajo.
+      alignment: AlignmentDirectional.centerStart,
       children: [
         // `RichText`, no `Text`: es solo para medir.
         Visibility(
