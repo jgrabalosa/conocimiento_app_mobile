@@ -96,7 +96,11 @@ class HojaLectura extends StatelessWidget {
           onPressed:
               (a.paso + delta < 0 || a.paso + delta > AjustesLectura.pasoMayor)
               ? null
-              : () => s.ajustarLectura(a.copia(paso: a.paso + delta)),
+              // Lo de ahora, no lo de este fotograma: dos toques seguidos
+              // suman dos pasos.
+              : () => s.ajustarLectura(
+                  s.lectura.value.copia(paso: s.lectura.value.paso + delta),
+                ),
           icon: ExcludeSemantics(child: Text('A', style: estilo)),
         );
     return Row(
@@ -165,7 +169,9 @@ class HojaLectura extends StatelessWidget {
                     papel: todos[j],
                     nombre: nombres[todos[j]]!,
                     elegida: a.papel == todos[j],
-                    alElegir: () => s.ajustarLectura(a.copia(papel: todos[j])),
+                    alElegir: () => s.ajustarLectura(
+                      s.lectura.value.copia(papel: todos[j]),
+                    ),
                   ),
                 ),
               ],
