@@ -2,6 +2,7 @@ import 'package:conocimiento_app_mobile/models/categoria_conocimiento.dart';
 import 'package:conocimiento_app_mobile/models/hoy.dart';
 import 'package:conocimiento_app_mobile/models/pildora.dart';
 import 'package:conocimiento_app_mobile/models/reto.dart';
+import 'package:conocimiento_app_mobile/models/ruta.dart';
 
 const ramaPrueba = RamaRef(
   id: 1,
@@ -29,6 +30,65 @@ PildoraResumen resumenPrueba({
   ruta: rutaRefPrueba,
   estado: estado,
   guardada: guardada,
+);
+
+RutaResumen rutaPrueba({
+  int id = 3,
+  int ramaId = 1,
+  int hechas = 2,
+  int total = 6,
+}) => RutaResumen(
+  id: id,
+  codigo: 'ruta-$id',
+  titulo: 'Ruta $id de andar por casa',
+  descripcion: 'Un recorrido corto por lo cotidiano.',
+  ramaId: ramaId,
+  hechas: hechas,
+  total: total,
+);
+
+/// Nivel 1 abierto (una hecha, una sin reto, una nueva) y nivel 2 cerrado,
+/// con una bloqueada y una ya hecha.
+RutaDetalle rutaDetallePrueba() => RutaDetalle(
+  ruta: rutaPrueba(),
+  niveles: [
+    NivelRuta(
+      nivel: 1,
+      abierto: true,
+      hechas: 2,
+      total: 3,
+      pildoras: [
+        resumenPrueba(id: 11, titulo: 'Primera', estado: EstadoPildora.hecha),
+        resumenPrueba(
+          id: 12,
+          titulo: 'Segunda',
+          estado: EstadoPildora.faltaReto,
+        ),
+        resumenPrueba(id: 13, titulo: 'Tercera'),
+      ],
+    ),
+    NivelRuta(
+      nivel: 2,
+      abierto: false,
+      faltan: 1,
+      hechas: 1,
+      total: 2,
+      pildoras: [
+        resumenPrueba(
+          id: 21,
+          titulo: 'Cuarta',
+          nivel: 2,
+          estado: EstadoPildora.bloqueada,
+        ),
+        resumenPrueba(
+          id: 22,
+          titulo: 'Quinta',
+          nivel: 2,
+          estado: EstadoPildora.hecha,
+        ),
+      ],
+    ),
+  ],
 );
 
 /// Tres opciones; la correcta es la 1.
