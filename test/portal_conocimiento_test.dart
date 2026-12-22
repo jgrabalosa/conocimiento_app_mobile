@@ -1,6 +1,6 @@
 import 'package:conocimiento_app_mobile/models/preferencia_categoria.dart';
 import 'package:conocimiento_app_mobile/screens/home_shell.dart';
-import 'package:conocimiento_app_mobile/screens/onboarding_categorias_screen.dart';
+import 'package:conocimiento_app_mobile/screens/ramas_screen.dart';
 import 'package:conocimiento_app_mobile/widgets/portal_conocimiento.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -17,17 +17,17 @@ void main() {
     await asentar(tester);
 
     expect(find.byType(HomeShell), findsOneWidget);
-    expect(find.byType(OnboardingCategoriasScreen), findsNothing);
+    expect(find.byType(RamasScreen), findsNothing);
     expect(m.api.llamadas.where((l) => l == 'preferencias'), hasLength(1));
   });
 
-  testWidgets('sin ninguna en QUIERE abre el onboarding', (tester) async {
+  testWidgets('sin ninguna en QUIERE abre tus ramas', (tester) async {
     final m = Montaje();
     m.api.preferenciasDadas = [_pref('NEUTRAL')];
     await tester.pumpWidget(m.app(const PortalConocimiento()));
     await asentar(tester);
 
-    expect(find.byType(OnboardingCategoriasScreen), findsOneWidget);
+    expect(find.byType(RamasScreen), findsOneWidget);
     expect(find.byType(HomeShell), findsNothing);
   });
 

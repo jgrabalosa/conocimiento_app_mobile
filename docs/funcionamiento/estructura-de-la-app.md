@@ -1,11 +1,32 @@
 # Estructura de la app
 
 ## Arranque y portal
-`main()` fija `ApiServiceCore.appId = 'conocimiento'`, monta `ServiciosConocimiento`
-bajo `AmbitoConocimiento` y arranca con `SplashScreen`. Tras login o sesión
-restaurada entra `PortalConocimiento`: pide `api.preferencias()` una sola vez
-(otra en «Reintentar»). Con una categoría en `QUIERE` va a `HomeShell`; sin
-ninguna, al onboarding, que también acaba en `HomeShell`.
+`main()` fija `ApiServiceCore.appId = 'conocimiento'`, llama a
+`registrarTextosConocimiento()` (`TextosApp.registrar`: **obligatorio**, si no el
+core habla de hábitos a un invitado), monta `ServiciosConocimiento` bajo
+`AmbitoConocimiento` y arranca con `SplashScreen`.
+
+`comprobarSesion` (`services/arranque.dart`) mira, en este orden: 1) si la
+versión instalada está por debajo de la mínima (`actualizar`: se bloquea);
+2) si había sesión y ya no vale (`caducada`: al login con el aviso); 3) la
+sesión local con `ApiServiceCore.getUsuarioLocal()` — el token va cifrado en el
+almacén seguro, así que solo lo da el core, nunca `SharedPreferences`; 4) el
+invitado que guarda el móvil (`ArranqueInvitado`), que entra solo. Sin nada de
+eso, la bienvenida del core (Google, correo o «Empezar sin cuenta»).
+
+Con sesión entra `PortalConocimiento`: pide `api.preferencias()` una sola vez
+(otra en «Reintentar»). Con una rama en `QUIERE` va a `HomeShell`; sin ninguna,
+a `RamasScreen` («Tus ramas»), que acaba en `HomeShell`. Lo decide el backend,
+no un dato local.
+
+## La entrada corta
+Bienvenida → tus ramas → la primera píldora. La identidad y «¿Cómo nos
+conociste?» no se preguntan antes de leer: `preguntasDeEntrada`
+(`services/entrada.dart`) las ofrece tras el primer reto contestado (la llama el
+fin de la píldora). La identidad se ofrece hasta tres veces por usuario y móvil,
+con «Ahora no»; sin red no se ofrece. Hasta entonces se ve la identidad de
+serie. Excepción del core: con Google o correo, si no hay identidad, el core la
+pone antes de `destinoTrasLogin`; el camino corto es el del invitado.
 
 ## El shell
 `lib/screens/home_shell.dart`: cinco pestañas, en el orden de

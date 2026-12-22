@@ -23,6 +23,7 @@ class Montaje {
       celebrar: (codigos) async => celebrados.addAll(codigos),
       compartir: (texto) async => compartidos.add(texto),
       preguntarComoNosConociste: (_) async => preguntasComoNosConociste++,
+      ofrecerIdentidad: (_, id) async => identidadesOfrecidas.add(id),
       ahora: () => ahora,
       nuevaClave: () => 'clave-${++n}',
       barajar: (indices) {
@@ -42,6 +43,7 @@ class Montaje {
   final List<String> compartidos = [];
   final List<int> mascotasPedidas = [];
   int preguntasComoNosConociste = 0;
+  final List<int> identidadesOfrecidas = [];
 
   /// Los servicios por encima de un `MaterialApp` en español con las
   /// identidades, como en la app.
