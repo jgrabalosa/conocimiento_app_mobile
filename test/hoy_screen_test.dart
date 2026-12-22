@@ -5,6 +5,7 @@ import 'package:conocimiento_app_mobile/models/pestana.dart';
 import 'package:conocimiento_app_mobile/screens/bandeja_screen.dart';
 import 'package:conocimiento_app_mobile/screens/hoy_screen.dart';
 import 'package:conocimiento_app_mobile/screens/pildora_screen.dart';
+import 'package:conocimiento_app_mobile/screens/ruta_screen.dart';
 import 'package:conocimiento_app_mobile/services/servicios_conocimiento.dart';
 import 'package:conocimiento_app_mobile/widgets/dibujo_portada.dart';
 import 'package:conocimiento_app_mobile/widgets/error_carga.dart';
@@ -185,17 +186,17 @@ void main() {
     expect(find.byType(BandejaScreen), findsOneWidget);
   });
 
-  testWidgets('la ruta y «Ir a Explorar» piden la pestaña Explorar', (
-    tester,
-  ) async {
+  testWidgets('la tarjeta de la ruta abre su ruta', (tester) async {
     final m = await _abrir(tester, _hoy(ruta: _ruta));
     await tester.tap(_clave('hoy_ruta'));
-    await tester.pump();
-    expect(m.servicios.pestanaPedida.value, PestanaConocimiento.explorar);
+    await asentar(tester);
+    expect(find.byType(RutaScreen), findsOneWidget);
+    expect(m.api.llamadas, contains('ruta 4'));
+    expect(m.servicios.pestanaPedida.value, isNull);
+  });
 
-    m.servicios.soltarPestanaPedida();
-    await tester.pumpWidget(const SizedBox());
-    await _abrir(tester, _hoy(conPildora: false), montaje: m);
+  testWidgets('«Ir a Explorar» pide la pestaña Explorar', (tester) async {
+    final m = await _abrir(tester, _hoy(conPildora: false));
     await tester.tap(_clave('hoy_explorar'));
     await tester.pump();
     expect(m.servicios.pestanaPedida.value, PestanaConocimiento.explorar);
