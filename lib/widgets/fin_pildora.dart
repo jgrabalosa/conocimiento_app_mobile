@@ -53,11 +53,15 @@ class FinPildora extends StatelessWidget {
                 child: Column(
                   children: [
                     ExcludeSemantics(
-                      child: MascotaAnimadaViva(
-                        fase: faseMascotaNotifier.value ?? 'CRIA',
-                        estado: estadoNori,
-                        tamano: 200,
-                        vestida: true,
+                      // Lo ganado puede hacerle crecer aquí mismo.
+                      child: ValueListenableBuilder<String?>(
+                        valueListenable: faseMascotaNotifier,
+                        builder: (context, fase, _) => MascotaAnimadaViva(
+                          fase: fase ?? 'CRIA',
+                          estado: estadoNori,
+                          tamano: 200,
+                          vestida: true,
+                        ),
                       ),
                     ),
                     const SizedBox(height: AppSpacing.sm),

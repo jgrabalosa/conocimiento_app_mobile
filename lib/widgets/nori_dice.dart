@@ -25,12 +25,16 @@ class NoriDice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // La fase puede llegar después de pintar, o cambiar con lo que se gana.
     final nori = ExcludeSemantics(
-      child: MascotaAnimadaViva(
-        fase: faseMascotaNotifier.value ?? 'CRIA',
-        estado: estado,
-        tamano: tamano,
-        vestida: true,
+      child: ValueListenableBuilder<String?>(
+        valueListenable: faseMascotaNotifier,
+        builder: (context, fase, _) => MascotaAnimadaViva(
+          fase: fase ?? 'CRIA',
+          estado: estado,
+          tamano: tamano,
+          vestida: true,
+        ),
       ),
     );
     final bocadillo = SuperficieIdentidad(

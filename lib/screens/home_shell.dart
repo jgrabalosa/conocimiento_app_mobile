@@ -46,9 +46,14 @@ class _HomeShellState extends State<HomeShell> {
     s.cuentaGuardada.addListener(_alGuardarCuenta);
     _pendientesAntes = s.colaLecturas.pendientes.value.length;
     s.colaLecturas.pendientes.addListener(_alCambiarPendientes);
-    // Al volver a la app, lo que esté guardado se intenta enviar.
+    refrescoMascotaNotifier.addListener(_releerNori);
+    // Al volver a la app, lo que esté guardado se intenta enviar y Nori se
+    // vuelve a leer: pudo crecer o cambiar desde otra app de Norday.
     _ciclo = AppLifecycleListener(
-      onResume: () => unawaited(s.colaLecturas.procesar(forzar: true)),
+      onResume: () {
+        unawaited(s.colaLecturas.procesar(forzar: true));
+        _releerNori();
+      },
     );
     unawaited(_cargarUsuario());
   }
@@ -77,6 +82,7 @@ class _HomeShellState extends State<HomeShell> {
     if (CelebracionService.alVerLogros == _abrirLogros) {
       CelebracionService.alVerLogros = null;
     }
+    refrescoMascotaNotifier.removeListener(_releerNori);
     _servicios?.pestanaPedida.removeListener(_atenderPedido);
     _servicios?.cuentaGuardada.removeListener(_alGuardarCuenta);
     _servicios?.colaLecturas.pendientes.removeListener(_alCambiarPendientes);
@@ -92,7 +98,15 @@ class _HomeShellState extends State<HomeShell> {
     final ahora = _servicios!.colaLecturas.pendientes.value.length;
     final menos = ahora < _pendientesAntes;
     _pendientesAntes = ahora;
-    if (menos) _servicios!.avisarCambio();
+    if (!menos) return;
+    _servicios!.avisarCambio();
+    solicitarRefrescoMascota();
+  }
+
+  /// Lo piden la píldora, los retos y la cola al cobrar: la XP puede haberle
+  /// hecho crecer.
+  void _releerNori() {
+    if (_usuarioId > 0) unawaited(_servicios!.cargarMascota(_usuarioId));
   }
 
   void _alGuardarCuenta() => unawaited(_cargarUsuario());
