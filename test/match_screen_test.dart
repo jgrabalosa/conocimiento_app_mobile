@@ -29,18 +29,59 @@ void main() {
   int pedidas() => m.api.llamadas.where((l) => l == 'siguienteMatch').length;
   int cuentas() => m.api.llamadas.where((l) => l == 'cola').length;
 
-  testWidgets('enseña la primera, la ayuda y el botón con la cuenta', (
+  testWidgets('enseña la primera, el aviso y el botón con la cuenta', (
     tester,
   ) async {
     m.api.colaDada = [resumenPrueba(id: 8), resumenPrueba(id: 9)];
     await montar(tester);
 
     expect(find.text(_primera), findsOneWidget);
+    expect(find.text('También puedes deslizar la tarjeta.'), findsOneWidget);
+    expect(find.text('Para leer · 2'), findsOneWidget);
+  });
+
+  testWidgets('el aviso de deslizar se esconde con poco alto o letra grande', (
+    tester,
+  ) async {
+    pantalla(tester, tamano: const Size(400, 540));
+    await montar(tester);
+    expect(find.text('También puedes deslizar la tarjeta.'), findsNothing);
+
+    pantalla(tester, letra: 2, tamano: const Size(400, 900));
+    await montar(tester);
+    expect(find.text('También puedes deslizar la tarjeta.'), findsNothing);
+  });
+
+  testWidgets('«Para leer · n»: en la barra si cabe, debajo si no', (
+    tester,
+  ) async {
+    m.api.colaDada = [resumenPrueba(id: 8)];
+    final boton = find.byKey(const ValueKey('match_para_leer'));
+
+    pantalla(tester, tamano: const Size(480, 800));
+    await montar(tester);
     expect(
-      find.text('¿Te pica? A la derecha. ¿Ni fu ni fa? A la izquierda.'),
+      find.descendant(of: find.byType(AppBar), matching: boton),
       findsOneWidget,
     );
-    expect(find.text('Para leer · 2'), findsOneWidget);
+
+    pantalla(tester, tamano: const Size(320, 640));
+    await montar(tester);
+    expect(
+      find.descendant(of: find.byType(AppBar), matching: boton),
+      findsNothing,
+    );
+    expect(boton, findsOneWidget);
+  });
+
+  testWidgets('el botón de la cuenta abre «Para leer»', (tester) async {
+    m.api.colaDada = [resumenPrueba(id: 8, titulo: 'Guardada de antes')];
+    await montar(tester);
+
+    await tester.tap(find.byKey(const ValueKey('match_para_leer')));
+    await asentar(tester);
+
+    expect(find.byType(ParaLeerScreen), findsOneWidget);
   });
 
   testWidgets('sin saber la cuenta, el botón dice «Para leer»', (tester) async {
@@ -133,7 +174,7 @@ void main() {
     // sorteo del servidor.
     m.api.matchDados.removeAt(0);
 
-    await tester.tap(find.text('No me interesa'));
+    await tester.tap(find.text('Paso'));
     await asentar(tester);
 
     expect(find.byType(SnackBar), findsNothing);
@@ -175,7 +216,7 @@ void main() {
     m.api.colaDada = [resumenPrueba(id: 8, titulo: 'Guardada de antes')];
     await montar(tester);
 
-    await tester.tap(find.text('No me interesa'));
+    await tester.tap(find.text('Paso'));
     await asentar(tester);
 
     expect(find.text('Has llegado al fondo del montón'), findsOneWidget);
@@ -234,7 +275,7 @@ void main() {
   ) async {
     await montar(tester);
 
-    await tester.tap(find.text('No me interesa'));
+    await tester.tap(find.text('Paso'));
     // Falla justo la petición que sigue.
     m.api.errores['siguienteMatch'] = sinRed;
     await asentar(tester);

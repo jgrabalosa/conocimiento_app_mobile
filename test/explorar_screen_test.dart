@@ -2,9 +2,11 @@ import 'package:conocimiento_app_mobile/models/categoria_conocimiento.dart';
 import 'package:conocimiento_app_mobile/screens/explorar_screen.dart';
 import 'package:conocimiento_app_mobile/screens/match_screen.dart';
 import 'package:conocimiento_app_mobile/screens/ruta_screen.dart';
+import 'package:conocimiento_app_mobile/theme/icono_rama.dart';
 import 'package:conocimiento_app_mobile/widgets/error_carga.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 import 'montaje.dart';
 
@@ -14,12 +16,23 @@ Finder _clave(String c) => find.byKey(ValueKey(c));
 List<CategoriaConocimiento> _ramasAlReves() => [
   CategoriaConocimiento(
     categoriaId: 3,
+    codigo: 'productividad',
     nombre: 'Productividad',
     descripcion: 'Hacer más con menos ruido.',
     orden: 3,
   ),
-  CategoriaConocimiento(categoriaId: 2, nombre: 'Filosofía', orden: 2),
-  CategoriaConocimiento(categoriaId: 1, nombre: 'Mente', orden: 1),
+  CategoriaConocimiento(
+    categoriaId: 2,
+    codigo: 'filosofia',
+    nombre: 'Filosofía',
+    orden: 2,
+  ),
+  CategoriaConocimiento(
+    categoriaId: 1,
+    codigo: 'mente',
+    nombre: 'Mente',
+    orden: 1,
+  ),
 ];
 
 Future<Montaje> _abrir(
@@ -42,23 +55,102 @@ Future<Montaje> _abrir(
 }
 
 void main() {
-  testWidgets('las ramas por orden y cada ruta bajo la suya', (tester) async {
-    await _abrir(tester);
-    final mente = tester.getTopLeft(find.text('Mente')).dy;
-    final filo = tester.getTopLeft(find.text('Filosofía')).dy;
-    final prod = tester.getTopLeft(find.text('Productividad')).dy;
-    expect(mente < filo && filo < prod, isTrue);
-    final r3 = tester.getTopLeft(_clave('ruta_3')).dy;
-    final r4 = tester.getTopLeft(_clave('ruta_4')).dy;
-    expect(r3 > mente && r3 < filo, isTrue);
-    expect(r4 > prod, isTrue);
-  });
-
-  testWidgets('una rama sin rutas lo dice', (tester) async {
+  testWidgets('de arriba abajo: título, «Elegir al vuelo» y «Rutas»', (
+    tester,
+  ) async {
     await _abrir(tester);
     final t = await textos();
-    expect(find.text(t.explorarRamaVacia), findsOneWidget);
-    expect(find.text(t.explorarAyuda), findsOneWidget);
+    final titulo = tester.getTopLeft(find.text(t.navExplorar)).dy;
+    final vuelo = tester.getTopLeft(find.text(t.explorarVueloTitulo)).dy;
+    final rutas = tester.getTopLeft(find.text(t.explorarRutas)).dy;
+    final primera = tester.getTopLeft(_clave('ruta_3')).dy;
+    expect(titulo < vuelo && vuelo < rutas && rutas < primera, isTrue);
+    expect(find.text(t.explorarVueloTexto), findsOneWidget);
+  });
+
+  testWidgets('las rutas, por el orden de su rama y luego como vienen', (
+    tester,
+  ) async {
+    await _abrir(
+      tester,
+      preparar: (m) => m.api.rutasDadas = [
+        rutaPrueba(id: 3, ramaId: 3),
+        rutaPrueba(id: 4, ramaId: 1),
+        rutaPrueba(id: 5, ramaId: 2),
+        rutaPrueba(id: 6, ramaId: 1),
+      ],
+    );
+    final y = [
+      for (final id in [4, 6, 5, 3]) tester.getTopLeft(_clave('ruta_$id')).dy,
+    ];
+    expect(y[0] < y[1] && y[1] < y[2] && y[2] < y[3], isTrue);
+  });
+
+  testWidgets('cada ruta lleva el nombre de su rama, sin cabeceras', (
+    tester,
+  ) async {
+    await _abrir(tester);
+    for (final (id, rama) in [(3, 'Mente'), (4, 'Productividad')]) {
+      expect(
+        find.descendant(of: _clave('ruta_$id'), matching: find.text(rama)),
+        findsOneWidget,
+      );
+    }
+    // «Filosofía» no tiene rutas y no sale.
+    expect(find.text('Filosofía'), findsNothing);
+    expect(find.text('Hacer más con menos ruido.'), findsNothing);
+  });
+
+  testWidgets('sin empezar lo dice, con 1 y con 12; empezada, la barra', (
+    tester,
+  ) async {
+    await _abrir(
+      tester,
+      preparar: (m) => m.api.rutasDadas = [
+        rutaPrueba(id: 3, hechas: 0, total: 1),
+        rutaPrueba(id: 4, hechas: 0, total: 12),
+        rutaPrueba(id: 5, hechas: 2, total: 6),
+      ],
+    );
+    expect(find.text('1 píldora, sin empezar'), findsOneWidget);
+    expect(find.text('12 píldoras, sin empezar'), findsOneWidget);
+    expect(find.text('0 de 12'), findsNothing);
+    expect(find.text('2 de 6'), findsOneWidget);
+  });
+
+  testWidgets('la tarjeta de Elegir al vuelo lleva tres portadas', (
+    tester,
+  ) async {
+    await _abrir(tester);
+    final iconos = find.descendant(
+      of: find.byType(SuperficieIdentidad),
+      matching: find.byType(Icon),
+    );
+    // El de la portada de delante (la primera rama) y el del botón.
+    expect(iconos, findsNWidgets(2));
+    expect(
+      find.descendant(
+        of: find.byType(SuperficieIdentidad),
+        matching: find.byIcon(iconoDeRama('mente')),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('con letra grande el abanico se esconde', (tester) async {
+    pantalla(tester, letra: 2, tamano: const Size(400, 2400));
+    final m = Montaje();
+    m.api.categoriasDadas = _ramasAlReves();
+    m.api.rutasDadas = [rutaPrueba(id: 3, ramaId: 1, hechas: 0)];
+    await tester.pumpWidget(m.pestana(const ExplorarScreen(activa: true)));
+    await asentar(tester);
+    expect(
+      find.descendant(
+        of: find.byType(SuperficieIdentidad),
+        matching: find.byType(Icon),
+      ),
+      findsOneWidget, // solo el del botón
+    );
   });
 
   testWidgets('una ruta de una rama desconocida no sale ni rompe', (
@@ -80,6 +172,9 @@ void main() {
     await _abrir(tester, preparar: (m) => m.api.rutasDadas = []);
     final t = await textos();
     expect(find.text(t.explorarVacioTitulo), findsOneWidget);
+    expect(find.text(t.explorarVueloTitulo), findsOneWidget);
+    expect(_clave('explorar_match'), findsOneWidget);
+    expect(find.text(t.explorarRutas), findsNothing);
   });
 
   testWidgets('«explorar_match» abre Match', (tester) async {

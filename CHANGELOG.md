@@ -48,3 +48,8 @@ comparte las monedas, a Nori y las identidades. (Cómo se construyó, en
 - La entrada es como la de Norday Habits y Norday Focus: Nori con su libro, el fondo azul noche y la marca abajo, desde el primer instante.
 - Los logros se celebran juntos al acabar la píldora o los retos, no a mitad.
 - Nori tiene su pestaña y el resto está en el Menú.
+- Ninguna píldora ni ruta sale vacía: sin dibujo, lleva el icono de su rama.
+- Explorar se ordena: arriba, «¿No sabes qué leer?» te lleva a «Elegir al vuelo»;
+  debajo, «Rutas», una tarjeta por ruta con el nombre de su rama. Las que no has
+  empezado lo dicen.
+- «Elegir al vuelo» se queda en lo justo: la portada, «Paso» y «Para leer».

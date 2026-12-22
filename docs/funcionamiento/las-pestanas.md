@@ -52,13 +52,23 @@ van oscuros (`FranjaBarraEstado`).
 ## Explorar
 
 Dos llamadas a la vez, `GET /categorias` y `GET /rutas`; las rutas se juntan a
-su rama por `ramaId`. Las ramas, por `orden`; las rutas, en el orden en que
-vienen. Una ruta cuya rama no está en el catálogo no sale. Una rama sin rutas
-dice `explorarRamaVacia`; sin ninguna ruta en ninguna, `EstadoVacio`. Cada ruta
-es un `CartelRuta`: el color de su rama y `portadaSvg` (el dibujo de su primera
-píldora, lo elige el servidor). Recarga
-como todas las pestañas. Tocar una ruta abre `RutaScreen`. Arriba, un botón
-(`explorar_match`) abre Match, también cuando no hay rutas.
+su rama por `ramaId`. De arriba abajo: el título de la pestaña
+(`navExplorar`); la tarjeta «¿No sabes qué leer?» (`SuperficieIdentidad` con tres
+portadas en abanico —decorativas, con el color de las tres primeras ramas y el
+icono de la primera delante; se esconden con letra > 1,5 o a menos de 300 de
+ancho útil— y el botón `explorar_match`, que abre Match, también sin rutas); y
+«Rutas» (`explorarRutas`), una tarjeta por ruta. Las rutas van por el `orden` de
+su rama y, dentro, como vienen. No hay cabeceras por rama: cada `CartelRuta`
+lleva arriba el nombre de la suya. Una ruta cuya rama no está en el catálogo no
+sale. Sin ninguna ruta, el título, la tarjeta de Match y el texto del vacío.
+
+`CartelRuta`: el color de su rama, el nombre de la rama, el título, la
+descripción y el avance. **Sin empezar** (`hechas == 0`), en vez de barra y
+«0 de n», `rutaSinEmpezar(n)`. Lleva `portadaSvg` (el dibujo de su primera píldora,
+lo elige el servidor) y, si no lo hay, el icono de su rama sobre el disco
+(`DibujoPortada`, ver `la-pildora.md`). Con letra > 1,5 o a menos de 260 de ancho el
+dibujo cede el sitio al texto. Recarga como todas las pestañas. Tocar una ruta
+abre `RutaScreen`.
 
 ## La ruta
 
@@ -82,10 +92,13 @@ Pantalla propia (`abrirMatch`, `Scaffold` con título «Elegir al vuelo»), no
 pestaña: de momento se abre desde Explorar. Tapada por otra pantalla (Para
 leer) sigue oyendo `cambios` y solo refresca la cuenta (y la tarjeta, si no hay
 ninguna). Una tarjeta con la portada de una píldora (`CartelPildora` a pantalla llena:
-el color de su rama, el dibujo si lo hay y el gancho en grande) y dos caminos:
-a la derecha, a «Para leer»; a la izquierda, no. **No abre la píldora ni gasta
-nada: decidir es gratis.** Arriba, la ayuda y un botón «Para leer · n» (`n`, lo
-que devuelve `GET /cola`) que abre `ParaLeerScreen`.
+el color de su rama, el dibujo —o el icono de su rama— y el gancho en grande) y
+dos caminos: a la derecha, «Para leer»; a la izquierda, «Paso» (botón sin rojo).
+**No abre la píldora ni gasta nada: decidir es gratis.** El botón «Para leer · n»
+(`match_para_leer`; `n`, lo que devuelve `GET /cola`) abre `ParaLeerScreen`: va
+como acción de la `AppBar` con ancho ≥ 400 y letra ≤ 1,3; si no, debajo de la
+barra. Bajo los botones, `matchDeslizar` («También puedes deslizar la tarjeta.»),
+que se esconde con menos de 560 de alto o letra > 1,5.
 
 - **El servidor sortea** la siguiente (`GET /pildoras/siguiente`, solo de
   niveles abiertos): pedir dos veces puede dar dos distintas. Por eso **no se
