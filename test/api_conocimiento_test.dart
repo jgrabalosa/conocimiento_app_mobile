@@ -348,6 +348,25 @@ void main() {
       },
     );
 
+    test('el 409 BANDEJA_LLENA lee faltan; sin él, null', () async {
+      for (final (cuerpo, esperado) in [
+        ({'motivo': 'BANDEJA_LLENA', 'faltan': 2}, 2),
+        ({'motivo': 'BANDEJA_LLENA'}, null),
+      ]) {
+        final m = _montar((_) => _json(cuerpo, 409));
+        await expectLater(
+          m.api.pildora(3),
+          throwsA(
+            isA<ErrorConocimiento>().having(
+              (e) => e.faltan,
+              'faltan',
+              esperado,
+            ),
+          ),
+        );
+      }
+    });
+
     test('un 400 OPCION_INVALIDA y un 404 son definitivos', () async {
       final m = _montar(
         (r) => r.url.path.endsWith('respuestas')

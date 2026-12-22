@@ -21,6 +21,8 @@ se consume por tag. **Nunca publicada y en construcción.** Este repo es
   `visual_pildora`, `color_rama`…), lee `docs/funcionamiento/la-pildora.md`.
 - Antes de tocar `cola_lecturas.dart` o cómo se envía una lectura, lee
   `docs/funcionamiento/cola-de-lecturas.md`.
+- Antes de tocar `bandeja_screen.dart`, `vista_freno.dart` o el 409
+  `BANDEJA_LLENA`, lee `docs/funcionamiento/bandeja-y-freno.md`.
 - Las pantallas cogen todo de `AmbitoConocimiento.de(context)`
   (`ServiciosConocimiento`); en los tests, `Montaje` y `ApiFalsa`
   (`test/montaje.dart`).

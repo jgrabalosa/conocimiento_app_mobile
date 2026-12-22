@@ -16,12 +16,14 @@ import '../services/entrada.dart';
 import '../services/servicios_conocimiento.dart';
 import '../theme/color_rama.dart';
 import '../widgets/barra_segmentos.dart';
+import 'bandeja_screen.dart';
 import '../widgets/error_carga.dart';
 import '../widgets/fin_pildora.dart';
 import '../widgets/hoja_fuentes.dart';
 import '../widgets/nori_dice.dart';
 import '../widgets/paginas_pildora.dart';
 import '../widgets/tarjeta_reto.dart';
+import '../widgets/vista_freno.dart';
 
 /// Abre una píldora por encima de todo. Acaba al cerrarse.
 Future<void> abrirPildora(BuildContext context, int pildoraId) =>
@@ -553,25 +555,27 @@ class _PildoraScreenState extends State<PildoraScreen> {
 
   Widget _vistaError() {
     final l = AppLocalizations.of(context)!;
-    final e = _error;
-    final (String, String)? cerrada = switch (e) {
-      ErrorConocimiento(motivo: MotivoError.nivelCerrado) => (
-        l.nivelCerradoTitulo,
-        l.nivelCerradoTexto,
+    return switch (_error!) {
+      ErrorConocimiento(motivo: MotivoError.bandejaLlena, :final faltan) =>
+        VistaFreno(
+          faltan: faltan ?? 0,
+          alResponder: _irALaBandeja,
+          alVolver: _cerrar,
+        ),
+      ErrorConocimiento(motivo: MotivoError.nivelCerrado) => EstadoVacio(
+        titulo: l.nivelCerradoTitulo,
+        texto: l.nivelCerradoTexto,
+        textoAccion: l.pildoraVolver,
+        alAccion: _cerrar,
       ),
-      ErrorConocimiento(motivo: MotivoError.bandejaLlena) => (
-        l.bandejaLlenaTitulo,
-        l.bandejaLlenaTexto,
-      ),
-      _ => null,
+      final e => ErrorCarga(error: e, onReintentar: _cargar),
     };
-    if (cerrada == null) return ErrorCarga(error: e!, onReintentar: _cargar);
-    return EstadoVacio(
-      titulo: cerrada.$1,
-      texto: cerrada.$2,
-      textoAccion: l.pildoraVolver,
-      alAccion: _cerrar,
-    );
+  }
+
+  /// A la vuelta se pide otra vez: si ya se puede, se abre sola.
+  Future<void> _irALaBandeja() async {
+    await abrirBandeja(context);
+    if (mounted) await _cargar();
   }
 
   Widget _vistaFallo() {

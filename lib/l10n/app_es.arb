@@ -114,8 +114,52 @@
   "pildoraVolver": "Volver",
   "nivelCerradoTitulo": "Este nivel sigue cerrado",
   "nivelCerradoTexto": "Haz alguna más del nivel de antes y se abre solo.",
-  "bandejaLlenaTitulo": "Primero tus retos",
-  "bandejaLlenaTexto": "Tienes retos atrasados. Contesta unos cuantos y te abro otra.",
+  "bandejaTitulo": "Tus retos",
+  "bandejaProgreso": "Reto {n} de {total}",
+  "@bandejaProgreso": {
+    "placeholders": {
+      "n": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "bandejaOrigen": "De «{titulo}» · {hace}",
+  "@bandejaOrigen": {
+    "placeholders": {
+      "titulo": {"type": "String"},
+      "hace": {"type": "String"}
+    }
+  },
+  "hoyMismo": "leída hoy",
+  "ayer": "leída ayer",
+  "haceDias": "leída hace {dias} días",
+  "@haceDias": {
+    "placeholders": {
+      "dias": {"type": "int"}
+    }
+  },
+  "bandejaSiguiente": "Siguiente reto",
+  "bandejaTerminar": "Ver cómo ha ido",
+  "bandejaResumen": "{aciertos} de {total}. Lo que se ha escapado vuelve pronto, que para eso estamos.",
+  "@bandejaResumen": {
+    "placeholders": {
+      "aciertos": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "bandejaResumenPleno": "Pleno. Nori está enseñando tu nota por ahí.",
+  "bandejaSeguir": "Quedan más. Seguir",
+  "bandejaVaciaTitulo": "Bandeja limpia",
+  "bandejaVaciaTexto": "Ni un reto esperando. Cuando toque repasar, aquí estarán.",
+  "bandejaSinRedTitulo": "Sin conexión no hay retos",
+  "bandejaSinRedTexto": "Los corrige el servidor y ahora no llego. No se pierde ninguno.",
+  "frenoTexto": "Tienes retos atrasados. {n, plural, =0{Contesta unos cuantos} =1{Contesta uno} other{Contesta {n}}} y te abro la siguiente. Valen igual los que falles.",
+  "@frenoTexto": {
+    "placeholders": {
+      "n": {"type": "int"}
+    }
+  },
+  "frenoResponder": "Vamos a por ellos",
+  "frenoLeidas": "Lo que ya has leído sigue abierto en tu biblioteca.",
   "fuentesTitulo": "De dónde sale todo esto",
   "fuentesAutores": "Quién lo pensó",
   "fuentesVacio": "Esta píldora aún no tiene las fuentes puestas."
