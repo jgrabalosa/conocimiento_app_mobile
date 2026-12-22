@@ -54,7 +54,29 @@ class _HomeShellState extends State<HomeShell> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    CelebracionService.alVerLogros = _abrirLogros;
+  }
+
+  /// «Ver mis logros» de la celebración.
+  void _abrirLogros() {
+    if (!mounted) return;
+    unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => LogrosScreen(usuarioId: _usuarioId),
+        ),
+      ),
+    );
+  }
+
+  @override
   void dispose() {
+    // Otro shell pudo ponerse después: solo se suelta lo propio.
+    if (CelebracionService.alVerLogros == _abrirLogros) {
+      CelebracionService.alVerLogros = null;
+    }
     _servicios?.pestanaPedida.removeListener(_atenderPedido);
     _servicios?.cuentaGuardada.removeListener(_alGuardarCuenta);
     _servicios?.colaLecturas.pendientes.removeListener(_alCambiarPendientes);

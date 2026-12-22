@@ -10,6 +10,7 @@ import 'package:conocimiento_app_mobile/screens/perfil_conocimiento_screen.dart'
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 import 'montaje.dart';
 
@@ -263,6 +264,22 @@ void main() {
         ('a', 9),
       ]);
     });
+  });
+
+  testWidgets('«Ver mis logros» de la celebración abre Logros y se suelta', (
+    tester,
+  ) async {
+    await _abrir(tester);
+    expect(CelebracionService.alVerLogros, isNotNull);
+
+    CelebracionService.alVerLogros!();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    final pantalla = tester.widget<LogrosScreen>(find.byType(LogrosScreen));
+    expect(pantalla.usuarioId, 7);
+
+    await tester.pumpWidget(const SizedBox());
+    expect(CelebracionService.alVerLogros, isNull);
   });
 
   for (final identidad in identidadesPrueba) {
