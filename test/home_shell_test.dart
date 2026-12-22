@@ -1,0 +1,242 @@
+import 'package:conocimiento_app_mobile/models/pestana.dart';
+import 'package:conocimiento_app_mobile/screens/biblioteca_screen.dart';
+import 'package:conocimiento_app_mobile/screens/explorar_screen.dart';
+import 'package:conocimiento_app_mobile/screens/home_shell.dart';
+import 'package:conocimiento_app_mobile/screens/hoy_screen.dart';
+import 'package:conocimiento_app_mobile/screens/match_screen.dart';
+import 'package:conocimiento_app_mobile/screens/perfil_conocimiento_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'montaje.dart';
+
+Finder _enBarra(String texto) =>
+    find.descendant(of: find.byType(NavigationBar), matching: find.text(texto));
+
+Future<Montaje> _abrir(WidgetTester tester) async {
+  final m = Montaje();
+  await tester.pumpWidget(m.app(const HomeShell()));
+  await asentar(tester);
+  return m;
+}
+
+Future<void> _tocar(WidgetTester tester, String etiqueta) async {
+  await tester.tap(_enBarra(etiqueta));
+  await asentar(tester);
+}
+
+bool _activa(WidgetTester tester, Type tipo) {
+  final w = tester.widget(find.byType(tipo, skipOffstage: false));
+  return switch (w) {
+    HoyScreen() => w.activa,
+    ExplorarScreen() => w.activa,
+    MatchScreen() => w.activa,
+    BibliotecaScreen() => w.activa,
+    PerfilConocimientoScreen() => w.activa,
+    _ => throw StateError('no es una pestaña'),
+  };
+}
+
+void main() {
+  testWidgets('abre en Hoy con las cinco etiquetas y solo Hoy montada', (
+    tester,
+  ) async {
+    await _abrir(tester);
+    final t = await textos();
+
+    final etiquetas = [t.navHoy, t.navExplorar, t.navMatch, t.navBiblioteca];
+    final todas = [...etiquetas, t.navPerfil];
+    final x = [for (final e in todas) tester.getCenter(_enBarra(e)).dx];
+    expect(x, orderedEquals([...x]..sort()));
+    expect(find.byType(HoyScreen), findsOneWidget);
+    expect(find.byType(ExplorarScreen, skipOffstage: false), findsNothing);
+    expect(find.byType(MatchScreen, skipOffstage: false), findsNothing);
+    expect(find.byType(BibliotecaScreen, skipOffstage: false), findsNothing);
+    expect(
+      find.byType(PerfilConocimientoScreen, skipOffstage: false),
+      findsNothing,
+    );
+
+    await _tocar(tester, t.navExplorar);
+    await _tocar(tester, t.navHoy);
+    expect(find.byType(ExplorarScreen, skipOffstage: false), findsOneWidget);
+    expect(find.byType(HoyScreen), findsOneWidget);
+  });
+
+  testWidgets('arrastrar de lado en Match no cambia de pestaña', (
+    tester,
+  ) async {
+    await _abrir(tester);
+    final t = await textos();
+    await _tocar(tester, t.navMatch);
+
+    await tester.drag(find.byType(MatchScreen), const Offset(-250, 0));
+    await asentar(tester);
+
+    expect(find.byType(MatchScreen), findsOneWidget);
+    expect(
+      find.byType(PerfilConocimientoScreen, skipOffstage: false),
+      findsNothing,
+    );
+    expect(find.byType(PageView, skipOffstage: false), findsNothing);
+  });
+
+  testWidgets('activa es true solo en la pestaña que se ve', (tester) async {
+    await _abrir(tester);
+    final t = await textos();
+    expect(_activa(tester, HoyScreen), isTrue);
+
+    await _tocar(tester, t.navExplorar);
+    expect(_activa(tester, HoyScreen), isFalse);
+    expect(_activa(tester, ExplorarScreen), isTrue);
+  });
+
+  testWidgets('pedirPestana cierra lo de encima y va a la pestaña', (
+    tester,
+  ) async {
+    final m = await _abrir(tester);
+    Navigator.of(tester.element(find.byType(HomeShell))).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const Scaffold(body: Text('encima')),
+      ),
+    );
+    await asentar(tester);
+    expect(find.text('encima'), findsOneWidget);
+
+    m.servicios.pedirPestana(PestanaConocimiento.explorar);
+    await asentar(tester);
+
+    expect(find.text('encima'), findsNothing);
+    expect(find.byType(ExplorarScreen), findsOneWidget);
+    expect(m.servicios.pestanaPedida.value, isNull);
+  });
+
+  group('atrás', () {
+    late List<String> llamadasPlataforma;
+
+    setUp(() => llamadasPlataforma = []);
+
+    void espiarPlataforma(WidgetTester tester) {
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (llamada) async {
+          llamadasPlataforma.add(llamada.method);
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+    }
+
+    testWidgets('desde otra pestaña va a Hoy sin salir', (tester) async {
+      espiarPlataforma(tester);
+      await _abrir(tester);
+      final t = await textos();
+      await _tocar(tester, t.navMatch);
+
+      await tester.binding.handlePopRoute();
+      await asentar(tester);
+
+      expect(_activa(tester, HoyScreen), isTrue);
+      expect(llamadasPlataforma, isNot(contains('SystemNavigator.pop')));
+    });
+
+    testWidgets('en Hoy, la segunda seguida sale', (tester) async {
+      espiarPlataforma(tester);
+      await _abrir(tester);
+      final t = await textos();
+
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      expect(find.text(t.shellPulsaAtras), findsOneWidget);
+      expect(llamadasPlataforma, isNot(contains('SystemNavigator.pop')));
+
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      expect(llamadasPlataforma, contains('SystemNavigator.pop'));
+    });
+
+    testWidgets('con 3 segundos entre las dos, no sale', (tester) async {
+      espiarPlataforma(tester);
+      final m = await _abrir(tester);
+
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      m.ahora = m.ahora.add(const Duration(seconds: 3));
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+
+      expect(llamadasPlataforma, isNot(contains('SystemNavigator.pop')));
+    });
+  });
+
+  testWidgets('avisarCuentaGuardada monta el Perfil con el usuario nuevo', (
+    tester,
+  ) async {
+    final m = await _abrir(tester);
+    final t = await textos();
+    await _tocar(tester, t.navPerfil);
+    expect(
+      tester
+          .widget<PerfilConocimientoScreen>(
+            find.byType(PerfilConocimientoScreen),
+          )
+          .usuarioId,
+      7,
+    );
+    expect(m.mascotasPedidas, [7]);
+
+    m.usuario = 9;
+    m.servicios.avisarCuentaGuardada();
+    await asentar(tester);
+
+    expect(
+      tester
+          .widget<PerfilConocimientoScreen>(
+            find.byType(PerfilConocimientoScreen),
+          )
+          .usuarioId,
+      9,
+    );
+    expect(m.mascotasPedidas, [7, 9]);
+  });
+
+  for (final identidad in identidadesPrueba) {
+    for (final ancho in [320.0, 411.0]) {
+      for (final letra in [1.0, 2.0]) {
+        testWidgets(
+          'barra en $identidad a ${ancho.toInt()} con letra ×$letra',
+          (tester) async {
+            pantalla(
+              tester,
+              identidad: identidad,
+              letra: letra,
+              tamano: Size(ancho, 640),
+            );
+            await _abrir(tester);
+            final t = await textos();
+
+            expect(tester.takeException(), isNull);
+            for (final e in [
+              t.navHoy,
+              t.navExplorar,
+              t.navMatch,
+              t.navBiblioteca,
+              t.navPerfil,
+            ]) {
+              final r = tester.getRect(_enBarra(e));
+              expect(r.height, lessThan(30), reason: e);
+              expect(r.left, greaterThanOrEqualTo(0), reason: e);
+              expect(r.right, lessThanOrEqualTo(ancho), reason: e);
+            }
+          },
+        );
+      }
+    }
+  }
+}

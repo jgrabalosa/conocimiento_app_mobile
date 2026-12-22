@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 
-import '../models/pildora_preview.dart';
+import '../models/pildora.dart';
 import '../l10n/app_localizations.dart';
 
 /// Desplazamiento horizontal a partir del cual soltar cuenta como decisión.
@@ -28,7 +28,7 @@ const Duration _duracionSalida = Duration(milliseconds: 300);
 /// que el bucle avance aunque el arrastre tenga algún caso raro sin cubrir, y
 /// la única forma razonable de probar esto en un test de widget.
 class TarjetaPildora extends StatefulWidget {
-  final PildoraPreview pildora;
+  final PildoraResumen pildora;
   final VoidCallback onMatch;
   final VoidCallback onDescartar;
 
@@ -189,7 +189,7 @@ class _TarjetaPildoraState extends State<TarjetaPildora>
                     style: etiqueta,
                   ),
                   Text(
-                    'N° ${widget.pildora.pildoraId}',
+                    'N° ${widget.pildora.id}',
                     style: etiqueta?.copyWith(color: Colors.white70),
                   ),
                 ],
@@ -205,7 +205,7 @@ class _TarjetaPildoraState extends State<TarjetaPildora>
                   AppSpacing.xl,
                 ),
                 child: Text(
-                  widget.pildora.previewCorto,
+                  widget.pildora.gancho,
                   maxLines: 4,
                   overflow: TextOverflow.ellipsis,
                   style: texto.headlineSmall?.copyWith(
