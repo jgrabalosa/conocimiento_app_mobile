@@ -1,7 +1,6 @@
 import 'package:conocimiento_app_mobile/screens/aviso_screen.dart';
 import 'package:conocimiento_app_mobile/screens/como_funciona_screen.dart';
 import 'package:conocimiento_app_mobile/screens/menu_conocimiento.dart';
-import 'package:conocimiento_app_mobile/screens/ramas_screen.dart';
 import 'package:conocimiento_app_mobile/widgets/ajuste_aviso.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -83,7 +82,6 @@ void main() {
       core.aparienciaTitulo,
       core.tiendaTitulo,
       core.logrosTitulo,
-      t.ramasEditarTitulo,
       t.menuAviso,
       core.perfilTitulo,
       t.menuComoFunciona,
@@ -156,11 +154,6 @@ void main() {
       tester.widget<LogrosScreen>(find.byType(LogrosScreen)).usuarioId,
       42,
     );
-    await _volver(tester);
-
-    await _reabrir(tester);
-    await _tocar(tester, t.ramasEditarTitulo);
-    expect(find.byType(RamasScreen), findsOneWidget);
     await _volver(tester);
 
     await _reabrir(tester);

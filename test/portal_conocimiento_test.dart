@@ -1,103 +1,92 @@
-import 'package:conocimiento_app_mobile/models/preferencia_categoria.dart';
+import 'package:conocimiento_app_mobile/models/temas.dart';
 import 'package:conocimiento_app_mobile/screens/entrada_screen.dart';
 import 'package:conocimiento_app_mobile/screens/home_shell.dart';
-import 'package:conocimiento_app_mobile/screens/ramas_screen.dart';
+import 'package:conocimiento_app_mobile/services/api_conocimiento.dart';
 import 'package:conocimiento_app_mobile/widgets/portal_conocimiento.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'montaje.dart';
 
-PreferenciaCategoria _pref(String estado) =>
-    PreferenciaCategoria(categoriaId: 1, nombre: 'Mente', estado: estado);
-
 void main() {
-  testWidgets('con una categoría en QUIERE abre el shell', (tester) async {
-    final m = Montaje();
-    m.api.preferenciasDadas = [_pref('QUIERE')];
-    await tester.pumpWidget(m.app(const PortalConocimiento()));
-    await asentar(tester);
-
-    expect(find.byType(HomeShell), findsOneWidget);
-    expect(find.byType(RamasScreen), findsNothing);
-    expect(m.api.llamadas.where((l) => l == 'preferencias'), hasLength(1));
+  late Montaje m;
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    m = Montaje();
   });
 
-  testWidgets('la primera vez activa todas las ramas sin preguntar y abre la '
-      'primera píldora', (tester) async {
-    final m = Montaje();
-    m.api.preferenciasDadas = [
-      _pref('NEUTRAL'),
-      PreferenciaCategoria(categoriaId: 2, nombre: 'Otra', estado: 'NEUTRAL'),
-    ];
+  Future<void> abrir(WidgetTester tester) async {
     await tester.pumpWidget(m.app(const PortalConocimiento()));
     await asentar(tester);
+  }
 
-    expect(find.byType(RamasScreen), findsNothing);
-    // Tapado por la entrada, que es lo que se abre ahora.
-    final shell = find.byType(HomeShell, skipOffstage: false);
-    expect(tester.widget<HomeShell>(shell).abrirPrimera, true);
-    expect(find.byType(EntradaScreen), findsOneWidget);
-    expect(m.api.preferenciasGuardadas.single.map((p) => p.estado), [
-      'QUIERE',
-      'QUIERE',
-    ]);
-  });
-
-  testWidgets('quien ya las tiene no las vuelve a guardar', (tester) async {
-    final m = Montaje();
-    m.api.preferenciasDadas = [
-      _pref('QUIERE'),
-      PreferenciaCategoria(categoriaId: 2, nombre: 'Otra', estado: 'NO_QUIERE'),
-    ];
-    await tester.pumpWidget(m.app(const PortalConocimiento()));
-    await asentar(tester);
-    expect(m.api.preferenciasGuardadas, isEmpty);
-    expect(
-      tester.widget<HomeShell>(find.byType(HomeShell)).abrirPrimera,
-      false,
-    );
-  });
-
-  testWidgets('sin ramas en el servidor entra igual, sin guardar nada', (
+  testWidgets('quien ya eligió entra al shell, con una sola llamada', (
     tester,
   ) async {
-    final m = Montaje();
-    await tester.pumpWidget(m.app(const PortalConocimiento()));
-    await asentar(tester);
-    expect(find.byType(HomeShell, skipOffstage: false), findsOneWidget);
-    expect(m.api.preferenciasGuardadas, isEmpty);
+    m.api.temasDados = temasPrueba(retosActivos: true);
+    await abrir(tester);
+    expect(find.byType(HomeShell), findsOneWidget);
+    expect(m.api.llamadas.where((l) => l == 'temas'), hasLength(1));
+    expect(m.servicios.retosActivos, isTrue);
   });
 
-  testWidgets('si falla al activarlas, Reintentar lo arregla', (tester) async {
-    final m = Montaje();
-    m.api.preferenciasDadas = [_pref('NEUTRAL')];
-    m.api.errores['guardarPreferencias'] = sinRed;
-    await tester.pumpWidget(m.app(const PortalConocimiento()));
-    await asentar(tester);
+  testWidgets('quien llega nuevo elige sus temas y, al empezar, el shell', (
+    tester,
+  ) async {
+    pantalla(tester, tamano: const Size(400, 1400));
+    m.api.temasDados = temasPrueba(nuevo: true);
+    await abrir(tester);
+    expect(find.byType(EntradaScreen), findsOneWidget);
     expect(find.byType(HomeShell), findsNothing);
-    m.api.errores.remove('guardarPreferencias');
+
+    await tester.tap(find.byKey(const ValueKey('subtema_2')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('temas_seguir')));
+    await asentar(tester);
+    expect(m.api.temasGuardados, [
+      {2},
+    ]);
+    expect(find.byType(HomeShell), findsOneWidget);
+  });
+
+  testWidgets('sin temas publicados entra igual', (tester) async {
+    m.api.temasDados = const TemasUsuario(nuevo: true);
+    await abrir(tester);
+    expect(find.byType(HomeShell), findsOneWidget);
+  });
+
+  testWidgets('sin red y sin haber entrado nunca, el error; Reintentar lo '
+      'arregla', (tester) async {
+    m.api.errores['temas'] = sinRed;
+    await abrir(tester);
+    expect(find.byType(HomeShell), findsNothing);
+    m.api.errores.clear();
     await tester.tap(find.text((await textos()).errorReintentar));
     await asentar(tester);
-    expect(find.byType(HomeShell, skipOffstage: false), findsOneWidget);
+    expect(find.byType(HomeShell), findsOneWidget);
   });
 
-  testWidgets('sin red enseña el error y Reintentar lo arregla', (
+  testWidgets('sin red, quien ya había entrado pasa; otro usuario, no', (
     tester,
   ) async {
-    final m = Montaje();
-    m.api.errores['preferencias'] = sinRed;
-    m.api.preferenciasDadas = [_pref('QUIERE')];
-    await tester.pumpWidget(m.app(const PortalConocimiento()));
-    await asentar(tester);
-    final t = await textos();
-
-    expect(find.byType(HomeShell), findsNothing);
-    expect(find.text(t.errorReintentar), findsOneWidget);
-
-    m.api.errores.remove('preferencias');
-    await tester.tap(find.text(t.errorReintentar));
-    await asentar(tester);
-
+    await abrir(tester);
+    await tester.pumpWidget(const SizedBox());
+    m.api.errores['temas'] = sinRed;
+    await abrir(tester);
     expect(find.byType(HomeShell), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    m.usuario = 8;
+    await abrir(tester);
+    expect(find.byType(HomeShell), findsNothing);
+  });
+
+  testWidgets('un fallo del servidor no deja pasar', (tester) async {
+    await abrir(tester);
+    await tester.pumpWidget(const SizedBox());
+    m.api.errores['temas'] = errorApi(MotivoError.otro);
+    await abrir(tester);
+    expect(find.byType(HomeShell), findsNothing);
   });
 }

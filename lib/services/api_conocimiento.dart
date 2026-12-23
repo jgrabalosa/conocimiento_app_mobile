@@ -78,6 +78,12 @@ abstract interface class ApiConocimiento {
   Future<AvisoDiario> guardarAviso(AvisoDiario aviso);
 }
 
+/// No se llega al servidor (sin conexión, o tarda demasiado).
+bool esSinRed(Object error) =>
+    error is ApiException &&
+    (error.tipo == TipoErrorApi.sinConexion ||
+        error.tipo == TipoErrorApi.timeout);
+
 enum MotivoError {
   bandejaLlena,
   nivelCerrado,

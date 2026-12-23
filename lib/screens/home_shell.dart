@@ -11,7 +11,6 @@ import '../services/servicios_conocimiento.dart';
 import '../theme/barras_sistema.dart';
 import '../widgets/barra_navegacion.dart';
 import 'biblioteca_screen.dart';
-import 'entrada_screen.dart';
 import 'explorar_screen.dart';
 import 'hoy_screen.dart';
 import 'menu_conocimiento.dart';
@@ -21,10 +20,7 @@ import 'menu_conocimiento.dart';
 /// queda elegido. Cada pestaña se monta la primera vez que se visita y luego
 /// sigue viva.
 class HomeShell extends StatefulWidget {
-  const HomeShell({super.key, this.abrirPrimera = false});
-
-  /// Recién elegidas las ramas: abre la primera píldora sin pasar por Hoy.
-  final bool abrirPrimera;
+  const HomeShell({super.key});
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -133,10 +129,6 @@ class _HomeShellState extends State<HomeShell> {
       unawaited(s.colaLecturas.procesar(forzar: true));
     }
     _atenderPedido();
-    if (widget.abrirPrimera && !_primeraPedida) {
-      _primeraPedida = true;
-      unawaited(_abrirPrimera());
-    }
   }
 
   /// De quién se ha pedido ya el arte del cuarto.
@@ -149,12 +141,6 @@ class _HomeShellState extends State<HomeShell> {
     if (!mounted || _cuartoPrecargado == id) return;
     _cuartoPrecargado = id;
     await s.precargarCuarto(context, id);
-  }
-
-  bool _primeraPedida = false;
-
-  Future<void> _abrirPrimera() async {
-    if (mounted) await abrirEntrada(context);
   }
 
   /// Alguien pide una pestaña, quizá desde una pantalla de encima: se cierra
