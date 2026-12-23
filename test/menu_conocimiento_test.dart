@@ -1,12 +1,12 @@
-import 'package:conocimiento_app_mobile/screens/aviso_screen.dart';
+import 'package:conocimiento_app_mobile/screens/ajustes_screen.dart';
 import 'package:conocimiento_app_mobile/screens/como_funciona_screen.dart';
 import 'package:conocimiento_app_mobile/screens/menu_conocimiento.dart';
-import 'package:conocimiento_app_mobile/widgets/ajuste_aviso.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -82,13 +82,48 @@ void main() {
       core.aparienciaTitulo,
       core.tiendaTitulo,
       core.logrosTitulo,
-      t.menuAviso,
+      t.ajustesTitulo,
       core.perfilTitulo,
       t.menuComoFunciona,
     ];
     final y = [for (final e in textos0) tester.getCenter(find.text(e)).dy];
     expect(y, orderedEquals([...y]..sort()));
     expect(find.text(t.menuGuardarNori), findsNothing);
+  });
+
+  testWidgets('como el de Focus: tres grupos, y Ajustes con Perfil y Cómo '
+      'funciona', (tester) async {
+    pantalla(tester, tamano: const Size(400, 900));
+    late List<List<EntradaMenuNorday>> grupos;
+    await tester.pumpWidget(
+      Montaje().app(
+        Builder(
+          builder: (context) {
+            grupos = gruposMenuConocimiento(
+              context,
+              usuarioId: 42,
+              invitado: true,
+            );
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+
+    expect(
+      [
+        for (final g in grupos) [for (final e in g) e.icono],
+      ],
+      [
+        [LucideIcons.cloudUpload],
+        [LucideIcons.palette, LucideIcons.store, LucideIcons.medal],
+        [
+          LucideIcons.settings,
+          LucideIcons.userRound,
+          LucideIcons.circleQuestionMark,
+        ],
+      ],
+    );
   });
 
   testWidgets('un invitado ve «Guarda a Nori» la primera', (tester) async {
@@ -157,9 +192,8 @@ void main() {
     await _volver(tester);
 
     await _reabrir(tester);
-    await _tocar(tester, t.menuAviso);
-    expect(find.byType(AvisoScreen), findsOneWidget);
-    expect(find.byType(AjusteAviso), findsOneWidget);
+    await _tocar(tester, t.ajustesTitulo);
+    expect(find.byType(AjustesScreen), findsOneWidget);
     await _volver(tester);
 
     await _reabrir(tester);

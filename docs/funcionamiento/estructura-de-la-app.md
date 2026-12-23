@@ -66,7 +66,8 @@ no, sin permiso, racha ≥ 3, no se ha hecho ya y hoy no se ha ofrecido guardar)
 `lib/screens/home_shell.dart`: la barra es **Match · Biblioteca · Nori · Menú**
 (`pestanasConocimiento`, con los textos de `textos_conocimiento.dart`). Las tres
 primeras son `PestanaConocimiento` y la app abre en Match; «Menú» es el cuarto
-destino y no es una pestaña: abre el panel del core (`menu_conocimiento.dart`).
+destino y no es una pestaña: abre el panel del core (`menu_conocimiento.dart`),
+con los Ajustes (`ajustes_screen.dart`) dentro (`menu-y-aviso.md`).
 Cada pestaña se monta al visitarla por primera vez y sigue viva (`IndexedStack`);
 la que no se ve tiene `TickerMode` apagado.
 

@@ -8,7 +8,7 @@ import '../l10n/app_localizations.dart';
 import '../models/pestana.dart';
 import '../services/arranque.dart';
 import '../services/servicios_conocimiento.dart';
-import 'aviso_screen.dart';
+import 'ajustes_screen.dart';
 import 'como_funciona_screen.dart';
 
 /// Abre el Menú encima de la barra: lo que no es leer ni Nori. Antes de
@@ -31,7 +31,7 @@ Future<void> abrirMenuConocimiento(
   );
 }
 
-/// Los grupos del Menú, por orden.
+/// Los grupos del Menú, por orden: el mismo que en Norday Focus.
 List<List<EntradaMenuNorday>> gruposMenuConocimiento(
   BuildContext context, {
   required int usuarioId,
@@ -108,12 +108,10 @@ List<List<EntradaMenuNorday>> gruposMenuConocimiento(
     ],
     [
       EntradaMenuNorday(
-        icono: LucideIcons.bell,
-        texto: t.menuAviso,
-        alPulsar: () => unawaited(abrir(const AvisoScreen())),
+        icono: LucideIcons.settings,
+        texto: t.ajustesTitulo,
+        alPulsar: () => unawaited(abrir(const AjustesScreen())),
       ),
-    ],
-    [
       EntradaMenuNorday(
         icono: LucideIcons.userRound,
         texto: core.perfilTitulo,

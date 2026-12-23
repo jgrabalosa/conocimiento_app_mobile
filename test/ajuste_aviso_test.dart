@@ -44,6 +44,73 @@ void main() {
     expect(find.text('8:30'), findsOneWidget);
   });
 
+  testWidgets('con los avisos del móvil cerrados lo dice, y al darlos se '
+      'quita', (tester) async {
+    final m = await _abrir(tester);
+    final t = await textos();
+    expect(find.text(t.avisoSinPermiso), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('aviso_permiso')));
+    await asentar(tester);
+
+    expect(m.avisosPedidos, [7]);
+    expect(m.ajustesAbiertos, 0);
+    expect(find.text(t.avisoSinPermiso), findsNothing);
+  });
+
+  testWidgets('si Android ya no pregunta, abre sus ajustes y al volver lo '
+      'mira', (tester) async {
+    final m = Montaje()..ajustesBloqueados = true;
+    await _abrir(tester, montaje: m);
+    final t = await textos();
+
+    await tester.tap(find.byKey(const ValueKey('aviso_permiso')));
+    await asentar(tester);
+    expect(m.ajustesAbiertos, 1);
+    expect(m.avisosPedidos, isEmpty);
+    expect(find.text(t.avisoSinPermiso), findsOneWidget);
+
+    m.permisoAvisos = true;
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await asentar(tester);
+    expect(find.text(t.avisoSinPermiso), findsNothing);
+  });
+
+  testWidgets('al encenderlo sin permiso lo pide; con él, no', (tester) async {
+    final m = Montaje();
+    m.api.avisoDado = const AvisoDiario(activo: false);
+    await _abrir(tester, montaje: m);
+    final t = await textos();
+    // Apagado no hay nada que avisar.
+    expect(find.text(t.avisoSinPermiso), findsNothing);
+
+    await tester.tap(_interruptor);
+    await asentar(tester);
+    expect(m.avisosPedidos, [7]);
+    expect(m.api.avisosGuardados.single.activo, isTrue);
+
+    await tester.tap(_interruptor);
+    await asentar(tester);
+    await tester.tap(_interruptor);
+    await asentar(tester);
+    expect(m.avisosPedidos, [7], reason: 'ya lo tiene');
+  });
+
+  testWidgets('al encenderlo no salta solo a los ajustes del móvil', (
+    tester,
+  ) async {
+    final m = Montaje()..ajustesBloqueados = true;
+    m.api.avisoDado = const AvisoDiario(activo: false);
+    await _abrir(tester, montaje: m);
+    final t = await textos();
+
+    await tester.tap(_interruptor);
+    await asentar(tester);
+    expect(m.ajustesAbiertos, 0);
+    expect(find.text(t.avisoSinPermiso), findsOneWidget);
+  });
+
   testWidgets('apagarlo guarda activo false con la hora y esconde la hora', (
     tester,
   ) async {
