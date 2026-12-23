@@ -50,6 +50,7 @@ class ResultadoLectura {
     this.diasRetos = const [],
     this.subtema,
     this.medallas = const [],
+    this.logrosMedallas = const [],
     this.hanSalido = false,
     this.racha,
   });
@@ -59,6 +60,9 @@ class ResultadoLectura {
 
   /// Los cuartos de su subtema ganados con esta lectura, de 1 a 4.
   final List<int> medallas;
+
+  /// El código de logro de cada una de [medallas], en el mismo orden.
+  final List<String> logrosMedallas;
 
   /// Con ella salen píldoras nuevas de su subtema.
   final bool hanSalido;
@@ -93,6 +97,9 @@ class ResultadoLectura {
         for (final n in listaDe(m['medallas']).map(enteroDe).nonNulls)
           if (n >= 1 && n <= 4) n,
       ],
+      logrosMedallas: listaDe(
+        m['logrosMedallas'],
+      ).map(textoDe).nonNulls.toList(),
       hanSalido: boolDe(m['hanSalido']) ?? false,
       racha: mapaDe(m['racha']) == null ? null : Racha.fromJson(m['racha']),
     );

@@ -19,7 +19,8 @@ comparte las monedas, a Nori y las identidades. (Cómo se construyó, en
   «Leer» la abre, «Luego» te la guarda y «No» saca otra. También deslizando. Si te
   has pasado de rápido, «Deshacer».
 - **La Biblioteca:** la colección de cada tema, con lo que has leído, lo que tienes
-  por leer y, en gris, lo que aún no te ha salido. Cuatro medallas por tema.
+  por leer y, en gris, lo que aún no te ha salido. Cuatro medallas por tema, que
+  también son logros: al tocar una se abre Logros en ella.
 - **«Tus temas»:** enciende y apaga lo que quieres que te salga. Lo que ya es tuyo
   se queda.
 - **La píldora:** tarjetas que pasas de lado, con su portada, sus dibujos y, en

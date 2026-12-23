@@ -14,6 +14,7 @@ class ColeccionSubtema extends StatelessWidget {
     required this.coleccion,
     required this.alAbrir,
     required this.alTapada,
+    required this.alVerLogro,
     this.soloEstas,
   });
 
@@ -21,6 +22,9 @@ class ColeccionSubtema extends StatelessWidget {
   final Coleccion coleccion;
   final ValueChanged<Celda> alAbrir;
   final ValueChanged<Celda> alTapada;
+
+  /// Con el código de la medalla tocada: abre Logros en ella.
+  final ValueChanged<String> alVerLogro;
 
   /// Con un filtro puesto: solo estas, sin barra, medallas ni tapadas.
   final List<Celda>? soloEstas;
@@ -76,7 +80,7 @@ class ColeccionSubtema extends StatelessWidget {
           ),
           if (coleccion.medallas.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.ms),
-            FilaMedallas(medallas: coleccion.medallas),
+            FilaMedallas(medallas: coleccion.medallas, alVerLogro: alVerLogro),
           ],
         ],
         if (suyas.isNotEmpty) ...[
@@ -137,46 +141,79 @@ Medalla medallaDeCuarto(int cuarto) => switch (cuarto) {
   _ => Medalla.diamante,
 };
 
-/// Las medallas de un subtema, con las píldoras que pide cada una.
+/// El nombre del metal de una medalla, el del core: «bronce».
+String nombreDeMetal(BuildContext context, Medalla medalla) {
+  final core = NordayCoreLocalizations.of(context)!;
+  return switch (medalla) {
+    Medalla.bronce => core.medallaBronce,
+    Medalla.plata => core.medallaPlata,
+    Medalla.oro => core.medallaOro,
+    Medalla.diamante => core.medallaDiamante,
+  };
+}
+
+/// Las medallas de un subtema, con las píldoras que pide cada una. Al tocar una
+/// se abre Logros en ella.
 class FilaMedallas extends StatelessWidget {
-  const FilaMedallas({super.key, required this.medallas});
+  const FilaMedallas({
+    super.key,
+    required this.medallas,
+    required this.alVerLogro,
+  });
 
   final List<MedallaSubtema> medallas;
+  final ValueChanged<String> alVerLogro;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Wrap(
+    spacing: AppSpacing.sm,
+    runSpacing: AppSpacing.xs,
+    children: [for (final m in medallas) _medalla(context, m)],
+  );
+
+  Widget _medalla(BuildContext context, MedallaSubtema m) {
+    final l = AppLocalizations.of(context)!;
     final t = tokens(context);
-    final letra = Theme.of(context).textTheme;
+    final id = identidad(context);
+    final medalla = medallaDeCuarto(m.cuarto);
+    final metal = nombreDeMetal(context, medalla);
+    final logro = m.logro;
+    final alTocar = logro == null ? null : () => alVerLogro(logro);
     return Semantics(
       container: true,
-      label: AppLocalizations.of(context)!.bibliotecaMedallas(
-        medallas.where((m) => m.conseguida).length,
-        medallas.length,
-      ),
+      button: alTocar != null,
+      label: m.conseguida
+          ? l.bibliotecaMedalla(metal)
+          : l.bibliotecaMedallaFalta(metal, m.pildoras),
+      onTap: alTocar,
       excludeSemantics: true,
-      child: Wrap(
-        spacing: AppSpacing.md,
-        runSpacing: AppSpacing.sm,
-        children: [
-          for (final m in medallas)
-            Column(
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          key: ValueKey('ver_medalla_${m.cuarto}'),
+          onTap: alTocar,
+          customBorder: formaIdentidad(id, radio: id.radioSecundario),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.xs),
+            child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 MedallaLogro(
                   key: ValueKey('medalla_${m.cuarto}'),
-                  medalla: m.conseguida ? medallaDeCuarto(m.cuarto) : null,
+                  medalla: m.conseguida ? medalla : null,
                   lado: 40,
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   '${m.pildoras}',
-                  style: letra.labelMedium?.copyWith(
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
                     color: m.conseguida ? t.text : t.textMuted,
                   ),
                 ),
               ],
             ),
-        ],
+          ),
+        ),
       ),
     );
   }

@@ -14,6 +14,7 @@ import '../widgets/coleccion_subtema.dart';
 import '../widgets/error_carga.dart';
 import '../widgets/hoja_tapada.dart';
 import '../widgets/hoja_temas.dart';
+import 'ir_a_logro.dart';
 import 'pildora_screen.dart';
 
 /// Qué se enseña de lo suyo.
@@ -372,6 +373,7 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
         soloEstas: soloEstas,
         alAbrir: _abrir,
         alTapada: (c) => unawaited(_tapada(c, s.cuenta)),
+        alVerLogro: (codigo) => unawaited(irALogro(context, codigo)),
       );
 
   /// La fila de las portadas que tiene por leer, la más reciente primero.

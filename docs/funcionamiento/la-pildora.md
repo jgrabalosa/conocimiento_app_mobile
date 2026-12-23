@@ -243,7 +243,7 @@ de la píldora.
 - **Lo ganado** es la suma (`Premio.+`) de la lectura y del reto, si lo hay.
 - **Su tema**: todo viene en la respuesta de la lectura (`ResultadoLectura`), sin
   otra llamada. «Farolas 4/12» con su barra (`subtema`), cada medalla ganada ahora
-  (`medallas`) y «Han salido píldoras nuevas de…» (`hanSalido`).
+  (`medallas`; al tocarla se abre Logros) y «Han salido píldoras nuevas de…» (`hanSalido`).
 - **«Para que no se te olvide»** (`diasRetos`): solo con retos.
 - **Completa** (`_completa`): leída y con la respuesta del servidor; si trae reto,
   contestado. Solo entonces se pregunta algo.

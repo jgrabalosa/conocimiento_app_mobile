@@ -88,11 +88,17 @@
       "total": {"type": "int"}
     }
   },
-  "bibliotecaMedallas": "{n} de {total} medallas",
-  "@bibliotecaMedallas": {
+  "bibliotecaMedalla": "Medalla de {metal}, conseguida",
+  "@bibliotecaMedalla": {
     "placeholders": {
-      "n": {"type": "int"},
-      "total": {"type": "int"}
+      "metal": {"type": "String"}
+    }
+  },
+  "bibliotecaMedallaFalta": "Medalla de {metal}: se gana con {n, plural, =1{1 píldora} other{{n} píldoras}}",
+  "@bibliotecaMedallaFalta": {
+    "placeholders": {
+      "metal": {"type": "String"},
+      "n": {"type": "int"}
     }
   },
   "bibliotecaIrMatch": "Ir a Match",
