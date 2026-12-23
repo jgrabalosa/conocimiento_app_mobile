@@ -16,6 +16,7 @@ import 'package:conocimiento_app_mobile/models/siguiente_match.dart';
 import 'package:conocimiento_app_mobile/models/temas.dart';
 import 'package:conocimiento_app_mobile/services/api_conocimiento.dart';
 import 'package:conocimiento_app_mobile/services/cola_lecturas.dart';
+import 'package:conocimiento_app_mobile/services/copias_movil.dart';
 import 'package:conocimiento_app_mobile/services/reproductor_audio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
@@ -91,6 +92,40 @@ class AlmacenFalso implements AlmacenCola {
   }
 }
 
+/// Los ficheros del móvil, en memoria. Con [falla], ni se leen ni se escriben.
+class CopiasFalsas implements AlmacenCopias {
+  final Map<String, String> datos = {};
+  bool falla = false;
+
+  void _mirar() {
+    if (falla) throw StateError('disco lleno');
+  }
+
+  @override
+  Future<List<String>> nombres() async {
+    _mirar();
+    return datos.keys.toList();
+  }
+
+  @override
+  Future<String?> leer(String nombre) async {
+    _mirar();
+    return datos[nombre];
+  }
+
+  @override
+  Future<void> escribir(String nombre, String texto) async {
+    _mirar();
+    datos[nombre] = texto;
+  }
+
+  @override
+  Future<void> borrar(String nombre) async {
+    _mirar();
+    datos.remove(nombre);
+  }
+}
+
 /// Apunta lo que se programa; no corre solo.
 class ProgramadorFalso {
   final List<Duration> esperas = [];
@@ -150,6 +185,9 @@ class ApiFalsa implements ApiConocimiento {
   int porLeerDadas = 0;
   bool hayMasDado = false;
   Biblioteca bibliotecaDada = const Biblioteca();
+
+  /// El texto con el que llega, que es lo que se guarda en el móvil.
+  String bibliotecaJson = '{}';
 
   List<CategoriaConocimiento> categoriasDadas = [];
   List<PreferenciaCategoria> preferenciasDadas = [];
@@ -258,9 +296,9 @@ class ApiFalsa implements ApiConocimiento {
   }
 
   @override
-  Future<Biblioteca> biblioteca() async {
+  Future<Leido<Biblioteca>> biblioteca() async {
     await _entrar('biblioteca');
-    return bibliotecaDada;
+    return (valor: bibliotecaDada, json: bibliotecaJson);
   }
 
   @override
@@ -292,11 +330,11 @@ class ApiFalsa implements ApiConocimiento {
   }
 
   @override
-  Future<PildoraCompleta> pildora(int id) async {
+  Future<Leido<PildoraCompleta>> pildora(int id) async {
     await _entrar('pildora', [id]);
     final p = pildorasDadas[id];
     if (p == null) throw errorApi(MotivoError.otro, codigo: 404);
-    return p;
+    return (valor: p, json: '{"id":$id,"titulo":"Copia $id"}');
   }
 
   @override

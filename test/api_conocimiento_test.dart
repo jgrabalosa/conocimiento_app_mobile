@@ -410,8 +410,9 @@ void main() {
           200,
         ),
       );
-      final c = await m.api.pildora(3);
-      expect(c.resumen.titulo, 'Cómo bostezan');
+      final (:valor, :json) = await m.api.pildora(3);
+      expect(valor.resumen.titulo, 'Cómo bostezan');
+      expect(jsonDecode(json), {'id': 3, 'titulo': 'Cómo bostezan'});
     });
 
     test('un 503 lanza ApiException de tipo servidor', () async {
