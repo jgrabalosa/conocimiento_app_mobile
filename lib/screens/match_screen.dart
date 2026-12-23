@@ -447,19 +447,3 @@ class _MatchScreenState extends State<MatchScreen> {
     );
   }
 }
-
-/// Abre Match encima de lo que haya (de momento, desde Explorar).
-Future<void> abrirMatch(BuildContext context) => Navigator.of(context).push(
-  MaterialPageRoute<void>(
-    builder: (context) => Scaffold(
-      appBar: AppBar(title: Text(AppLocalizations.of(context)!.matchTitulo)),
-      body: const Stack(
-        fit: StackFit.expand,
-        children: [
-          Positioned.fill(child: FondoIdentidad()),
-          SafeArea(child: MatchScreen()),
-        ],
-      ),
-    ),
-  ),
-);

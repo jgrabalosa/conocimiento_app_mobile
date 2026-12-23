@@ -150,7 +150,7 @@ class ServiciosConocimiento {
   final ValueNotifier<int> _cambios = ValueNotifier(0);
 
   /// Sube cuando cambia algo del usuario (una lectura, una respuesta, guardar,
-  /// la cola): Hoy y las listas recargan al oírlo.
+  /// la cola): Match, la Biblioteca y las copias del móvil lo oyen.
   ValueListenable<int> get cambios => _cambios;
   void avisarCambio() => _cambios.value++;
 

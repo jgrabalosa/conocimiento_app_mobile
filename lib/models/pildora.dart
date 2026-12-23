@@ -170,19 +170,6 @@ T? _opcional<T>(Object? v, T Function(Object?) lector) {
   }
 }
 
-/// Los resúmenes de una lista; el elemento sin `id` se salta.
-List<PildoraResumen> resumenesDe(Object? json) {
-  final salida = <PildoraResumen>[];
-  for (final e in listaDe(json)) {
-    try {
-      salida.add(PildoraResumen.fromJson(e));
-    } on FormatException {
-      continue;
-    }
-  }
-  return salida;
-}
-
 class Tarjeta {
   const Tarjeta({
     required this.orden,

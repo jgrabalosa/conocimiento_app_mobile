@@ -1,5 +1,4 @@
 import 'package:conocimiento_app_mobile/main.dart';
-import 'package:conocimiento_app_mobile/models/preferencia_categoria.dart';
 import 'package:conocimiento_app_mobile/screens/home_shell.dart';
 import 'package:conocimiento_app_mobile/screens/pildora_screen.dart';
 import 'package:flutter/material.dart';
@@ -22,9 +21,6 @@ void main() {
       tester.view.padding = const FakeViewPadding(top: 36, bottom: 48);
       tester.view.viewPadding = const FakeViewPadding(top: 36, bottom: 48);
       final m = Montaje();
-      m.api.preferenciasDadas = [
-        PreferenciaCategoria(categoriaId: 1, nombre: 'r', estado: 'QUIERE'),
-      ];
       m.api.pildorasDadas = {3: pildoraPrueba()};
       await tester.pumpWidget(
         ConocimientoApp(servicios: m.servicios, home: const HomeShell()),
