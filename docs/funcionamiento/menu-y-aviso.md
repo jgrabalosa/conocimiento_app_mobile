@@ -1,6 +1,6 @@
 # El Menú y el aviso diario
 
-El quinto destino de la barra no es una pestaña: es el panel del core
+El cuarto destino de la barra no es una pestaña: es el panel del core
 (`PanelMenuNorday`), que sale encima de la barra y nunca queda elegido. Casi
 todo lo que abre son pantallas del core; aquí solo se enchufan
 (`lib/screens/menu_conocimiento.dart`, `abrirMenuConocimiento`).
@@ -24,8 +24,8 @@ todo lo que abre son pantallas del core; aquí solo se enchufan
 2. Apariencia, Tienda (`escaparate`) y Logros. Tienda y Apariencia llevan
    `alIrANori`: es `servicios.pedirPestana(PestanaConocimiento.nori)`, que
    cierra lo que haya encima del shell y va a la pestaña de Nori.
-3. Tus ramas (`RamasScreen`: un interruptor por rama, se guarda al tocar y
-   siempre queda una encendida) y Aviso diario (`AvisoScreen`).
+3. Aviso diario (`AvisoScreen`). «Tus temas» no está aquí: se abre desde Match y
+   la Biblioteca.
 4. Perfil (`PerfilScreen` del core, con cerrar sesión y **sin**
    `mostrarAvisosApp`: «Avisos de Norday» es de Habits; el de Conocimiento es
    «Aviso diario») y Cómo funciona (`ComoFuncionaScreen`). Si se guarda la
@@ -43,10 +43,11 @@ y el shell no hace nada ese toque. Ver `las-pestanas.md`.
 ## El aviso
 
 - **Lo manda el servidor**, no el móvil: como mucho uno al día, solo si ese día
-  no se ha leído ni contestado y hay retos o una racha. Aquí solo se guarda la
+  no se ha leído: habla de la última que dejó por leer o, si no hay, de uno de sus
+  temas. Aquí solo se guarda la
   preferencia (`GET` y `PUT /aviso`, `AvisoDiario`). No se programa nada local.
-- **El permiso se pide en el fin del primer reto** (tarjeta «¿Te aviso cuando
-  toque?», `la-pildora.md`); si lo conceden y el aviso estaba apagado, se enciende.
+- **El permiso se pide en el fin de la primera píldora** (tarjeta «¿Te aviso
+  mañana?», `la-pildora.md`); si lo conceden y el aviso estaba apagado, se enciende.
   La hora se cambia aquí, en el Menú.
 - Vive en `AjusteAviso`, dentro de `AvisoScreen` (`Scaffold`, `FondoIdentidad`,
   `AppBar`, `SafeArea` y una `SuperficieIdentidad`).

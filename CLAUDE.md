@@ -1,7 +1,8 @@
 # Norday Conocimiento — app móvil (Flutter)
 
-Píldoras de divulgación de 2-4 minutos en tarjetas, con retos que vuelven días
-después (repaso espaciado). Tercera app del ecosistema Norday; el dominio se
+Píldoras de divulgación de 2-4 minutos en tarjetas: en **Match** se consiguen y en
+la **Biblioteca** se llena la colección. Tiene también retos con repaso espaciado,
+**apagados por el servidor** hasta que tengan su pantalla. Tercera app del ecosistema Norday; el dominio se
 llama **conocimiento** en el código y en el backend. Lo genérico vive en
 [norday_flutter_core](https://github.com/jgrabalosa/norday_flutter_core), que
 se consume por tag. **Nunca publicada y en construcción.** Este repo es
@@ -14,8 +15,10 @@ se consume por tag. **Nunca publicada y en construcción.** Este repo es
 - `main.dart`, `home_shell.dart`, `services/servicios_conocimiento.dart`, la
   entrada o lo que se mide (`AnalyticsConocimiento`):
   `docs/funcionamiento/estructura-de-la-app.md`.
-- Una pestaña (Hoy, Nori, Explorar, Biblioteca), Match, la ruta, `FilaPildora` o
-  `Brinco`: `docs/funcionamiento/las-pestanas.md`.
+- Una pestaña (Match, Biblioteca, Nori), «Tus temas», las medallas o `Brinco`:
+  `docs/funcionamiento/las-pestanas.md`.
+- `copias_movil.dart` o lo que se ve sin conexión:
+  `docs/funcionamiento/sin-conexion.md`.
 - `pildora_screen.dart` o sus piezas (la portada, los dibujos, las animaciones,
   «¿Tú qué crees?», el reto, el fin, `color_rama.dart`):
   `docs/funcionamiento/la-pildora.md`.
@@ -42,12 +45,14 @@ se consume por tag. **Nunca publicada y en construcción.** Este repo es
 ## Motor vs Disparadores
 
 - **Motor** (genérico: cuenta, monedas, tienda, Nori, logros, identidades) →
-  `norday_flutter_core`; **Disparadores** (lo que sabe de píldoras, retos y
-  rutas) → aquí. El paquete no importa de aquí; la app fija
+  `norday_flutter_core`; **Disparadores** (lo que sabe de píldoras, temas y
+  retos) → aquí. El paquete no importa de aquí; la app fija
   `ApiServiceCore.appId = 'conocimiento'` antes de `runApp`.
 - **No conoce ni hábitos ni sesiones de Focus**, y funciona sin las otras apps.
-- **El servidor manda**: el freno, los candados, qué reto vence y si una
-  respuesta acierta los decide el backend. La app no los calcula.
+- **El servidor manda**: qué sale en Match, qué está abierto, las cuentas, las
+  medallas y todo lo de los retos lo decide el backend. La app no lo calcula.
+- **La Biblioteca y las píldoras se piden por `servicios.copias`**, no por la API:
+  es lo que deja leer sin conexión.
 - Las pantallas cogen todo de `AmbitoConocimiento.de(context)`
   (`ServiciosConocimiento`); en los tests, `Montaje` y `ApiFalsa`
   (`test/montaje.dart`).

@@ -1,4 +1,4 @@
-# Norday Conocimiento — estado (22-dic-2026)
+# Norday Conocimiento — estado (23-dic-2026)
 
 Aquí: en qué estado está, qué decisiones hay que respetar, qué falta y con qué
 condición. Cuando la app quede en pausa, este fichero pasa a ser su
@@ -10,13 +10,13 @@ condición. Cuando la app quede en pausa, este fichero pasa a ser su
   `com.norday.conocimiento.prueba`, contra staging. Qué hace: `README.md`.
 - **Programada entera en la rama `wip-conocimiento`** (1.0.0+1, core `v0.74.0`).
   `main` tiene la app de antes, sin nada de esto.
-- **La primera APK de prueba** (`22bddda`, `--profile`) la instaló Quim el
-  22-dic-2026. Lo hecho después, sin ver en un móvil.
-- **Su backend** va en la rama `wip-conocimiento` de `habitos-app` (V52 y V53),
-  en staging desde el 22-dic-2026, con dos píldoras. Sin él la app no funciona; y sin píldoras cargadas
-  (`importar-contenido`, en `docs/despliegue.md` de ese repo) no hay nada
-  que leer.
-- **Tests**: 45 ficheros `_test.dart` (598 tests, el 22-dic-2026);
+- **Rediseñada el 23-dic-2026**: Match y Biblioteca en lugar de Hoy, Explorar y las
+  rutas, y los retos apagados. **Sin ver todavía en un móvil.** La APK de prueba
+  que hay instalada (22-dic) es la de antes y no vale contra el backend nuevo.
+- **Su backend** va en la rama `wip-conocimiento` de `habitos-app`, hasta la V54.
+  Sin él la app no funciona; y sin píldoras cargadas (`importar-contenido`, en
+  `docs/despliegue.md` de ese repo) no hay nada que enseñar.
+- **Tests**: 48 ficheros `_test.dart` (683 tests, el 23-dic-2026);
   `flutter analyze` y `flutter test` en verde.
 
 ## Decisiones en vigor
@@ -24,8 +24,17 @@ condición. Cuando la app quede en pausa, este fichero pasa a ser su
 Además de las reglas del `CLAUDE.md` (Motor vs Disparadores, marca, textos,
 variantes):
 
-- **El servidor manda**: el freno, los candados, qué reto vence, si una
-  respuesta acierta, la racha y el premio.
+- **El servidor manda**: qué sale en Match, qué está abierto, las cuentas, las
+  medallas, la racha, el premio y todo lo de los retos.
+- **Leída = terminada**, y nada más. Lo leído se puede releer siempre.
+- **Un «No» no es para siempre**: vuelve cuando se acaban las demás.
+- **De una tapada no se sabe ni el título**: el servidor no lo manda.
+- **Nunca se pierde lo ganado**: ni lo que ya salía ni una medalla, aunque el tema
+  crezca.
+- **En pantalla nunca se dice «rama», «ruta» ni «nivel».**
+- **Los retos están apagados** con un interruptor del servidor (`RETOS_ACTIVOS`)
+  hasta que tengan su pantalla. El código, la bandeja y el freno se quedan: **no se
+  borran**.
 - **Las píldoras son abiertas**: casi todo es opcional y no hay un número fijo
   de tarjetas ni de dibujos. Una tarjeta que la app no entiende se salta
   (`la-pildora.md`).
@@ -41,30 +50,27 @@ variantes):
   píldoras, el reto y la bandeja, **en ese móvil** (no van con la cuenta; cerrar
   sesión no los borra) y se suman a la letra del sistema (`la-pildora.md`).
 - **«¿Tú qué crees?» no sale del móvil**: ni se envía, ni se guarda, ni se mide.
-- **Hecha = leída y con su reto inmediato contestado**, se acierte o no. Ese
-  reto se queda pegado a su píldora y no va a la bandeja.
-- **El freno es solo por retos atrasados**, nunca por los de hoy, y lo ya leído
-  se abre siempre.
-- **Match no gasta nada** y no abre la píldora.
 - **Fallar no quita nada**, y Nori nunca está triste por ello.
-- **La entrada, corta**: el primer día, el aviso (tarjeta tras el primer reto);
+- **La entrada, corta**: una pantalla para elegir temas; el primer día, el aviso
+  (tarjeta tras la primera píldora);
   desde el segundo, la identidad y «¿Cómo nos conociste?», nunca las dos juntas
   (`estructura-de-la-app.md`).
-- **La cola guarda lecturas y solo lecturas** (`cola-de-lecturas.md`).
+- **La cola guarda lecturas y solo lecturas** (`cola-de-lecturas.md`), y en el móvil
+  se guarda lo que está por leer (`sin-conexion.md`).
 - **Solo español** en esta versión.
 - **Funciona sin Habits y sin Focus**: misma cuenta, mismas monedas y mismo Nori.
 - **La de prueba nunca habla con producción.**
 
 ## Pendiente, con su condición
 
-1. **Staging**: va por `211f6be`; falta ponerlo al día con `wip-conocimiento` del
-   backend, antes de la APK nueva.
-2. **La APK de prueba en el móvil** (Quim; `README.md`): lo primero, la entrada,
-   una píldora entera con su reto, la animación, el arranque y los bordes de la
-   pantalla.
+1. **Staging**: desplegar el backend con la V54 y cargar las píldoras, **a la vez**
+   que se instala la APK nueva: la de antes deja de funcionar.
+2. **La APK de prueba en el móvil** (Quim; `README.md`): lo primero, la entrada con
+   los temas, Match con el dedo, una píldora entera, la Biblioteca y leer en modo
+   avión; después, la animación, el arranque y los bordes de la pantalla.
 3. **Firebase**: las apps y el código, puestos (`variantes-y-entornos.md`). Falta
    verlo en el móvil: que llega un aviso y que se mide, y el diálogo del permiso
-   tras el primer reto (ya se pide). **Google**: el cliente de la clave de subida.
+   tras la primera píldora (ya se pide). **Google**: el cliente de la clave de subida.
 4. **La APK en release**: la clave de subida, y mirar que R8 no se lleva nada
    (el audio y las animaciones, lo primero).
 5. **El arranque propio**, puesto como en Habits y Focus (Nori con el libro sobre
@@ -76,8 +82,8 @@ variantes):
    «Memoria»): puesto. Falta ver los logros en el móvil.
 9. **Play**: la ficha, los gráficos, las capturas, la declaración de datos y la
    prueba cerrada. Nada empezado.
-10. **Con datos de uso**: un reto acertado por primera vez a los 7 o 21 días
-   vuelve a los 2; mirar si es lo que conviene.
+10. **Encender los retos**, cuando tengan su pantalla: falta un sitio desde el que
+   llegar a ellos y decidir qué pasa con lo leído mientras estaban apagados.
 
 ## Cómo ponerse con ella
 
