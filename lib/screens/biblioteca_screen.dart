@@ -83,7 +83,7 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
     _vieja = false;
     final vuelta = ++_vuelta;
     try {
-      final b = await _servicios!.api.biblioteca();
+      final b = (await _servicios!.api.biblioteca()).valor;
       if (!mounted || vuelta != _vuelta) return;
       setState(() {
         _biblioteca = b;

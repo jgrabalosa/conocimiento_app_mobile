@@ -20,6 +20,10 @@ import '../models/temas.dart';
 
 enum EstadoColeccion { leida, guardada }
 
+/// Lo que contestó el servidor, entendido y tal cual: así se puede guardar en
+/// el móvil sin perder nada.
+typedef Leido<T> = ({T valor, String json});
+
 /// Lo que las pantallas piden al backend de Conocimiento. Sin estado: varias
 /// pantallas pueden llamar a la vez.
 ///
@@ -41,15 +45,17 @@ abstract interface class ApiConocimiento {
   /// «Deshacer» un «No».
   Future<void> deshacerDescarte(int id);
 
-  /// La colección entera.
-  Future<Biblioteca> biblioteca();
+  /// La colección entera. Las pantallas la piden por `CopiasMovil`.
+  Future<Leido<Biblioteca>> biblioteca();
   Future<List<CategoriaConocimiento>> categorias();
   Future<List<PreferenciaCategoria>> preferencias();
   Future<List<PreferenciaCategoria>> guardarPreferencias(
     List<PreferenciaCategoria> nuevas,
   );
   Future<Hoy> hoy();
-  Future<PildoraCompleta> pildora(int id);
+
+  /// Las pantallas la piden por `CopiasMovil`.
+  Future<Leido<PildoraCompleta>> pildora(int id);
   Future<ResultadoEnvioLectura> enviarLectura(PeticionLectura peticion);
   Future<Bandeja> bandeja();
   Future<RespuestaReto> responder(
@@ -236,6 +242,9 @@ class ApiConocimientoHttp implements ApiConocimiento {
   T _leer<T>(http.Response r, T Function(Object? json) lector) =>
       ApiServiceCore.parsear(() => lector(jsonDecode(cuerpoDe(r))));
 
+  Leido<T> _leerConTexto<T>(http.Response r, T Function(Object? json) lector) =>
+      (valor: _leer(r, lector), json: cuerpoDe(r));
+
   @override
   Future<TemasUsuario> temas() async =>
       _leer(await _get('temas'), TemasUsuario.fromJson);
@@ -264,8 +273,8 @@ class ApiConocimientoHttp implements ApiConocimiento {
   }
 
   @override
-  Future<Biblioteca> biblioteca() async =>
-      _leer(await _get('biblioteca'), Biblioteca.fromJson);
+  Future<Leido<Biblioteca>> biblioteca() async =>
+      _leerConTexto(await _get('biblioteca'), Biblioteca.fromJson);
 
   @override
   Future<List<CategoriaConocimiento>> categorias() async {
@@ -311,8 +320,8 @@ class ApiConocimientoHttp implements ApiConocimiento {
   Future<Hoy> hoy() async => _leer(await _get('hoy'), Hoy.fromJson);
 
   @override
-  Future<PildoraCompleta> pildora(int id) async =>
-      _leer(await _get('pildoras/$id'), PildoraCompleta.fromJson);
+  Future<Leido<PildoraCompleta>> pildora(int id) async =>
+      _leerConTexto(await _get('pildoras/$id'), PildoraCompleta.fromJson);
 
   @override
   Future<ResultadoEnvioLectura> enviarLectura(PeticionLectura peticion) async {
