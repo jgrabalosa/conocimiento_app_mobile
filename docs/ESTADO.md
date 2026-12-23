@@ -16,7 +16,7 @@ condición. Cuando la app quede en pausa, este fichero pasa a ser su
 - **Su backend** va en la rama `wip-conocimiento` de `habitos-app`, hasta la V54.
   Sin él la app no funciona; y sin píldoras cargadas (`importar-contenido`, en
   `docs/despliegue.md` de ese repo) no hay nada que enseñar.
-- **Tests**: 48 ficheros `_test.dart` (683 tests, el 23-dic-2026);
+- **Tests**: 49 ficheros `_test.dart` (701 tests, el 23-dic-2026);
   `flutter analyze` y `flutter test` en verde.
 
 ## Decisiones en vigor
@@ -29,6 +29,9 @@ variantes):
 - **Leída = terminada**, y nada más. Lo leído se puede releer siempre.
 - **Un «No» no es para siempre**: vuelve cuando se acaban las demás.
 - **De una tapada no se sabe ni el título**: el servidor no lo manda.
+- **Las medallas son logros**: los crea y los nombra el servidor, se celebran una vez y,
+  al tocarlas, se abre Logros en ellas (`premio-racha-y-logros.md`).
+- **El Menú es el de Norday Focus**, con lo propio en Ajustes (`menu-y-aviso.md`).
 - **Nunca se pierde lo ganado**: ni lo que ya salía ni una medalla, aunque el tema
   crezca.
 - **En pantalla nunca se dice «rama», «ruta» ni «nivel».**

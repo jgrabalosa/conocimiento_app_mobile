@@ -68,17 +68,19 @@ class Celda {
 }
 
 /// Una de las medallas de un subtema: [cuarto], de 1 a 4; [pildoras], cuántas
-/// hay que leer.
+/// hay que leer; [logro], su código en Logros.
 class MedallaSubtema {
   const MedallaSubtema({
     required this.cuarto,
     this.pildoras = 0,
     this.conseguida = false,
+    this.logro,
   });
 
   final int cuarto;
   final int pildoras;
   final bool conseguida;
+  final String? logro;
 
   static MedallaSubtema? deJson(Object? json) {
     final m = mapaDe(json);
@@ -88,6 +90,7 @@ class MedallaSubtema {
       cuarto: cuarto,
       pildoras: enteroDe(m['pildoras']) ?? 0,
       conseguida: boolDe(m['conseguida']) ?? false,
+      logro: textoSinBlancos(m['logro']),
     );
   }
 }

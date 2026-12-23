@@ -25,6 +25,7 @@ import '../widgets/barra_escuchar.dart';
 import '../widgets/barra_segmentos.dart';
 import '../widgets/con_mas.dart';
 import 'bandeja_screen.dart';
+import 'ir_a_logro.dart';
 import '../widgets/error_carga.dart';
 import '../widgets/fin_pildora.dart';
 import '../widgets/hoja_fuentes.dart';
@@ -1030,6 +1031,8 @@ class _PildoraScreenState extends State<PildoraScreen> {
       premio: _premio,
       subtema: _apuntada?.subtema,
       medallas: _apuntada?.medallas ?? const [],
+      logrosMedallas: _apuntada?.logrosMedallas ?? const [],
+      alVerLogro: (codigo) => unawaited(irALogro(context, codigo)),
       hanSalido: _apuntada?.hanSalido ?? false,
       diasRetos: _diasRetos,
       pregunta: completa && _tarjetaAvisos

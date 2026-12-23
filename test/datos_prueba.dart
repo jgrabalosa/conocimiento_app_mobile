@@ -146,6 +146,7 @@ Coleccion coleccionPrueba({
           cuarto: c,
           pildoras: (total * c / 4).ceil(),
           conseguida: leidas >= (total * c / 4).ceil(),
+          logro: 'CONO_SUBTEMA_${id}_$c',
         ),
     ],
     celdas: celdasPrueba(

@@ -652,6 +652,42 @@ void main() {
         );
       });
 
+      testWidgets('tocar la medalla ganada abre Logros en ella, y se celebra '
+          'una sola vez', (tester) async {
+        final m = await acabar(
+          tester,
+          const ResultadoLectura(
+            premio: Premio(logros: ['CONO_SUBTEMA_4_PLATA']),
+            subtema: subtemaPrueba,
+            medallas: [2],
+            logrosMedallas: ['CONO_SUBTEMA_4_PLATA'],
+          ),
+        );
+        expect(m.celebrados, ['CONO_SUBTEMA_4_PLATA']);
+
+        await tocar(tester, 'fin_ver_medalla_2');
+        final logros = tester.widget<LogrosScreen>(find.byType(LogrosScreen));
+        expect((logros.usuarioId, logros.irA), (7, 'CONO_SUBTEMA_4_PLATA'));
+
+        nordayNavigatorKey.currentState!.pop();
+        await asentar(tester);
+        expect(clave('fin_otra'), findsOneWidget);
+        expect(m.celebrados, ['CONO_SUBTEMA_4_PLATA']);
+      });
+
+      testWidgets('sin el código de su logro, la medalla no se toca', (
+        tester,
+      ) async {
+        await acabar(
+          tester,
+          const ResultadoLectura(subtema: subtemaPrueba, medallas: [2]),
+        );
+        expect(
+          tester.widget<InkWell>(clave('fin_ver_medalla_2')).onTap,
+          isNull,
+        );
+      });
+
       testWidgets('sin medalla ni nuevas, solo la cuenta', (tester) async {
         await acabar(tester, const ResultadoLectura(subtema: subtemaPrueba));
         expect(find.text('Farolas 3/12'), findsOneWidget);
@@ -685,6 +721,7 @@ void main() {
                       premio: Premio(monedas: 5, xp: 1),
                       subtema: subtemaPrueba,
                       medallas: [3, 4],
+                      logrosMedallas: ['A', 'B'],
                       hanSalido: true,
                     ),
                     nueva: true,

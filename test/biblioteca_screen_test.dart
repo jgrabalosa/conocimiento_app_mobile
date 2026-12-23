@@ -107,6 +107,56 @@ void main() {
     expect(find.text('0/4'), findsOneWidget);
   });
 
+  testWidgets('tocar una medalla abre Logros en ella, la tenga o no', (
+    tester,
+  ) async {
+    await montar(tester);
+    final farolas = _clave('coleccion_4');
+    for (final c in [1, 3]) {
+      final medalla = find.descendant(
+        of: farolas,
+        matching: _clave('ver_medalla_$c'),
+      );
+      final caja = tester.getSize(medalla);
+      expect(caja.width, greaterThanOrEqualTo(48));
+      expect(caja.height, greaterThanOrEqualTo(48));
+      await tester.tap(medalla);
+      await asentar(tester);
+      final logros = tester.widget<LogrosScreen>(find.byType(LogrosScreen));
+      expect((logros.usuarioId, logros.irA), (7, 'CONO_SUBTEMA_4_$c'));
+      nordayNavigatorKey.currentState!.pop();
+      await asentar(tester);
+    }
+  });
+
+  testWidgets('TalkBack dice el metal y si la tiene o qué le falta', (
+    tester,
+  ) async {
+    final semantica = tester.ensureSemantics();
+    await montar(tester);
+    final farolas = _clave('coleccion_4');
+    Finder medalla(int c) =>
+        find.descendant(of: farolas, matching: _clave('ver_medalla_$c'));
+
+    expect(
+      tester.getSemantics(medalla(1)),
+      matchesSemantics(
+        label: 'Medalla de bronce, conseguida',
+        isButton: true,
+        hasTapAction: true,
+      ),
+    );
+    expect(
+      tester.getSemantics(medalla(4)),
+      matchesSemantics(
+        label: 'Medalla de diamante: se gana con 12 píldoras',
+        isButton: true,
+        hasTapAction: true,
+      ),
+    );
+    semantica.dispose();
+  });
+
   testWidgets('«Por leer», arriba y en su orden; al tocarla se abre', (
     tester,
   ) async {
@@ -308,7 +358,10 @@ void main() {
     expect(de('celda_5').label, 'Píldora 5, 2 min');
     expect(de('tapada_7').label, t.bibliotecaTapada);
     expect(de('tapada_7').flagsCollection.isButton, isTrue);
-    expect(find.bySemanticsLabel('1 de 4 medallas'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Medalla de bronce, conseguida').first,
+      findsOneWidget,
+    );
     expect(find.bySemanticsLabel(RegExp('4 de 12 leídas')), findsOneWidget);
     asa.dispose();
   });
