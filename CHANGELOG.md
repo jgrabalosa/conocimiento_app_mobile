@@ -31,8 +31,8 @@ comparte las monedas, a Nori y las identidades. (Cómo se construyó, en
   ahí. Sin respuesta buena, y no sale de tu móvil.
 - **«Aa»:** el tamaño de la letra y el color del papel, a tu gusto.
 - **Escuchar:** en las que llevan audio. Oírla hasta el final cuenta como leerla.
-- **Al acabar:** lo que has ganado, los días seguidos que llevas, cómo va ese tema, la medalla si toca y si han
-  salido píldoras nuevas.
+- **Al acabar:** lo que has ganado, los días seguidos que llevas, cómo va ese
+  tema, la medalla si toca y si han salido píldoras nuevas.
 - **La racha, con protectores:** un día que no vienes no la rompe si te queda
   uno.
 - **Nori:** su cuarto, la tienda, la comida y la ropa, los mismos que en las
