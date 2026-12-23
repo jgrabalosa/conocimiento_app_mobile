@@ -36,8 +36,10 @@ comparte las monedas, a Nori y las identidades. (Cómo se construyó, en
 - **Nori:** su cuarto, la tienda, la comida y la ropa, los mismos que en las
   otras apps. Leer da monedas y experiencia, con un tope al día. Y logros propios,
   por leer y por volver a tu ritmo.
-- **El aviso diario:** uno como mucho, a la hora que elijas, y solo si ese día no
-  has leído. Nori pregunta si lo quieres tras tu primera píldora.
+- **El recordatorio diario:** un aviso como mucho, a la hora que elijas, y solo si
+  ese día no has leído. Nori pregunta si lo quieres tras tu primera píldora.
+- **El Menú, como el de Norday Focus,** con «Ajustes»: el recordatorio, cómo se ven
+  tus píldoras y tus temas.
 - **Sin conexión:** lo que tienes por leer se guarda en el móvil y se puede leer sin
   red; lo leído se apunta al volver.
 - **«Cómo funciona»** lo explica todo, y desde ahí se escribe a Norday.

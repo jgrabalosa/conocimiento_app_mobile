@@ -11,6 +11,14 @@ import '../services/servicios_conocimiento.dart';
 import '../theme/letra_lectura.dart';
 import '../theme/papel.dart';
 
+/// Cómo se llama cada fondo.
+String nombreDePapel(AppLocalizations l, Papel papel) => switch (papel) {
+  Papel.aJuego => l.lecturaPapelAJuego,
+  Papel.claro => l.lecturaPapelClaro,
+  Papel.sepia => l.lecturaPapelSepia,
+  Papel.oscuro => l.lecturaPapelOscuro,
+};
+
 /// «Aa»: el tamaño de la letra y el fondo, y nada más. Lo que se elige se ve al
 /// momento detrás y se recuerda en este móvil.
 class HojaLectura extends StatelessWidget {
@@ -144,12 +152,6 @@ class HojaLectura extends StatelessWidget {
     AjustesLectura a,
     ServiciosConocimiento s,
   ) {
-    final nombres = {
-      Papel.aJuego: l.lecturaPapelAJuego,
-      Papel.claro: l.lecturaPapelClaro,
-      Papel.sepia: l.lecturaPapelSepia,
-      Papel.oscuro: l.lecturaPapelOscuro,
-    };
     // Con la letra grande, de dos en dos.
     final grande = MediaQuery.textScalerOf(context).scale(1) > 1.3;
     final porFila = grande ? 2 : 4;
@@ -167,7 +169,7 @@ class HojaLectura extends StatelessWidget {
                   child: _Muestra(
                     key: clavePapel(todos[j]),
                     papel: todos[j],
-                    nombre: nombres[todos[j]]!,
+                    nombre: nombreDePapel(l, todos[j]),
                     elegida: a.papel == todos[j],
                     alElegir: () => s.ajustarLectura(
                       s.lectura.value.copia(papel: todos[j]),

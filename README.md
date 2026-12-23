@@ -14,7 +14,7 @@ publicada: estado y pendientes en `docs/ESTADO.md`; lo que trae, en
 - **Biblioteca**: la colección de cada tema, con lo leído, lo que está por leer y,
   tapado, lo que falta por conseguir. Cuatro medallas por tema.
 - **«Tus temas»**: qué temas salen en Match.
-- **La barra**: Match, Biblioteca, Nori (su cuarto) y Menú (tienda, logros, aviso,
+- **La barra**: Match, Biblioteca, Nori (su cuarto) y Menú (tienda, logros, ajustes,
   perfil).
 - **Retos** con repaso espaciado: hechos y **apagados** por el servidor hasta que
   tengan su pantalla.
