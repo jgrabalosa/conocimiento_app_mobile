@@ -27,18 +27,46 @@
   "ramasErrorGuardar": "No se ha guardado. Dale otra vez.",
   "identidadAhoraNo": "Ahora no",
   "pildoraErrorAbrir": "No se pudo abrir la píldora.",
-  "tarjetaDescartar": "Paso",
-  "tarjetaParaLeer": "Para leer",
-  "matchDeslizar": "También puedes deslizar la tarjeta.",
-  "matchParaLeer": "Para leer · {n}",
-  "@matchParaLeer": {
+  "matchErrorCola": "No se ha guardado. Dale otra vez.",
+  "matchLeer": "Leer",
+  "matchLuego": "Luego",
+  "matchNo": "No",
+  "matchDeshacer": "Deshacer",
+  "subtemaCuenta": "{titulo} {leidas}/{total}",
+  "@subtemaCuenta": {
     "placeholders": {
-      "n": {"type": "int"}
+      "titulo": {"type": "String"},
+      "leidas": {"type": "int"},
+      "total": {"type": "int"}
     }
   },
-  "matchErrorCola": "No se ha guardado. Dale otra vez.",
-  "matchVacioTitulo": "Has llegado al fondo del montón",
-  "matchVacioTexto": "No quedan más por enseñarte. Abre algún nivel nuevo y vuelvo a barajar.",
+  "matchSolo": "Solo {titulo}",
+  "@matchSolo": {
+    "placeholders": {
+      "titulo": {"type": "String"}
+    }
+  },
+  "matchVerTodos": "Ver todos mis temas",
+  "matchIrBiblioteca": "Ir a la Biblioteca",
+  "matchCerradasTitulo": "Hay más, pero salen leyendo",
+  "matchCerradasTexto": "Lee alguna de las que tienes en la Biblioteca y te enseño las siguientes.",
+  "matchSubtemaTitulo": "De {titulo} ya las tienes todas",
+  "@matchSubtemaTitulo": {
+    "placeholders": {
+      "titulo": {"type": "String"}
+    }
+  },
+  "matchSubtemaTexto": "Están en tu Biblioteca. ¿Seguimos con el resto?",
+  "matchPorLeerTitulo": "Las has pillado todas",
+  "matchPorLeerTexto": "Ahora toca leerlas: te esperan en la Biblioteca.",
+  "matchPorLeerTextoMas": "Ahora toca leerlas: te esperan en la Biblioteca. O enciende otro tema y te enseño más.",
+  "matchTodoTemasTitulo": "Te has leído todos tus temas",
+  "matchTodoTemasTexto": "Enciende otro y seguimos.",
+  "matchTodoTitulo": "Te las has leído todas",
+  "matchTodoTexto": "Enhorabuena, de verdad. Hay más en camino: ¿de qué te gustaría que fueran?",
+  "matchTodoAccion": "Escribirnos",
+  "matchSinPildorasTitulo": "Aún no hay píldoras",
+  "matchSinPildorasTexto": "Las estoy colocando. Dame un rato.",
   "paraLeerTitulo": "Para leer",
   "paraLeerQuitar": "Quitar de «Para leer»",
   "paraLeerQuitada": "Fuera de la lista",

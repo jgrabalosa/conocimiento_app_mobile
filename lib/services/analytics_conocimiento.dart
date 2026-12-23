@@ -92,7 +92,7 @@ class AnalyticsConocimiento {
   static Future<void> frenoDecision(String decision) =>
       _medir('freno_decision', {'decision': decision});
 
-  /// Una decisión en Match: `para_leer` o `no`.
+  /// Una decisión en Match: `leer`, `luego`, `no` o `deshacer`.
   static Future<void> match(String decision) =>
       _medir('match_decision', {'decision': decision});
 

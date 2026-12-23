@@ -6,6 +6,7 @@ import 'package:norday_flutter_core/norday_flutter_core.dart'
     show NotificacionesService, ResultadoGuardaANori, generarClave;
 
 import '../models/pestana.dart';
+import '../models/temas.dart';
 import 'ajustes_lectura.dart';
 import 'api_conocimiento.dart';
 import 'cola_lecturas.dart';
@@ -146,6 +147,22 @@ class ServiciosConocimiento {
   /// la cola): Hoy y las listas recargan al oírlo.
   ValueListenable<int> get cambios => _cambios;
   void avisarCambio() => _cambios.value++;
+
+  final ValueNotifier<int> _temasCambiados = ValueNotifier(0);
+
+  /// Sube al guardar «Tus temas»: lo que Match tenía preparado ya no vale.
+  ValueListenable<int> get temasCambiados => _temasCambiados;
+  void avisarTemas() {
+    _temasCambiados.value++;
+    avisarCambio();
+  }
+
+  final ValueNotifier<CuentaSubtema?> _soloSubtema = ValueNotifier(null);
+
+  /// El único subtema que enseña Match, o `null` para todos los elegidos. No
+  /// cambia «Tus temas».
+  ValueListenable<CuentaSubtema?> get soloSubtema => _soloSubtema;
+  void verSolo(CuentaSubtema? subtema) => _soloSubtema.value = subtema;
 
   final ValueNotifier<PestanaConocimiento?> _pestanaPedida = ValueNotifier(
     null,
