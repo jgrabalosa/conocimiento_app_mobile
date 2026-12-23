@@ -26,13 +26,23 @@ no suma, pero la racha sigue. La app no guarda días ni los suma.
 ## Las medallas de cada tema
 
 Cuatro: al leer un cuarto, la mitad, tres cuartos y todo. **Las da y las guarda el
-servidor** y no se quitan aunque el tema crezca. No dan monedas. Se ven en la
-Biblioteca y, al ganarlas, en el fin de la píldora. Los dibujos son los de las
-medallas de los logros (`medallaDeCuarto`), pero **no son logros**.
+servidor** y no se quitan aunque el tema crezca. **Cada una es un logro**: el
+servidor crea los cuatro de cada tema a partir del contenido («Farolas · Bronce») y
+manda su código en la medalla (`logro` en la Biblioteca, `logrosMedallas` en la
+lectura). La app no los conoce de antemano: enseña el nombre que manda él.
+
+- **Se celebran una vez, como cualquier logro**: llegan también en
+  `premio.logros` y salen en la celebración del core. La fila del fin de la píldora
+  no celebra: es para verla y tocarla.
+- **Al tocar una se abre Logros en ella** (`irALogro`, `LogrosScreen.irA`): desde el
+  fin, desde las cuatro de la Biblioteca y desde «Ver mis logros» de la celebración
+  (`CelebracionService.alVerLogro`, que pone `HomeShell`). Una por ganar lleva a su
+  serie. Sin código, no se toca.
+- En Logros, cada tema es una de «Tus series», con el nombre que manda el servidor.
 
 ## Los logros
 
-- Los 26 códigos `CONO_…` están en `codigosLogrosConocimiento`
+- Los 26 códigos fijos `CONO_…` (los de los temas van aparte) están en `codigosLogrosConocimiento`
   (`lib/l10n/logros_conocimiento.dart`), que registra sus textos en el core con
   `CatalogosCore.registrarLogrosDeDominio`. Cuándo se da cada uno, en
   `docs/funcionamiento/conocimiento.md` de `habitos-app`.

@@ -11,6 +11,7 @@ import '../services/servicios_conocimiento.dart';
 import '../theme/barras_sistema.dart';
 import '../widgets/barra_navegacion.dart';
 import 'biblioteca_screen.dart';
+import 'ir_a_logro.dart';
 import 'match_screen.dart';
 import 'menu_conocimiento.dart';
 
@@ -60,26 +61,19 @@ class _HomeShellState extends State<HomeShell> {
   @override
   void initState() {
     super.initState();
-    CelebracionService.alVerLogros = _abrirLogros;
+    CelebracionService.alVerLogro = _abrirLogro;
   }
 
-  /// «Ver mis logros» de la celebración.
-  void _abrirLogros() {
-    if (!mounted) return;
-    unawaited(
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => LogrosScreen(usuarioId: _usuarioId),
-        ),
-      ),
-    );
+  /// «Ver mis logros» de la celebración: Logros, en el que se celebraba.
+  void _abrirLogro(String codigo) {
+    if (mounted) unawaited(irALogro(context, codigo));
   }
 
   @override
   void dispose() {
     // Otro shell pudo ponerse después: solo se suelta lo propio.
-    if (CelebracionService.alVerLogros == _abrirLogros) {
-      CelebracionService.alVerLogros = null;
+    if (CelebracionService.alVerLogro == _abrirLogro) {
+      CelebracionService.alVerLogro = null;
     }
     refrescoMascotaNotifier.removeListener(_releerNori);
     _servicios?.pestanaPedida.removeListener(_atenderPedido);

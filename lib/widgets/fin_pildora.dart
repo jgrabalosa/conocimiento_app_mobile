@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 import '../l10n/app_localizations.dart';
@@ -17,6 +18,8 @@ class FinPildora extends StatelessWidget {
     this.premio = const Premio(),
     this.subtema,
     this.medallas = const [],
+    this.logrosMedallas = const [],
+    this.alVerLogro,
     this.hanSalido = false,
     this.diasRetos = const [],
     this.pregunta,
@@ -37,6 +40,12 @@ class FinPildora extends StatelessWidget {
 
   /// Los cuartos ganados ahora, de 1 a 4.
   final List<int> medallas;
+
+  /// El código de logro de cada una, en el mismo orden.
+  final List<String> logrosMedallas;
+
+  /// Al tocar una medalla, con su código: abre Logros en ella.
+  final ValueChanged<String>? alVerLogro;
 
   /// Con esta le salen píldoras nuevas en Match.
   final bool hanSalido;
@@ -183,26 +192,16 @@ class FinPildora extends StatelessWidget {
           child: BarraProgreso(valor: s.total == 0 ? 0 : s.leidas / s.total),
         ),
       ),
-      for (final cuarto in medallas) ...[
+      for (final (i, cuarto) in medallas.indexed) ...[
         const SizedBox(height: AppSpacing.md),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            MedallaLogro(
-              key: ValueKey('fin_medalla_$cuarto'),
-              medalla: medallaDeCuarto(cuarto),
-              lado: 56,
+        _FilaMedalla(
+          cuarto: cuarto,
+          alTocar: switch (alVerLogro) {
+            final ver? when i < logrosMedallas.length => () => ver(
+              logrosMedallas[i],
             ),
-            const SizedBox(width: AppSpacing.ms),
-            Flexible(
-              child: Text(switch (medallaDeCuarto(cuarto)) {
-                Medalla.bronce => l.finMedallaBronce,
-                Medalla.plata => l.finMedallaPlata,
-                Medalla.oro => l.finMedallaOro,
-                Medalla.diamante => l.finMedallaDiamante,
-              }, style: letra.titleMedium?.copyWith(color: t.text)),
-            ),
-          ],
+            _ => null,
+          },
         ),
       ],
       if (hanSalido) ...[
@@ -251,4 +250,68 @@ class FinPildora extends StatelessWidget {
           ],
         ),
       );
+}
+
+/// Una medalla ganada ahora. Se celebra, como todo logro, con su aviso; aquí
+/// queda a la vista y, al tocarla, lleva a Logros.
+class _FilaMedalla extends StatelessWidget {
+  const _FilaMedalla({required this.cuarto, required this.alTocar});
+
+  final int cuarto;
+  final VoidCallback? alTocar;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final t = tokens(context);
+    final id = identidad(context);
+    return MergeSemantics(
+      child: Semantics(
+        button: alTocar != null,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            key: ValueKey('fin_ver_medalla_$cuarto'),
+            onTap: alTocar,
+            customBorder: formaIdentidad(id, radio: id.radioSecundario),
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.xs),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  MedallaLogro(
+                    key: ValueKey('fin_medalla_$cuarto'),
+                    medalla: medallaDeCuarto(cuarto),
+                    lado: 56,
+                  ),
+                  const SizedBox(width: AppSpacing.ms),
+                  Flexible(
+                    child: Text(
+                      switch (medallaDeCuarto(cuarto)) {
+                        Medalla.bronce => l.finMedallaBronce,
+                        Medalla.plata => l.finMedallaPlata,
+                        Medalla.oro => l.finMedallaOro,
+                        Medalla.diamante => l.finMedallaDiamante,
+                      },
+                      style: Theme.of(
+                        context,
+                      ).textTheme.titleMedium?.copyWith(color: t.text),
+                    ),
+                  ),
+                  if (alTocar != null) ...[
+                    const SizedBox(width: AppSpacing.xs),
+                    Icon(
+                      LucideIcons.chevronRight,
+                      size: 20,
+                      color: t.textMuted,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

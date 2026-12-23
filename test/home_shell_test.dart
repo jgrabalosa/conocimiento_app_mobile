@@ -383,21 +383,23 @@ void main() {
     });
   });
 
-  testWidgets('«Ver mis logros» de la celebración abre Logros y se suelta', (
-    tester,
-  ) async {
-    await _abrir(tester);
-    expect(CelebracionService.alVerLogros, isNotNull);
+  testWidgets(
+    '«Ver mis logros» de la celebración abre Logros en ese y se suelta',
+    (tester) async {
+      await _abrir(tester);
+      expect(CelebracionService.alVerLogro, isNotNull);
 
-    CelebracionService.alVerLogros!();
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    final pantalla = tester.widget<LogrosScreen>(find.byType(LogrosScreen));
-    expect(pantalla.usuarioId, 7);
+      CelebracionService.alVerLogro!('CONO_SUBTEMA_4_BRONCE');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      final pantalla = tester.widget<LogrosScreen>(find.byType(LogrosScreen));
+      expect(pantalla.usuarioId, 7);
+      expect(pantalla.irA, 'CONO_SUBTEMA_4_BRONCE');
 
-    await tester.pumpWidget(const SizedBox());
-    expect(CelebracionService.alVerLogros, isNull);
-  });
+      await tester.pumpWidget(const SizedBox());
+      expect(CelebracionService.alVerLogro, isNull);
+    },
+  );
 
   for (final identidad in identidadesPrueba) {
     for (final ancho in [320.0, 411.0]) {

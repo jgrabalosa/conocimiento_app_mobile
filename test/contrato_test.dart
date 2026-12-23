@@ -130,7 +130,12 @@ void main() {
               'leidas': 1,
               'total': 12,
               'medallas': [
-                {'cuarto': 1, 'pildoras': 3, 'conseguida': true},
+                {
+                  'cuarto': 1,
+                  'pildoras': 3,
+                  'conseguida': true,
+                  'logro': 'CONO_SUBTEMA_7_BRONCE',
+                },
                 {'cuarto': 9},
               ],
               'pildoras': [
@@ -166,6 +171,7 @@ void main() {
         (false, true, true, 1),
       );
       expect(s.medallas.single.pildoras, 3);
+      expect(s.medallas.single.logro, 'CONO_SUBTEMA_7_BRONCE');
       expect(s.celdas.map((c) => c.estado), [
         EstadoCelda.leida,
         EstadoCelda.porLeer,
@@ -195,15 +201,18 @@ void main() {
     final r = ResultadoLectura.fromJson({
       'subtema': {'id': 7, 'titulo': 'Farolas', 'leidas': 3, 'total': 12},
       'medallas': [1, 7, 'x'],
+      'logrosMedallas': ['CONO_SUBTEMA_7_BRONCE'],
       'hanSalido': true,
       'racha': {'dias': 3, 'hoyCuenta': true},
     });
     expect((r.subtema?.leidas, r.hanSalido), (3, true));
     expect(r.medallas, [1]);
+    expect(r.logrosMedallas, ['CONO_SUBTEMA_7_BRONCE']);
     expect(r.racha?.dias, 3);
     final vacio = ResultadoLectura.fromJson({'subtema': null});
     expect((vacio.subtema, vacio.hanSalido, vacio.racha), (null, false, null));
     expect(vacio.medallas, isEmpty);
+    expect(vacio.logrosMedallas, isEmpty);
   });
 
   test('PildoraResumen lee la versión; sin ella, 1', () {
