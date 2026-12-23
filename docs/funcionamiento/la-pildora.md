@@ -17,7 +17,7 @@ calcula. Salir a medias no pregunta ni envía nada.
    lo hay, rama y minutos, el gancho en grande, el título, los autores; debajo,
    Nori con la frase de la apertura. Sin apertura, sin Nori.
    **Ninguna portada sale vacía** (`DibujoPortada`, que usan también
-   `CartelPildora` y `CartelRuta`): sin dibujo, el mismo disco lleva el icono de
+   Match y la Biblioteca): sin dibujo, el mismo disco lleva el icono de
    su rama (`iconoDeRama(codigo)`: `mente` cerebro, `filosofia` templo,
    `productividad` diana, lo demás un libro; en `sobreRama`, sin semántica). Un
    SVG que no se puede pintar sigue sin verse: `VisualPildora` lo oculta y no
@@ -75,8 +75,8 @@ identidad. Dentro de las tarjetas no hay estrellas, tejados ni manuscrita.
   textStyle: …)`): un `copyWith(fontWeight:)` sobre una letra de `google_fonts`
   cambia el número y sigue pintando el fichero regular.
 - **Nori**: su frase de la portada y su cierre son texto de la píldora
-  (`mediana`, `NoriDice(enLaPildora: true)`); lo que dice **fuera** (Hoy,
-  bandeja, freno) se queda en la letra de la identidad.
+  (`mediana`, `NoriDice(enLaPildora: true)`); lo que dice **fuera** (bandeja,
+  freno) se queda en la letra de la identidad.
 - **En la pantalla**: todas las tarjetas menos la portada van en `HojaPapel`, y
   los botones de abajo mientras se está en una de ellas. La portada, el fin y los
   errores siguen en `FondoIdentidad`, que con una tarjeta a la vista no se anima
@@ -237,23 +237,23 @@ de la píldora.
 
 ## El fin
 
-`FinPildora`: Nori, lo ganado, «Para que no se te olvide», «Siguiente píldora» y
-«Volver a Hoy».
+`FinPildora`: Nori, lo ganado, cómo va su tema y dos botones: **«Otra»** (Match) y
+**«Biblioteca»**.
 
-- **Lo ganado** es la suma (`Premio.+`) de la lectura y del reto.
-- **Los días** de «Para que no se te olvide» vienen del servidor en
-  `diasRetos` al enviar la lectura (`[]` al releer: no se dice nada).
-- **La siguiente** es la `siguiente` de `GET /hoy`, pedida al llegar al fin; sin
-  red, sin más píldoras o si es esta misma, el botón no sale.
-- **La tarjeta de los avisos** (`TarjetaAvisos`): solo con `_Final.hecha` y
-  `queToca == avisos` (sin preguntar y sin permiso, también el primer día). Se
-  mira al llegar la corrección (`_mirarAvisos`) y se decide **antes** de pintar el
-  fin (`_acabarHecha`, tres décimas como mucho; si no se sabe, sin tarjeta) para
-  que nada salte. Decidir solo mira el móvil: la hora, que es del servidor, va
-  aparte y nunca la frena. `FinPildora.pregunta` la pone en lugar
-  de la agenda y los botones, con el título `finMananaTitulo` (o `finHecha` si
-  ningún reto vuelve mañana), lo ganado y «¿Te aviso cuando toque?» con la hora de
-  `GET /aviso` (sin ella, `avisosTextoSinHora`).
+- **Lo ganado** es la suma (`Premio.+`) de la lectura y del reto, si lo hay.
+- **Su tema**: todo viene en la respuesta de la lectura (`ResultadoLectura`), sin
+  otra llamada. «Farolas 4/12» con su barra (`subtema`), cada medalla ganada ahora
+  (`medallas`) y «Han salido píldoras nuevas de…» (`hanSalido`).
+- **«Para que no se te olvide»** (`diasRetos`): solo con retos.
+- **Completa** (`_completa`): leída y con la respuesta del servidor; si trae reto,
+  contestado. Solo entonces se pregunta algo.
+- **La tarjeta de los avisos** (`TarjetaAvisos`, «¿Te aviso mañana?»): con la
+  píldora completa y `queToca == avisos` (sin preguntar y sin permiso, también el
+  primer día). Se decide **antes** de pintar el fin (`_acabarCompleta`, tres
+  décimas como mucho; si no se sabe, sin tarjeta) para que nada salte. Decidir
+  solo mira el móvil: la hora, que es del servidor, va aparte y nunca la frena.
+  `FinPildora.pregunta` la pone en lugar de los botones, con Nori más pequeño para
+  que se vea sin bajar.
   - **«Sí, avísame»** (`avisos_si`): `pedirAvisos`. Concedido: si el aviso estaba
     apagado se enciende (`guardarAviso`) y el fin pasa al de siempre con
     «Apuntado» y la hora. Denegado: el fin de siempre, sin reproches.
@@ -261,11 +261,9 @@ de la píldora.
   - En los dos queda apuntado que ya se preguntó. Cerrar con la ✕ sin contestar
     **no** cuenta. Se mide `avisos_pregunta` (`si`, `denegado`, `no`).
   - En Android 12 o menos el permiso ya está dado: no se pregunta.
-- **Preguntas de entrada** (identidad o «¿Cómo nos conociste?», una sola, y desde
-  el segundo día): solo con el reto contestado y al pulsar un botón del fin, no
-  antes, para que primero se vea lo ganado. Con la ✕ o dejando el reto no se
-  hacen. Un doble toque sale una vez. Ver `estructura-de-la-app.md`.
-- **Guardada** (`_Final.guardada`): sin red la lectura queda en la cola y se
-  llega al fin con Nori dormida, sin reto ni nada ganado y solo «Volver a Hoy».
-  El reto espera pegado a la píldora. «Probar otra vez» (`falloEnvio`) solo sale
-  si no hay usuario o el móvil no pudo guardarla.
+- **Preguntas de entrada** (una sola, y desde el segundo día): al pulsar un botón
+  del fin, no antes, para que primero se vea lo ganado. Con la ✕ no se hacen. Un
+  doble toque sale una vez. Ver `estructura-de-la-app.md`.
+- **Guardada** (`_Final.guardada`): sin red la lectura queda en la cola y se llega
+  al fin con Nori dormido, sin nada ganado y con los dos botones. «Probar otra vez»
+  (`falloEnvio`) solo sale si no hay usuario o el móvil no pudo guardarla.

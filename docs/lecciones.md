@@ -22,6 +22,9 @@ tickers, semántica, `gen-l10n`). Las de Focus que también valen aquí, en su
 - **Medir no necesita Firebase en los tests**: se cambia
   `AnalyticsConocimiento.enviarEvento` y se restaura en el `tearDown`. El aviso
   «no se registró…» en la salida de los demás tests es lo normal.
+- **Un `Future.value()` creado en `setUp` no corre con el reloj del test**: lo que
+  se cuelgue de él con `then` va por la zona de fuera y `pump` no lo mueve. Una
+  cadena de envíos se crea al usarla (`CopiasMovil._turno`).
 - **Los emojis de las ramas salen como un cuadrado al pintar en un test**: no
   hay fuente de emojis. No es un fallo de la app.
 

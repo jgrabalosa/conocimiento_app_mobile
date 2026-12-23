@@ -10,20 +10,21 @@ publicada: estado y pendientes en `docs/ESTADO.md`; lo que trae, en
 - **Píldoras de unos minutos**, en tarjetas que pasan de lado: una portada con
   Nori, «¿Tú qué crees?» (sin respuesta buena), dibujos y animaciones, la idea
   en una frase y sus fuentes. Algunas se pueden escuchar.
-- **Retos**: uno al terminar y otros que vuelven días después, cada vez más
-  tarde si se aciertan. Con demasiados retos atrasados, Nori pide contestar
-  unos pocos antes de abrir una píldora nueva.
-- **Rutas por niveles**: al avanzar en un nivel se abre el siguiente.
-- **La barra**: Hoy, Nori (su cuarto), Explorar, Biblioteca y Menú (tienda,
-  logros, ramas, aviso, perfil). Match (decidir de un gesto si una píldora va a
-  «Para leer») se abre desde Explorar.
+- **Match**: Nori enseña una y se decide: «Leer», «Luego» o «No».
+- **Biblioteca**: la colección de cada tema, con lo leído, lo que está por leer y,
+  tapado, lo que falta por conseguir. Cuatro medallas por tema.
+- **«Tus temas»**: qué temas salen en Match.
+- **La barra**: Match, Biblioteca, Nori (su cuarto) y Menú (tienda, logros, aviso,
+  perfil).
+- **Retos** con repaso espaciado: hechos y **apagados** por el servidor hasta que
+  tengan su pantalla.
 - **Racha con protectores** y un aviso diario como mucho.
-- **Nori** gana con cada lectura y cada reto: monedas y XP, con un tope diario,
-  y 26 logros propios. Su cuarto, la tienda y la ropa son los de Norday Habits
+- **Nori** gana con cada lectura: monedas y XP, con un tope diario, y logros
+  propios. Su cuarto, la tienda y la ropa son los de Norday Habits
   y Norday Focus.
 - **Sin cuenta** se usa entera; «Guarda a Nori» la pasa a una cuenta. Funciona
-  sola. Hace falta conexión para abrir una píldora; si se corta mientras se
-  lee, la lectura se envía al volver la red.
+  sola. Lo que está por leer se guarda en el móvil y se lee sin conexión; la
+  lectura se envía al volver la red.
 - Tres identidades (Profundidad, Neotokyo+ y Dulce). Solo en español.
 
 Flutter 3.44.4 (Dart 3.12), Android, `flutter_svg`, `lottie`, `audioplayers` y

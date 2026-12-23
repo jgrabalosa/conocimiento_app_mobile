@@ -15,7 +15,7 @@ invitado:
   Si falla (sin red, 5xx), la bienvenida.
 - Si no lo hay, la bienvenida. **Nunca se crea un invitado solo.**
 - **El invitado no elige identidad al entrar**: ve la de serie y se le ofrece
-  después de su primer reto (`services/entrada.dart`). Con Google o correo la
+  después de su primera píldora (`services/entrada.dart`). Con Google o correo la
   pide antes el core, si no tiene.
 
 ## Cerrar sesión
@@ -23,12 +23,13 @@ invitado:
 `cerrarSesion` (`services/arranque.dart`) lleva a la **bienvenida**, no al login.
 Se abre desde «Perfil» del Menú (`PerfilScreen`, del core). El invitado no tiene
 «Cerrar sesión»: para él salir es perder la cuenta, y eso es borrar sus datos.
+Al cerrar se borra lo guardado para leer sin conexión (`sin-conexion.md`).
 
 ## Guardar la cuenta
 
 «Guarda a Nori» sale en el Menú (origen `perfil`, el de siempre), en «Perfil» y,
 **solo a invitados y dos veces, cuando ya tienen algo que guardar**, al salir del
-fin de una píldora con su reto hecho: con **3 días de racha** (origen `racha_3`,
+fin de una píldora completa: con **3 días de racha** (origen `racha_3`,
 gana su primer protector) y con **7** (`racha_7`). Lo decide `queToca`
 (`Peticion.guardar`, ver `estructura-de-la-app.md`), una sola cosa por salida y
 después de los avisos. Si la racha llega a 7 sin que haya salido la de 3 (sin red
@@ -37,9 +38,8 @@ segunda y, después, solo el Menú. Lo ofrecido se apunta **por usuario** y por 
 (`conocimiento_guardar_<id>`, antes de abrir la hoja: también cuenta cerrarla sin
 elegir).
 
-La racha sale de la misma llamada a `hoy()` que ya hace `_buscarSiguiente` al
-acabar (`pildora_screen.dart`); al salir se espera un segundo como mucho, y sin
-ella no se ofrece nada que dependa de la racha.
+La racha viene en la respuesta de la lectura (`ResultadoLectura.racha`); sin ella
+(sin red) no se ofrece nada que dependa de la racha.
 
 Todo pasa por `ServiciosConocimiento.guardarNori(context, origen:)`
 (`services/guardar_nori.dart`, falseable en `Montaje`). **El texto de la hoja**
