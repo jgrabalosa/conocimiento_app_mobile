@@ -5,15 +5,19 @@ import 'package:norday_flutter_core/services/escribir_a_norday.dart';
 
 import 'montaje.dart';
 
-Future<void> _abrir(WidgetTester tester) async {
-  await tester.pumpWidget(Montaje().app(const ComoFuncionaScreen()));
+Future<void> _abrir(WidgetTester tester, {bool conRetos = true}) async {
+  final m = Montaje();
+  m.servicios.retosActivos = conRetos;
+  await tester.pumpWidget(m.app(const ComoFuncionaScreen()));
   await asentar(tester);
 }
 
 void main() {
   tearDown(reiniciarEscribirANordayParaTest);
 
-  testWidgets('están los siete títulos y ninguno abierto', (tester) async {
+  testWidgets('con retos están los ocho títulos y ninguno abierto', (
+    tester,
+  ) async {
     await _abrir(tester);
     final t = await textos();
 
@@ -21,7 +25,23 @@ void main() {
       expect(find.text(a.titulo(t)), findsOneWidget, reason: a.name);
       expect(find.text(a.cuerpo(t)), findsNothing, reason: a.name);
     }
-    expect(ApartadoComoFunciona.values, hasLength(7));
+    expect(ApartadoComoFunciona.values, hasLength(8));
+  });
+
+  testWidgets('sin retos no se habla de ellos', (tester) async {
+    await _abrir(tester, conRetos: false);
+    final t = await textos();
+    final visibles = ApartadoComoFunciona.visibles(conRetos: false);
+    expect(visibles, hasLength(6));
+    expect(find.text(t.comoFuncionaRetosTitulo), findsNothing);
+    expect(find.text(t.comoFuncionaFrenoTitulo), findsNothing);
+    for (final a in visibles) {
+      expect(find.text(a.titulo(t)), findsOneWidget, reason: a.name);
+      final cuerpo = a.cuerpo(t).toLowerCase();
+      for (final palabra in ['reto', 'ruta', 'rama', 'nivel', 'explorar']) {
+        expect(cuerpo, isNot(contains(palabra)), reason: '${a.name}: $palabra');
+      }
+    }
   });
 
   testWidgets('abrir uno enseña su cuerpo y cierra el anterior', (
@@ -45,6 +65,7 @@ void main() {
   });
 
   Future<void> abrirEscribenos(WidgetTester tester) async {
+    pantalla(tester, tamano: const Size(400, 1000));
     await _abrir(tester);
     final t = await textos();
     await tester.tap(find.text(ApartadoComoFunciona.escribenos.titulo(t)));

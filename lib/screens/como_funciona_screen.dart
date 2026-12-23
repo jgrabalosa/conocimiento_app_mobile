@@ -4,34 +4,44 @@ import 'package:flutter/material.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 import '../l10n/app_localizations.dart';
+import '../services/servicios_conocimiento.dart';
 import '../widgets/escribirnos.dart';
 
 /// Los apartados de «Cómo funciona», en el orden en que se ven.
 enum ApartadoComoFunciona {
   pildora,
+  match,
+  biblioteca,
   retos,
   freno,
   racha,
-  rutas,
   monedas,
   escribenos;
 
+  /// Los que tocan: los de los retos, solo si la app los enseña.
+  static List<ApartadoComoFunciona> visibles({required bool conRetos}) => [
+    for (final a in values)
+      if (conRetos || (a != retos && a != freno)) a,
+  ];
+
   String titulo(AppLocalizations t) => switch (this) {
     pildora => t.comoFuncionaPildoraTitulo,
+    match => t.comoFuncionaMatchTitulo,
+    biblioteca => t.comoFuncionaBibliotecaTitulo,
     retos => t.comoFuncionaRetosTitulo,
     freno => t.comoFuncionaFrenoTitulo,
     racha => t.comoFuncionaRachaTitulo,
-    rutas => t.comoFuncionaRutasTitulo,
     monedas => t.comoFuncionaMonedasTitulo,
     escribenos => t.comoFuncionaEscribenosTitulo,
   };
 
   String cuerpo(AppLocalizations t) => switch (this) {
     pildora => t.comoFuncionaPildoraCuerpo,
+    match => t.comoFuncionaMatchCuerpo,
+    biblioteca => t.comoFuncionaBibliotecaCuerpo,
     retos => t.comoFuncionaRetosCuerpo,
     freno => t.comoFuncionaFrenoCuerpo,
     racha => t.comoFuncionaRachaCuerpo,
-    rutas => t.comoFuncionaRutasCuerpo,
     monedas => t.comoFuncionaMonedasCuerpo,
     escribenos => t.comoFuncionaEscribenosCuerpo,
   };
@@ -82,7 +92,9 @@ class _ComoFuncionaScreenState extends State<ComoFuncionaScreen> {
             child: ListView(
               padding: const EdgeInsets.all(AppSpacing.md),
               children: [
-                for (final a in ApartadoComoFunciona.values)
+                for (final a in ApartadoComoFunciona.visibles(
+                  conRetos: AmbitoConocimiento.de(context).retosActivos,
+                ))
                   Padding(
                     padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                     child: ApartadoDesplegable(
