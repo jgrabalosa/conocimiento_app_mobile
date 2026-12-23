@@ -8,7 +8,7 @@ condición. Cuando la app quede en pausa, este fichero pasa a ser su
 
 - App Android de píldoras: `com.norday.conocimiento`; la de prueba,
   `com.norday.conocimiento.prueba`, contra staging. Qué hace: `README.md`.
-- **Programada entera en la rama `wip-conocimiento`** (1.0.0+1, core `v0.74.0`).
+- **Programada entera en la rama `wip-conocimiento`** (1.0.0+1, core `v0.75.0`).
   `main` tiene la app de antes, sin nada de esto.
 - **Rediseñada el 23-dic-2026**: Match y Biblioteca en lugar de Hoy, Explorar y las
   rutas, y los retos apagados. **Sin ver todavía en un móvil.** La APK de prueba

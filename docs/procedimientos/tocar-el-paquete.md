@@ -1,7 +1,7 @@
 # Tocar el paquete (`norday_flutter_core`)
 
 El core va por tag: el `ref:` del `pubspec.yaml`, y su commit en el
-`resolved-ref` del `pubspec.lock`, que se versiona. Hoy, `v0.74.0`
+`resolved-ref` del `pubspec.lock`, que se versiona. Hoy, `v0.75.0`
 (`55e58bc091fd739ff5a424a5b21bf68e6e20a59e`).
 
 ## Pasar a un tag nuevo
