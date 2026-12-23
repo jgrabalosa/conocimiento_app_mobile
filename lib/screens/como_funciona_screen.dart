@@ -2,36 +2,46 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
-import 'package:norday_flutter_core/services/escribir_a_norday.dart';
 
 import '../l10n/app_localizations.dart';
+import '../services/servicios_conocimiento.dart';
+import '../widgets/escribirnos.dart';
 
 /// Los apartados de «Cómo funciona», en el orden en que se ven.
 enum ApartadoComoFunciona {
   pildora,
+  match,
+  biblioteca,
   retos,
   freno,
   racha,
-  rutas,
   monedas,
   escribenos;
 
+  /// Los que tocan: los de los retos, solo si la app los enseña.
+  static List<ApartadoComoFunciona> visibles({required bool conRetos}) => [
+    for (final a in values)
+      if (conRetos || (a != retos && a != freno)) a,
+  ];
+
   String titulo(AppLocalizations t) => switch (this) {
     pildora => t.comoFuncionaPildoraTitulo,
+    match => t.comoFuncionaMatchTitulo,
+    biblioteca => t.comoFuncionaBibliotecaTitulo,
     retos => t.comoFuncionaRetosTitulo,
     freno => t.comoFuncionaFrenoTitulo,
     racha => t.comoFuncionaRachaTitulo,
-    rutas => t.comoFuncionaRutasTitulo,
     monedas => t.comoFuncionaMonedasTitulo,
     escribenos => t.comoFuncionaEscribenosTitulo,
   };
 
   String cuerpo(AppLocalizations t) => switch (this) {
     pildora => t.comoFuncionaPildoraCuerpo,
+    match => t.comoFuncionaMatchCuerpo,
+    biblioteca => t.comoFuncionaBibliotecaCuerpo,
     retos => t.comoFuncionaRetosCuerpo,
     freno => t.comoFuncionaFrenoCuerpo,
     racha => t.comoFuncionaRachaCuerpo,
-    rutas => t.comoFuncionaRutasCuerpo,
     monedas => t.comoFuncionaMonedasCuerpo,
     escribenos => t.comoFuncionaEscribenosCuerpo,
   };
@@ -52,18 +62,6 @@ class _ComoFuncionaScreenState extends State<ComoFuncionaScreen> {
   void _pulsar(ApartadoComoFunciona a) =>
       setState(() => _abierto = _abierto == a ? null : a);
 
-  Future<void> _escribir() async {
-    final t = AppLocalizations.of(context)!;
-    final mensajero = ScaffoldMessenger.of(context);
-    final hecho = await escribirANorday(
-      direccion: 'hola@norday.app',
-      asunto: t.appNombre,
-    );
-    if (!hecho) {
-      mensajero.showSnackBar(SnackBar(content: Text(t.correoNoHayApp)));
-    }
-  }
-
   Widget _cuerpo(ApartadoComoFunciona a, AppLocalizations t) {
     final texto = Text(a.cuerpo(t));
     if (a != ApartadoComoFunciona.escribenos) return texto;
@@ -74,7 +72,7 @@ class _ComoFuncionaScreenState extends State<ComoFuncionaScreen> {
         const SizedBox(height: AppSpacing.md),
         ElevatedButton(
           key: const ValueKey('como_funciona_escribir'),
-          onPressed: () => unawaited(_escribir()),
+          onPressed: () => unawaited(escribirnos(context)),
           child: Text(t.comoFuncionaEscribir),
         ),
       ],
@@ -94,7 +92,9 @@ class _ComoFuncionaScreenState extends State<ComoFuncionaScreen> {
             child: ListView(
               padding: const EdgeInsets.all(AppSpacing.md),
               children: [
-                for (final a in ApartadoComoFunciona.values)
+                for (final a in ApartadoComoFunciona.visibles(
+                  conRetos: AmbitoConocimiento.de(context).retosActivos,
+                ))
                   Padding(
                     padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                     child: ApartadoDesplegable(

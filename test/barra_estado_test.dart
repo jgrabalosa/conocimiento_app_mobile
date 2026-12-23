@@ -55,7 +55,7 @@ void main() {
       await tester.tap(_enBarra(t.navNori));
       await asentar(tester);
       expect(_iconos(), Brightness.dark, reason: 'el techo es crema');
-      await tester.tap(_enBarra(t.navHoy));
+      await tester.tap(_enBarra(t.navMatch));
       await asentar(tester);
       expect(_iconos(), enLaApp, reason: 'al volver');
     });

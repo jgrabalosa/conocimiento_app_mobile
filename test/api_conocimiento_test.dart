@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:conocimiento_app_mobile/models/aviso.dart';
 import 'package:conocimiento_app_mobile/models/lectura.dart';
-import 'package:conocimiento_app_mobile/models/preferencia_categoria.dart';
 import 'package:conocimiento_app_mobile/services/api_conocimiento.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -64,56 +63,6 @@ void main() {
           })
         >[
           (
-            nombre: 'categorias',
-            llama: (a) => a.categorias(),
-            metodo: 'GET',
-            ruta: 'categorias',
-            cuerpo: null,
-            respuesta: <Object>[],
-            estado: 200,
-          ),
-          (
-            nombre: 'preferencias',
-            llama: (a) => a.preferencias(),
-            metodo: 'GET',
-            ruta: 'preferencias',
-            cuerpo: null,
-            respuesta: <Object>[],
-            estado: 200,
-          ),
-          (
-            nombre: 'guardarPreferencias',
-            llama: (a) => a.guardarPreferencias([
-              PreferenciaCategoria(
-                categoriaId: 1,
-                nombre: 'Mente',
-                estado: 'QUIERE',
-              ),
-            ]),
-            metodo: 'PUT',
-            ruta: 'preferencias',
-            cuerpo: [
-              {
-                'categoriaId': 1,
-                'nombre': 'Mente',
-                'icono': null,
-                'color': null,
-                'estado': 'QUIERE',
-              },
-            ],
-            respuesta: <Object>[],
-            estado: 200,
-          ),
-          (
-            nombre: 'hoy',
-            llama: (a) => a.hoy(),
-            metodo: 'GET',
-            ruta: 'hoy',
-            cuerpo: null,
-            respuesta: {},
-            estado: 200,
-          ),
-          (
             nombre: 'pildora',
             llama: (a) => a.pildora(3),
             metodo: 'GET',
@@ -141,42 +90,6 @@ void main() {
             estado: 201,
           ),
           (
-            nombre: 'rutas sin rama',
-            llama: (a) => a.rutas(),
-            metodo: 'GET',
-            ruta: 'rutas',
-            cuerpo: null,
-            respuesta: <Object>[],
-            estado: 200,
-          ),
-          (
-            nombre: 'rutas con rama',
-            llama: (a) => a.rutas(ramaId: 1),
-            metodo: 'GET',
-            ruta: 'rutas?ramaId=1',
-            cuerpo: null,
-            respuesta: <Object>[],
-            estado: 200,
-          ),
-          (
-            nombre: 'ruta',
-            llama: (a) => a.ruta(4),
-            metodo: 'GET',
-            ruta: 'rutas/4',
-            cuerpo: null,
-            respuesta: {'id': 4},
-            estado: 200,
-          ),
-          (
-            nombre: 'siguienteMatch',
-            llama: (a) => a.siguienteMatch(),
-            metodo: 'GET',
-            ruta: 'pildoras/siguiente',
-            cuerpo: null,
-            respuesta: {'pildora': null, 'hayContenido': false},
-            estado: 200,
-          ),
-          (
             nombre: 'ponerEnCola',
             llama: (a) => a.ponerEnCola(3),
             metodo: 'POST',
@@ -193,15 +106,6 @@ void main() {
             cuerpo: null,
             respuesta: null,
             estado: 204,
-          ),
-          (
-            nombre: 'cola',
-            llama: (a) => a.cola(),
-            metodo: 'GET',
-            ruta: 'cola',
-            cuerpo: null,
-            respuesta: [_resumen],
-            estado: 200,
           ),
           (
             nombre: 'descartar',
@@ -237,25 +141,6 @@ void main() {
             ruta: 'pildoras/3/valoracion',
             cuerpo: {'puntuacion': 4},
             respuesta: null,
-            estado: 200,
-          ),
-          (
-            nombre: 'coleccion sin filtros',
-            llama: (a) => a.coleccion(),
-            metodo: 'GET',
-            ruta: 'pildoras/coleccion',
-            cuerpo: null,
-            respuesta: <Object>[],
-            estado: 200,
-          ),
-          (
-            nombre: 'coleccion con filtros',
-            llama: (a) =>
-                a.coleccion(categoriaId: 2, estado: EstadoColeccion.guardada),
-            metodo: 'GET',
-            ruta: 'pildoras/coleccion?categoriaId=2&estado=GUARDADA',
-            cuerpo: null,
-            respuesta: <Object>[],
             estado: 200,
           ),
           (
@@ -300,27 +185,10 @@ void main() {
   });
 
   group('respuestas y errores', () {
-    test('coleccion() sin filtros no lleva ?', () async {
-      final m = _montar((_) => _json(<Object>[]));
-      await m.api.coleccion();
-      expect(m.vistas.single.url, isNot(contains('?')));
-    });
-
     test('un 204 no se intenta leer', () async {
       final m = _montar((_) => http.Response('', 204));
       await m.api.ponerEnCola(3);
       await m.api.guardar(3, false);
-    });
-
-    test('lee las listas de resúmenes y salta lo que no tiene id', () async {
-      final m = _montar(
-        (_) => _json([
-          _resumen,
-          {'titulo': 'sin id'},
-        ]),
-      );
-      final cola = await m.api.cola();
-      expect(cola.map((p) => p.id), [3]);
     });
 
     test(
@@ -394,7 +262,7 @@ void main() {
     test('un 409 con HTML es otro, sin mensaje', () async {
       final m = _montar((_) => http.Response('<html>conflicto</html>', 409));
       await expectLater(
-        m.api.hoy(),
+        m.api.temas(),
         throwsA(
           isA<ErrorConocimiento>()
               .having((e) => e.motivo, 'motivo', MotivoError.otro)
@@ -410,14 +278,15 @@ void main() {
           200,
         ),
       );
-      final c = await m.api.pildora(3);
-      expect(c.resumen.titulo, 'Cómo bostezan');
+      final (:valor, :json) = await m.api.pildora(3);
+      expect(valor.resumen.titulo, 'Cómo bostezan');
+      expect(jsonDecode(json), {'id': 3, 'titulo': 'Cómo bostezan'});
     });
 
     test('un 503 lanza ApiException de tipo servidor', () async {
       final m = _montar((_) => http.Response('caído', 503));
       await expectLater(
-        m.api.hoy(),
+        m.api.temas(),
         throwsA(
           isA<ApiException>()
               .having((e) => e.tipo, 'tipo', TipoErrorApi.servidor)
@@ -429,7 +298,7 @@ void main() {
     test('un 200 que no es JSON es respuestaInesperada', () async {
       final m = _montar((_) => http.Response('no es json', 200));
       await expectLater(
-        m.api.hoy(),
+        m.api.temas(),
         throwsA(
           isA<ApiException>().having(
             (e) => e.tipo,
@@ -447,7 +316,7 @@ void main() {
         baseUrl: 'https://ejemplo.test/api',
       );
       await expectLater(
-        api.hoy(),
+        api.temas(),
         throwsA(
           isA<ApiException>().having(
             (e) => e.tipo,

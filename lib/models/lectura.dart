@@ -1,7 +1,9 @@
 import 'json.dart';
 import 'pildora.dart';
 import 'premio.dart';
+import 'racha.dart';
 import 'reto.dart';
+import 'temas.dart';
 
 /// Una lectura pendiente de enviar. La [clave] la hace idempotente: reenviarla
 /// con el mismo cuerpo no cuenta dos veces.
@@ -46,7 +48,21 @@ class ResultadoLectura {
     this.retosProgramados = 0,
     this.estado = EstadoPildora.nueva,
     this.diasRetos = const [],
+    this.subtema,
+    this.medallas = const [],
+    this.hanSalido = false,
+    this.racha,
   });
+
+  /// Cómo va ahora el subtema de la píldora; `null` si no se sabe.
+  final CuentaSubtema? subtema;
+
+  /// Los cuartos de su subtema ganados con esta lectura, de 1 a 4.
+  final List<int> medallas;
+
+  /// Con ella salen píldoras nuevas de su subtema.
+  final bool hanSalido;
+  final Racha? racha;
 
   /// Dentro de cuántos días vuelve cada reto (lo dice el servidor).
   final List<int> diasRetos;
@@ -72,6 +88,13 @@ class ResultadoLectura {
       retosProgramados: enteroDe(m['retosProgramados']) ?? 0,
       estado: EstadoPildora.de(m['estado']),
       diasRetos: listaDe(m['diasRetos']).map(enteroDe).nonNulls.toList(),
+      subtema: CuentaSubtema.deJson(m['subtema']),
+      medallas: [
+        for (final n in listaDe(m['medallas']).map(enteroDe).nonNulls)
+          if (n >= 1 && n <= 4) n,
+      ],
+      hanSalido: boolDe(m['hanSalido']) ?? false,
+      racha: mapaDe(m['racha']) == null ? null : Racha.fromJson(m['racha']),
     );
   }
 }

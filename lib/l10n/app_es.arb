@@ -10,54 +10,131 @@
   "guardarRacha7": "Una semana juntos, y sigo viviendo solo en este móvil. Guárdame y, si lo cambias, me voy contigo.",
   "invitadoPerfilTexto": "Ahora Nori y tus píldoras solo están en este móvil. Guárdalos en tu cuenta para no perderlos.",
   "invitadoBorrarTexto": "Se borrarán Nori, tus píldoras y todo lo que has hecho. Como aún no tienes cuenta, no se podrán recuperar.",
-  "ramasAyuda": "De las que apagues no te propondré píldoras nuevas. Lo que ya has leído sigue en tu biblioteca.",
-  "ramasFaltaUna": "Deja al menos una encendida.",
-  "ramasEditarTitulo": "Tus ramas",
-  "ramasErrorGuardar": "No se ha guardado. Dale otra vez.",
-  "identidadAhoraNo": "Ahora no",
-  "pildoraErrorAbrir": "No se pudo abrir la píldora.",
-  "tarjetaDescartar": "Paso",
-  "tarjetaParaLeer": "Para leer",
-  "matchDeslizar": "También puedes deslizar la tarjeta.",
-  "matchParaLeer": "Para leer · {n}",
-  "@matchParaLeer": {
+  "temasTitulo": "Tus temas",
+  "temasAyuda": "De los que apagues no te propongo nada nuevo. Lo que ya es tuyo se queda.",
+  "temasPildoras": "{n, plural, =1{1 píldora} other{{n} píldoras}}",
+  "@temasPildoras": {
     "placeholders": {
       "n": {"type": "int"}
     }
   },
+  "temasFaltaUno": "Deja al menos uno encendido.",
+  "temasListo": "Listo",
+  "temasErrorGuardar": "No se ha guardado. Dale otra vez.",
+  "identidadAhoraNo": "Ahora no",
+  "pildoraErrorAbrir": "No se pudo abrir la píldora.",
   "matchErrorCola": "No se ha guardado. Dale otra vez.",
-  "matchVacioTitulo": "Has llegado al fondo del montón",
-  "matchVacioTexto": "No quedan más por enseñarte. Abre algún nivel nuevo y vuelvo a barajar.",
-  "paraLeerTitulo": "Para leer",
-  "paraLeerQuitar": "Quitar de «Para leer»",
-  "paraLeerQuitada": "Fuera de la lista",
-  "paraLeerDeshacer": "Deshacer",
-  "paraLeerErrorQuitar": "No se ha podido quitar. Dale otra vez.",
-  "paraLeerVacioTitulo": "Nada por leer",
-  "paraLeerVacioTexto": "Lo que elijas al vuelo te espera aquí.",
-  "bibliotecaLeerPrimera": "Leer la primera",
-  "paraLeerVacioRama": "De esta rama no tienes nada guardado para luego.",
+  "matchLeer": "Leer",
+  "matchLuego": "Luego",
+  "matchNo": "No",
+  "matchDeshacer": "Deshacer",
+  "subtemaCuenta": "{titulo} {leidas}/{total}",
+  "@subtemaCuenta": {
+    "placeholders": {
+      "titulo": {"type": "String"},
+      "leidas": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "matchSolo": "Solo {titulo}",
+  "@matchSolo": {
+    "placeholders": {
+      "titulo": {"type": "String"}
+    }
+  },
+  "matchVerTodos": "Ver todos mis temas",
+  "matchIrBiblioteca": "Ir a la Biblioteca",
+  "matchCerradasTitulo": "Hay más, pero salen leyendo",
+  "matchCerradasTexto": "Lee alguna de las que tienes en la Biblioteca y te enseño las siguientes.",
+  "matchSubtemaTitulo": "De {titulo} ya las tienes todas",
+  "@matchSubtemaTitulo": {
+    "placeholders": {
+      "titulo": {"type": "String"}
+    }
+  },
+  "matchSubtemaTexto": "Están en tu Biblioteca. ¿Seguimos con el resto?",
+  "matchPorLeerTitulo": "Las has pillado todas",
+  "matchPorLeerTexto": "Ahora toca leerlas: te esperan en la Biblioteca.",
+  "matchPorLeerTextoMas": "Ahora toca leerlas: te esperan en la Biblioteca. O enciende otro tema y te enseño más.",
+  "matchTodoTemasTitulo": "Te has leído todos tus temas",
+  "matchTodoTemasTexto": "Enciende otro y seguimos.",
+  "matchTodoTitulo": "Te las has leído todas",
+  "matchTodoTexto": "Enhorabuena, de verdad. Hay más en camino: ¿de qué te gustaría que fueran?",
+  "matchTodoAccion": "Escribirnos",
+  "matchSinPildorasTitulo": "Aún no hay píldoras",
+  "matchSinPildorasTexto": "Las estoy colocando. Dame un rato.",
+  "matchSinConexionTitulo": "Para sacar píldoras necesito conexión",
+  "matchSinConexionTexto": "{n, plural, =1{Pero tienes una guardada en el móvil.} other{Pero tienes {n} guardadas en el móvil.}}",
+  "@matchSinConexionTexto": {
+    "placeholders": {
+      "n": {"type": "int"}
+    }
+  },
   "bibliotecaLeidas": "Leídas",
   "bibliotecaGuardadas": "Guardadas",
   "bibliotecaTodas": "Todas",
+  "bibliotecaPorLeer": "Por leer",
+  "bibliotecaTemas": "Todos los temas",
+  "bibliotecaIntro": "Aquí se guarda todo lo que consigas en Match. Lo gris aún no te ha salido.",
+  "bibliotecaSinConexion": "Sin conexión. Esto es lo último que vi; lo que tienes por leer se puede abrir.",
+  "bibliotecaApagados": "Lo que tienes de otros temas",
+  "bibliotecaLeida": "leída",
+  "bibliotecaGuardada": "guardada",
+  "bibliotecaTapada": "Aún no la tienes",
+  "bibliotecaCuenta": "{leidas} de {total} leídas",
+  "@bibliotecaCuenta": {
+    "placeholders": {
+      "leidas": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "bibliotecaMedallas": "{n} de {total} medallas",
+  "@bibliotecaMedallas": {
+    "placeholders": {
+      "n": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "bibliotecaIrMatch": "Ir a Match",
+  "bibliotecaSinPorLeerTitulo": "Nada por leer",
+  "bibliotecaSinPorLeerTexto": "En Match, dale a «Luego» y te la guardo aquí.",
+  "bibliotecaNadaTema": "De este tema, nada todavía",
+  "bibliotecaNadaTemaTexto": "Prueba con otro o míralos todos.",
+  "tapadaTitulo": "Esta aún no la tienes",
+  "tapadaAbierta": "Es de {titulo} y te saldrá en Match.",
+  "@tapadaAbierta": {
+    "placeholders": {
+      "titulo": {"type": "String"}
+    }
+  },
+  "tapadaCerrada": "Es de {titulo}. Lee alguna más de las que ya te salen y aparecerá en Match.",
+  "@tapadaCerrada": {
+    "placeholders": {
+      "titulo": {"type": "String"}
+    }
+  },
+  "tapadaBuscar": "Buscarla",
+  "tapadaBuscarOtras": "Ver más de {titulo}",
+  "@tapadaBuscarOtras": {
+    "placeholders": {
+      "titulo": {"type": "String"}
+    }
+  },
   "bibliotecaSinLeidasTitulo": "La estantería está por estrenar",
   "bibliotecaSinLeidasTexto": "Lo que leas se queda aquí, abierto para siempre.",
   "bibliotecaSinGuardadasTitulo": "Nada guardado todavía",
   "bibliotecaSinGuardadasTexto": "Dale al marcador en una píldora y la tendrás a mano.",
-  "bibliotecaVacioRama": "De esta rama, nada. Prueba con «Todas».",
   "guardadoError": "No se pudo cambiar el guardado.",
   "compartirFirma": "Descubierto en Norday Conocimiento 📚",
   "guardadoQuitar": "Quitar de guardados",
   "guardadoPoner": "Guardar",
   "detalleCompartir": "Compartir",
   "errorReintentar": "Reintentar",
-  "navHoy": "Hoy",
-  "navExplorar": "Explorar",
+  "navMatch": "Match",
   "navNori": "Nori",
   "navBiblioteca": "Biblioteca",
   "navMenu": "Menú",
   "shellPulsaAtras": "Dale otra vez a atrás y te dejo ir",
-  "pestanaEnObras": "Nori lo está montando con sus propias patas. Dale un rato.",
   "pildoraCerrar": "Cerrar",
   "pildoraFuentes": "De dónde sale",
   "pildoraProgreso": "Tarjeta {n} de {total}",
@@ -168,16 +245,14 @@
   },
   "finHecha": "Hecha. Y no se te ha caído nada",
   "finMananaTitulo": "Hecha. Mañana te pregunto",
-  "avisosTitulo": "¿Te aviso cuando toque?",
-  "avisosTexto": "Un aviso al día como mucho, a las {hora}, y solo si tengo algo que preguntarte.",
+  "avisosTitulo": "¿Te aviso mañana?",
+  "avisosTexto": "Un aviso al día como mucho, a las {hora}, y solo si ese día aún no has leído.",
   "@avisosTexto": {
     "placeholders": {
-      "hora": {
-        "type": "String"
-      }
+      "hora": {"type": "String"}
     }
   },
-  "avisosTextoSinHora": "Un aviso al día como mucho, y solo si tengo algo que preguntarte.",
+  "avisosTextoSinHora": "Un aviso al día como mucho, y solo si ese día aún no has leído.",
   "avisosSi": "Sí, avísame",
   "avisosNo": "Ahora no",
   "avisosApuntadoTitulo": "Apuntado",
@@ -192,7 +267,7 @@
   "finPegada": "El reto se queda aquí",
   "finPegadaTexto": "Te lo dejo pegado a la píldora. Cuando la abras, te estará esperando.",
   "finGuardada": "Leída está. Me la guardo",
-  "finGuardadaTexto": "Ahora no llego al servidor. La apunto en cuanto vuelva la conexión, con la hora a la que la leíste. El reto te espera pegado a la píldora.",
+  "finGuardadaTexto": "Ahora no llego al servidor. La apunto en cuanto vuelva la conexión, con la hora a la que la leíste.",
   "finRetosTitulo": "Para que no se te olvide",
   "finUnReto": "Un reto",
   "finOtroReto": "Otro",
@@ -205,13 +280,22 @@
       }
     }
   },
-  "finSiguiente": "Siguiente píldora",
-  "finVolver": "Volver a Hoy",
+  "finOtra": "Otra",
+  "finMedallaBronce": "Medalla de bronce",
+  "finMedallaPlata": "Medalla de plata",
+  "finMedallaOro": "Medalla de oro",
+  "finMedallaDiamante": "Medalla de diamante: colección completa",
+  "finHanSalido": "Han salido píldoras nuevas de {titulo}",
+  "@finHanSalido": {
+    "placeholders": {
+      "titulo": {"type": "String"}
+    }
+  },
   "pildoraFalloEnvio": "Leída está, pero no he podido apuntarla.",
   "pildoraProbarOtraVez": "Probar otra vez",
   "pildoraVolver": "Volver",
-  "nivelCerradoTitulo": "Este nivel sigue cerrado",
-  "nivelCerradoTexto": "Haz alguna más del nivel de antes y se abre solo.",
+  "nivelCerradoTitulo": "Esta aún no te ha salido",
+  "nivelCerradoTexto": "Lee alguna más de su tema y aparecerá en Match.",
   "bandejaTitulo": "Tus retos",
   "bandejaProgreso": "Reto {n} de {total}",
   "@bandejaProgreso": {
@@ -261,11 +345,6 @@
   "fuentesTitulo": "De dónde sale todo esto",
   "fuentesAutores": "Quién lo pensó",
   "fuentesVacio": "Esta píldora aún no tiene las fuentes puestas.",
-  "hoySaludo": "¿Tienes dos minutos? Te cuento una cosa que esta mañana no sabías.",
-  "hoySaludoProtegida": "Ayer no te vi, así que puse un protector y tu racha sigue entera. De nada.",
-  "hoySaludoFreno": "Se nos han quedado unos retos de otros días. Un par de minutos y seguimos.",
-  "hoySaludoReto": "Hay un reto pegado a su píldora. Medio minuto y la das por hecha.",
-  "hoySaludoRetos": "El otro día te pedí dos minutos. Hoy, medio: ¿te acuerdas de lo que leíste?",
   "entradaTitulo": "Hola, soy Nori",
   "entradaTituloNombre": "Hola, soy {nombre}",
   "@entradaTituloNombre": {
@@ -273,110 +352,8 @@
       "nombre": {"type": "String"}
     }
   },
-  "entradaTexto": "Te cuento una idea en dos minutos. Mañana te pregunto, para que no se te vaya.",
-  "entradaHuevo": "Ahora estoy en el huevo. Crezco con lo que leas.",
-  "entradaVamos": "Vamos",
-  "entradaElige": "¿Cuál te pica más?",
-  "entradaEligeTexto": "Toca una y la abrimos. Las otras dos te las guardo.",
-  "entradaEligeTextoDos": "Toca una y la abrimos. La otra te la guardo.",
-  "entradaPortadaEtiqueta": "{rama}, {minutos} min, {gancho}",
-  "@entradaPortadaEtiqueta": {
-    "placeholders": {
-      "rama": {"type": "String"},
-      "minutos": {"type": "int"},
-      "gancho": {"type": "String"}
-    }
-  },
-  "entradaRamaMinutos": "{rama} · {minutos} min",
-  "@entradaRamaMinutos": {
-    "placeholders": {
-      "rama": {"type": "String"},
-      "minutos": {"type": "int"}
-    }
-  },
-  "hoySaludoPrimero":"Te cuento una cosa en dos minutos. Mañana te pregunto, a ver qué te queda.",
-  "hoySaludoRuta": "Te he dejado abierta la siguiente de tu ruta.",
-  "hoySaludoNada": "Te lo has leído todo. Voy a fingir que yo también.",
-  "hoySaludoHechas": "{n, plural, =1{Una píldora hecha hoy. Ya puedo ponerme la toga.} other{{n} píldoras hechas hoy. Voy a necesitar una cabeza más grande.}}",
-  "@hoySaludoHechas": {
-    "placeholders": {
-      "n": {"type": "int"}
-    }
-  },
-  "hoyLeer": "Leer",
-  "hoyEmpezar": "Empezar",
-  "hoyDespues": "Y después",
-  "hoyRetosDe": "Para recordar",
-  "hoyRetos": "{n, plural, =1{1 reto} other{{n} retos}}",
-  "@hoyRetos": {
-    "placeholders": {
-      "n": {"type": "int"}
-    }
-  },
-  "hoyRetosNota": "Aciertes o no, cuenta para la racha.",
-  "hoyContestarRetos": "Contestar",
-  "hoyRachaCorta": "{dias, plural, =1{1 día} other{{dias} días}}",
-  "@hoyRachaCorta": {
-    "placeholders": {
-      "dias": {"type": "int"}
-    }
-  },
-  "hoyContestar": "Contestar el reto",
-  "hoyNadaTitulo": "Nada nuevo por aquí",
-  "hoyNadaTexto": "Cuando haya otra píldora, será la primera que veas. Mientras, mira qué hay en las rutas.",
-  "hoyIrExplorar": "Ir a Explorar",
-  "hoyRacha": "{dias, plural, =0{Racha por estrenar} =1{1 día seguido} other{{dias} días seguidos}}",
-  "@hoyRacha": {
-    "placeholders": {
-      "dias": {"type": "int"}
-    }
-  },
-  "hoyRachaCuenta": "Hoy ya cuenta.",
-  "hoyRachaFalta": "Hoy suma con una píldora o un reto.",
-  "hoyProtectores": "{n, plural, =1{1 protector guardado} other{{n} protectores guardados}}",
-  "@hoyProtectores": {
-    "placeholders": {
-      "n": {"type": "int"}
-    }
-  },
-  "hoyRutaProgreso": "{hechas} de {total}",
-  "@hoyRutaProgreso": {
-    "placeholders": {
-      "hechas": {"type": "int"},
-      "total": {"type": "int"}
-    }
-  },
-  "explorarVueloTitulo": "¿No sabes qué leer?",
-  "explorarVueloTexto": "Te enseño portadas y tú dices sí o no.",
-  "explorarRutas": "Rutas",
-  "rutaSinEmpezar": "{n, plural, =1{1 píldora, sin empezar} other{{n} píldoras, sin empezar}}",
-  "@rutaSinEmpezar": {
-    "placeholders": {
-      "n": {"type": "int"}
-    }
-  },
-  "explorarVacioTitulo": "Todavía no hay rutas",
-  "explorarVacioTexto": "En cuanto haya una, la tienes aquí.",
-  "rutaCompleta": "Ruta completa",
-  "rutaNivel": "Nivel {nivel}",
-  "@rutaNivel": {
-    "placeholders": {
-      "nivel": {"type": "int"}
-    }
-  },
-  "rutaCerrado": "{faltan, plural, =1{Haz 1 más del nivel de antes para abrirlo} other{Haz {faltan} más del nivel de antes para abrirlo}}",
-  "@rutaCerrado": {
-    "placeholders": {
-      "faltan": {"type": "int"}
-    }
-  },
-  "rutaCerradoSinCuenta": "Se abre al avanzar en el nivel de antes",
-  "rutaNoEstaTitulo": "Esta ruta ya no está",
-  "rutaNoEstaTexto": "La hemos retirado. Lo que leíste sigue en tu biblioteca.",
-  "estadoEnCola": "Para leer",
-  "estadoFaltaReto": "Te falta el reto",
-  "estadoHecha": "Hecha",
-  "estadoBloqueada": "Cerrada",
+  "entradaTexto": "Te cuento ideas de libros en unos minutos. ¿De qué te apetece?",
+  "entradaEmpezar": "Empezar",
   "logroPrimeraPildora": "Primera píldora",
   "logroDescPrimeraPildora": "Termina tu primera píldora. Me la guardo de recuerdo.",
   "logroPrimerAcierto": "Primer acierto",
@@ -414,48 +391,48 @@
   "logroAciertos300": "Trescientos aciertos",
   "logroDescAciertos300": "Acierta 300 retos. Los tengo todos apuntados.",
   "logroPildoras10": "Diez píldoras",
-  "logroDescPildoras10": "Termina 10 píldoras con su reto. Voy haciendo sitio.",
+  "logroDescPildoras10": "Lee 10 píldoras. Voy haciendo sitio.",
   "logroPildoras20": "Veinte píldoras",
-  "logroDescPildoras20": "Termina 20 píldoras con su reto. Me hace falta otra balda.",
+  "logroDescPildoras20": "Lee 20 píldoras. Me hace falta otra balda.",
   "logroPildoras30": "Treinta píldoras",
-  "logroDescPildoras30": "Termina 30 píldoras con su reto. Menuda colección tenemos.",
-  "logroNivelCompleto": "Nivel completo",
-  "logroDescNivelCompleto": "Termina todas las píldoras de un nivel que tenga 3 o más. Te espero al final.",
-  "logroRutas1": "Ruta completa",
-  "logroDescRutas1": "Termina una ruta entera, de 5 píldoras o más. Voy contigo.",
-  "logroRutas3": "Tres rutas",
-  "logroDescRutas3": "Termina 3 rutas enteras, de 5 píldoras o más. Ya me sé el camino.",
-  "logroTresRamas": "Tres ramas",
-  "logroDescTresRamas": "Termina una píldora en 3 ramas distintas. Me gusta variar.",
+  "logroDescPildoras30": "Lee 30 píldoras. Menuda colección tenemos.",
+  "logroNivelCompleto": "Tanda completa",
+  "logroDescNivelCompleto": "Las píldoras de un tema salen por tandas. Lee una entera, de 3 o más, y te espero al final.",
+  "logroRutas1": "Colección completa",
+  "logroDescRutas1": "Completa la colección de un tema, de 5 píldoras o más. Voy contigo.",
+  "logroRutas3": "Tres colecciones",
+  "logroDescRutas3": "Completa 3 colecciones, de 5 píldoras o más. Ya no caben en la balda.",
+  "logroTresRamas": "Un poco de todo",
+  "logroDescTresRamas": "Lee píldoras de 3 temas distintos. Me gusta variar.",
   "logroRelectura": "Otra vez, otro día",
   "logroDescRelectura": "Relee otro día una píldora que ya terminaste. Siempre pillo algo nuevo.",
-  "perfilNori": "Tu Nori",
   "menuGuardarNori": "Guarda a Nori",
   "menuComoFunciona": "Cómo funciona",
   "menuAviso": "Aviso diario",
-  "matchTitulo": "Elegir al vuelo",
   "mascotaAyudaAnimoEtiqueta": "Ayuda sobre el ánimo de Nori",
-  "mascotaAyudaAnimo": "Nori se alegra en cuanto lees o repasas, y está exultante si además dejas la bandeja vacía. Si usas otra app de Norday, también cuenta lo que hagas allí. Tras unos días sin nada se le ve más apagado; con una píldora vuelve a animarse.",
+  "mascotaAyudaAnimo": "Nori se pone exultante en cuanto lees una píldora. Si usas otra app de Norday, también cuenta lo que hagas allí. Tras unos días sin nada se le ve más apagado; con una píldora vuelve a animarse.",
   "mascotaAyudaXpEtiqueta": "Ayuda sobre la experiencia",
-  "mascotaAyudaXp": "La experiencia de Nori. Sube con cada píldora nueva y con cada reto que aciertas, con un tope al día, y también cuando le das de comer.",
+  "mascotaAyudaXp": "La experiencia de Nori. Sube con cada píldora nueva, con un tope al día, y también cuando le das de comer.",
   "avisoTitulo": "Aviso diario",
-  "avisoAyuda": "Uno al día como mucho, y solo si aún no has pasado por aquí y tienes retos o una racha que cuidar.",
+  "avisoAyuda": "Uno al día como mucho, y solo si ese día aún no has leído.",
   "avisoHora": "Hora",
   "avisoNoCarga": "No llego a ver tu aviso.",
   "avisoErrorGuardar": "No se ha guardado. Dale otra vez.",
   "comoFuncionaTitulo": "Cómo funciona",
   "comoFuncionaPildoraTitulo": "Las píldoras",
-  "comoFuncionaPildoraCuerpo": "Una idea en unos minutos, en tarjetas que pasas de lado. Está hecha cuando la lees y contestas su reto, aciertes o no.",
+  "comoFuncionaPildoraCuerpo": "Una idea en unos minutos, en tarjetas que pasas de lado. Al llegar al final cuenta como leída, y puedes volver a ella cuando quieras.",
+  "comoFuncionaMatchTitulo": "Match",
+  "comoFuncionaMatchCuerpo": "Te enseño una y tú decides. «Leer» la abre ya. «Luego» la deja esperándote en la Biblioteca. «No» saca otra, y esa ya volverá a salir más adelante. También puedes deslizarla: a la derecha para leerla, a la izquierda para pasar.",
+  "comoFuncionaBibliotecaTitulo": "La Biblioteca y las medallas",
+  "comoFuncionaBibliotecaCuerpo": "Aquí se guarda todo lo que consigues, por temas. Lo gris aún no te ha salido: cuanto más lees, más sale. Cada tema tiene cuatro medallas, y la última es por leerlo entero. En «Tus temas» eliges de cuáles quieres.",
   "comoFuncionaRetosTitulo": "Los retos",
   "comoFuncionaRetosCuerpo": "Uno al terminar. Otro, al día siguiente, y otro, a los 7 días: justo cuando se te iba a olvidar. Si aciertas, tardan cada vez más en volver; si fallas, vuelven pronto.",
   "comoFuncionaFrenoTitulo": "Por qué a veces te freno",
   "comoFuncionaFrenoCuerpo": "Solo por retos atrasados, los que se quedaron de otros días; los de hoy no cuentan. Contesta unos pocos, aciertes o no, y te abro la siguiente. Lo que ya has leído sigue siempre abierto.",
-  "comoFuncionaRutasTitulo": "Qué leer",
-  "comoFuncionaRutasCuerpo": "En Explorar están las rutas, por niveles: al avanzar en uno se abre el siguiente. En Match te enseño una y tú dices: a la derecha, a «Para leer»; a la izquierda, no. Decidir no gasta nada.",
   "comoFuncionaRachaTitulo": "La racha y los protectores",
-  "comoFuncionaRachaCuerpo": "Un día cuenta si lees o contestas un reto. Cuando tu racha llega a 3 ganas un protector, y cada vez que suma 7, otro; guardas dos como mucho. Si un día no vienes, Nori gasta uno: ese día no suma, pero la racha no se corta.",
+  "comoFuncionaRachaCuerpo": "Un día cuenta si terminas una píldora. Cuando tu racha llega a 3 ganas un protector, y cada vez que suma 7, otro; guardas dos como mucho. Si un día no vienes, Nori gasta uno: ese día no suma, pero la racha no se corta.",
   "comoFuncionaMonedasTitulo": "Las monedas y Nori",
-  "comoFuncionaMonedasCuerpo": "Leer y contestar da monedas; acertar, más; fallar no quita nada. Hay un tope al día. Con ellas Nori come, se viste y decora su cuarto. Si usas otra app de Norday con la misma cuenta, es el mismo Nori.",
+  "comoFuncionaMonedasCuerpo": "Cada píldora nueva da monedas, con un tope al día. Con ellas Nori come, se viste y decora su cuarto. Si usas otra app de Norday con la misma cuenta, es el mismo Nori.",
   "comoFuncionaEscribenosTitulo": "Escríbenos",
   "comoFuncionaEscribenosCuerpo": "¿Una duda, una idea, un error en una píldora? Cuéntanoslo.",
   "comoFuncionaEscribir": "Escribir a Norday",

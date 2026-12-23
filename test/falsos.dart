@@ -1,18 +1,16 @@
 import 'dart:async';
 
 import 'package:conocimiento_app_mobile/models/aviso.dart';
-import 'package:conocimiento_app_mobile/models/categoria_conocimiento.dart';
-import 'package:conocimiento_app_mobile/models/hoy.dart';
+import 'package:conocimiento_app_mobile/models/biblioteca.dart';
 import 'package:conocimiento_app_mobile/models/lectura.dart';
+import 'package:conocimiento_app_mobile/models/match.dart';
 import 'package:conocimiento_app_mobile/models/pildora.dart';
 import 'package:conocimiento_app_mobile/models/premio.dart';
-import 'package:conocimiento_app_mobile/models/preferencia_categoria.dart';
-import 'package:conocimiento_app_mobile/models/primera_pildora.dart';
 import 'package:conocimiento_app_mobile/models/reto.dart';
-import 'package:conocimiento_app_mobile/models/ruta.dart';
-import 'package:conocimiento_app_mobile/models/siguiente_match.dart';
+import 'package:conocimiento_app_mobile/models/temas.dart';
 import 'package:conocimiento_app_mobile/services/api_conocimiento.dart';
 import 'package:conocimiento_app_mobile/services/cola_lecturas.dart';
+import 'package:conocimiento_app_mobile/services/copias_movil.dart';
 import 'package:conocimiento_app_mobile/services/reproductor_audio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
@@ -88,6 +86,40 @@ class AlmacenFalso implements AlmacenCola {
   }
 }
 
+/// Los ficheros del móvil, en memoria. Con [falla], ni se leen ni se escriben.
+class CopiasFalsas implements AlmacenCopias {
+  final Map<String, String> datos = {};
+  bool falla = false;
+
+  void _mirar() {
+    if (falla) throw StateError('disco lleno');
+  }
+
+  @override
+  Future<List<String>> nombres() async {
+    _mirar();
+    return datos.keys.toList();
+  }
+
+  @override
+  Future<String?> leer(String nombre) async {
+    _mirar();
+    return datos[nombre];
+  }
+
+  @override
+  Future<void> escribir(String nombre, String texto) async {
+    _mirar();
+    datos[nombre] = texto;
+  }
+
+  @override
+  Future<void> borrar(String nombre) async {
+    _mirar();
+    datos.remove(nombre);
+  }
+}
+
 /// Apunta lo que se programa; no corre solo.
 class ProgramadorFalso {
   final List<Duration> esperas = [];
@@ -131,26 +163,30 @@ ErrorConocimiento errorApi(
 /// La API de los tests: responde con lo que se le deje en los campos, apunta
 /// lo que recibe y lanza lo que haya en [errores] (por nombre de método).
 class ApiFalsa implements ApiConocimiento {
-  List<CategoriaConocimiento> categoriasDadas = [];
-  List<PreferenciaCategoria> preferenciasDadas = [];
-  Hoy hoyDado = const Hoy();
+  TemasUsuario temasDados = const TemasUsuario();
+
+  /// Lo que se apagó en cada `guardarTemas`.
+  final List<Set<int>> temasGuardados = [];
+
+  /// Lo que da `match()`: las que no estén en `excluir`, de [porLote] en
+  /// [porLote]. Decidir una la quita; deshacer la devuelve al principio.
+  List<TarjetaMatch> tarjetasDadas = [];
+  final List<TarjetaMatch> _apartadas = [];
+  int porLote = 5;
+
+  /// El de `match()` cuando no queda ninguna.
+  FinMatch finDado = FinMatch.todoLeido;
+  int porLeerDadas = 0;
+  bool hayMasDado = false;
+  Biblioteca bibliotecaDada = const Biblioteca();
+
+  /// El texto con el que llega, que es lo que se guarda en el móvil.
+  String bibliotecaJson = '{}';
 
   /// Un id que no está lanza un 404.
   Map<int, PildoraCompleta> pildorasDadas = {};
   Bandeja bandejaDada = const Bandeja();
   RespuestaReto? respuestaDada;
-  List<RutaResumen> rutasDadas = [];
-  RutaDetalle? rutaDada;
-  List<PildoraResumen> matchDados = [];
-  List<PildoraResumen> colaDada = [];
-
-  /// Con `false`, `quitarDeCola` no cambia `colaDada` (la fila sigue en la
-  /// siguiente recarga, como si el servidor tardara).
-  bool quitarSaca = true;
-
-  /// El dibujo de portada por id de píldora, para `siguienteMatch()`.
-  Map<int, String> portadasMatch = {};
-  List<PildoraResumen> coleccionDada = [];
   AvisoDiario avisoDado = const AvisoDiario();
 
   /// Por nombre de método: si hay, el método lanza eso.
@@ -166,7 +202,6 @@ class ApiFalsa implements ApiConocimiento {
 
   /// Se gastan en orden, antes que `respuestaDada`.
   final List<RespuestaReto> respuestasEnOrden = [];
-  final List<List<PreferenciaCategoria>> preferenciasGuardadas = [];
   final List<AvisoDiario> avisosGuardados = [];
 
   Future<void> _entrar(String metodo, [List<Object?> args = const []]) async {
@@ -176,39 +211,79 @@ class ApiFalsa implements ApiConocimiento {
   }
 
   @override
-  Future<List<CategoriaConocimiento>> categorias() async {
-    await _entrar('categorias');
-    return categoriasDadas;
+  Future<TemasUsuario> temas() async {
+    await _entrar('temas');
+    return temasDados;
   }
 
   @override
-  Future<List<PreferenciaCategoria>> preferencias() async {
-    await _entrar('preferencias');
-    return preferenciasDadas;
+  Future<TemasUsuario> guardarTemas(Set<int> apagados) async {
+    await _entrar('guardarTemas', [apagados.join(',')]);
+    temasGuardados.add(apagados);
+    return temasDados = TemasUsuario(
+      retosActivos: temasDados.retosActivos,
+      temas: [
+        for (final t in temasDados.temas)
+          Tema(
+            id: t.id,
+            codigo: t.codigo,
+            nombre: t.nombre,
+            color: t.color,
+            subtemas: [
+              for (final s in t.subtemas)
+                Subtema(cuenta: s.cuenta, elegido: !apagados.contains(s.id)),
+            ],
+          ),
+      ],
+    );
   }
 
   @override
-  Future<List<PreferenciaCategoria>> guardarPreferencias(
-    List<PreferenciaCategoria> nuevas,
-  ) async {
-    await _entrar('guardarPreferencias');
-    preferenciasGuardadas.add(nuevas);
-    preferenciasDadas = nuevas;
-    return nuevas;
+  Future<LoteMatch> match({int? subtemaId, Set<int> excluir = const {}}) async {
+    await _entrar('match', [subtemaId, excluir.join(',')]);
+    final quedan = [
+      for (final t in tarjetasDadas)
+        if (subtemaId == null || t.subtema?.id == subtemaId) t,
+    ];
+    return LoteMatch(
+      tarjetas: quedan
+          .where((t) => !excluir.contains(t.id))
+          .take(porLote)
+          .toList(),
+      fin: quedan.isEmpty ? finDado : null,
+      porLeer: porLeerDadas,
+      hayMas: hayMasDado,
+    );
+  }
+
+  void _quitar(int id, {required bool apartada}) {
+    final t = tarjetasDadas.where((t) => t.id == id).firstOrNull;
+    if (t == null) return;
+    tarjetasDadas = [...tarjetasDadas]..remove(t);
+    if (apartada) _apartadas.add(t);
   }
 
   @override
-  Future<Hoy> hoy() async {
-    await _entrar('hoy');
-    return hoyDado;
+  Future<void> deshacerDescarte(int id) async {
+    await _entrar('deshacerDescarte', [id]);
+    final t = _apartadas.where((t) => t.id == id).firstOrNull;
+    if (t == null) return;
+    _apartadas.remove(t);
+    tarjetasDadas = [t, ...tarjetasDadas];
   }
 
   @override
-  Future<PildoraCompleta> pildora(int id) async {
+  Future<Leido<Biblioteca>> biblioteca() async {
+    await _entrar('biblioteca');
+    return (valor: bibliotecaDada, json: bibliotecaJson);
+  }
+
+  @override
+  Future<Leido<PildoraCompleta>> pildora(int id) async {
     await _entrar('pildora', [id]);
     final p = pildorasDadas[id];
     if (p == null) throw errorApi(MotivoError.otro, codigo: 404);
-    return p;
+    return (valor: p, json: '{"id":$id,"titulo":"Copia $id"}');
   }
 
   @override
@@ -251,67 +326,20 @@ class ApiFalsa implements ApiConocimiento {
   }
 
   @override
-  Future<List<RutaResumen>> rutas({int? ramaId}) async {
-    await _entrar('rutas', [ramaId]);
-    return rutasDadas;
-  }
-
-  @override
-  Future<RutaDetalle> ruta(int id) async {
-    await _entrar('ruta', [id]);
-    final r = rutaDada;
-    if (r == null) throw errorApi(MotivoError.otro, codigo: 404);
-    return r;
-  }
-
-  @override
-  Future<SiguienteMatch> siguienteMatch() async {
-    await _entrar('siguienteMatch');
-    return matchDados.isEmpty
-        ? const SiguienteMatch()
-        : SiguienteMatch(
-            pildora: matchDados.first,
-            hayContenido: true,
-            portadaSvg: portadasMatch[matchDados.first.id],
-          );
-  }
-
-  /// Lo que devuelve `primeras()`.
-  List<PrimeraPildora> primerasDadas = [];
-
-  @override
-  Future<List<PrimeraPildora>> primeras() async {
-    await _entrar('primeras');
-    return primerasDadas;
-  }
-
-  @override
   Future<void> ponerEnCola(int id) async {
     await _entrar('ponerEnCola', [id]);
-    matchDados.removeWhere((p) => p.id == id);
+    _quitar(id, apartada: false);
   }
 
   @override
   Future<void> quitarDeCola(int id) async {
     await _entrar('quitarDeCola', [id]);
-    if (quitarSaca) {
-      colaDada = [
-        for (final p in colaDada)
-          if (p.id != id) p,
-      ];
-    }
-  }
-
-  @override
-  Future<List<PildoraResumen>> cola() async {
-    await _entrar('cola');
-    return colaDada;
   }
 
   @override
   Future<void> descartar(int id) async {
     await _entrar('descartar', [id]);
-    matchDados.removeWhere((p) => p.id == id);
+    _quitar(id, apartada: true);
   }
 
   @override
@@ -322,15 +350,6 @@ class ApiFalsa implements ApiConocimiento {
   @override
   Future<void> valorar(int id, int puntuacion, {String? nota}) async {
     await _entrar('valorar', [id, puntuacion, nota]);
-  }
-
-  @override
-  Future<List<PildoraResumen>> coleccion({
-    int? categoriaId,
-    EstadoColeccion? estado,
-  }) async {
-    await _entrar('coleccion', [categoriaId, estado?.name]);
-    return coleccionDada;
   }
 
   @override

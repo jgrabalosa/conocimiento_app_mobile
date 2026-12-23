@@ -11,28 +11,23 @@ import '../services/servicios_conocimiento.dart';
 import '../theme/barras_sistema.dart';
 import '../widgets/barra_navegacion.dart';
 import 'biblioteca_screen.dart';
-import 'entrada_screen.dart';
-import 'explorar_screen.dart';
-import 'hoy_screen.dart';
+import 'match_screen.dart';
 import 'menu_conocimiento.dart';
 
-/// El armazón de la app: cuatro pestañas (Hoy, Nori, Explorar, Biblioteca) y
-/// la barra de abajo, con «Menú» de quinto destino, que abre un panel y nunca
-/// queda elegido. Cada pestaña se monta la primera vez que se visita y luego
+/// El armazón de la app: tres pestañas (Match, Biblioteca y Nori) y la barra
+/// de abajo, con «Menú» de cuarto destino, que abre un panel y nunca queda
+/// elegido. Cada pestaña se monta la primera vez que se visita y luego
 /// sigue viva.
 class HomeShell extends StatefulWidget {
-  const HomeShell({super.key, this.abrirPrimera = false});
-
-  /// Recién elegidas las ramas: abre la primera píldora sin pasar por Hoy.
-  final bool abrirPrimera;
+  const HomeShell({super.key});
 
   @override
   State<HomeShell> createState() => _HomeShellState();
 }
 
 class _HomeShellState extends State<HomeShell> {
-  PestanaConocimiento _pestana = PestanaConocimiento.hoy;
-  final Set<PestanaConocimiento> _visitadas = {PestanaConocimiento.hoy};
+  PestanaConocimiento _pestana = PestanaConocimiento.match;
+  final Set<PestanaConocimiento> _visitadas = {PestanaConocimiento.match};
   int _usuarioId = 0;
   bool _cargando = true;
   DateTime? _ultimoAtras;
@@ -47,10 +42,12 @@ class _HomeShellState extends State<HomeShell> {
     s.cuentaGuardada.addListener(_alGuardarCuenta);
     _pendientesAntes = s.colaLecturas.pendientes.value.length;
     s.colaLecturas.pendientes.addListener(_alCambiarPendientes);
+    s.cambios.addListener(s.copias.hayCambios);
     refrescoMascotaNotifier.addListener(_releerNori);
     // Al volver a la app, lo que esté guardado se intenta enviar y Nori y
     // lo puesto se vuelven a leer: pudieron cambiar desde otra app de Norday.
     _ciclo = AppLifecycleListener(
+      onHide: s.copias.alEsconderse,
       onResume: () {
         unawaited(s.colaLecturas.procesar(forzar: true));
         _releerNori();
@@ -87,6 +84,7 @@ class _HomeShellState extends State<HomeShell> {
     refrescoMascotaNotifier.removeListener(_releerNori);
     _servicios?.pestanaPedida.removeListener(_atenderPedido);
     _servicios?.cuentaGuardada.removeListener(_alGuardarCuenta);
+    _servicios?.cambios.removeListener(_servicios!.copias.hayCambios);
     _servicios?.colaLecturas.pendientes.removeListener(_alCambiarPendientes);
     _ciclo?.dispose();
     super.dispose();
@@ -95,7 +93,7 @@ class _HomeShellState extends State<HomeShell> {
   AppLifecycleListener? _ciclo;
   int _pendientesAntes = 0;
 
-  /// Si la cola envía algo, Hoy y las listas recargan.
+  /// Si la cola envía algo, Match y la Biblioteca recargan.
   void _alCambiarPendientes() {
     final ahora = _servicios!.colaLecturas.pendientes.value.length;
     final menos = ahora < _pendientesAntes;
@@ -130,13 +128,12 @@ class _HomeShellState extends State<HomeShell> {
     });
     if (id > 0) {
       unawaited(_prepararNori(id));
+      // Lo que otra cuenta dejara en este móvil no es suyo.
+      unawaited(s.copias.borrarTodo(salvo: id));
+      s.copias.hayCambios();
       unawaited(s.colaLecturas.procesar(forzar: true));
     }
     _atenderPedido();
-    if (widget.abrirPrimera && !_primeraPedida) {
-      _primeraPedida = true;
-      unawaited(_abrirPrimera());
-    }
   }
 
   /// De quién se ha pedido ya el arte del cuarto.
@@ -149,12 +146,6 @@ class _HomeShellState extends State<HomeShell> {
     if (!mounted || _cuartoPrecargado == id) return;
     _cuartoPrecargado = id;
     await s.precargarCuarto(context, id);
-  }
-
-  bool _primeraPedida = false;
-
-  Future<void> _abrirPrimera() async {
-    if (mounted) await abrirEntrada(context);
   }
 
   /// Alguien pide una pestaña, quizá desde una pantalla de encima: se cierra
@@ -177,11 +168,11 @@ class _HomeShellState extends State<HomeShell> {
   });
 
   /// Atrás: con una hoja del cuarto abierta la cierra ella misma; desde otra
-  /// pestaña, a Hoy; en Hoy, dos veces seguidas para salir.
+  /// pestaña, a Match; en Match, dos veces seguidas para salir.
   void _manejarAtras() {
     if (_hojaAbierta || _hojaCerradaAhora) return;
-    if (_pestana != PestanaConocimiento.hoy) {
-      _irA(PestanaConocimiento.hoy);
+    if (_pestana != PestanaConocimiento.match) {
+      _irA(PestanaConocimiento.match);
       return;
     }
     final ahora = _servicios!.ahora();
@@ -204,7 +195,7 @@ class _HomeShellState extends State<HomeShell> {
   bool _hojaAbierta = false;
 
   /// La hoja acaba de cerrarse con este mismo «Atrás»: el shell no debe
-  /// llevar además a Hoy.
+  /// llevar además a Match.
   bool _hojaCerradaAhora = false;
 
   bool get _sinPestanas => _hojaAbierta && _pestana == PestanaConocimiento.nori;
@@ -246,12 +237,8 @@ class _HomeShellState extends State<HomeShell> {
   Widget _pantalla(PestanaConocimiento p, {required bool activa}) {
     final clave = ValueKey('${p.name}_$_usuarioId');
     return switch (p) {
-      PestanaConocimiento.hoy => HoyScreen(key: clave, activa: activa),
+      PestanaConocimiento.match => MatchScreen(key: clave, activa: activa),
       PestanaConocimiento.nori => _nori(clave, activa),
-      PestanaConocimiento.explorar => ExplorarScreen(
-        key: clave,
-        activa: activa,
-      ),
       PestanaConocimiento.biblioteca => BibliotecaScreen(
         key: clave,
         activa: activa,

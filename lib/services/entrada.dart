@@ -15,8 +15,9 @@ const String claveIdentidadOfrecida = 'conocimiento_identidad_ofrecida_';
 /// píldoras. Pasado un día sin elegir, el servidor le pone la de siempre.
 const int vecesQueSeOfreceIdentidad = 3;
 
-/// El día local (`yyyy-MM-dd`) del primer reto contestado, por usuario.
-const String clavePrimerReto = 'conocimiento_primer_reto_';
+/// El día local (`yyyy-MM-dd`) de la primera píldora completa, por usuario. La
+/// clave lleva el nombre de cuando pedía un reto: cambiarla lo volvería a contar.
+const String clavePrimeraLectura = 'conocimiento_primer_reto_';
 
 /// Si ya se le preguntó por los avisos (dijo sí o no), por usuario.
 const String claveAvisosPreguntado = 'conocimiento_avisos_preguntado_';
@@ -27,10 +28,13 @@ String _diaLocal(DateTime t) {
   return '${l.year.toString().padLeft(4, '0')}-${dos(l.month)}-${dos(l.day)}';
 }
 
-/// Apunta el día del primer reto contestado, una sola vez.
-Future<void> apuntarPrimerReto(ServiciosConocimiento s, int usuarioId) async {
+/// Apunta el día de la primera píldora completa, una sola vez.
+Future<void> apuntarPrimeraLectura(
+  ServiciosConocimiento s,
+  int usuarioId,
+) async {
   final prefs = await SharedPreferences.getInstance();
-  final clave = '$clavePrimerReto$usuarioId';
+  final clave = '$clavePrimeraLectura$usuarioId';
   if (prefs.containsKey(clave)) return;
   await prefs.setString(clave, _diaLocal(s.ahora()));
 }
@@ -42,10 +46,10 @@ Future<void> apuntarAvisosPreguntado(int usuarioId) async {
 }
 
 /// Si hay que ofrecer los avisos ahora: sin preguntar y sin permiso. Apunta el
-/// primer reto. `false` si algo falla.
+/// primera vez. `false` si algo falla.
 Future<bool> tocanAvisos(ServiciosConocimiento s, int usuarioId) async {
   try {
-    await apuntarPrimerReto(s, usuarioId);
+    await apuntarPrimeraLectura(s, usuarioId);
     final prefs = await SharedPreferences.getInstance();
     final preguntados =
         prefs.getBool('$claveAvisosPreguntado$usuarioId') ?? false;
@@ -107,7 +111,7 @@ Future<bool> _esInvitado() async {
 }
 
 /// Lo que se sabe del usuario para [queToca], o `null` si algo falla. [racha]
-/// son los días de racha tras el reto; 0 si no se sabe.
+/// son los días de racha tras la lectura; 0 si no se sabe.
 Future<EstadoEntrada?> estadoDeEntrada(
   ServiciosConocimiento s,
   int usuarioId, {
@@ -115,7 +119,7 @@ Future<EstadoEntrada?> estadoDeEntrada(
 }) async {
   try {
     final prefs = await SharedPreferences.getInstance();
-    final primero = prefs.getString('$clavePrimerReto$usuarioId');
+    final primero = prefs.getString('$clavePrimeraLectura$usuarioId');
     final guardar = prefs.getStringList('$claveGuardar$usuarioId') ?? const [];
     return EstadoEntrada(
       primerDia: primero == _diaLocal(s.ahora()),
@@ -154,7 +158,7 @@ Future<bool> identidadPendiente(int usuarioId) async {
   }
 }
 
-/// Lo que se pregunta al salir del fin de una píldora con su reto hecho: una
+/// Lo que se pregunta al salir del fin de una píldora completa: una
 /// sola cosa, la que diga [queToca]: guardar la cuenta (a un invitado, con 3 y
 /// con 7 días de [racha]), los avisos otra vez, la identidad o «¿Cómo nos
 /// conociste?». El primer día, ninguna. Los avisos de la primera vez van en el

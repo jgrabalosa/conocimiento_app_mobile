@@ -6,9 +6,11 @@ import 'package:norday_flutter_core/norday_flutter_core.dart'
     show NotificacionesService, ResultadoGuardaANori, generarClave;
 
 import '../models/pestana.dart';
+import '../models/temas.dart';
 import 'ajustes_lectura.dart';
 import 'api_conocimiento.dart';
 import 'cola_lecturas.dart';
+import 'copias_movil.dart';
 import 'reproductor_audio.dart';
 
 /// Todo lo que las pantallas necesitan de fuera. En la app se monta en
@@ -17,6 +19,7 @@ class ServiciosConocimiento {
   ServiciosConocimiento({
     required this.api,
     required this.colaLecturas,
+    required this.copias,
     required this.usuarioActual,
     required this.cargarMascota,
     required this.recargarIdentidad,
@@ -49,6 +52,10 @@ class ServiciosConocimiento {
 
   /// Las lecturas terminadas que aún no han llegado al servidor.
   final ColaLecturas colaLecturas;
+
+  /// Por aquí se piden la Biblioteca y las píldoras: guarda copias para leer sin
+  /// conexión.
+  final CopiasMovil copias;
 
   /// El usuario con la sesión abierta, o `null`.
   final Future<int?> Function() usuarioActual;
@@ -136,12 +143,32 @@ class ServiciosConocimiento {
     unawaited(guardarAjustesLectura(nuevo));
   }
 
+  /// Si la app enseña lo de los retos. Lo dice el servidor al entrar
+  /// (`TemasUsuario.retosActivos`); hasta entonces, no.
+  bool retosActivos = false;
+
   final ValueNotifier<int> _cambios = ValueNotifier(0);
 
   /// Sube cuando cambia algo del usuario (una lectura, una respuesta, guardar,
-  /// la cola): Hoy y las listas recargan al oírlo.
+  /// la cola): Match, la Biblioteca y las copias del móvil lo oyen.
   ValueListenable<int> get cambios => _cambios;
   void avisarCambio() => _cambios.value++;
+
+  final ValueNotifier<int> _temasCambiados = ValueNotifier(0);
+
+  /// Sube al guardar «Tus temas»: lo que Match tenía preparado ya no vale.
+  ValueListenable<int> get temasCambiados => _temasCambiados;
+  void avisarTemas() {
+    _temasCambiados.value++;
+    avisarCambio();
+  }
+
+  final ValueNotifier<CuentaSubtema?> _soloSubtema = ValueNotifier(null);
+
+  /// El único subtema que enseña Match, o `null` para todos los elegidos. No
+  /// cambia «Tus temas».
+  ValueListenable<CuentaSubtema?> get soloSubtema => _soloSubtema;
+  void verSolo(CuentaSubtema? subtema) => _soloSubtema.value = subtema;
 
   final ValueNotifier<PestanaConocimiento?> _pestanaPedida = ValueNotifier(
     null,

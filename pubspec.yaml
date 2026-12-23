@@ -35,6 +35,9 @@ dependencies:
   audioplayers: ^6.1.0
   # Los dibujos que se mueven. Ya llegaba del core, con la misma restricción.
   lottie: ^3.1.2
+  # La carpeta donde se guardan las píldoras para leer sin conexión. Ya llegaba de
+  # otros paquetes; aquí directa porque la usa la app (copias_movil.dart).
+  path_provider: ^2.1.5
   # Avisos, medición y errores. Ya llegaba del core, con la misma restricción;
   # aquí directa porque es la app quien arranca Firebase.
   firebase_core: ^4.11.0

@@ -3,15 +3,17 @@
 Los retos que hoy toca repasar, uno detrás de otro, y lo que pasa cuando hay
 demasiados atrasados.
 
+> **Apagado.** El servidor tiene los retos apagados (`RETOS_ACTIVOS`): la bandeja
+> sale vacía, nunca hay freno y ninguna píldora trae reto. El código se queda, para
+> cuando tengan su pantalla; hoy no hay ningún botón que lleve a la bandeja. Lo
+> dice `TemasUsuario.retosActivos` (`servicios.retosActivos`), que solo decide si
+> «Cómo funciona» habla de ellos. Lo que sigue es cómo va encendido.
+
 ## De dónde salen las cifras
 
 - `GET /bandeja`: `limite`, `pendientes`, `atrasados`, `faltan` y `retos` (los
   que dé el servidor, hasta ocho, los más antiguos primero).
 - `POST /retos/{id}/respuestas`: además, `faltan` y `pendientes`.
-- `GET /hoy`: `bandeja` con `pendientes`, `limite`, `faltan` y `primero` (la
-  píldora del reto más viejo: `pildoraId`, `titulo`, `leidaEl`, `rama`,
-  `portadaSvg`; puede faltar). Con retos pendientes, Hoy los enseña en grande;
-  con freno, además, `frenoTexto` en lugar de «Y después».
 - 409 `BANDEJA_LLENA`: `pendientes`, `limite` y `faltan` (en
   `ErrorConocimiento`; `faltan` es `null` si no viene).
 - Un campo que falta vale 0.

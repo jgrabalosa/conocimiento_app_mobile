@@ -1,12 +1,9 @@
 import 'package:conocimiento_app_mobile/models/aviso.dart';
-import 'package:conocimiento_app_mobile/models/hoy.dart';
 import 'package:conocimiento_app_mobile/models/json.dart';
 import 'package:conocimiento_app_mobile/models/lectura.dart';
 import 'package:conocimiento_app_mobile/models/pildora.dart';
 import 'package:conocimiento_app_mobile/models/premio.dart';
 import 'package:conocimiento_app_mobile/models/reto.dart';
-import 'package:conocimiento_app_mobile/models/ruta.dart';
-import 'package:conocimiento_app_mobile/models/siguiente_match.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _resumen = {
@@ -108,16 +105,8 @@ void main() {
       expect(p.resumen.guardada, isFalse);
     });
 
-    test('sin id lanza FormatException y en una lista se salta', () {
+    test('sin id lanza FormatException', () {
       expect(() => PildoraResumen.fromJson({}), throwsFormatException);
-      final lista = resumenesDe([
-        _resumen,
-        {'titulo': 'sin id'},
-        'basura',
-        {...(_resumen), 'id': 5},
-      ]);
-      expect(lista.map((p) => p.id), [3, 5]);
-      expect(resumenesDe(null), isEmpty);
     });
 
     test('copia cambia solo estado y guardada', () {
@@ -223,62 +212,6 @@ void main() {
       expect((vacia.atrasados, vacia.faltan), (0, 0));
       expect(RespuestaReto.fromJson({'faltan': 1}).faltan, 1);
       expect(RespuestaReto.fromJson({}).faltan, 0);
-      expect(BandejaResumen.fromJson({'faltan': 2}).faltan, 2);
-      expect(BandejaResumen.fromJson({}).faltan, 0);
-    });
-
-    group('BandejaResumen.primero', () {
-      test('completo', () {
-        final p = BandejaResumen.fromJson({
-          'pendientes': 1,
-          'primero': {
-            'pildoraId': 7,
-            'titulo': 'Por qué bostezan las farolas',
-            'leidaEl': '2026-12-21',
-            'rama': {
-              'id': 1,
-              'codigo': 'mente',
-              'nombre': 'Mente',
-              'color': '#8C7BD6',
-            },
-            'portadaSvg': '<svg/>',
-          },
-        }).primero;
-        expect(p, isNotNull);
-        expect(p!.pildoraId, 7);
-        expect(p.titulo, 'Por qué bostezan las farolas');
-        expect(p.leidaEl, '2026-12-21');
-        expect(p.rama?.codigo, 'mente');
-        expect(p.rama?.color, '#8C7BD6');
-        expect(p.portadaSvg, '<svg/>');
-      });
-
-      test('null, ausente o roto: null', () {
-        expect(BandejaResumen.fromJson({'primero': null}).primero, isNull);
-        expect(BandejaResumen.fromJson({'pendientes': 2}).primero, isNull);
-        expect(BandejaResumen.fromJson({'primero': 'raro'}).primero, isNull);
-        expect(BandejaResumen.fromJson({'primero': {}}).primero, isNull);
-        expect(
-          BandejaResumen.fromJson({
-            'primero': {'titulo': 'sin id'},
-          }).primero,
-          isNull,
-        );
-      });
-
-      test('con la rama rota o sin portada, lo demás se queda', () {
-        final p = BandejaResumen.fromJson({
-          'primero': {
-            'pildoraId': 7,
-            'titulo': 'T',
-            'rama': {'codigo': 'sin id'},
-            'portadaSvg': '  ',
-          },
-        }).primero;
-        expect(p?.titulo, 'T');
-        expect(p?.rama, isNull);
-        expect(p?.portadaSvg, isNull);
-      });
     });
 
     test('RespuestaReto', () {
@@ -342,98 +275,10 @@ void main() {
     });
   });
 
-  group('Rutas, Hoy, Match y Aviso', () {
-    test('RutaDetalle con niveles', () {
-      final r = RutaDetalle.fromJson({
-        'id': 4,
-        'titulo': 'R',
-        'hechas': 2,
-        'total': 9,
-        'niveles': [
-          {
-            'nivel': 1,
-            'abierto': true,
-            'total': 3,
-            'pildoras': [
-              _resumen,
-              {'sin': 'id'},
-            ],
-          },
-          {'abierto': true},
-        ],
-      });
-      expect(r.ruta.hechas, 2);
-      expect(r.niveles, hasLength(1));
-      expect(r.niveles.single.pildoras, hasLength(1));
-      expect(
-        RutaResumen.lista([
-          {'id': 1},
-          {},
-        ]).length,
-        1,
-      );
-    });
-
-    test('Hoy con {} es const Hoy()', () {
-      final h = Hoy.fromJson({});
-      expect(h.siguiente, isNull);
-      expect(h.bandeja.limite, 5);
-      expect(h.racha.hoyCuenta, isFalse);
-      expect(Hoy.fromJson(null).hechasHoy, 0);
-    });
-
-    test('Hoy completo', () {
-      final h = Hoy.fromJson({
-        'siguiente': _resumen,
-        'motivo': 'FALTA_RETO',
-        'bandeja': {'pendientes': 3, 'limite': 5},
-        'racha': {'dias': 4, 'hoyCuenta': true},
-        'rutaEnCurso': {'id': 4, 'titulo': 'R', 'hechas': 2, 'total': 9},
-        'hechasHoy': 1,
-      });
-      expect(h.siguiente?.id, 3);
-      expect(h.motivo, MotivoHoy.faltaReto);
-      expect(h.bandeja.pendientes, 3);
-      expect(h.racha.dias, 4);
-      expect(h.rutaEnCurso?.total, 9);
-      expect(MotivoHoy.de('otro'), isNull);
-    });
-
-    test('Hoy lee portadaSvg, protectores y protegidaAyer', () {
-      final h = Hoy.fromJson({
-        'portadaSvg': '<svg></svg>',
-        'racha': {'dias': 4, 'protectores': 2, 'protegidaAyer': true},
-      });
-      expect(h.portadaSvg, '<svg></svg>');
-      expect(h.racha.protectores, 2);
-      expect(h.racha.protegidaAyer, isTrue);
-    });
-
-    test('Hoy sin los campos nuevos usa sus valores por defecto', () {
-      final h = Hoy.fromJson({
-        'racha': {'dias': 4},
-      });
-      expect(h.portadaSvg, isNull);
-      expect(h.racha.protectores, 0);
-      expect(h.racha.protegidaAyer, isFalse);
-      expect(Hoy.fromJson({'portadaSvg': '  '}).portadaSvg, isNull);
-      expect(Hoy.fromJson({'bandeja': {}}).bandeja.faltan, 0);
-    });
-
-    test('SiguienteMatch y AvisoDiario', () {
-      final s = SiguienteMatch.fromJson({
-        'pildora': _resumen,
-        'hayContenido': true,
-      });
-      expect(s.pildora?.id, 3);
-      expect(SiguienteMatch.fromJson({'pildora': null}).hayContenido, isFalse);
-      final a = AvisoDiario.fromJson({'activo': 'x', 'hora': 5});
-      expect(a.activo, isTrue);
-      expect(a.hora, '20:00');
-      expect(a.copia(hora: '08:30').toJson(), {
-        'activo': true,
-        'hora': '08:30',
-      });
-    });
+  test('AvisoDiario', () {
+    final a = AvisoDiario.fromJson({'activo': 'x', 'hora': 5});
+    expect(a.activo, isTrue);
+    expect(a.hora, '20:00');
+    expect(a.copia(hora: '08:30').toJson(), {'activo': true, 'hora': '08:30'});
   });
 }

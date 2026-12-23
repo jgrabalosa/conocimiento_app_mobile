@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:conocimiento_app_mobile/l10n/textos_conocimiento.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -38,6 +41,22 @@ void main() {
     }
     // El de borrar la cuenta sí los nombra: borra lo de todas las apps.
     expect(TextosApp.eliminarCuentaDe(c), contains('hábitos'));
-    expect(TextosApp.pestanasDe(c), hasLength(5));
+    expect(TextosApp.pestanasDe(c), hasLength(4));
+  });
+
+  test('en pantalla nunca se dice rama, ruta ni nivel', () {
+    final textos =
+        jsonDecode(File('lib/l10n/app_es.arb').readAsStringSync())
+            as Map<String, Object?>;
+    final jerga = RegExp(
+      r'\b(ramas?|rutas?|nivel|niveles)\b',
+      caseSensitive: false,
+    );
+    final mal = [
+      for (final MapEntry(:key, :value) in textos.entries)
+        if (value is String && jerga.hasMatch(value)) '$key: $value',
+    ];
+    expect(textos, isNotEmpty);
+    expect(mal, isEmpty);
   });
 }

@@ -87,13 +87,13 @@ class _PildoraScreenState extends State<PildoraScreen> {
   List<int> _diasRetos = const [];
   Reto? _reto;
   _Final _final = _Final.leida;
-  PildoraResumen? _siguiente;
   bool _saliendo = false;
 
-  /// Los días de racha, de la llamada a `hoy()` que se hace al acabar.
-  final Completer<int> _racha = Completer<int>();
+  /// Lo que contestó el servidor a la lectura de esta vez; `null` si no la hay o
+  /// no ha llegado.
+  ResultadoLectura? _apuntada;
 
-  // La tarjeta de los avisos, tras el primer reto contestado.
+  // La tarjeta de los avisos, tras la primera píldora leída.
   bool _decidiendoFin = false;
   bool _tarjetaAvisos = false;
   bool _pidiendoAvisos = false;
@@ -146,7 +146,7 @@ class _PildoraScreenState extends State<PildoraScreen> {
   Future<void> _cargar() async {
     if (_fase != _Fase.cargando) setState(() => _fase = _Fase.cargando);
     try {
-      final p = await _servicios!.api.pildora(widget.pildoraId);
+      final p = await _servicios!.copias.pildora(widget.pildoraId);
       if (!mounted) return;
       setState(() {
         _pildora = p;
@@ -243,6 +243,7 @@ class _PildoraScreenState extends State<PildoraScreen> {
         _logros.anotar(resultado.premio.logros);
         if (!mounted) return;
         final reto = resultado.retoInmediato ?? _pildora!.retoInmediato;
+        _apuntada = resultado;
         _premio = resultado.premio;
         _diasRetos = resultado.diasRetos;
         if (reto == null) return _acabar(_Final.leida);
@@ -273,17 +274,21 @@ class _PildoraScreenState extends State<PildoraScreen> {
     return resultado is LecturaFallida ? null : resultado;
   }
 
-  /// Lo de siempre, salvo tras el reto contestado: ahí antes se decide, en
-  /// tres décimas como mucho, si el fin lleva la tarjeta de los avisos.
+  /// Lo que ha llegado al servidor, sin nada a medias: se le puede preguntar.
+  bool _completa(_Final como) =>
+      como == _Final.hecha || (como == _Final.leida && _apuntada != null);
+
+  /// Con la píldora completa, antes se decide, en tres décimas como mucho, si
+  /// el fin lleva la tarjeta de los avisos.
   void _acabar(_Final como) {
-    if (como == _Final.hecha) {
-      unawaited(_acabarHecha());
+    if (_completa(como)) {
+      unawaited(_acabarCompleta(como));
     } else {
       _ponerFin(como);
     }
   }
 
-  Future<void> _acabarHecha() async {
+  Future<void> _acabarCompleta(_Final como) async {
     if (_decidiendoFin) return;
     _decidiendoFin = true;
     _mirarAvisos();
@@ -292,11 +297,10 @@ class _PildoraScreenState extends State<PildoraScreen> {
       onTimeout: () => false,
     );
     _decidiendoFin = false;
-    if (mounted) _ponerFin(_Final.hecha);
+    if (mounted) _ponerFin(como);
   }
 
-  /// Al llegar la corrección, para que al pulsar «Listo» ya se sepa: si toca
-  /// ofrecer los avisos (solo mira el móvil) y, aparte, a qué hora van (que es
+  /// Al acabar de leer o, con reto, al llegar la corrección: si toca ofrecer los avisos (solo mira el móvil) y, aparte, a qué hora van (que es
   /// del servidor: si no ha llegado, la tarjeta sale sin ella).
   void _mirarAvisos() => _tocaAvisos ??= _decidirAvisos();
 
@@ -374,67 +378,24 @@ class _PildoraScreenState extends State<PildoraScreen> {
       _final = como;
       _fase = _Fase.fin;
     });
-    unawaited(_buscarSiguiente());
     // Con el final ya pintado debajo. Si se cierra antes, lo hace `cerrar`.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _logros.celebrar();
     });
   }
 
-  /// Sin red, o sin más píldoras, el botón no sale y ya está.
-  Future<void> _buscarSiguiente() async {
-    try {
-      final hoy = await _servicios!.api.hoy();
-      if (!mounted) return;
-      // De la misma llamada sale la racha, para ofrecer guardar la cuenta.
-      if (!_racha.isCompleted) _racha.complete(hoy.racha.dias);
-      final siguiente = hoy.siguiente;
-      if (siguiente?.id == widget.pildoraId) return;
-      setState(() => _siguiente = siguiente);
-    } catch (_) {
-      // Sin red no hay racha: no hace falta esperarla al salir.
-      if (!_racha.isCompleted) _racha.complete(0);
-    }
-  }
-
-  /// La racha de `hoy()`, esperando un segundo como mucho. Sin ella, 0: no se
-  /// ofrece nada que dependa de la racha.
-  Future<int> _rachaParaSalir() async {
-    try {
-      return await _racha.future.timeout(
-        const Duration(seconds: 1),
-        onTimeout: () => 0,
-      );
-    } catch (_) {
-      return 0;
-    }
-  }
-
-  /// Sale del fin: a la [siguiente] o a Hoy. Tras el primer reto contestado,
-  /// antes van las preguntas de quien llega nuevo.
-  Future<void> _salir({int? siguiente}) async {
+  /// Sale del fin a [pestana]. Con la píldora completa, antes van las
+  /// preguntas de quien llega nuevo.
+  Future<void> _salir(PestanaConocimiento pestana) async {
     if (_saliendo) return;
     _saliendo = true;
-    if (_final == _Final.hecha) {
-      final racha = await _rachaParaSalir();
-      if (!mounted) return;
-      await preguntasDeEntrada(context, racha: racha);
+    if (_completa(_final)) {
+      await preguntasDeEntrada(context, racha: _apuntada?.racha?.dias ?? 0);
     }
     if (!mounted) return;
-    final navegador = Navigator.of(context);
-    if (siguiente != null) {
-      unawaited(
-        navegador.pushReplacement(
-          MaterialPageRoute<void>(
-            builder: (_) => PildoraScreen(pildoraId: siguiente),
-          ),
-        ),
-      );
-      return;
-    }
     // Primero se cierra ella; el shell cierra lo que hubiera debajo.
-    navegador.pop();
-    _servicios!.pedirPestana(PestanaConocimiento.hoy);
+    Navigator.of(context).pop();
+    _servicios!.pedirPestana(pestana);
   }
 
   Future<void> _guardar() async {
@@ -1041,21 +1002,21 @@ class _PildoraScreenState extends State<PildoraScreen> {
 
   Widget _vistaFin() {
     final l = AppLocalizations.of(context)!;
-    final siguiente = _siguiente;
     final acento = colorDeRama(context, _pildora!.resumen.rama?.color);
     final hora = _aviso?.hora;
+    final completa = _completa(_final);
     return FinPildora(
       titulo: switch (_final) {
+        _ when completa && _apuntado => l.avisosApuntadoTitulo,
         _Final.leida => l.pildoraFin,
         _Final.hecha when _tarjetaAvisos && _diasRetos.contains(1) =>
           l.finMananaTitulo,
-        _Final.hecha when _apuntado => l.avisosApuntadoTitulo,
         _Final.hecha => l.finHecha,
         _Final.pegada => l.finPegada,
         _Final.guardada => l.finGuardada,
       },
       texto: switch (_final) {
-        _Final.hecha when _apuntado && hora != null => l.avisosApuntadoTexto(
+        _ when completa && _apuntado && hora != null => l.avisosApuntadoTexto(
           hora,
         ),
         _Final.leida || _Final.hecha => null,
@@ -1067,8 +1028,11 @@ class _PildoraScreenState extends State<PildoraScreen> {
         _Final.pegada || _Final.guardada => 'dormida',
       },
       premio: _premio,
+      subtema: _apuntada?.subtema,
+      medallas: _apuntada?.medallas ?? const [],
+      hanSalido: _apuntada?.hanSalido ?? false,
       diasRetos: _diasRetos,
-      pregunta: _final == _Final.hecha && _tarjetaAvisos
+      pregunta: completa && _tarjetaAvisos
           ? TarjetaAvisos(
               hora: hora,
               acento: acento,
@@ -1078,10 +1042,8 @@ class _PildoraScreenState extends State<PildoraScreen> {
             )
           : null,
       acento: acento,
-      alSiguiente: siguiente == null
-          ? null
-          : () => _salir(siguiente: siguiente.id),
-      alVolver: _salir,
+      alOtra: () => unawaited(_salir(PestanaConocimiento.match)),
+      alBiblioteca: () => unawaited(_salir(PestanaConocimiento.biblioteca)),
     );
   }
 }

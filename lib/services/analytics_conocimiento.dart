@@ -38,9 +38,13 @@ class AnalyticsConocimiento {
     }
   }
 
-  /// Se encendió o se apagó una rama; [activas], las que quedan.
-  static Future<void> ramasCambiadas(int activas) =>
-      _medir('ramas_cambiadas', {'activas': activas});
+  /// Se cambiaron «Tus temas»; [encendidos], los subtemas que quedan.
+  static Future<void> temasCambiados(int encendidos) =>
+      _medir('temas_cambiados', {'encendidos': encendidos});
+
+  /// Los que quedaron encendidos en la primera elección.
+  static Future<void> entradaTemas(int encendidos) =>
+      _medir('entrada_temas', {'encendidos': encendidos});
 
   /// Pasó de la portada.
   static Future<void> pildoraEmpezada(int pildoraId) =>
@@ -84,13 +88,9 @@ class AnalyticsConocimiento {
   static Future<void> frenoDecision(String decision) =>
       _medir('freno_decision', {'decision': decision});
 
-  /// Una decisión en Match: `para_leer` o `no`.
+  /// Una decisión en Match: `leer`, `luego`, `no` o `deshacer`.
   static Future<void> match(String decision) =>
       _medir('match_decision', {'decision': decision});
-
-  /// La portada que se eligió la primera vez; [posicion] cuenta desde 1.
-  static Future<void> entradaElegida(int pildoraId, int posicion) =>
-      _medir('entrada_elegida', {'pildora': pildoraId, 'posicion': posicion});
 
   static Future<void> compartida(int pildoraId) =>
       _medir('pildora_compartida', {'pildora': pildoraId});
