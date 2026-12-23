@@ -9,7 +9,8 @@ import '../models/aviso.dart';
 import '../services/servicios_conocimiento.dart';
 
 /// El aviso diario: se enciende o apaga y se elige la hora. Aquí solo se
-/// guarda la preferencia; el aviso lo manda el servidor.
+/// guarda la preferencia; el aviso lo manda el servidor. Si el móvil no deja
+/// pasar avisos, lo dice y ofrece arreglarlo.
 class AjusteAviso extends StatefulWidget {
   const AjusteAviso({super.key});
 
@@ -24,6 +25,24 @@ class _AjusteAvisoState extends State<AjusteAviso> {
   bool _fallo = false;
   bool _guardando = false;
 
+  /// Android no deja pasar los avisos: encendido, no llegaría nada.
+  bool _sinPermiso = false;
+  bool _pidiendo = false;
+  late final AppLifecycleListener _ciclo;
+
+  @override
+  void initState() {
+    super.initState();
+    // Puede volver de los ajustes del móvil con el permiso ya dado.
+    _ciclo = AppLifecycleListener(onResume: () => unawaited(_mirarPermiso()));
+  }
+
+  @override
+  void dispose() {
+    _ciclo.dispose();
+    super.dispose();
+  }
+
   static final RegExp _formatoHora = RegExp(r'^([01]\d|2[0-3]):([0-5]\d)$');
 
   @override
@@ -32,6 +51,36 @@ class _AjusteAvisoState extends State<AjusteAviso> {
     if (_servicios != null) return;
     _servicios = AmbitoConocimiento.de(context);
     unawaited(_cargar());
+    unawaited(_mirarPermiso());
+  }
+
+  Future<void> _mirarPermiso() async {
+    try {
+      final dado = await _servicios!.permisoAvisos();
+      if (mounted) setState(() => _sinPermiso = !dado);
+    } catch (e) {
+      debugPrint('Aviso: no se pudo mirar el permiso: $e');
+    }
+  }
+
+  /// Pide el permiso. Si Android ya no pregunta, abre sus ajustes, salvo con
+  /// [soloPreguntar].
+  Future<void> _pedirPermiso({bool soloPreguntar = false}) async {
+    if (_pidiendo) return;
+    setState(() => _pidiendo = true);
+    final s = _servicios!;
+    try {
+      if (await s.bloqueadoEnAjustes()) {
+        if (!soloPreguntar) await s.abrirAjustes();
+      } else {
+        final usuarioId = await s.usuarioActual();
+        if (usuarioId != null) await s.pedirAvisos(usuarioId);
+      }
+    } catch (e) {
+      debugPrint('Aviso: no se pudo pedir el permiso: $e');
+    }
+    await _mirarPermiso();
+    if (mounted) setState(() => _pidiendo = false);
   }
 
   Future<void> _cargar() async {
@@ -165,9 +214,22 @@ class _AjusteAvisoState extends State<AjusteAviso> {
             value: aviso.activo,
             onChanged: _guardando
                 ? null
-                : (v) => unawaited(_guardar(aviso.copia(activo: v))),
+                : (v) {
+                    unawaited(_guardar(aviso.copia(activo: v)));
+                    if (v && _sinPermiso) {
+                      unawaited(_pedirPermiso(soloPreguntar: true));
+                    }
+                  },
           ),
         ),
+        if (aviso.activo && _sinPermiso)
+          FilaCuenta(
+            key: const ValueKey('aviso_permiso'),
+            icono: LucideIcons.bellOff,
+            etiqueta: t.avisoDarPermiso,
+            ayuda: t.avisoSinPermiso,
+            alTocar: _pidiendo ? null : () => unawaited(_pedirPermiso()),
+          ),
         if (aviso.activo)
           FilaCuenta(
             key: const ValueKey('aviso_hora'),

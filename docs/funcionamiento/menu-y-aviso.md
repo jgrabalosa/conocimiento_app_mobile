@@ -1,4 +1,4 @@
-# El Menú y el aviso diario
+# El Menú, los Ajustes y el recordatorio diario
 
 El cuarto destino de la barra no es una pestaña: es el panel del core
 (`PanelMenuNorday`), que sale encima de la barra y nunca queda elegido. Casi
@@ -15,7 +15,9 @@ todo lo que abre son pantallas del core; aquí solo se enchufan
 - `selectedIndex` de la barra no cambia: tras cerrar el panel sigue elegida la
   pestaña de antes.
 
-## Qué abre cada entrada (por grupos, en este orden)
+## Qué abre cada entrada
+
+Los mismos grupos, orden, iconos y textos que el Menú de Norday Focus:
 
 1. Solo a un **invitado**: «Guarda a Nori» (`destacada`, `cloudUpload`). Los
    servicios se cogen **antes** del `await` y, si guarda, se llama a
@@ -24,14 +26,25 @@ todo lo que abre son pantallas del core; aquí solo se enchufan
 2. Apariencia, Tienda (`escaparate`) y Logros. Tienda y Apariencia llevan
    `alIrANori`: es `servicios.pedirPestana(PestanaConocimiento.nori)`, que
    cierra lo que haya encima del shell y va a la pestaña de Nori.
-3. Aviso diario (`AvisoScreen`). «Tus temas» no está aquí: se abre desde Match y
-   la Biblioteca.
-4. Perfil (`PerfilScreen` del core, con cerrar sesión y **sin**
-   `mostrarAvisosApp`: «Avisos de Norday» es de Habits; el de Conocimiento es
-   «Aviso diario») y Cómo funciona (`ComoFuncionaScreen`). Si se guarda la
+3. Ajustes (`AjustesScreen`), Perfil (`PerfilScreen` del core, con cerrar sesión
+   y **sin** `mostrarAvisosApp`: «Avisos de Norday» es de Habits; el de
+   Conocimiento está en Ajustes) y Cómo funciona (`ComoFuncionaScreen`). Si se guarda la
    cuenta desde Perfil, también se llama a `avisarCuentaGuardada()`.
 
-Ya no hay Perfil propio de la app: sus filas son estas entradas.
+Ya no hay Perfil propio de la app: sus filas son estas entradas. Lo que aún no
+existe (un widget, «Invitar») no tiene entrada.
+
+## Ajustes
+
+`lib/screens/ajustes_screen.dart`, con la forma de los de Focus: cabeceras en
+mayúsculas (TalkBack las lee como texto normal) y una `SuperficieIdentidad` de
+`FilaCuenta` por grupo. No guarda nada propio: cada fila abre lo que ya existe.
+
+- **Recordatorio**: `AjusteAviso`.
+- **Lectura**: abre `HojaLectura`, la misma del «Aa» de la píldora, y debajo lleva
+  una muestra con el fondo y el tamaño puestos.
+- **Match**: «Tus temas» (`mostrarHojaTemas`), que también se abre desde Match y la
+  Biblioteca.
 
 ## Nori
 
@@ -40,7 +53,7 @@ Es una pestaña (`MascotaScreen` del core con `embebida`, `activa`,
 (despensa, armario) el shell esconde la barra; la hoja trata «Atrás» ella sola
 y el shell no hace nada ese toque. Ver `las-pestanas.md`.
 
-## El aviso
+## El recordatorio
 
 - **Lo manda el servidor**, no el móvil: como mucho uno al día, solo si ese día
   no se ha leído: habla de la última que dejó por leer o, si no hay, de uno de sus
@@ -48,9 +61,12 @@ y el shell no hace nada ese toque. Ver `las-pestanas.md`.
   preferencia (`GET` y `PUT /aviso`, `AvisoDiario`). No se programa nada local.
 - **El permiso se pide en el fin de la primera píldora** (tarjeta «¿Te aviso
   mañana?», `la-pildora.md`); si lo conceden y el aviso estaba apagado, se enciende.
-  La hora se cambia aquí, en el Menú.
-- Vive en `AjusteAviso`, dentro de `AvisoScreen` (`Scaffold`, `FondoIdentidad`,
-  `AppBar`, `SafeArea` y una `SuperficieIdentidad`).
+  La hora se cambia en Ajustes.
+- Vive en `AjusteAviso`, dentro de Ajustes.
+- **Encendido pero sin permiso, lo dice**: «Tu móvil no deja pasar mis avisos», con
+  «Activar los avisos», que pide el permiso o, si Android ya no pregunta, abre sus
+  ajustes; al volver a la app se mira otra vez. Al encender el interruptor sin
+  permiso también se pide, pero nunca se salta solo a los ajustes del móvil.
 - La hora va siempre `HH:mm` de 24 horas y con dos cifras (`09:05`); `9:05`
   da 400. Una hora que no se entiende al leerla vale `20:00`.
 - Al cambiar algo se pinta ya, se guarda el objeto entero y se queda lo que
