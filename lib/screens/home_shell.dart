@@ -42,10 +42,12 @@ class _HomeShellState extends State<HomeShell> {
     s.cuentaGuardada.addListener(_alGuardarCuenta);
     _pendientesAntes = s.colaLecturas.pendientes.value.length;
     s.colaLecturas.pendientes.addListener(_alCambiarPendientes);
+    s.cambios.addListener(s.copias.hayCambios);
     refrescoMascotaNotifier.addListener(_releerNori);
     // Al volver a la app, lo que esté guardado se intenta enviar y Nori y
     // lo puesto se vuelven a leer: pudieron cambiar desde otra app de Norday.
     _ciclo = AppLifecycleListener(
+      onHide: s.copias.alEsconderse,
       onResume: () {
         unawaited(s.colaLecturas.procesar(forzar: true));
         _releerNori();
@@ -82,6 +84,7 @@ class _HomeShellState extends State<HomeShell> {
     refrescoMascotaNotifier.removeListener(_releerNori);
     _servicios?.pestanaPedida.removeListener(_atenderPedido);
     _servicios?.cuentaGuardada.removeListener(_alGuardarCuenta);
+    _servicios?.cambios.removeListener(_servicios!.copias.hayCambios);
     _servicios?.colaLecturas.pendientes.removeListener(_alCambiarPendientes);
     _ciclo?.dispose();
     super.dispose();
@@ -125,6 +128,9 @@ class _HomeShellState extends State<HomeShell> {
     });
     if (id > 0) {
       unawaited(_prepararNori(id));
+      // Lo que otra cuenta dejara en este móvil no es suyo.
+      unawaited(s.copias.borrarTodo(salvo: id));
+      s.copias.hayCambios();
       unawaited(s.colaLecturas.procesar(forzar: true));
     }
     _atenderPedido();

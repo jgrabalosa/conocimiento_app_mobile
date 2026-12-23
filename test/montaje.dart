@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:conocimiento_app_mobile/l10n/app_localizations.dart';
 import 'package:conocimiento_app_mobile/services/guardar_nori.dart';
 import 'package:conocimiento_app_mobile/services/cola_lecturas.dart';
+import 'package:conocimiento_app_mobile/services/copias_movil.dart';
 import 'package:conocimiento_app_mobile/services/servicios_conocimiento.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -33,6 +34,12 @@ class Montaje {
     servicios = ServiciosConocimiento(
       api: this.api,
       colaLecturas: cola,
+      copias: CopiasMovil(
+        api: this.api,
+        usuarioActual: () async => usuario,
+        almacen: disco,
+        programar: programadorCopias.call,
+      ),
       usuarioActual: () async => usuario,
       cargarMascota: (id) async => mascotasPedidas.add(id),
       recargarIdentidad: (id) async => identidadesRecargadas.add(id),
@@ -87,6 +94,10 @@ class Montaje {
   final ApiFalsa api;
   final AlmacenFalso almacen = AlmacenFalso();
   final ProgramadorFalso programador = ProgramadorFalso();
+
+  /// Lo guardado para leer sin conexión.
+  final CopiasFalsas disco = CopiasFalsas();
+  final ProgramadorFalso programadorCopias = ProgramadorFalso();
   late ColaLecturas cola;
   late ServiciosConocimiento servicios;
   DateTime ahora = DateTime.utc(2026, 11, 18, 9);

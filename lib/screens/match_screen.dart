@@ -9,6 +9,7 @@ import '../models/match.dart';
 import '../models/pestana.dart';
 import '../models/temas.dart';
 import '../services/analytics_conocimiento.dart';
+import '../services/api_conocimiento.dart';
 import '../services/servicios_conocimiento.dart';
 import '../widgets/carta_match.dart';
 import '../widgets/error_carga.dart';
@@ -50,6 +51,9 @@ class _MatchScreenState extends State<MatchScreen> {
   /// mano.
   LoteMatch? _fin;
   Object? _error;
+
+  /// Cuántas puede leer sin conexión. Se mira al fallar.
+  int _guardadas = 0;
   bool _pidiendo = false;
 
   /// No hay más que las de la mano: no se vuelve a pedir hasta acabarla.
@@ -149,7 +153,9 @@ class _MatchScreenState extends State<MatchScreen> {
       // sabe qué hay de verdad.
       otraVez = _mano.isEmpty && _fin == null;
     } catch (e) {
+      final guardadas = (await _servicios!.copias.guardadas()).length;
       if (!mounted || vuelta != _vuelta) return;
+      _guardadas = guardadas;
       // Con cartas en la mano no se dice nada: se volverá a pedir.
       setState(() => _error = _mano.isEmpty ? e : null);
     } finally {
@@ -357,24 +363,41 @@ class _MatchScreenState extends State<MatchScreen> {
       );
     }
     final error = _error;
-    if (error != null) {
-      return Column(
-        children: [
-          Expanded(
-            child: ErrorCarga(error: error, onReintentar: _reintentar),
-          ),
-          TextButton(
-            key: const ValueKey('match_error_biblioteca'),
-            onPressed: _aBiblioteca,
-            child: Text(l.matchIrBiblioteca),
-          ),
-          const SizedBox(height: AppSpacing.md),
-        ],
-      );
-    }
+    if (error != null) return _pintarError(l, error);
     final fin = _fin;
     if (fin == null) return const Center(child: CircularProgressIndicator());
     return _pintarFin(l, fin);
+  }
+
+  /// Sin conexión no hay Match, pero sí lo guardado en el móvil.
+  Widget _pintarError(AppLocalizations l, Object error) {
+    final guardadas = _guardadas;
+    return Column(
+      children: [
+        Expanded(
+          child: esSinRed(error) && guardadas > 0
+              ? EstadoVacio(
+                  titulo: l.matchSinConexionTitulo,
+                  texto: l.matchSinConexionTexto(guardadas),
+                  textoAccion: l.matchIrBiblioteca,
+                  alAccion: _aBiblioteca,
+                )
+              : ErrorCarga(error: error, onReintentar: _reintentar),
+        ),
+        TextButton(
+          key: const ValueKey('match_error_otra'),
+          onPressed: guardadas > 0 && esSinRed(error)
+              ? _reintentar
+              : _aBiblioteca,
+          child: Text(
+            guardadas > 0 && esSinRed(error)
+                ? l.errorReintentar
+                : l.matchIrBiblioteca,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+      ],
+    );
   }
 
   Widget _pintarFin(AppLocalizations l, LoteMatch fin) {

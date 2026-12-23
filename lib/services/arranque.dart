@@ -5,6 +5,7 @@ import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 import '../widgets/portal_conocimiento.dart';
 import 'crashlytics_service.dart';
+import 'servicios_conocimiento.dart';
 
 /// Adónde va el core cuando la sesión ya es buena. `mostrarOnboarding` se
 /// ignora: dice que la cuenta es nueva, no que falten las ramas de esta app.
@@ -30,6 +31,8 @@ Widget bienvenida() => const BienvenidaScreen(
 /// Cierra la sesión y deja solo la bienvenida.
 Future<void> cerrarSesion(BuildContext context) async {
   final navegador = Navigator.of(context);
+  // Sin esperar: si se están bajando, primero acaban.
+  unawaited(AmbitoConocimiento.de(context).copias.borrarTodo());
   await ApiServiceCore.logout();
   navegador.pushAndRemoveUntil(
     MaterialPageRoute<void>(builder: (_) => bienvenida()),

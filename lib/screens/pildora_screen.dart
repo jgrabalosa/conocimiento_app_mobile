@@ -146,7 +146,7 @@ class _PildoraScreenState extends State<PildoraScreen> {
   Future<void> _cargar() async {
     if (_fase != _Fase.cargando) setState(() => _fase = _Fase.cargando);
     try {
-      final p = (await _servicios!.api.pildora(widget.pildoraId)).valor;
+      final p = await _servicios!.copias.pildora(widget.pildoraId);
       if (!mounted) return;
       setState(() {
         _pildora = p;

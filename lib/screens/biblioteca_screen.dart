@@ -34,6 +34,10 @@ class BibliotecaScreen extends StatefulWidget {
 class _BibliotecaScreenState extends State<BibliotecaScreen> {
   ServiciosConocimiento? _servicios;
   Biblioteca? _biblioteca;
+
+  /// Lo que se ve es la copia del móvil: no hay conexión.
+  bool _deCopia = false;
+  int? _usuario;
   Object? _error;
   FiltroBiblioteca _filtro = FiltroBiblioteca.todas;
 
@@ -53,13 +57,16 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
     if (_servicios != null) return;
     final s = _servicios = AmbitoConocimiento.de(context);
     s.cambios.addListener(_alCambiar);
+    s.colaLecturas.pendientes.addListener(_alLeerSinConexion);
     unawaited(_cargar());
   }
 
   @override
   void didUpdateWidget(BibliotecaScreen anterior) {
     super.didUpdateWidget(anterior);
-    if (widget.activa && !anterior.activa && (_vieja || _error != null)) {
+    if (widget.activa &&
+        !anterior.activa &&
+        (_vieja || _deCopia || _error != null)) {
       unawaited(_cargar());
     }
   }
@@ -67,6 +74,7 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
   @override
   void dispose() {
     _servicios?.cambios.removeListener(_alCambiar);
+    _servicios?.colaLecturas.pendientes.removeListener(_alLeerSinConexion);
     super.dispose();
   }
 
@@ -78,15 +86,28 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
     }
   }
 
+  /// Lo acabado sin conexión se da por leído ya.
+  void _alLeerSinConexion() {
+    if (mounted) setState(() {});
+  }
+
+  Biblioteca? get _alDia => _biblioteca?.conLeidas({
+    for (final p in _servicios!.colaLecturas.pendientes.value)
+      if (p.usuarioId == _usuario) p.peticion.pildoraId,
+  });
+
   /// Lo que ya se ve se queda mientras llega lo nuevo, y también si falla.
   Future<void> _cargar() async {
     _vieja = false;
     final vuelta = ++_vuelta;
     try {
-      final b = (await _servicios!.api.biblioteca()).valor;
+      final usuario = await _servicios!.usuarioActual();
+      final (biblioteca: b, :deCopia) = await _servicios!.copias.biblioteca();
       if (!mounted || vuelta != _vuelta) return;
       setState(() {
+        _usuario = usuario;
         _biblioteca = b;
+        _deCopia = deCopia;
         _error = null;
         if (b.temas.every((t) => t.id != _temaId)) _temaId = null;
       });
@@ -115,13 +136,14 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final b = _biblioteca;
+    final b = _alDia;
     final error = _error;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _cabecera(context, l),
         if (b != null && b.temas.isNotEmpty) _filtros(l, b),
+        if (_deCopia) _sinConexion(l),
         Expanded(
           child: b == null
               ? error == null
@@ -182,6 +204,25 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
       ),
     );
   }
+
+  Widget _sinConexion(AppLocalizations l) => Padding(
+    padding: const EdgeInsets.fromLTRB(
+      AppSpacing.md,
+      0,
+      AppSpacing.md,
+      AppSpacing.sm,
+    ),
+    child: Semantics(
+      liveRegion: true,
+      child: Text(
+        l.bibliotecaSinConexion,
+        key: const ValueKey('biblioteca_sin_conexion'),
+        style: Theme.of(
+          context,
+        ).textTheme.bodyMedium?.copyWith(color: tokens(context).textMuted),
+      ),
+    ),
+  );
 
   /// Dos filas que se deslizan: qué se enseña y, con más de un tema, de cuál.
   Widget _filtros(AppLocalizations l, Biblioteca b) {

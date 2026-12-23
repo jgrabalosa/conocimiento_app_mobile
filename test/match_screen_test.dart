@@ -282,7 +282,7 @@ void main() {
   testWidgets('sin red: reintentar, o la Biblioteca', (tester) async {
     m.api.errores['match'] = sinRed;
     await montar(tester);
-    await tester.tap(_clave('match_error_biblioteca'));
+    await tester.tap(_clave('match_error_otra'));
     expect(m.servicios.pestanaPedida.value, PestanaConocimiento.biblioteca);
 
     m.api.errores.clear();

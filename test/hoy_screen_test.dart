@@ -111,6 +111,7 @@ Montaje _montajeCon(ApiFalsa api) {
   m.servicios = ServiciosConocimiento(
     api: api,
     colaLecturas: m.cola,
+    copias: m.servicios.copias,
     usuarioActual: () async => m.usuario,
     cargarMascota: (_) async {},
     recargarIdentidad: (_) async {},

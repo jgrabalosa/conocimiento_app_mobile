@@ -10,6 +10,7 @@ import '../models/temas.dart';
 import 'ajustes_lectura.dart';
 import 'api_conocimiento.dart';
 import 'cola_lecturas.dart';
+import 'copias_movil.dart';
 import 'reproductor_audio.dart';
 
 /// Todo lo que las pantallas necesitan de fuera. En la app se monta en
@@ -18,6 +19,7 @@ class ServiciosConocimiento {
   ServiciosConocimiento({
     required this.api,
     required this.colaLecturas,
+    required this.copias,
     required this.usuarioActual,
     required this.cargarMascota,
     required this.recargarIdentidad,
@@ -50,6 +52,10 @@ class ServiciosConocimiento {
 
   /// Las lecturas terminadas que aún no han llegado al servidor.
   final ColaLecturas colaLecturas;
+
+  /// Por aquí se piden la Biblioteca y las píldoras: guarda copias para leer sin
+  /// conexión.
+  final CopiasMovil copias;
 
   /// El usuario con la sesión abierta, o `null`.
   final Future<int?> Function() usuarioActual;

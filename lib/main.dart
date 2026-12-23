@@ -16,6 +16,7 @@ import 'l10n/textos_conocimiento.dart';
 import 'services/api_conocimiento.dart';
 import 'services/arranque.dart';
 import 'services/cola_lecturas.dart';
+import 'services/copias_movil.dart';
 import 'services/crashlytics_service.dart';
 import 'services/entrada.dart';
 import 'services/guardar_nori.dart';
@@ -70,6 +71,7 @@ Future<void> main() async {
   final servicios = ServiciosConocimiento(
     api: api,
     colaLecturas: ColaLecturas(api: api, usuarioActual: usuarioIdActual),
+    copias: CopiasMovil(api: api, usuarioActual: usuarioIdActual),
     usuarioActual: usuarioIdActual,
     cargarMascota: cargarMascotaDelBackend,
     recargarIdentidad: recargarIdentidadAlVolver,

@@ -40,6 +40,16 @@ class Celda {
   final int version;
   final String? portadaSvg;
 
+  Celda comoLeida() => Celda(
+    id: id,
+    estado: EstadoCelda.leida,
+    titulo: titulo,
+    minutos: minutos,
+    guardada: guardada,
+    version: version,
+    portadaSvg: portadaSvg,
+  );
+
   static Celda? deJson(Object? json) {
     final m = mapaDe(json);
     final id = enteroDe(m?['id']);
@@ -104,6 +114,28 @@ class Coleccion {
   /// Leídas, por leer y tapadas, en ese orden.
   final List<Celda> celdas;
 
+  Coleccion conLeidas(Set<int> ids) {
+    bool nueva(Celda c) => ids.contains(c.id);
+    final n = celdas.where(nueva).length;
+    if (n == 0) return this;
+    return Coleccion(
+      cuenta: CuentaSubtema(
+        id: cuenta.id,
+        titulo: cuenta.titulo,
+        leidas: cuenta.leidas + n,
+        total: cuenta.total,
+      ),
+      elegido: elegido,
+      retirado: retirado,
+      medallas: medallas,
+      celdas: [
+        ...celdas.where((c) => c.estado == EstadoCelda.leida),
+        for (final c in celdas.where(nueva)) c.comoLeida(),
+        ...celdas.where((c) => c.estado != EstadoCelda.leida && !nueva(c)),
+      ],
+    );
+  }
+
   /// Tiene algo suyo: alguna leída o por leer.
   bool get tieneAlgo => celdas.any((c) => c.estado != EstadoCelda.tapada);
 }
@@ -143,6 +175,29 @@ class Biblioteca {
           for (final c in s.celdas) c.id: (celda: c, tema: t),
     };
     return [for (final id in porLeer) ?todas[id]];
+  }
+
+  /// La misma, dando por leídas esas que tenía por leer: las que se han acabado
+  /// sin conexión y el servidor aún no sabe. Las medallas las da él.
+  Biblioteca conLeidas(Set<int> ids) {
+    final nuevas = porLeer.where(ids.contains).toSet();
+    if (nuevas.isEmpty) return this;
+    return Biblioteca(
+      porLeer: [
+        for (final id in porLeer)
+          if (!nuevas.contains(id)) id,
+      ],
+      temas: [
+        for (final t in temas)
+          TemaColeccion(
+            id: t.id,
+            codigo: t.codigo,
+            nombre: t.nombre,
+            color: t.color,
+            colecciones: [for (final s in t.colecciones) s.conLeidas(nuevas)],
+          ),
+      ],
+    );
   }
 
   /// Lo que no se entiende se salta.

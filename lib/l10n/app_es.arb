@@ -68,6 +68,13 @@
   "matchTodoAccion": "Escribirnos",
   "matchSinPildorasTitulo": "Aún no hay píldoras",
   "matchSinPildorasTexto": "Las estoy colocando. Dame un rato.",
+  "matchSinConexionTitulo": "Para sacar píldoras necesito conexión",
+  "matchSinConexionTexto": "{n, plural, =1{Pero tienes una guardada en el móvil.} other{Pero tienes {n} guardadas en el móvil.}}",
+  "@matchSinConexionTexto": {
+    "placeholders": {
+      "n": {"type": "int"}
+    }
+  },
   "paraLeerTitulo": "Para leer",
   "paraLeerQuitar": "Quitar de «Para leer»",
   "paraLeerQuitada": "Fuera de la lista",
@@ -83,6 +90,7 @@
   "bibliotecaPorLeer": "Por leer",
   "bibliotecaTemas": "Todos los temas",
   "bibliotecaIntro": "Aquí se guarda todo lo que consigas en Match. Lo gris aún no te ha salido.",
+  "bibliotecaSinConexion": "Sin conexión. Esto es lo último que vi; lo que tienes por leer se puede abrir.",
   "bibliotecaApagados": "Lo que tienes de otros temas",
   "bibliotecaLeida": "leída",
   "bibliotecaGuardada": "guardada",

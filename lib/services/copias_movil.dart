@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import '../models/biblioteca.dart';
 import '../models/pildora.dart';
 import 'api_conocimiento.dart';
+import 'cola_lecturas.dart' show Programador;
 
 /// Dónde se guardan las copias: textos por su nombre. En la app,
 /// [FicherosDelMovil]; en los tests, uno en memoria.
@@ -66,7 +67,8 @@ class CopiasMovil {
     required this.api,
     required this.usuarioActual,
     this.almacen = const FicherosDelMovil(),
-  });
+    Programador? programar,
+  }) : _programar = programar ?? Timer.new;
 
   final ApiConocimiento api;
   final Future<int?> Function() usuarioActual;
@@ -75,8 +77,15 @@ class CopiasMovil {
   /// Cuántas píldoras como mucho: las que se pusieron por leer las últimas.
   static const int tope = 30;
 
+  final Programador _programar;
+  Timer? _temporizador;
+
+  /// Lo que se espera tras un cambio antes de volver a leer la Biblioteca: en
+  /// Match se deciden varias seguidas y con una lectura basta.
+  static const Duration espera = Duration(seconds: 10);
+
   /// Lo que se guarda, de uno en uno.
-  Future<void> _turno = Future.value();
+  Future<void>? _turno;
 
   static String _nombreBiblioteca(int usuario) => 'u${usuario}_biblioteca.json';
   static String _nombrePildora(int usuario, int id, int version) =>
@@ -97,6 +106,7 @@ class CopiasMovil {
   Future<({Biblioteca biblioteca, bool deCopia})> biblioteca() async {
     try {
       final (:valor, :json) = await api.biblioteca();
+      _soltar();
       unawaited(_enTurno((usuario) => _ponerAlDia(usuario, valor, json)));
       return (biblioteca: valor, deCopia: false);
     } catch (e) {
@@ -141,8 +151,26 @@ class CopiasMovil {
     }
   }
 
+  /// Ha cambiado lo que tiene por leer: en un momento se ponen al día las
+  /// copias, si antes no lo hace la propia Biblioteca.
+  void hayCambios() {
+    _temporizador?.cancel();
+    _temporizador = _programar(espera, () => unawaited(ponerAlDia()));
+  }
+
+  /// La app deja de verse: si había algo a la espera, ya.
+  void alEsconderse() {
+    if (_temporizador != null) unawaited(ponerAlDia());
+  }
+
+  void _soltar() {
+    _temporizador?.cancel();
+    _temporizador = null;
+  }
+
   /// Vuelve a leer la Biblioteca y baja lo que falte. Sin red, nada.
   Future<void> ponerAlDia() async {
+    _soltar();
     try {
       final (:valor, :json) = await api.biblioteca();
       await _enTurno((usuario) => _ponerAlDia(usuario, valor, json));
@@ -153,7 +181,8 @@ class CopiasMovil {
 
   /// Borra lo de los demás usuarios de este móvil; sin [salvo], todo.
   Future<void> borrarTodo({int? salvo}) {
-    final hecho = _turno.then((_) async {
+    if (salvo == null) _soltar();
+    final hecho = (_turno ?? Future.value()).then((_) async {
       try {
         for (final n in await almacen.nombres()) {
           if (salvo == null || !n.startsWith('u${salvo}_')) {
@@ -169,7 +198,7 @@ class CopiasMovil {
 
   /// Detrás de lo que ya se esté guardando, y sin lanzar nunca.
   Future<void> _enTurno(Future<void> Function(int usuario) accion) {
-    final hecho = _turno.then((_) async {
+    final hecho = (_turno ?? Future.value()).then((_) async {
       try {
         final usuario = await usuarioActual();
         if (usuario != null) await accion(usuario);
