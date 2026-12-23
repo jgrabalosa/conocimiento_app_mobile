@@ -9,4 +9,10 @@ int? enteroDe(Object? v) => v is num ? v.toInt() : null;
 
 String? textoDe(Object? v) => v is String ? v : null;
 
+/// `null` si no es un texto o está en blanco.
+String? textoSinBlancos(Object? v) {
+  final t = textoDe(v);
+  return t == null || t.trim().isEmpty ? null : t;
+}
+
 bool? boolDe(Object? v) => v is bool ? v : null;

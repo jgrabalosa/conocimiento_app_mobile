@@ -56,12 +56,6 @@ Map<String, Object?> _mapaOError(Object? json, String que) {
   return m;
 }
 
-/// `null` si el texto es nulo o está en blanco.
-String? _sinBlancos(Object? v) {
-  final t = textoDe(v);
-  return t == null || t.trim().isEmpty ? null : t;
-}
-
 class RamaRef {
   const RamaRef({
     required this.id,
@@ -113,6 +107,7 @@ class PildoraResumen {
     this.ruta,
     this.estado = EstadoPildora.nueva,
     this.guardada = false,
+    this.version = 1,
   });
 
   final int id;
@@ -126,6 +121,9 @@ class PildoraResumen {
   final EstadoPildora estado;
   final bool guardada;
 
+  /// Sube cuando cambia el texto en el servidor.
+  final int version;
+
   factory PildoraResumen.fromJson(Object? json) =>
       PildoraResumen._deMapa(_mapaOError(json, 'PildoraResumen'));
 
@@ -137,11 +135,12 @@ class PildoraResumen {
       gancho: textoDe(m['gancho']) ?? '',
       nivel: enteroDe(m['nivel']) ?? 1,
       minutos: enteroDe(m['minutos']) ?? 2,
-      imagenUrl: _sinBlancos(m['imagenUrl']),
+      imagenUrl: textoSinBlancos(m['imagenUrl']),
       rama: _opcional(m['rama'], RamaRef.fromJson),
       ruta: _opcional(m['ruta'], RutaRef.fromJson),
       estado: EstadoPildora.de(m['estado']),
       guardada: boolDe(m['guardada']) ?? false,
+      version: enteroDe(m['version']) ?? 1,
     );
   }
 
@@ -157,6 +156,7 @@ class PildoraResumen {
         ruta: ruta,
         estado: estado ?? this.estado,
         guardada: guardada ?? this.guardada,
+        version: version,
       );
 }
 
@@ -206,8 +206,8 @@ class Tarjeta {
       orden: enteroDe(m['orden']) ?? 0,
       tipo: TipoTarjeta.de(m['tipo']),
       texto: textoDe(m['texto']) ?? '',
-      visualSvg: _sinBlancos(m['visualSvg']),
-      visualAnimado: _sinBlancos(m['visualAnimado']),
+      visualSvg: textoSinBlancos(m['visualSvg']),
+      visualAnimado: textoSinBlancos(m['visualAnimado']),
     );
   }
 }
@@ -291,7 +291,7 @@ class PildoraCompleta {
       tarjetas: [for (final p in conPos) p.$2],
       fuentes: fuentes,
       autores: listaDe(m['autores']).whereType<String>().toList(),
-      audioUrl: _sinBlancos(m['audioUrl']),
+      audioUrl: textoSinBlancos(m['audioUrl']),
       audioSegundos: enteroDe(m['audioSegundos']),
       leida: boolDe(m['leida']) ?? false,
       retoInmediato: _opcional(m['retoInmediato'], Reto.fromJson),

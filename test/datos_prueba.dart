@@ -1,8 +1,11 @@
+import 'package:conocimiento_app_mobile/models/biblioteca.dart';
 import 'package:conocimiento_app_mobile/models/categoria_conocimiento.dart';
 import 'package:conocimiento_app_mobile/models/hoy.dart';
+import 'package:conocimiento_app_mobile/models/match.dart';
 import 'package:conocimiento_app_mobile/models/pildora.dart';
 import 'package:conocimiento_app_mobile/models/reto.dart';
 import 'package:conocimiento_app_mobile/models/ruta.dart';
+import 'package:conocimiento_app_mobile/models/temas.dart';
 
 const ramaPrueba = RamaRef(
   id: 1,
@@ -98,6 +101,124 @@ Reto retoPrueba({int id = 9}) => Reto(
   enunciado: '¿Qué hace una farola cuando nadie la mira?',
   opciones: const ['Bosteza', 'Alumbra', 'Se apaga sola'],
 );
+
+const subtemaPrueba = CuentaSubtema(
+  id: 4,
+  titulo: 'Farolas',
+  leidas: 3,
+  total: 12,
+);
+
+/// Tres temas con dos subtemas cada uno (ids 1 a 6). [apagados], los que no
+/// quiere.
+TemasUsuario temasPrueba({
+  bool nuevo = false,
+  bool retosActivos = false,
+  Set<int> apagados = const {},
+}) {
+  const nombres = [
+    ('filosofia', 'Filosofía', '#D9663F', 'Farolas', 'Bancos del parque'),
+    ('productividad', 'Productividad', '#2F8F83', 'Listas cortas', 'Mesas'),
+    ('mente', 'Mente', '#8C7BD6', 'Memoria', 'Decisiones pequeñas'),
+  ];
+  return TemasUsuario(
+    nuevo: nuevo,
+    retosActivos: retosActivos,
+    temas: [
+      for (final (i, (codigo, nombre, color, a, b)) in nombres.indexed)
+        Tema(
+          id: i + 1,
+          codigo: codigo,
+          nombre: nombre,
+          color: color,
+          subtemas: [
+            for (final (j, titulo) in [a, b].indexed)
+              Subtema(
+                cuenta: CuentaSubtema(
+                  id: i * 2 + j + 1,
+                  titulo: titulo,
+                  total: 12,
+                ),
+                elegido: !apagados.contains(i * 2 + j + 1),
+              ),
+          ],
+        ),
+    ],
+  );
+}
+
+TarjetaMatch tarjetaPrueba(
+  int id, {
+  CuentaSubtema? subtema = subtemaPrueba,
+  String? portadaSvg,
+  String? libro = 'La farola tranquila',
+  String? autor = 'Ana Miga',
+}) => TarjetaMatch(
+  pildora: resumenPrueba(
+    id: id,
+    titulo: 'Píldora $id',
+    gancho: 'Gancho $id: ¿por qué bostezan las farolas?',
+  ),
+  libro: libro,
+  autor: autor,
+  portadaSvg: portadaSvg,
+  subtema: subtema,
+);
+
+/// [leidas], [porLeer] y [tapadas] celdas seguidas, desde el id [desde].
+List<Celda> celdasPrueba({
+  int leidas = 0,
+  int porLeer = 0,
+  int tapadas = 0,
+  int desde = 1,
+  String? portadaSvg,
+}) => [
+  for (var i = 0; i < leidas + porLeer + tapadas; i++)
+    if (i < leidas + porLeer)
+      Celda(
+        id: desde + i,
+        estado: i < leidas ? EstadoCelda.leida : EstadoCelda.porLeer,
+        titulo: 'Píldora ${desde + i}',
+        minutos: 2,
+        portadaSvg: portadaSvg,
+      )
+    else
+      Celda(id: desde + i, estado: EstadoCelda.tapada),
+];
+
+Coleccion coleccionPrueba({
+  int id = 4,
+  String titulo = 'Farolas',
+  bool elegido = true,
+  bool retirado = false,
+  int leidas = 4,
+  int porLeer = 2,
+  int tapadas = 6,
+  int desde = 1,
+  String? portadaSvg,
+}) {
+  final total = leidas + porLeer + tapadas;
+  return Coleccion(
+    cuenta: CuentaSubtema(id: id, titulo: titulo, leidas: leidas, total: total),
+    elegido: elegido,
+    retirado: retirado,
+    medallas: [
+      for (var c = 1; c <= 4; c++)
+        MedallaSubtema(
+          cuarto: c,
+          pildoras: (total * c / 4).ceil(),
+          conseguida: leidas >= (total * c / 4).ceil(),
+        ),
+    ],
+    celdas: celdasPrueba(
+      leidas: leidas,
+      porLeer: porLeer,
+      tapadas: tapadas,
+      desde: desde,
+      portadaSvg: portadaSvg,
+    ),
+  );
+}
 
 const svgPrueba =
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240">'

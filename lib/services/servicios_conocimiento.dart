@@ -136,6 +136,10 @@ class ServiciosConocimiento {
     unawaited(guardarAjustesLectura(nuevo));
   }
 
+  /// Si la app enseña lo de los retos. Lo dice el servidor al entrar
+  /// (`TemasUsuario.retosActivos`); hasta entonces, no.
+  bool retosActivos = false;
+
   final ValueNotifier<int> _cambios = ValueNotifier(0);
 
   /// Sube cuando cambia algo del usuario (una lectura, una respuesta, guardar,

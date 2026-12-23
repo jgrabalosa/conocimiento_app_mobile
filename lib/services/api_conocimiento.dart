@@ -4,16 +4,19 @@ import 'package:http/http.dart' as http;
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 import '../models/aviso.dart';
+import '../models/biblioteca.dart';
 import '../models/categoria_conocimiento.dart';
 import '../models/hoy.dart';
 import '../models/json.dart';
 import '../models/lectura.dart';
+import '../models/match.dart';
 import '../models/pildora.dart';
 import '../models/preferencia_categoria.dart';
 import '../models/primera_pildora.dart';
 import '../models/reto.dart';
 import '../models/ruta.dart';
 import '../models/siguiente_match.dart';
+import '../models/temas.dart';
 
 enum EstadoColeccion { leida, guardada }
 
@@ -24,6 +27,22 @@ enum EstadoColeccion { leida, guardada }
 /// `timeout`). [enviarLectura] es la excepción: nunca lanza, porque la llama
 /// una cola que reintenta.
 abstract interface class ApiConocimiento {
+  /// Los temas con sus subtemas, y cuáles quiere.
+  Future<TemasUsuario> temas();
+
+  /// Deja apagados esos subtemas y encendidos los demás. Lanza
+  /// `faltaUnTema` si los apaga todos.
+  Future<TemasUsuario> guardarTemas(Set<int> apagados);
+
+  /// Unas cuantas que aún no tiene. Con [subtemaId], solo de ese; [excluir] son
+  /// las que ya se tienen en la mano o se acaban de decidir.
+  Future<LoteMatch> match({int? subtemaId, Set<int> excluir});
+
+  /// «Deshacer» un «No».
+  Future<void> deshacerDescarte(int id);
+
+  /// La colección entera.
+  Future<Biblioteca> biblioteca();
   Future<List<CategoriaConocimiento>> categorias();
   Future<List<PreferenciaCategoria>> preferencias();
   Future<List<PreferenciaCategoria>> guardarPreferencias(
@@ -64,6 +83,7 @@ enum MotivoError {
   nivelCerrado,
   retoNoPendiente,
   opcionInvalida,
+  faltaUnTema,
   otro,
 }
 
@@ -99,6 +119,7 @@ class ErrorConocimiento extends ApiException {
         'NIVEL_CERRADO' => MotivoError.nivelCerrado,
         'RETO_NO_PENDIENTE' => MotivoError.retoNoPendiente,
         'OPCION_INVALIDA' => MotivoError.opcionInvalida,
+        'FALTA_UN_TEMA' => MotivoError.faltaUnTema,
         _ => MotivoError.otro,
       },
       codigo: codigo,
@@ -208,6 +229,37 @@ class ApiConocimientoHttp implements ApiConocimiento {
   /// El JSON del cuerpo, leído dentro de `parsear`.
   T _leer<T>(http.Response r, T Function(Object? json) lector) =>
       ApiServiceCore.parsear(() => lector(jsonDecode(cuerpoDe(r))));
+
+  @override
+  Future<TemasUsuario> temas() async =>
+      _leer(await _get('temas'), TemasUsuario.fromJson);
+
+  @override
+  Future<TemasUsuario> guardarTemas(Set<int> apagados) async => _leer(
+    await _put('temas', {'apagados': apagados.toList()..sort()}),
+    TemasUsuario.fromJson,
+  );
+
+  @override
+  Future<LoteMatch> match({
+    int? subtemaId,
+    Set<int> excluir = const {},
+  }) async => _leer(
+    await _get('match', {
+      if (subtemaId != null) 'subtemaId': '$subtemaId',
+      if (excluir.isNotEmpty) 'excluir': excluir.join(','),
+    }),
+    LoteMatch.fromJson,
+  );
+
+  @override
+  Future<void> deshacerDescarte(int id) async {
+    await _delete('pildoras/$id/descartar');
+  }
+
+  @override
+  Future<Biblioteca> biblioteca() async =>
+      _leer(await _get('biblioteca'), Biblioteca.fromJson);
 
   @override
   Future<List<CategoriaConocimiento>> categorias() async {
