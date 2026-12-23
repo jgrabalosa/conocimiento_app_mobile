@@ -255,16 +255,14 @@
   },
   "finHecha": "Hecha. Y no se te ha caído nada",
   "finMananaTitulo": "Hecha. Mañana te pregunto",
-  "avisosTitulo": "¿Te aviso cuando toque?",
-  "avisosTexto": "Un aviso al día como mucho, a las {hora}, y solo si tengo algo que preguntarte.",
+  "avisosTitulo": "¿Te aviso mañana?",
+  "avisosTexto": "Un aviso al día como mucho, a las {hora}, y solo si ese día aún no has leído.",
   "@avisosTexto": {
     "placeholders": {
-      "hora": {
-        "type": "String"
-      }
+      "hora": {"type": "String"}
     }
   },
-  "avisosTextoSinHora": "Un aviso al día como mucho, y solo si tengo algo que preguntarte.",
+  "avisosTextoSinHora": "Un aviso al día como mucho, y solo si ese día aún no has leído.",
   "avisosSi": "Sí, avísame",
   "avisosNo": "Ahora no",
   "avisosApuntadoTitulo": "Apuntado",
@@ -279,7 +277,7 @@
   "finPegada": "El reto se queda aquí",
   "finPegadaTexto": "Te lo dejo pegado a la píldora. Cuando la abras, te estará esperando.",
   "finGuardada": "Leída está. Me la guardo",
-  "finGuardadaTexto": "Ahora no llego al servidor. La apunto en cuanto vuelva la conexión, con la hora a la que la leíste. El reto te espera pegado a la píldora.",
+  "finGuardadaTexto": "Ahora no llego al servidor. La apunto en cuanto vuelva la conexión, con la hora a la que la leíste.",
   "finRetosTitulo": "Para que no se te olvide",
   "finUnReto": "Un reto",
   "finOtroReto": "Otro",
@@ -292,13 +290,22 @@
       }
     }
   },
-  "finSiguiente": "Siguiente píldora",
-  "finVolver": "Volver",
+  "finOtra": "Otra",
+  "finMedallaBronce": "Medalla de bronce",
+  "finMedallaPlata": "Medalla de plata",
+  "finMedallaOro": "Medalla de oro",
+  "finMedallaDiamante": "Medalla de diamante: colección completa",
+  "finHanSalido": "Han salido píldoras nuevas de {titulo}",
+  "@finHanSalido": {
+    "placeholders": {
+      "titulo": {"type": "String"}
+    }
+  },
   "pildoraFalloEnvio": "Leída está, pero no he podido apuntarla.",
   "pildoraProbarOtraVez": "Probar otra vez",
   "pildoraVolver": "Volver",
-  "nivelCerradoTitulo": "Este nivel sigue cerrado",
-  "nivelCerradoTexto": "Haz alguna más del nivel de antes y se abre solo.",
+  "nivelCerradoTitulo": "Esta aún no te ha salido",
+  "nivelCerradoTexto": "Lee alguna más de su tema y aparecerá en Match.",
   "bandejaTitulo": "Tus retos",
   "bandejaProgreso": "Reto {n} de {total}",
   "@bandejaProgreso": {

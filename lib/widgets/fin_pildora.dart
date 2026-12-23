@@ -3,9 +3,11 @@ import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/premio.dart';
+import '../models/temas.dart';
+import 'coleccion_subtema.dart';
 
-/// El final de una píldora: Nori, lo ganado, cuándo vuelve lo leído y por
-/// dónde seguir. Ocupa la pantalla; los botones, siempre a la vista.
+/// El final de una píldora: Nori, lo ganado, cómo va su subtema y por dónde
+/// seguir. Ocupa la pantalla; los botones, siempre a la vista.
 class FinPildora extends StatelessWidget {
   const FinPildora({
     super.key,
@@ -13,11 +15,14 @@ class FinPildora extends StatelessWidget {
     this.texto,
     this.estadoNori = 'exultante',
     this.premio = const Premio(),
+    this.subtema,
+    this.medallas = const [],
+    this.hanSalido = false,
     this.diasRetos = const [],
     this.pregunta,
     required this.acento,
-    this.alSiguiente,
-    required this.alVolver,
+    required this.alOtra,
+    required this.alBiblioteca,
   });
 
   final String titulo;
@@ -26,6 +31,15 @@ class FinPildora extends StatelessWidget {
 
   /// Lo de la lectura y lo del reto, sumado.
   final Premio premio;
+
+  /// Cómo va su subtema: «Farolas 4/12».
+  final CuentaSubtema? subtema;
+
+  /// Los cuartos ganados ahora, de 1 a 4.
+  final List<int> medallas;
+
+  /// Con esta le salen píldoras nuevas en Match.
+  final bool hanSalido;
 
   /// Dentro de cuántos días vuelve cada reto. Vacío: no se dice nada.
   final List<int> diasRetos;
@@ -37,9 +51,9 @@ class FinPildora extends StatelessWidget {
   /// El color de la rama.
   final Color acento;
 
-  /// `null`: no hay otra, y el botón no sale.
-  final VoidCallback? alSiguiente;
-  final VoidCallback alVolver;
+  /// A Match, a por otra.
+  final VoidCallback alOtra;
+  final VoidCallback alBiblioteca;
 
   @override
   Widget build(BuildContext context) {
@@ -64,7 +78,14 @@ class FinPildora extends StatelessWidget {
                         builder: (context, fase, _) => MascotaAnimadaViva(
                           fase: fase ?? 'CRIA',
                           estado: estadoNori,
-                          tamano: 200,
+                          // Más pequeño con una pregunta, para que quepa sin
+                          // bajar, o con la letra grande.
+                          tamano:
+                              pregunta == null &&
+                                  MediaQuery.textScalerOf(context).scale(1) <=
+                                      1.3
+                              ? 180
+                              : 120,
                           vestida: true,
                         ),
                       ),
@@ -100,6 +121,10 @@ class FinPildora extends StatelessWidget {
                         ladoMoneda: 20,
                       ),
                     ],
+                    if (subtema case final subtema?) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      _subtema(l, t, letra, subtema),
+                    ],
                     if (pregunta case final pregunta?) ...[
                       const SizedBox(height: AppSpacing.md),
                       pregunta,
@@ -119,18 +144,16 @@ class FinPildora extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (alSiguiente != null) ...[
-                  ElevatedButton(
-                    key: const ValueKey('fin_siguiente'),
-                    onPressed: alSiguiente,
-                    child: Text(l.finSiguiente),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                ],
+                ElevatedButton(
+                  key: const ValueKey('fin_otra'),
+                  onPressed: alOtra,
+                  child: Text(l.finOtra),
+                ),
+                const SizedBox(height: AppSpacing.sm),
                 OutlinedButton(
-                  key: const ValueKey('fin_volver'),
-                  onPressed: alVolver,
-                  child: Text(l.finVolver),
+                  key: const ValueKey('fin_biblioteca'),
+                  onPressed: alBiblioteca,
+                  child: Text(l.navBiblioteca),
                 ),
               ],
             ),
@@ -138,6 +161,60 @@ class FinPildora extends StatelessWidget {
       ],
     );
   }
+
+  /// La cuenta con su barra, las medallas ganadas ahora y si salen nuevas.
+  Widget _subtema(
+    AppLocalizations l,
+    TokensContextuales t,
+    TextTheme letra,
+    CuentaSubtema s,
+  ) => Column(
+    children: [
+      Text(
+        l.subtemaCuenta(s.titulo, s.leidas, s.total),
+        textAlign: TextAlign.center,
+        semanticsLabel: '${s.titulo}: ${l.bibliotecaCuenta(s.leidas, s.total)}',
+        style: letra.titleMedium?.copyWith(color: t.text),
+      ),
+      const SizedBox(height: AppSpacing.sm),
+      ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 240),
+        child: ExcludeSemantics(
+          child: BarraProgreso(valor: s.total == 0 ? 0 : s.leidas / s.total),
+        ),
+      ),
+      for (final cuarto in medallas) ...[
+        const SizedBox(height: AppSpacing.md),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            MedallaLogro(
+              key: ValueKey('fin_medalla_$cuarto'),
+              medalla: medallaDeCuarto(cuarto),
+              lado: 56,
+            ),
+            const SizedBox(width: AppSpacing.ms),
+            Flexible(
+              child: Text(switch (medallaDeCuarto(cuarto)) {
+                Medalla.bronce => l.finMedallaBronce,
+                Medalla.plata => l.finMedallaPlata,
+                Medalla.oro => l.finMedallaOro,
+                Medalla.diamante => l.finMedallaDiamante,
+              }, style: letra.titleMedium?.copyWith(color: t.text)),
+            ),
+          ],
+        ),
+      ],
+      if (hanSalido) ...[
+        const SizedBox(height: AppSpacing.md),
+        Text(
+          l.finHanSalido(s.titulo),
+          textAlign: TextAlign.center,
+          style: letra.bodyLarge?.copyWith(color: t.textMuted),
+        ),
+      ],
+    ],
+  );
 
   Widget _agenda(AppLocalizations l, TokensContextuales t, TextTheme letra) =>
       SuperficieIdentidad(

@@ -1,4 +1,4 @@
-/// Lo que se le puede pedir a quien acaba de contestar un reto.
+/// Lo que se le puede pedir a quien acaba una píldora.
 enum Peticion { avisos, guardar, avisosOtraVez, identidad, comoNosConociste }
 
 /// Lo que se sabe del usuario para decidir qué pedirle.
@@ -17,7 +17,7 @@ class EstadoEntrada {
     this.avisosOtraVezHecha = false,
   });
 
-  /// El día de su primer reto contestado es hoy.
+  /// El día de su primera píldora completa es hoy.
   final bool primerDia;
 
   /// Ya se le ofreció avisar (dijo sí o no).

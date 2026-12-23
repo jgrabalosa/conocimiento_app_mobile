@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:conocimiento_app_mobile/models/hoy.dart';
 import 'package:conocimiento_app_mobile/models/lectura.dart';
 import 'package:conocimiento_app_mobile/models/pestana.dart';
 import 'package:conocimiento_app_mobile/models/pildora.dart';
 import 'package:conocimiento_app_mobile/models/premio.dart';
+import 'package:conocimiento_app_mobile/models/racha.dart';
 import 'package:conocimiento_app_mobile/models/reto.dart';
 import 'package:conocimiento_app_mobile/screens/pildora_screen.dart';
 import 'package:conocimiento_app_mobile/services/ajustes_lectura.dart';
@@ -45,15 +45,6 @@ Future<void> hastaElFinal(WidgetTester tester) async {
   while (clave('pildora_siguiente').evaluate().isNotEmpty) {
     await tester.tap(clave('pildora_siguiente'));
     await asentar(tester);
-  }
-}
-
-/// Una API cuyo `hoy()` no contesta nunca: ni racha ni siguiente.
-class _ApiSinHoy extends ApiFalsa {
-  @override
-  Future<Hoy> hoy() {
-    llamadas.add('hoy');
-    return Completer<Hoy>().future;
   }
 }
 
@@ -408,14 +399,13 @@ void main() {
       pildora: pildoraPrueba(retoInmediato: retoPrueba()),
       antes: (m) {
         m.api.envios.addAll([const LecturaFallida(sinRed)]);
-        m.api.errores['hoy'] = sinRed;
       },
     );
     await hastaElFinal(tester);
     await tester.tap(clave('pildora_terminar'));
     await asentar(tester);
     expect(find.text('Leída está. Me la guardo'), findsOneWidget);
-    expect(clave('fin_siguiente'), findsNothing);
+    expect(clave('fin_otra'), findsOneWidget);
     expect(m.cola.pendientes.value.single.clave, 'clave-1');
     expect(m.servicios.cambios.value, 0);
   });
@@ -534,7 +524,7 @@ void main() {
   testWidgets('cerrada por nivel o sin red', (tester) async {
     pantalla(tester, tamano: const Size(390, 844));
     for (final (error, texto) in [
-      (errorApi(MotivoError.nivelCerrado), 'Este nivel sigue cerrado'),
+      (errorApi(MotivoError.nivelCerrado), 'Esta aún no te ha salido'),
     ]) {
       await tester.pumpWidget(const SizedBox());
       await abrir(tester, antes: (m) => m.api.errores['pildora'] = error);
@@ -553,8 +543,12 @@ void main() {
   });
 
   group('el reto y el fin', () {
-    const aceptada = LecturaAceptada(
-      ResultadoLectura(premio: Premio(monedas: 5, xp: 1), diasRetos: [1, 7]),
+    LecturaAceptada conRacha(int? dias) => LecturaAceptada(
+      ResultadoLectura(
+        premio: const Premio(monedas: 5, xp: 1),
+        diasRetos: const [1, 7],
+        racha: dias == null ? null : Racha(dias: dias),
+      ),
       nueva: true,
     );
     Future<void> tocar(WidgetTester tester, String k) async {
@@ -564,21 +558,19 @@ void main() {
     }
 
     testWidgets('contestarlo lleva al fin: lo ganado sumado, cuándo vuelve y '
-        'la siguiente', (tester) async {
+        'otra', (tester) async {
       pantalla(tester, tamano: const Size(390, 844));
       // Otro día y con el permiso ya dado: sin tarjeta, y al salir, una sola
       // pregunta (la identidad).
       SharedPreferences.setMockInitialValues({
-        '${clavePrimerReto}7': '2026-11-17',
+        '${clavePrimeraLectura}7': '2026-11-17',
       });
       final m = await abrir(
         tester,
         pildora: pildoraPrueba(retoInmediato: retoPrueba()),
         antes: (m) {
           m.permisoAvisos = true;
-          m.api.envios.addAll([aceptada]);
-          m.api.hoyDado = Hoy(siguiente: resumenPrueba(id: 4));
-          m.api.pildorasDadas[4] = pildoraPrueba(id: 4);
+          m.api.envios.add(conRacha(1));
         },
       );
       await hastaElFinal(tester);
@@ -596,11 +588,11 @@ void main() {
       expect(find.text('dentro de 7 días'), findsOneWidget);
       // Aún no se ha preguntado nada: primero, lo ganado.
       expect(m.preguntasComoNosConociste, 0);
-      await tocar(tester, 'fin_siguiente');
+      await tocar(tester, 'fin_otra');
       expect(m.identidadesOfrecidas, [7]);
       expect(m.preguntasComoNosConociste, 0);
-      expect(m.api.llamadas.last, 'pildora 4');
-      expect(find.text('Empezar'), findsOneWidget);
+      expect(m.servicios.pestanaPedida.value, PestanaConocimiento.match);
+      expect(find.byType(PildoraScreen), findsNothing);
     });
 
     testWidgets('dejarlo: pegado, sin contestar y sin preguntas de entrada', (
@@ -610,19 +602,107 @@ void main() {
       final m = await abrir(
         tester,
         pildora: pildoraPrueba(retoInmediato: retoPrueba()),
-        antes: (m) => m.api.hoyDado = Hoy(siguiente: resumenPrueba()),
       );
       await hastaElFinal(tester);
       await tocar(tester, 'pildora_terminar');
       await tocar(tester, 'reto_dejarlo');
       expect(find.text('El reto se queda aquí'), findsOneWidget);
       expect(m.api.respuestas, isEmpty);
-      // La siguiente es esta misma: el botón no sale.
-      expect(clave('fin_siguiente'), findsNothing);
-      await tocar(tester, 'fin_volver');
+      await tocar(tester, 'fin_biblioteca');
       expect(m.preguntasComoNosConociste, 0);
-      expect(m.servicios.pestanaPedida.value, PestanaConocimiento.match);
+      expect(m.servicios.pestanaPedida.value, PestanaConocimiento.biblioteca);
       expect(find.byType(PildoraScreen), findsNothing);
+    });
+
+    group('cómo va su subtema', () {
+      Future<Montaje> acabar(WidgetTester tester, ResultadoLectura r) async {
+        pantalla(tester, tamano: const Size(390, 844));
+        final m = await abrir(
+          tester,
+          antes: (m) {
+            m.permisoAvisos = true;
+            m.api.envios.add(LecturaAceptada(r, nueva: true));
+          },
+        );
+        await hastaElFinal(tester);
+        await tocar(tester, 'pildora_terminar');
+        return m;
+      }
+
+      testWidgets('la cuenta, la medalla ganada y si salen nuevas', (
+        tester,
+      ) async {
+        await acabar(
+          tester,
+          const ResultadoLectura(
+            subtema: subtemaPrueba,
+            medallas: [2],
+            hanSalido: true,
+          ),
+        );
+        expect(find.text('Farolas 3/12'), findsOneWidget);
+        expect(
+          tester.widget<MedallaLogro>(clave('fin_medalla_2')).medalla,
+          Medalla.plata,
+        );
+        expect(find.text('Medalla de plata'), findsOneWidget);
+        expect(
+          find.text('Han salido píldoras nuevas de Farolas'),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('sin medalla ni nuevas, solo la cuenta', (tester) async {
+        await acabar(tester, const ResultadoLectura(subtema: subtemaPrueba));
+        expect(find.text('Farolas 3/12'), findsOneWidget);
+        expect(find.byType(MedallaLogro), findsNothing);
+        expect(find.textContaining('Han salido'), findsNothing);
+      });
+
+      testWidgets('sin retos, leerla ya cuenta para preguntar', (tester) async {
+        SharedPreferences.setMockInitialValues({
+          '${clavePrimeraLectura}7': '2026-11-17',
+        });
+        final m = await acabar(tester, const ResultadoLectura());
+        await tocar(tester, 'fin_biblioteca');
+        expect(m.identidadesOfrecidas, [7]);
+        expect(m.servicios.pestanaPedida.value, PestanaConocimiento.biblioteca);
+      });
+
+      for (final identidad in identidadesPrueba) {
+        for (final letra in [1.0, 2.0]) {
+          testWidgets('entero a 320 en $identidad, letra ×$letra', (
+            tester,
+          ) async {
+            pantalla(tester, identidad: identidad, letra: letra);
+            await abrir(
+              tester,
+              antes: (m) {
+                m.permisoAvisos = true;
+                m.api.envios.add(
+                  const LecturaAceptada(
+                    ResultadoLectura(
+                      premio: Premio(monedas: 5, xp: 1),
+                      subtema: subtemaPrueba,
+                      medallas: [3, 4],
+                      hanSalido: true,
+                    ),
+                    nueva: true,
+                  ),
+                );
+              },
+            );
+            await hastaElFinal(tester);
+            await tocar(tester, 'pildora_terminar');
+            expect(tester.takeException(), isNull);
+            final marco = Offset.zero & tester.view.physicalSize;
+            for (final k in ['fin_otra', 'fin_biblioteca']) {
+              final r = tester.getRect(clave(k));
+              expect(marco.expandToInclude(r), marco, reason: k);
+            }
+          });
+        }
+      }
     });
 
     group('guardar la cuenta al salir del fin', () {
@@ -630,28 +710,20 @@ void main() {
       /// dado (para que solo pueda tocar guardar, la identidad o la encuesta).
       Future<Montaje> finHecho(
         WidgetTester tester, {
-        required int racha,
+        required int? racha,
         bool invitado = true,
         Map<String, Object> prefs = const {},
-        ApiFalsa? api,
       }) async {
         pantalla(tester, tamano: const Size(390, 844));
         SharedPreferences.setMockInitialValues({
-          '${clavePrimerReto}7': '2026-11-17',
+          '${clavePrimeraLectura}7': '2026-11-17',
           if (invitado) 'proveedorAuth': ApiServiceCore.proveedorInvitado,
           ...prefs,
         });
-        final m = Montaje(api: api);
+        final m = Montaje();
         m.permisoAvisos = true;
-        m.api.pildorasDadas = {
-          3: pildoraPrueba(retoInmediato: retoPrueba()),
-          4: pildoraPrueba(id: 4),
-        };
-        m.api.envios.add(aceptada);
-        m.api.hoyDado = Hoy(
-          racha: Racha(dias: racha),
-          siguiente: resumenPrueba(id: 4),
-        );
+        m.api.pildorasDadas = {3: pildoraPrueba(retoInmediato: retoPrueba())};
+        m.api.envios.add(conRacha(racha));
         await tester.pumpWidget(m.app(const PildoraScreen(pildoraId: 3)));
         await asentar(tester);
         await hastaElFinal(tester);
@@ -668,14 +740,13 @@ void main() {
             '$claveGuardar$usuario',
           );
 
-      testWidgets('invitado con 3 días: se ofrece con racha_3 y luego va a la '
-          'siguiente, sin otra pregunta', (tester) async {
+      testWidgets('invitado con 3 días: se ofrece con racha_3 y luego va a '
+          'Match, sin otra pregunta', (tester) async {
         final m = await finHecho(tester, racha: 3);
-        await tocar(tester, 'fin_siguiente');
+        await tocar(tester, 'fin_otra');
         expect(m.guardarOfrecidos, ['racha_3']);
         expect(m.identidadesOfrecidas, isEmpty);
-        expect(m.api.llamadas.last, 'pildora 4');
-        expect(find.text('Empezar'), findsOneWidget);
+        expect(m.servicios.pestanaPedida.value, PestanaConocimiento.match);
         // Cerrada sin elegir, también queda apuntada, por usuario.
         expect(await guardadoDe(7), contains('3'));
         expect(await guardadoDe(8), isNull);
@@ -683,17 +754,17 @@ void main() {
 
       testWidgets('con 7 días: racha_7', (tester) async {
         final m = await finHecho(tester, racha: 7);
-        await tocar(tester, 'fin_siguiente');
+        await tocar(tester, 'fin_otra');
         expect(m.guardarOfrecidos, ['racha_7']);
         expect(await guardadoDe(7), contains('7'));
-        expect(m.api.llamadas.last, 'pildora 4');
+        expect(m.servicios.pestanaPedida.value, PestanaConocimiento.match);
       });
 
       testWidgets('con 7 días y la de 3 sin salir, sale la de 7 y no más', (
         tester,
       ) async {
         final m = await finHecho(tester, racha: 8);
-        await tocar(tester, 'fin_siguiente');
+        await tocar(tester, 'fin_otra');
         expect(m.guardarOfrecidos, ['racha_7']);
       });
 
@@ -701,15 +772,15 @@ void main() {
         tester,
       ) async {
         final m = await finHecho(tester, racha: 3, invitado: false);
-        await tocar(tester, 'fin_siguiente');
+        await tocar(tester, 'fin_otra');
         expect(m.guardarOfrecidos, isEmpty);
         expect(m.identidadesOfrecidas, [7]);
-        expect(m.api.llamadas.last, 'pildora 4');
+        expect(m.servicios.pestanaPedida.value, PestanaConocimiento.match);
       });
 
       testWidgets('con 2 días, todavía no', (tester) async {
         final m = await finHecho(tester, racha: 2);
-        await tocar(tester, 'fin_siguiente');
+        await tocar(tester, 'fin_otra');
         expect(m.guardarOfrecidos, isEmpty);
       });
 
@@ -717,14 +788,14 @@ void main() {
         tester,
       ) async {
         final m = await finHecho(tester, racha: 3);
-        await tocar(tester, 'fin_siguiente');
+        await tocar(tester, 'fin_otra');
         expect(m.guardarOfrecidos, ['racha_3']);
         // Otra píldora con su reto, el mismo día y con la misma racha.
         m.api.pildorasDadas[5] = pildoraPrueba(
           id: 5,
           retoInmediato: retoPrueba(),
         );
-        m.api.envios.add(aceptada);
+        m.api.envios.add(conRacha(3));
         await tester.pumpWidget(const SizedBox());
         await tester.pumpWidget(m.app(const PildoraScreen(pildoraId: 5)));
         await asentar(tester);
@@ -733,25 +804,16 @@ void main() {
         await tocar(tester, 'reto_opcion_1');
         await tocar(tester, 'reto_comprobar');
         await tocar(tester, 'reto_continuar');
-        await tocar(tester, 'fin_siguiente');
+        await tocar(tester, 'fin_otra');
         expect(m.guardarOfrecidos, ['racha_3']);
       });
 
-      testWidgets('sin la racha en un segundo, se sale sin ofrecerlo', (
+      testWidgets('si el servidor no dice la racha, no se ofrece', (
         tester,
       ) async {
-        final m = await finHecho(tester, racha: 3, api: _ApiSinHoy());
-        expect(clave('fin_siguiente'), findsNothing);
-        await tester.tap(clave('fin_volver'));
-        await tester.pump(const Duration(milliseconds: 900));
-        // Aún espera la racha: no se ha ido ni se ha ofrecido.
-        expect(find.byType(PildoraScreen), findsOneWidget);
+        final m = await finHecho(tester, racha: null);
+        await tocar(tester, 'fin_otra');
         expect(m.guardarOfrecidos, isEmpty);
-        await tester.pump(const Duration(milliseconds: 300));
-        await asentar(tester);
-        expect(m.guardarOfrecidos, isEmpty);
-        expect(find.byType(PildoraScreen), findsNothing);
-        expect(m.servicios.pestanaPedida.value, PestanaConocimiento.match);
         expect(await guardadoDe(7), isNull);
       });
 
@@ -760,7 +822,7 @@ void main() {
         final m = await finHecho(tester, racha: 3);
         m.resultadoGuardar = ResultadoGuardaANori.guardada;
         m.esperaGuardar = Completer<void>();
-        await tester.tap(clave('fin_siguiente'));
+        await tester.tap(clave('fin_otra'));
         await asentar(tester);
         expect(m.guardarOfrecidos, ['racha_3']);
         // El core quita todas las pantallas.
@@ -768,7 +830,6 @@ void main() {
         m.esperaGuardar!.complete();
         await asentar(tester);
         expect(tester.takeException(), isNull);
-        expect(m.api.llamadas, isNot(contains('pildora 4')));
         expect(m.servicios.pestanaPedida.value, isNull);
       });
     });
@@ -834,10 +895,16 @@ void main() {
 
       testWidgets('sin reto inmediato: en el final', (tester) async {
         pantalla(tester, tamano: const Size(390, 844));
-        final m = await abrir(tester, antes: (m) => m.api.envios.add(conLogro));
+        final m = await abrir(
+          tester,
+          antes: (m) {
+            m.permisoAvisos = true;
+            m.api.envios.add(conLogro);
+          },
+        );
         await hastaElFinal(tester);
         await tocar(tester, 'pildora_terminar');
-        expect(clave('fin_volver'), findsOneWidget);
+        expect(clave('fin_biblioteca'), findsOneWidget);
         expect(m.celebrados, ['L1']);
       });
     });
@@ -867,7 +934,7 @@ void main() {
       expect(find.text('Empezar'), findsOneWidget);
       await hastaElFinal(tester);
       await tocar(tester, 'pildora_terminar');
-      expect(clave('fin_volver'), findsOneWidget);
+      expect(clave('fin_biblioteca'), findsOneWidget);
       expect(find.byType(LineaGanado), findsNothing);
       expect(m.servicios.cambios.value, 0);
     });
@@ -1013,7 +1080,6 @@ void main() {
             // Con el permiso ya dado no hay tarjeta de avisos: el fin con sus
             // botones (la tarjeta se prueba en `avisos_fin_test.dart`).
             m.permisoAvisos = true;
-            m.api.hoyDado = Hoy(siguiente: resumenPrueba(id: 4));
           },
         );
         Future<void> tocar(String k) async {
@@ -1034,7 +1100,7 @@ void main() {
         await tocar('reto_continuar');
         expect(tester.takeException(), isNull);
         expect(
-          tester.getRect(clave('fin_volver')).bottom,
+          tester.getRect(clave('fin_biblioteca')).bottom,
           lessThanOrEqualTo(640),
         );
       });
@@ -1120,7 +1186,7 @@ void main() {
         await asentar(tester);
         await tester.tap(clave('reto_continuar'));
         await asentar(tester);
-        expect(clave('fin_volver'), findsOneWidget);
+        expect(clave('fin_biblioteca'), findsOneWidget);
         expect(find.byType(HojaPapel), findsNothing);
         expect(fondoAnimado(tester), isTrue);
       });
@@ -1539,12 +1605,13 @@ void main() {
       await conAjustes(
         tester,
         const AjustesLectura(paso: 4, papel: Papel.oscuro),
+        antes: (m) => m.permisoAvisos = true,
       );
       expect(find.byType(EnPapel), findsNothing);
       await hastaElFinal(tester);
       await tester.tap(clave('pildora_terminar'));
       await asentar(tester);
-      expect(clave('fin_volver'), findsOneWidget);
+      expect(clave('fin_biblioteca'), findsOneWidget);
       expect(find.byType(EnPapel), findsNothing);
       expect(clave('lectura_ajustes'), findsNothing);
     });
