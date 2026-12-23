@@ -5,19 +5,24 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 import '../l10n/app_localizations.dart';
-import '../models/categoria_conocimiento.dart';
-import '../services/api_conocimiento.dart';
+import '../models/biblioteca.dart';
+import '../models/pestana.dart';
+import '../models/temas.dart';
 import '../services/servicios_conocimiento.dart';
-import '../widgets/lista_coleccion.dart';
-import '../widgets/lista_para_leer.dart';
+import '../widgets/celda_pildora.dart';
+import '../widgets/coleccion_subtema.dart';
+import '../widgets/error_carga.dart';
+import '../widgets/hoja_tapada.dart';
+import '../widgets/hoja_temas.dart';
+import 'pildora_screen.dart';
 
-/// Biblioteca: Para leer, Leídas y Guardadas, y en cada una, por rama. El
+/// Qué se enseña de lo suyo.
+enum FiltroBiblioteca { todas, porLeer, leidas, guardadas }
+
+/// Biblioteca: la colección de cada subtema, con lo suyo y lo que le falta. El
 /// cuerpo de la pestaña (el shell pone el fondo y la barra).
 class BibliotecaScreen extends StatefulWidget {
   const BibliotecaScreen({super.key, required this.activa});
-
-  /// La fila de ramas solo sale con más píldoras que estas (sin filtrar).
-  static const int minimoParaFiltrar = 12;
 
   /// Si es la pestaña que se ve.
   final bool activa;
@@ -27,169 +32,383 @@ class BibliotecaScreen extends StatefulWidget {
 }
 
 class _BibliotecaScreenState extends State<BibliotecaScreen> {
-  static const _paraLeer = 'para_leer';
-  static const _leidas = 'leidas';
-  static const _guardadas = 'guardadas';
-
-  /// Cuántas tiene cada pestaña sin filtrar, cuando la lista lo ha dicho.
-  final Map<String, int> _cuentas = {};
-
   ServiciosConocimiento? _servicios;
+  Biblioteca? _biblioteca;
+  Object? _error;
+  FiltroBiblioteca _filtro = FiltroBiblioteca.todas;
 
-  /// `null` hasta que se decide con cuál abre (una sola vez, al montarse).
-  String? _pestana;
-  int? _ramaId;
-  List<CategoriaConocimiento>? _ramas;
+  /// El tema que se mira, o `null` para todos.
+  int? _temaId;
+
+  /// El apartado de los que ha apagado.
+  bool _apagadosAbierto = false;
+
+  /// Ha cambiado algo mientras no se veía: se relee al volver.
+  bool _vieja = false;
+  int _vuelta = 0;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_servicios != null) return;
-    _servicios = AmbitoConocimiento.de(context);
-    unawaited(_decidirPestana());
-    unawaited(_cargarRamas());
+    final s = _servicios = AmbitoConocimiento.de(context);
+    s.cambios.addListener(_alCambiar);
+    unawaited(_cargar());
   }
 
   @override
   void didUpdateWidget(BibliotecaScreen anterior) {
     super.didUpdateWidget(anterior);
-    // Si las ramas fallaron, se reintentan al volver a la pestaña.
-    if (!anterior.activa && widget.activa && _ramas == null) {
-      unawaited(_cargarRamas());
+    if (widget.activa && !anterior.activa && (_vieja || _error != null)) {
+      unawaited(_cargar());
     }
   }
 
-  void _contar(String pestana, int n) {
-    if (!mounted || _cuentas[pestana] == n) return;
-    setState(() => _cuentas[pestana] = n);
+  @override
+  void dispose() {
+    _servicios?.cambios.removeListener(_alCambiar);
+    super.dispose();
   }
 
-  Future<void> _decidirPestana() async {
-    String elegida;
+  void _alCambiar() {
+    if (widget.activa) {
+      unawaited(_cargar());
+    } else {
+      _vieja = true;
+    }
+  }
+
+  /// Lo que ya se ve se queda mientras llega lo nuevo, y también si falla.
+  Future<void> _cargar() async {
+    _vieja = false;
+    final vuelta = ++_vuelta;
     try {
-      final cola = await _servicios!.api.cola();
-      elegida = cola.isEmpty ? _leidas : _paraLeer;
-    } catch (_) {
-      // «Para leer» ya enseña su error y su «Reintentar».
-      elegida = _paraLeer;
+      final b = await _servicios!.api.biblioteca();
+      if (!mounted || vuelta != _vuelta) return;
+      setState(() {
+        _biblioteca = b;
+        _error = null;
+        if (b.temas.every((t) => t.id != _temaId)) _temaId = null;
+      });
+    } catch (e) {
+      if (!mounted || vuelta != _vuelta) return;
+      setState(() => _error = e);
     }
-    // Si la persona ya eligió, manda la persona.
-    if (!mounted || _pestana != null) return;
-    setState(() => _pestana = elegida);
   }
 
-  Future<void> _cargarRamas() async {
-    try {
-      final ramas = await _servicios!.api.categorias();
-      if (!mounted) return;
-      setState(() => _ramas = [...ramas]..sort((a, b) => a.orden - b.orden));
-    } catch (_) {
-      // Sin ramas: solo «Todas».
-    }
+  void _reintentar() {
+    setState(() => _error = null);
+    unawaited(_cargar());
+  }
+
+  void _abrir(Celda c) => unawaited(abrirPildora(context, c.id));
+
+  void _aMatch() => _servicios!.pedirPestana(PestanaConocimiento.match);
+
+  Future<void> _tapada(Celda c, CuentaSubtema subtema) async {
+    final buscar = await mostrarHojaTapada(context, celda: c, subtema: subtema);
+    if (!buscar || !mounted) return;
+    _servicios!.verSolo(subtema);
+    _aMatch();
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final pestana = _pestana;
-    final cuenta = pestana == null ? null : _cuentas[pestana];
-    final conFiltro =
-        _ramaId != null ||
-        (cuenta != null && cuenta > BibliotecaScreen.minimoParaFiltrar);
+    final b = _biblioteca;
+    final error = _error;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.md,
-            AppSpacing.md,
-            AppSpacing.md,
-            AppSpacing.sm,
-          ),
-          child: Semantics(
-            header: true,
-            child: Text(
-              l.navBiblioteca,
-              style: Theme.of(context).textTheme.headlineLarge,
-            ),
-          ),
+        _cabecera(context, l),
+        if (b != null && b.temas.isNotEmpty) _filtros(l, b),
+        Expanded(
+          child: b == null
+              ? error == null
+                    ? const Center(child: CircularProgressIndicator())
+                    : ErrorCarga(error: error, onReintentar: _reintentar)
+              : b.temas.isEmpty
+              ? EstadoVacio(
+                  titulo: l.matchSinPildorasTitulo,
+                  texto: l.matchSinPildorasTexto,
+                  textoAccion: l.errorReintentar,
+                  alAccion: _reintentar,
+                )
+              : _lista(l, b),
         ),
-        PestanasBotones(
-          prefijoClave: 'biblioteca_',
-          elegida: pestana ?? '',
-          alElegir: (id) => setState(() => _pestana = id),
-          pestanas: [
-            PestanaObjeto(
-              id: _paraLeer,
-              nombre: l.paraLeerTitulo,
-              icono: LucideIcons.bookmarkPlus,
-            ),
-            PestanaObjeto(
-              id: _leidas,
-              nombre: l.bibliotecaLeidas,
-              icono: LucideIcons.circleCheckBig,
-            ),
-            PestanaObjeto(
-              id: _guardadas,
-              nombre: l.bibliotecaGuardadas,
-              icono: LucideIcons.bookmark,
-            ),
-          ],
-        ),
-        if (conFiltro) _filaRamas(l),
-        Expanded(child: _cuerpo(pestana)),
       ],
     );
   }
 
-  Widget _filaRamas(AppLocalizations l) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
+  Widget _cabecera(BuildContext context, AppLocalizations l) {
+    final conIcono = MediaQuery.textScalerOf(context).scale(1) <= 1.3;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.sm,
+        0,
       ),
       child: Row(
         children: [
-          ChoiceChip(
-            key: const ValueKey('rama_todas'),
-            label: Text(l.bibliotecaTodas),
-            selected: _ramaId == null,
-            onSelected: (_) => setState(() => _ramaId = null),
-          ),
-          for (final r in _ramas ?? const <CategoriaConocimiento>[]) ...[
-            const SizedBox(width: AppSpacing.sm),
-            ChoiceChip(
-              key: ValueKey('rama_filtro_${r.categoriaId}'),
-              label: Text(r.nombre),
-              selected: _ramaId == r.categoriaId,
-              onSelected: (_) => setState(() => _ramaId = r.categoriaId),
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  l.navBiblioteca,
+                  style: Theme.of(context).textTheme.headlineLarge,
+                ),
+              ),
             ),
-          ],
+          ),
+          TextButton(
+            key: const ValueKey('biblioteca_temas'),
+            onPressed: () => unawaited(mostrarHojaTemas(context)),
+            child: conIcono
+                ? Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(LucideIcons.slidersHorizontal, size: 18),
+                      const SizedBox(width: AppSpacing.sm),
+                      Text(l.temasTitulo),
+                    ],
+                  )
+                : Text(l.temasTitulo),
+          ),
         ],
       ),
     );
   }
 
-  Widget _cuerpo(String? pestana) {
-    switch (pestana) {
-      case null:
-        return const Center(child: CircularProgressIndicator());
-      case _paraLeer:
-        return ListaParaLeer(
-          ramaId: _ramaId,
-          alContar: (n) => _contar(_paraLeer, n),
-        );
-      default:
-        return ListaColeccion(
-          key: ValueKey('$pestana-$_ramaId'),
-          alContar: (n) => _contar(pestana, n),
-          estado: pestana == _leidas
-              ? EstadoColeccion.leida
-              : EstadoColeccion.guardada,
-          ramaId: _ramaId,
-          activa: widget.activa,
-        );
+  /// Dos filas que se deslizan: qué se enseña y, con más de un tema, de cuál.
+  Widget _filtros(AppLocalizations l, Biblioteca b) {
+    Widget fila(List<Widget> chips) => SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+      child: Row(
+        children: [
+          for (final (i, c) in chips.indexed) ...[
+            if (i > 0) const SizedBox(width: AppSpacing.sm),
+            c,
+          ],
+        ],
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        fila([
+          for (final f in FiltroBiblioteca.values)
+            ChoiceChip(
+              key: ValueKey('filtro_${f.name}'),
+              label: Text(switch (f) {
+                FiltroBiblioteca.todas => l.bibliotecaTodas,
+                FiltroBiblioteca.porLeer => l.bibliotecaPorLeer,
+                FiltroBiblioteca.leidas => l.bibliotecaLeidas,
+                FiltroBiblioteca.guardadas => l.bibliotecaGuardadas,
+              }),
+              selected: _filtro == f,
+              onSelected: (_) => setState(() => _filtro = f),
+            ),
+        ]),
+        if (b.temas.length > 1)
+          fila([
+            ChoiceChip(
+              key: const ValueKey('tema_todos'),
+              label: Text(l.bibliotecaTemas),
+              selected: _temaId == null,
+              onSelected: (_) => setState(() => _temaId = null),
+            ),
+            for (final t in b.temas)
+              ChoiceChip(
+                key: ValueKey('tema_${t.id}'),
+                label: Text(t.nombre),
+                selected: _temaId == t.id,
+                onSelected: (_) => setState(() => _temaId = t.id),
+              ),
+          ]),
+        const SizedBox(height: AppSpacing.sm),
+      ],
+    );
+  }
+
+  Widget _lista(AppLocalizations l, Biblioteca b) {
+    final temas = [
+      for (final t in b.temas)
+        if (_temaId == null || t.id == _temaId) t,
+    ];
+    final hijos = _filtro == FiltroBiblioteca.todas
+        ? _todas(l, b, temas)
+        : _filtradas(temas);
+    if (hijos.isEmpty) return _nada(l);
+    return ListView.separated(
+      // Otro filtro, otra lista: empieza arriba.
+      key: ValueKey('biblioteca_${_filtro.name}_$_temaId'),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.md,
+        AppSpacing.lg,
+      ),
+      itemCount: hijos.length,
+      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+      itemBuilder: (_, i) => hijos[i],
+    );
+  }
+
+  List<Widget> _todas(
+    AppLocalizations l,
+    Biblioteca b,
+    List<TemaColeccion> temas,
+  ) {
+    final porLeer = [
+      for (final p in b.porLeerConTema)
+        if (temas.contains(p.tema)) p,
+    ];
+    final otros = [
+      for (final t in temas)
+        for (final s in t.colecciones)
+          if ((!s.elegido || s.retirado) && s.tieneAlgo) (t, s),
+    ];
+    final nuevo = b.temas.every(
+      (t) => t.colecciones.every((s) => !s.tieneAlgo),
+    );
+    return [
+      if (nuevo) _texto(l.bibliotecaIntro),
+      if (porLeer.isNotEmpty) _filaPorLeer(l, porLeer),
+      for (final t in temas)
+        if (t.colecciones.any((s) => s.elegido && !s.retirado)) ...[
+          _titulo(t.nombre),
+          for (final s in t.colecciones)
+            if (s.elegido && !s.retirado) _coleccion(t, s),
+        ],
+      if (otros.isNotEmpty)
+        ApartadoDesplegable(
+          key: const ValueKey('biblioteca_apagados'),
+          titulo: l.bibliotecaApagados,
+          abierto: _apagadosAbierto,
+          alPulsar: () => setState(() => _apagadosAbierto = !_apagadosAbierto),
+          cuerpo: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, (t, s)) in otros.indexed) ...[
+                if (i > 0) const SizedBox(height: AppSpacing.lg),
+                _contenido(t, s),
+              ],
+            ],
+          ),
+        ),
+    ];
+  }
+
+  /// Con un filtro, todo lo suyo que lo cumpla, también de lo apagado.
+  List<Widget> _filtradas(List<TemaColeccion> temas) => [
+    for (final t in temas)
+      for (final s in t.colecciones)
+        if (s.celdas.where(_cumple).toList() case final celdas
+            when celdas.isNotEmpty)
+          SuperficieIdentidad(child: _contenido(t, s, soloEstas: celdas)),
+  ];
+
+  bool _cumple(Celda c) => switch (_filtro) {
+    FiltroBiblioteca.todas => true,
+    FiltroBiblioteca.porLeer => c.estado == EstadoCelda.porLeer,
+    FiltroBiblioteca.leidas => c.estado == EstadoCelda.leida,
+    FiltroBiblioteca.guardadas => c.guardada,
+  };
+
+  Widget _coleccion(TemaColeccion t, Coleccion s) =>
+      SuperficieIdentidad(child: _contenido(t, s));
+
+  Widget _contenido(TemaColeccion t, Coleccion s, {List<Celda>? soloEstas}) =>
+      ColeccionSubtema(
+        key: ValueKey('coleccion_${s.cuenta.id}'),
+        tema: t,
+        coleccion: s,
+        soloEstas: soloEstas,
+        alAbrir: _abrir,
+        alTapada: (c) => unawaited(_tapada(c, s.cuenta)),
+      );
+
+  /// La fila de las portadas que tiene por leer, la más reciente primero.
+  Widget _filaPorLeer(AppLocalizations l, List<CeldaConTema> celdas) {
+    final letra = MediaQuery.textScalerOf(context).scale(1);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _titulo(l.bibliotecaPorLeer),
+        const SizedBox(height: AppSpacing.sm),
+        SingleChildScrollView(
+          key: const ValueKey('biblioteca_por_leer'),
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final (i, p) in celdas.indexed) ...[
+                if (i > 0) const SizedBox(width: AppSpacing.ms),
+                SizedBox(
+                  width: 120 * letra.clamp(1.0, 1.5),
+                  child: CeldaPildora(
+                    key: ValueKey('por_leer_${p.celda.id}'),
+                    celda: p.celda,
+                    tema: p.tema,
+                    alTocar: () => _abrir(p.celda),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _titulo(String texto) => Semantics(
+    header: true,
+    child: Text(
+      texto,
+      style: Theme.of(
+        context,
+      ).textTheme.headlineSmall?.copyWith(color: tokens(context).text),
+    ),
+  );
+
+  Widget _texto(String texto) => Text(
+    texto,
+    style: Theme.of(
+      context,
+    ).textTheme.bodyMedium?.copyWith(color: tokens(context).textMuted),
+  );
+
+  /// Nada de lo que se busca, con lo que hacer.
+  Widget _nada(AppLocalizations l) {
+    if (_temaId != null) {
+      return EstadoVacio(
+        titulo: l.bibliotecaNadaTema,
+        texto: l.bibliotecaNadaTemaTexto,
+        textoAccion: l.bibliotecaTemas,
+        alAccion: () => setState(() => _temaId = null),
+      );
     }
+    final (titulo, texto) = switch (_filtro) {
+      FiltroBiblioteca.guardadas => (
+        l.bibliotecaSinGuardadasTitulo,
+        l.bibliotecaSinGuardadasTexto,
+      ),
+      FiltroBiblioteca.leidas => (
+        l.bibliotecaSinLeidasTitulo,
+        l.bibliotecaSinLeidasTexto,
+      ),
+      _ => (l.bibliotecaSinPorLeerTitulo, l.bibliotecaSinPorLeerTexto),
+    };
+    return EstadoVacio(
+      titulo: titulo,
+      texto: texto,
+      textoAccion: l.bibliotecaIrMatch,
+      alAccion: _aMatch,
+    );
   }
 }
