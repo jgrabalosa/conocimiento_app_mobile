@@ -43,7 +43,9 @@ mira en todo el `.arb`).
 
 `BibliotecaScreen` (`GET /biblioteca`, por `CopiasMovil`): la colección entera.
 
-- Arriba, **«Por leer»**: la fila de portadas, la más reciente primero.
+- Arriba, **«Por leer»**: la fila de portadas, la más reciente primero. La **✕** de
+  cada una la quita (`DELETE /pildoras/{id}/cola`): para el servidor es un «No»,
+  así que vuelve a Match más adelante. Con «Deshacer», y sin ✕ si no hay conexión.
 - Por tema, cada uno de los suyos (`ColeccionSubtema`): «4/12», la barra, las
   medallas con las píldoras que pide cada una (bronce, plata, oro y diamante, las
   del core), las suyas con portada y título, y las **tapadas** (`CeldaTapada`,

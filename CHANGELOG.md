@@ -20,7 +20,8 @@ comparte las monedas, a Nori y las identidades. (Cómo se construyó, en
   has pasado de rápido, «Deshacer».
 - **La Biblioteca:** la colección de cada tema, con lo que has leído, lo que tienes
   por leer y, en gris, lo que aún no te ha salido. Cuatro medallas por tema, que
-  también son logros: al tocar una se abre Logros en ella.
+  también son logros: al tocar una se abre Logros en ella. Con la ✕ quitas una de
+  «Por leer»; volverá a salirte en Match.
 - **«Tus temas»:** enciende y apaga lo que quieres que te salga. Lo que ya es tuyo
   se queda.
 - **La píldora:** tarjetas que pasas de lado, con su portada, sus dibujos y, en
@@ -30,7 +31,7 @@ comparte las monedas, a Nori y las identidades. (Cómo se construyó, en
   ahí. Sin respuesta buena, y no sale de tu móvil.
 - **«Aa»:** el tamaño de la letra y el color del papel, a tu gusto.
 - **Escuchar:** en las que llevan audio. Oírla hasta el final cuenta como leerla.
-- **Al acabar:** lo que has ganado, cómo va ese tema, la medalla si toca y si han
+- **Al acabar:** lo que has ganado, los días seguidos que llevas, cómo va ese tema, la medalla si toca y si han
   salido píldoras nuevas.
 - **La racha, con protectores:** un día que no vienes no la rompe si te queda
   uno.

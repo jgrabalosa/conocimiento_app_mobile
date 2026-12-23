@@ -16,7 +16,7 @@ condición. Cuando la app quede en pausa, este fichero pasa a ser su
 - **Su backend** va en la rama `wip-conocimiento` de `habitos-app`, hasta la V54.
   Sin él la app no funciona; y sin píldoras cargadas (`importar-contenido`, en
   `docs/despliegue.md` de ese repo) no hay nada que enseñar.
-- **Tests**: 49 ficheros `_test.dart` (701 tests, el 23-dic-2026);
+- **Tests**: 49 ficheros `_test.dart` (704 tests, el 23-dic-2026);
   `flutter analyze` y `flutter test` en verde.
 
 ## Decisiones en vigor
