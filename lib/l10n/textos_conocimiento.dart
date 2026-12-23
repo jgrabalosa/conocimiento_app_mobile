@@ -44,19 +44,15 @@ String textoPestanaNori(AppLocalizations l, String? nombre) {
 /// Los destinos de la barra de abajo: los de `PestanaConocimiento` y, al final,
 /// «Menú», que abre un panel en vez de cambiar de pestaña.
 final List<PestanaDeApp> pestanasConocimiento = [
-  (icono: LucideIcons.sun, texto: (c) => AppLocalizations.of(c)!.navHoy),
+  (icono: LucideIcons.layers, texto: (c) => AppLocalizations.of(c)!.navMatch),
+  (
+    icono: LucideIcons.library,
+    texto: (c) => AppLocalizations.of(c)!.navBiblioteca,
+  ),
   (
     icono: LucideIcons.pawPrint,
     texto: (c) =>
         textoPestanaNori(AppLocalizations.of(c)!, nombreMascotaNotifier.value),
-  ),
-  (
-    icono: LucideIcons.compass,
-    texto: (c) => AppLocalizations.of(c)!.navExplorar,
-  ),
-  (
-    icono: LucideIcons.library,
-    texto: (c) => AppLocalizations.of(c)!.navBiblioteca,
   ),
   (icono: LucideIcons.menu, texto: (c) => AppLocalizations.of(c)!.navMenu),
 ];

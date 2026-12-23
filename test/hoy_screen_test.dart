@@ -420,7 +420,7 @@ void main() {
       expect(_clave('hoy_responder'), findsNothing);
       await tester.tap(_clave('hoy_explorar'));
       await tester.pump();
-      expect(m.servicios.pestanaPedida.value, PestanaConocimiento.explorar);
+      expect(m.servicios.pestanaPedida.value, PestanaConocimiento.match);
     });
   });
 

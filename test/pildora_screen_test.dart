@@ -621,7 +621,7 @@ void main() {
       expect(clave('fin_siguiente'), findsNothing);
       await tocar(tester, 'fin_volver');
       expect(m.preguntasComoNosConociste, 0);
-      expect(m.servicios.pestanaPedida.value, PestanaConocimiento.hoy);
+      expect(m.servicios.pestanaPedida.value, PestanaConocimiento.match);
       expect(find.byType(PildoraScreen), findsNothing);
     });
 
@@ -751,7 +751,7 @@ void main() {
         await asentar(tester);
         expect(m.guardarOfrecidos, isEmpty);
         expect(find.byType(PildoraScreen), findsNothing);
-        expect(m.servicios.pestanaPedida.value, PestanaConocimiento.hoy);
+        expect(m.servicios.pestanaPedida.value, PestanaConocimiento.match);
         expect(await guardadoDe(7), isNull);
       });
 

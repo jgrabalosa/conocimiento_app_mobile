@@ -379,7 +379,7 @@ void main() {
       );
       await tester.tap(find.text(t.bibliotecaLeerPrimera));
       await tester.pump();
-      expect(m.servicios.pestanaPedida.value, PestanaConocimiento.hoy);
+      expect(m.servicios.pestanaPedida.value, PestanaConocimiento.match);
     });
 
     testWidgets('Guardadas: sin botón', (tester) async {

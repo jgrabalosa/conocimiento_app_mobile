@@ -410,7 +410,7 @@ class _PildoraScreenState extends State<PildoraScreen> {
     }
   }
 
-  /// Sale del fin: a la [siguiente] o a Hoy. Tras el primer reto contestado,
+  /// Sale del fin: a la [siguiente] o a Match. Tras el primer reto contestado,
   /// antes van las preguntas de quien llega nuevo.
   Future<void> _salir({int? siguiente}) async {
     if (_saliendo) return;
@@ -434,7 +434,7 @@ class _PildoraScreenState extends State<PildoraScreen> {
     }
     // Primero se cierra ella; el shell cierra lo que hubiera debajo.
     navegador.pop();
-    _servicios!.pedirPestana(PestanaConocimiento.hoy);
+    _servicios!.pedirPestana(PestanaConocimiento.match);
   }
 
   Future<void> _guardar() async {

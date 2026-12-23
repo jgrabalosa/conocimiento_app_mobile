@@ -147,7 +147,7 @@ class _ListaColeccionState extends State<ListaColeccion> {
             : l.bibliotecaSinGuardadasTexto,
         textoAccion: leidas && !conRama ? l.bibliotecaLeerPrimera : null,
         alAccion: leidas && !conRama
-            ? () => _servicios!.pedirPestana(PestanaConocimiento.hoy)
+            ? () => _servicios!.pedirPestana(PestanaConocimiento.match)
             : null,
       );
     }
