@@ -45,7 +45,7 @@ Future<void> apuntarAvisosPreguntado(int usuarioId) async {
   await prefs.setBool('$claveAvisosPreguntado$usuarioId', true);
 }
 
-/// Si hay que ofrecer los avisos ahora: sin preguntar y sin permiso. Apunta el
+/// Si hay que ofrecer los avisos ahora: sin preguntar y sin permiso. Apunta la
 /// primera vez. `false` si algo falla.
 Future<bool> tocanAvisos(ServiciosConocimiento s, int usuarioId) async {
   try {
