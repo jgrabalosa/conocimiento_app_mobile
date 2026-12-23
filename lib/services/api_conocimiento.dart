@@ -5,20 +5,12 @@ import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 import '../models/aviso.dart';
 import '../models/biblioteca.dart';
-import '../models/categoria_conocimiento.dart';
-import '../models/hoy.dart';
 import '../models/json.dart';
 import '../models/lectura.dart';
 import '../models/match.dart';
 import '../models/pildora.dart';
-import '../models/preferencia_categoria.dart';
-import '../models/primera_pildora.dart';
 import '../models/reto.dart';
-import '../models/ruta.dart';
-import '../models/siguiente_match.dart';
 import '../models/temas.dart';
-
-enum EstadoColeccion { leida, guardada }
 
 /// Lo que contestó el servidor, entendido y tal cual: así se puede guardar en
 /// el móvil sin perder nada.
@@ -47,12 +39,6 @@ abstract interface class ApiConocimiento {
 
   /// La colección entera. Las pantallas la piden por `CopiasMovil`.
   Future<Leido<Biblioteca>> biblioteca();
-  Future<List<CategoriaConocimiento>> categorias();
-  Future<List<PreferenciaCategoria>> preferencias();
-  Future<List<PreferenciaCategoria>> guardarPreferencias(
-    List<PreferenciaCategoria> nuevas,
-  );
-  Future<Hoy> hoy();
 
   /// Las pantallas la piden por `CopiasMovil`.
   Future<Leido<PildoraCompleta>> pildora(int id);
@@ -63,23 +49,11 @@ abstract interface class ApiConocimiento {
     required String clave,
     required int opcion,
   });
-  Future<List<RutaResumen>> rutas({int? ramaId});
-  Future<RutaDetalle> ruta(int id);
-  Future<SiguienteMatch> siguienteMatch();
-
-  /// Las portadas entre las que se elige la primera píldora. Un servidor sin
-  /// actualizar contesta 400 o 404.
-  Future<List<PrimeraPildora>> primeras();
   Future<void> ponerEnCola(int id);
   Future<void> quitarDeCola(int id);
-  Future<List<PildoraResumen>> cola();
   Future<void> descartar(int id);
   Future<void> guardar(int id, bool guardar);
   Future<void> valorar(int id, int puntuacion, {String? nota});
-  Future<List<PildoraResumen>> coleccion({
-    int? categoriaId,
-    EstadoColeccion? estado,
-  });
   Future<AvisoDiario> aviso();
   Future<AvisoDiario> guardarAviso(AvisoDiario aviso);
 }
@@ -277,49 +251,6 @@ class ApiConocimientoHttp implements ApiConocimiento {
       _leerConTexto(await _get('biblioteca'), Biblioteca.fromJson);
 
   @override
-  Future<List<CategoriaConocimiento>> categorias() async {
-    final r = await _get('categorias');
-    return _leer(r, (j) {
-      final salida = <CategoriaConocimiento>[];
-      for (final e in listaDe(j)) {
-        final m = mapaDe(e);
-        if (m != null && enteroDe(m['categoriaId']) != null) {
-          salida.add(CategoriaConocimiento.fromJson(m));
-        }
-      }
-      return salida;
-    });
-  }
-
-  @override
-  Future<List<PreferenciaCategoria>> preferencias() async =>
-      _leer(await _get('preferencias'), _preferenciasDe);
-
-  @override
-  Future<List<PreferenciaCategoria>> guardarPreferencias(
-    List<PreferenciaCategoria> nuevas,
-  ) async => _leer(
-    await _put('preferencias', nuevas.map((p) => p.toJson()).toList()),
-    _preferenciasDe,
-  );
-
-  static List<PreferenciaCategoria> _preferenciasDe(Object? j) {
-    final salida = <PreferenciaCategoria>[];
-    for (final e in listaDe(j)) {
-      final m = mapaDe(e);
-      if (m != null &&
-          enteroDe(m['categoriaId']) != null &&
-          textoDe(m['estado']) != null) {
-        salida.add(PreferenciaCategoria.fromJson(m));
-      }
-    }
-    return salida;
-  }
-
-  @override
-  Future<Hoy> hoy() async => _leer(await _get('hoy'), Hoy.fromJson);
-
-  @override
   Future<Leido<PildoraCompleta>> pildora(int id) async =>
       _leerConTexto(await _get('pildoras/$id'), PildoraCompleta.fromJson);
 
@@ -361,24 +292,6 @@ class ApiConocimientoHttp implements ApiConocimiento {
   );
 
   @override
-  Future<List<RutaResumen>> rutas({int? ramaId}) async => _leer(
-    await _get('rutas', {if (ramaId != null) 'ramaId': '$ramaId'}),
-    RutaResumen.lista,
-  );
-
-  @override
-  Future<RutaDetalle> ruta(int id) async =>
-      _leer(await _get('rutas/$id'), RutaDetalle.fromJson);
-
-  @override
-  Future<SiguienteMatch> siguienteMatch() async =>
-      _leer(await _get('pildoras/siguiente'), SiguienteMatch.fromJson);
-
-  @override
-  Future<List<PrimeraPildora>> primeras() async =>
-      _leer(await _get('pildoras/primeras'), PrimeraPildora.lista);
-
-  @override
   Future<void> ponerEnCola(int id) async {
     await _post('pildoras/$id/cola');
   }
@@ -387,10 +300,6 @@ class ApiConocimientoHttp implements ApiConocimiento {
   Future<void> quitarDeCola(int id) async {
     await _delete('pildoras/$id/cola');
   }
-
-  @override
-  Future<List<PildoraResumen>> cola() async =>
-      _leer(await _get('cola'), resumenesDe);
 
   @override
   Future<void> descartar(int id) async {
@@ -409,18 +318,6 @@ class ApiConocimientoHttp implements ApiConocimiento {
       'notaPersonal': ?nota,
     });
   }
-
-  @override
-  Future<List<PildoraResumen>> coleccion({
-    int? categoriaId,
-    EstadoColeccion? estado,
-  }) async => _leer(
-    await _get('pildoras/coleccion', {
-      if (categoriaId != null) 'categoriaId': '$categoriaId',
-      if (estado != null) 'estado': estado.name.toUpperCase(),
-    }),
-    resumenesDe,
-  );
 
   @override
   Future<AvisoDiario> aviso() async =>

@@ -38,10 +38,6 @@ class AnalyticsConocimiento {
     }
   }
 
-  /// Se encendió o se apagó una rama; [activas], las que quedan.
-  static Future<void> ramasCambiadas(int activas) =>
-      _medir('ramas_cambiadas', {'activas': activas});
-
   /// Se cambiaron «Tus temas»; [encendidos], los subtemas que quedan.
   static Future<void> temasCambiados(int encendidos) =>
       _medir('temas_cambiados', {'encendidos': encendidos});
