@@ -10,7 +10,6 @@ import '../services/arranque.dart';
 import '../services/servicios_conocimiento.dart';
 import 'aviso_screen.dart';
 import 'como_funciona_screen.dart';
-import 'ramas_screen.dart';
 
 /// Abre el Menú encima de la barra: lo que no es leer ni Nori. Antes de
 /// abrirlo se relee si es invitado (pudo guardar la cuenta en otra pantalla).
@@ -108,11 +107,6 @@ List<List<EntradaMenuNorday>> gruposMenuConocimiento(
       ),
     ],
     [
-      EntradaMenuNorday(
-        icono: LucideIcons.shapes,
-        texto: t.ramasEditarTitulo,
-        alPulsar: () => unawaited(abrir(const RamasScreen())),
-      ),
       EntradaMenuNorday(
         icono: LucideIcons.bell,
         texto: t.menuAviso,

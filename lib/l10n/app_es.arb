@@ -10,6 +10,17 @@
   "guardarRacha7": "Una semana juntos, y sigo viviendo solo en este móvil. Guárdame y, si lo cambias, me voy contigo.",
   "invitadoPerfilTexto": "Ahora Nori y tus píldoras solo están en este móvil. Guárdalos en tu cuenta para no perderlos.",
   "invitadoBorrarTexto": "Se borrarán Nori, tus píldoras y todo lo que has hecho. Como aún no tienes cuenta, no se podrán recuperar.",
+  "temasTitulo": "Tus temas",
+  "temasAyuda": "De los que apagues no te propongo nada nuevo. Lo que ya es tuyo se queda.",
+  "temasPildoras": "{n, plural, =1{1 píldora} other{{n} píldoras}}",
+  "@temasPildoras": {
+    "placeholders": {
+      "n": {"type": "int"}
+    }
+  },
+  "temasFaltaUno": "Deja al menos uno encendido.",
+  "temasListo": "Listo",
+  "temasErrorGuardar": "No se ha guardado. Dale otra vez.",
   "ramasAyuda": "De las que apagues no te propondré píldoras nuevas. Lo que ya has leído sigue en tu biblioteca.",
   "ramasFaltaUna": "Deja al menos una encendida.",
   "ramasEditarTitulo": "Tus ramas",
@@ -273,8 +284,9 @@
       "nombre": {"type": "String"}
     }
   },
-  "entradaTexto": "Te cuento una idea en dos minutos. Mañana te pregunto, para que no se te vaya.",
+  "entradaTexto": "Te cuento ideas de libros en unos minutos. ¿De qué te apetece?",
   "entradaHuevo": "Ahora estoy en el huevo. Crezco con lo que leas.",
+  "entradaEmpezar": "Empezar",
   "entradaVamos": "Vamos",
   "entradaElige": "¿Cuál te pica más?",
   "entradaEligeTexto": "Toca una y la abrimos. Las otras dos te las guardo.",

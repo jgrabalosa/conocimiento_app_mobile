@@ -1,27 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/temas.dart';
+import '../screens/entrada_screen.dart';
 import '../screens/home_shell.dart';
+import '../services/api_conocimiento.dart';
 import '../services/servicios_conocimiento.dart';
 import 'error_carga.dart';
-import 'fila_rama.dart';
 
-/// Punto de entrada único tras login y tras restaurar sesión. Decide contra
-/// el backend, no contra ningún flag local — "cuenta recién creada" y "ya
-/// eligió ramas en esta app" son cosas distintas cuando la cuenta se
-/// comparte entre apps del ecosistema: alguien puede abrir Conocimiento por
-/// primera vez con una cuenta antigua de otra app de Norday.
+/// Este usuario ya entró alguna vez en este móvil: sin conexión se le deja
+/// pasar. Por usuario.
+const String claveHaEntrado = 'conocimiento_ha_entrado_';
+
+/// Punto de entrada único tras login y tras restaurar sesión. Pregunta al
+/// backend («Tus temas»), no a un dato del móvil: «cuenta recién creada» y
+/// «primera vez en esta app» son cosas distintas cuando la cuenta se comparte
+/// entre las apps de Norday.
 ///
-/// La señal sale gratis del propio backend: en cuanto las ramas se guardan
-/// una vez queda al menos una en QUIERE. Así que "cero en QUIERE" es
-/// sinónimo exacto de "primera vez en esta app". A esa persona no se le
-/// pregunta nada: se le activan todas y se abre su primera píldora. Las quita
-/// o las pone cuando quiera en «Tus ramas» (Perfil).
-///
-/// Es `StatefulWidget` y no `StatelessWidget` porque el `Future` tiene que
-/// sobrevivir a los repintados: `MaterialApp` escucha `temaEquipadoNotifier`,
-/// y crearlo dentro de `build()` dispararía una llamada nueva cada vez que
-/// cambia el tema equipado.
+/// Quien llega nuevo (`TemasUsuario.nuevo`) elige sus temas en [EntradaScreen];
+/// los demás van al shell. Sin conexión, quien ya ha entrado antes pasa igual:
+/// en la Biblioteca tiene lo suyo.
 class PortalConocimiento extends StatefulWidget {
   const PortalConocimiento({super.key});
 
@@ -30,34 +29,38 @@ class PortalConocimiento extends StatefulWidget {
 }
 
 class _PortalConocimientoState extends State<PortalConocimiento> {
-  /// Si es la primera vez de esta cuenta en la app.
-  Future<bool>? _futuro;
+  /// `null` si no hay conexión pero puede pasar.
+  Future<TemasUsuario?>? _futuro;
+
+  /// Ya ha elegido sus temas, en esta misma entrada.
+  bool _elegidos = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // Aquí y no en `build`: `MaterialApp` se repinta al cambiar el tema
+    // equipado, y cada vez saldría una petición nueva.
     _futuro ??= _entrar();
   }
 
-  Future<bool> _entrar() async {
-    final api = AmbitoConocimiento.de(context).api;
-    final ramas = await api.preferencias();
-    if (ramas.any((p) => p.estado == estadoQuiere)) return false;
-    // Sin ramas en el servidor no hay nada que activar (ni nada que leer).
-    if (ramas.isNotEmpty) {
-      await api.guardarPreferencias([
-        for (final r in ramas) r.conEstado(estadoQuiere),
-      ]);
+  Future<TemasUsuario?> _entrar() async {
+    final s = AmbitoConocimiento.de(context);
+    final prefs = await SharedPreferences.getInstance();
+    final clave = '$claveHaEntrado${await s.usuarioActual() ?? 0}';
+    try {
+      final temas = await s.api.temas();
+      s.retosActivos = temas.retosActivos;
+      if (!temas.nuevo) await prefs.setBool(clave, true);
+      return temas;
+    } catch (e) {
+      if (esSinRed(e) && (prefs.getBool(clave) ?? false)) return null;
+      rethrow;
     }
-    return true;
   }
 
-  void _reintentar() {
-    final futuro = _entrar();
-    setState(() {
-      _futuro = futuro;
-    });
-  }
+  void _reintentar() => setState(() {
+    _futuro = _entrar();
+  });
 
   Widget _sobreFondo(Widget hijo) => Scaffold(
     body: Stack(
@@ -70,20 +73,29 @@ class _PortalConocimientoState extends State<PortalConocimiento> {
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<bool>(
+    return FutureBuilder<TemasUsuario?>(
       future: _futuro,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
           return _sobreFondo(const Center(child: CircularProgressIndicator()));
         }
         if (snapshot.hasError) {
-          // Sin conexión al arrancar: no se puede decidir nada, pero tampoco
-          // se debe dejar a alguien atascado en una rueda infinita.
           return _sobreFondo(
             ErrorCarga(error: snapshot.error!, onReintentar: _reintentar),
           );
         }
-        return HomeShell(abrirPrimera: snapshot.data!);
+        final temas = snapshot.data;
+        // Sin temas publicados no hay nada que elegir.
+        if (temas != null &&
+            temas.nuevo &&
+            temas.temas.isNotEmpty &&
+            !_elegidos) {
+          return EntradaScreen(
+            temas: temas,
+            alEmpezar: () => setState(() => _elegidos = true),
+          );
+        }
+        return const HomeShell();
       },
     );
   }
