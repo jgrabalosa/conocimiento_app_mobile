@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:conocimiento_app_mobile/models/aviso.dart';
-import 'package:conocimiento_app_mobile/models/hoy.dart';
 import 'package:conocimiento_app_mobile/models/lectura.dart';
 import 'package:conocimiento_app_mobile/models/premio.dart';
 import 'package:conocimiento_app_mobile/screens/pildora_screen.dart';
@@ -60,8 +59,6 @@ Future<Montaje> _abrir(
     3: pildoraPrueba(retoInmediato: retoPrueba(), visualSvg: svgPrueba),
   };
   m.api.envios.add(_aceptada);
-  m.api.hoyDado = Hoy(siguiente: resumenPrueba(id: 4));
-  m.api.pildorasDadas[4] = pildoraPrueba(id: 4);
   antes?.call(m);
   await tester.pumpWidget(m.app(const Scaffold()));
   await _abrirPildora(tester);
@@ -109,17 +106,17 @@ void main() {
       final m = await _abrir(tester);
       await _hastaElFin(tester);
       expect(find.text('Hecha. Mañana te pregunto'), findsOneWidget);
-      expect(find.text('¿Te aviso cuando toque?'), findsOneWidget);
+      expect(find.text('¿Te aviso mañana?'), findsOneWidget);
       expect(
         find.text(
-          'Un aviso al día como mucho, a las 20:00, y solo si tengo algo que '
-          'preguntarte.',
+          'Un aviso al día como mucho, a las 20:00, y solo si ese día aún no '
+          'has leído.',
         ),
         findsOneWidget,
       );
       expect(find.byType(LineaGanado), findsOneWidget);
-      expect(clave('fin_volver'), findsNothing);
-      expect(clave('fin_siguiente'), findsNothing);
+      expect(clave('fin_biblioteca'), findsNothing);
+      expect(clave('fin_otra'), findsNothing);
       // Se ven sin bajar.
       expect(tester.getRect(clave('avisos_si')).bottom, lessThan(844));
       expect(tester.getRect(clave('avisos_no')).bottom, lessThan(844));
@@ -138,11 +135,11 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Para que no se te olvide'), findsOneWidget);
-      expect(clave('fin_siguiente'), findsOneWidget);
-      expect(clave('fin_volver'), findsOneWidget);
+      expect(clave('fin_otra'), findsOneWidget);
+      expect(clave('fin_biblioteca'), findsOneWidget);
       expect(await _preguntado(), isTrue);
 
-      await _tocar(tester, 'fin_siguiente');
+      await _tocar(tester, 'fin_otra');
       expect(m.identidadesOfrecidas, isEmpty);
       expect(m.preguntasComoNosConociste, 0);
     });
@@ -170,7 +167,7 @@ void main() {
       expect(find.text('Hecha. Y no se te ha caído nada'), findsOneWidget);
       expect(find.text('Apuntado'), findsNothing);
       expect(find.byType(TarjetaAvisos), findsNothing);
-      expect(clave('fin_volver'), findsOneWidget);
+      expect(clave('fin_biblioteca'), findsOneWidget);
       expect(m.api.avisosGuardados, isEmpty);
       expect(await _preguntado(), isTrue);
     });
@@ -186,7 +183,7 @@ void main() {
       expect(find.text('Hecha. Y no se te ha caído nada'), findsOneWidget);
       expect(find.text('Para que no se te olvide'), findsOneWidget);
       expect(await _preguntado(), isTrue);
-      await _tocar(tester, 'fin_volver');
+      await _tocar(tester, 'fin_biblioteca');
       expect(m.identidadesOfrecidas, isEmpty);
       expect(m.preguntasComoNosConociste, 0);
     });
@@ -230,7 +227,7 @@ void main() {
       await _hastaElFin(tester);
       expect(
         find.text(
-          'Un aviso al día como mucho, y solo si tengo algo que preguntarte.',
+          'Un aviso al día como mucho, y solo si ese día aún no has leído.',
         ),
         findsOneWidget,
       );
@@ -263,12 +260,11 @@ void main() {
         antes: (m) {
           m.permisoAvisos = true;
           m.api.errores['aviso'] = sinRed;
-          m.api.errores['hoy'] = sinRed;
         },
       );
       await _hastaElFin(tester);
       expect(find.byType(TarjetaAvisos), findsNothing);
-      await _tocar(tester, 'fin_volver');
+      await _tocar(tester, 'fin_biblioteca');
       expect(find.byType(PildoraScreen), findsNothing);
       expect(m.identidadesOfrecidas, isEmpty);
     });
@@ -285,10 +281,48 @@ void main() {
       await _tocar(tester, 'pildora_terminar');
       await _tocar(tester, 'reto_dejarlo');
       expect(find.byType(TarjetaAvisos), findsNothing);
-      await _tocar(tester, 'fin_volver');
+      await _tocar(tester, 'fin_biblioteca');
       expect(m.identidadesOfrecidas, isEmpty);
       expect(m.preguntasComoNosConociste, 0);
     });
+  });
+
+  testWidgets('sin retos: la tarjeta sale tras la primera lectura', (
+    tester,
+  ) async {
+    pantalla(tester, tamano: const Size(390, 760));
+    final m = await _abrir(
+      tester,
+      antes: (m) {
+        m.api.pildorasDadas = {3: pildoraPrueba()};
+        m.api.envios
+          ..clear()
+          ..add(
+            const LecturaAceptada(
+              ResultadoLectura(
+                premio: Premio(monedas: 5, xp: 1),
+                subtema: subtemaPrueba,
+              ),
+              nueva: true,
+            ),
+          );
+      },
+    );
+    while (clave('pildora_siguiente').evaluate().isNotEmpty) {
+      await tester.tap(clave('pildora_siguiente'));
+      await asentar(tester);
+    }
+    await _tocar(tester, 'pildora_terminar');
+    expect(find.byType(TarjetaAvisos), findsOneWidget);
+    // Con la cuenta del subtema encima, se ven sin bajar.
+    expect(find.text('Farolas 3/12'), findsOneWidget);
+    expect(tester.getRect(clave('avisos_no')).bottom, lessThan(760));
+
+    await _tocar(tester, 'avisos_si');
+    expect(find.text('Apuntado'), findsOneWidget);
+    await _tocar(tester, 'fin_otra');
+    expect(m.identidadesOfrecidas, isEmpty);
+    expect(find.byType(PildoraScreen), findsNothing);
   });
 
   group('otros días', () {
@@ -296,14 +330,14 @@ void main() {
         'preguntas', (tester) async {
       pantalla(tester, tamano: const Size(390, 844));
       SharedPreferences.setMockInitialValues({
-        '${clavePrimerReto}7': _hoy,
+        '${clavePrimeraLectura}7': _hoy,
         '${claveAvisosPreguntado}7': true,
       });
       final m = await _abrir(tester);
       await _hastaElFin(tester);
       expect(find.byType(TarjetaAvisos), findsNothing);
       expect(find.text('Hecha. Y no se te ha caído nada'), findsOneWidget);
-      await _tocar(tester, 'fin_volver');
+      await _tocar(tester, 'fin_biblioteca');
       expect(m.identidadesOfrecidas, isEmpty);
       expect(m.preguntasComoNosConociste, 0);
     });
@@ -312,20 +346,20 @@ void main() {
         'en la siguiente', (tester) async {
       pantalla(tester, tamano: const Size(390, 844));
       SharedPreferences.setMockInitialValues({
-        '${clavePrimerReto}7': _ayer,
+        '${clavePrimeraLectura}7': _ayer,
         '${claveAvisosPreguntado}7': true,
       });
       final m = await _abrir(tester);
       await _hastaElFin(tester);
       expect(find.byType(TarjetaAvisos), findsNothing);
-      await _tocar(tester, 'fin_volver');
+      await _tocar(tester, 'fin_biblioteca');
       expect(m.identidadesOfrecidas, [7]);
       expect(m.preguntasComoNosConociste, 0);
 
       m.api.envios.add(_aceptada);
       await _abrirPildora(tester);
       await _hastaElFin(tester);
-      await _tocar(tester, 'fin_volver');
+      await _tocar(tester, 'fin_biblioteca');
       expect(m.identidadesOfrecidas, [7]);
       expect(m.preguntasComoNosConociste, 1);
     });
@@ -333,12 +367,14 @@ void main() {
     testWidgets('quien ya tenía la app: se le ofrece el aviso en el próximo '
         'fin, y solo esa vez', (tester) async {
       pantalla(tester, tamano: const Size(390, 844));
-      SharedPreferences.setMockInitialValues({'${clavePrimerReto}7': _ayer});
+      SharedPreferences.setMockInitialValues({
+        '${clavePrimeraLectura}7': _ayer,
+      });
       final m = await _abrir(tester);
       await _hastaElFin(tester);
       expect(find.byType(TarjetaAvisos), findsOneWidget);
       await _tocar(tester, 'avisos_no');
-      await _tocar(tester, 'fin_volver');
+      await _tocar(tester, 'fin_biblioteca');
       // Esa salida no pregunta nada más: ya hubo tarjeta... y la siguiente
       // vez, ya no la hay.
       m.api.envios.add(_aceptada);

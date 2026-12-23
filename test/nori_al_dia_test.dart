@@ -19,7 +19,8 @@ void main() {
       'en el fin de la píldora': FinPildora(
         titulo: 'Hecha',
         acento: Colors.teal,
-        alVolver: () {},
+        alOtra: () {},
+        alBiblioteca: () {},
       ),
     };
     for (final MapEntry(:key, :value) in pantallas.entries) {
