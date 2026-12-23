@@ -117,10 +117,10 @@ void main() {
   testWidgets('Match: la decisión', (tester) async {
     pantalla(tester, tamano: const Size(390, 844));
     final m = Montaje();
-    m.api.matchDados = [resumenPrueba(id: 1), resumenPrueba(id: 2)];
+    m.api.tarjetasDadas = [tarjetaPrueba(1), tarjetaPrueba(2)];
     await tester.pumpWidget(m.pestana(const MatchScreen()));
     await asentar(tester);
-    await tester.tap(find.text('Paso'));
+    await tester.tap(_clave('match_no'));
     await asentar(tester);
     expect(eventos, ['match_decision {decision: no}']);
   });

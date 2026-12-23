@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
-import 'package:norday_flutter_core/services/escribir_a_norday.dart';
 
 import '../l10n/app_localizations.dart';
+import '../widgets/escribirnos.dart';
 
 /// Los apartados de «Cómo funciona», en el orden en que se ven.
 enum ApartadoComoFunciona {
@@ -52,18 +52,6 @@ class _ComoFuncionaScreenState extends State<ComoFuncionaScreen> {
   void _pulsar(ApartadoComoFunciona a) =>
       setState(() => _abierto = _abierto == a ? null : a);
 
-  Future<void> _escribir() async {
-    final t = AppLocalizations.of(context)!;
-    final mensajero = ScaffoldMessenger.of(context);
-    final hecho = await escribirANorday(
-      direccion: 'hola@norday.app',
-      asunto: t.appNombre,
-    );
-    if (!hecho) {
-      mensajero.showSnackBar(SnackBar(content: Text(t.correoNoHayApp)));
-    }
-  }
-
   Widget _cuerpo(ApartadoComoFunciona a, AppLocalizations t) {
     final texto = Text(a.cuerpo(t));
     if (a != ApartadoComoFunciona.escribenos) return texto;
@@ -74,7 +62,7 @@ class _ComoFuncionaScreenState extends State<ComoFuncionaScreen> {
         const SizedBox(height: AppSpacing.md),
         ElevatedButton(
           key: const ValueKey('como_funciona_escribir'),
-          onPressed: () => unawaited(_escribir()),
+          onPressed: () => unawaited(escribirnos(context)),
           child: Text(t.comoFuncionaEscribir),
         ),
       ],

@@ -90,7 +90,7 @@ class _HojaTemasState extends State<HojaTemas> {
       }
       return;
     }
-    s.avisarCambio();
+    s.avisarTemas();
     unawaited(
       AnalyticsConocimiento.temasCambiados(
         temas.subtemas.length - _apagados.length,

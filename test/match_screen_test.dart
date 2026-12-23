@@ -1,319 +1,341 @@
+import 'dart:async';
+
+import 'package:conocimiento_app_mobile/models/match.dart';
+import 'package:conocimiento_app_mobile/models/pestana.dart';
+import 'package:conocimiento_app_mobile/models/temas.dart';
 import 'package:conocimiento_app_mobile/screens/match_screen.dart';
-import 'package:conocimiento_app_mobile/screens/para_leer_screen.dart';
+import 'package:conocimiento_app_mobile/screens/pildora_screen.dart';
 import 'package:conocimiento_app_mobile/services/api_conocimiento.dart';
+import 'package:conocimiento_app_mobile/widgets/hoja_temas.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 import 'montaje.dart';
 
-const _primera = 'Gancho de la primera';
-const _segunda = 'Gancho de la segunda';
+Finder _carta(int id) => find.textContaining('Gancho $id:');
+Finder _clave(String c) => find.byKey(ValueKey(c));
+
+/// Contesta a `match()` cuando se le diga.
+class _ApiLenta extends ApiFalsa {
+  Completer<void>? espera;
+
+  @override
+  Future<LoteMatch> match({int? subtemaId, Set<int> excluir = const {}}) async {
+    await espera?.future;
+    return super.match(subtemaId: subtemaId, excluir: excluir);
+  }
+}
 
 void main() {
   late Montaje m;
 
   setUp(() {
-    m = Montaje();
-    m.api.matchDados = [
-      resumenPrueba(id: 3, gancho: _primera),
-      resumenPrueba(id: 4, titulo: 'Otra distinta', gancho: _segunda),
-    ];
+    m = Montaje(api: _ApiLenta());
+    m.api.tarjetasDadas = [for (var i = 1; i <= 12; i++) tarjetaPrueba(i)];
+    m.api.temasDados = temasPrueba();
   });
 
-  Future<void> montar(WidgetTester tester) async {
-    await tester.pumpWidget(m.pestana(const MatchScreen()));
+  Future<void> montar(WidgetTester tester, {bool activa = true}) async {
+    await tester.pumpWidget(m.pestana(MatchScreen(activa: activa)));
     await asentar(tester);
   }
 
-  int pedidas() => m.api.llamadas.where((l) => l == 'siguienteMatch').length;
-  int cuentas() => m.api.llamadas.where((l) => l == 'cola').length;
-
-  testWidgets('enseña la primera, el aviso y el botón con la cuenta', (
-    tester,
-  ) async {
-    m.api.colaDada = [resumenPrueba(id: 8), resumenPrueba(id: 9)];
-    await montar(tester);
-
-    expect(find.text(_primera), findsOneWidget);
-    expect(find.text('También puedes deslizar la tarjeta.'), findsOneWidget);
-    expect(find.text('Para leer · 2'), findsOneWidget);
-  });
-
-  testWidgets('el aviso de deslizar se esconde con poco alto o letra grande', (
-    tester,
-  ) async {
-    pantalla(tester, tamano: const Size(400, 540));
-    await montar(tester);
-    expect(find.text('También puedes deslizar la tarjeta.'), findsNothing);
-
-    pantalla(tester, letra: 2, tamano: const Size(400, 900));
-    await montar(tester);
-    expect(find.text('También puedes deslizar la tarjeta.'), findsNothing);
-  });
-
-  testWidgets('«Para leer · n»: en la barra si cabe, debajo si no', (
-    tester,
-  ) async {
-    m.api.colaDada = [resumenPrueba(id: 8)];
-    final boton = find.byKey(const ValueKey('match_para_leer'));
-
-    pantalla(tester, tamano: const Size(480, 800));
-    await montar(tester);
-    expect(
-      find.descendant(of: find.byType(AppBar), matching: boton),
-      findsOneWidget,
-    );
-
-    pantalla(tester, tamano: const Size(320, 640));
-    await montar(tester);
-    expect(
-      find.descendant(of: find.byType(AppBar), matching: boton),
-      findsNothing,
-    );
-    expect(boton, findsOneWidget);
-  });
-
-  testWidgets('el botón de la cuenta abre «Para leer»', (tester) async {
-    m.api.colaDada = [resumenPrueba(id: 8, titulo: 'Guardada de antes')];
-    await montar(tester);
-
-    await tester.tap(find.byKey(const ValueKey('match_para_leer')));
+  Future<void> tocar(WidgetTester tester, String clave) async {
+    await tester.tap(_clave(clave));
     await asentar(tester);
+  }
 
-    expect(find.byType(ParaLeerScreen), findsOneWidget);
-  });
+  List<String> pedidas() =>
+      m.api.llamadas.where((l) => l.startsWith('match ')).toList();
 
-  testWidgets('sin saber la cuenta, el botón dice «Para leer»', (tester) async {
-    m.api.errores['cola'] = sinRed;
+  testWidgets('enseña la primera y pide más antes de acabarse', (tester) async {
     await montar(tester);
+    expect(_carta(1), findsOneWidget);
+    expect(_carta(2), findsNothing);
+    expect(pedidas(), ['match - ']);
 
-    expect(
-      find.descendant(
-        of: find.byKey(const ValueKey('match_para_leer')),
-        matching: find.text('Para leer'),
-      ),
-      findsOneWidget,
-    );
+    await tocar(tester, 'match_no');
+    await tocar(tester, 'match_no');
+    expect(pedidas(), hasLength(1));
+    await tocar(tester, 'match_no');
+    // Quedan la 4 y la 5: pide otras, sin esas ni la que se acaba de decidir.
+    expect(pedidas(), ['match - ', 'match - 4,5,3']);
+    expect(_carta(4), findsOneWidget);
   });
 
-  testWidgets('el botón «Para leer» la guarda y sale la segunda', (
+  testWidgets('entre una y otra no hay espera aunque el servidor tarde', (
     tester,
   ) async {
+    await montar(tester);
+    (m.api as _ApiLenta).espera = Completer();
+    for (var i = 1; i <= 4; i++) {
+      expect(_carta(i), findsOneWidget);
+      await tocar(tester, 'match_no');
+    }
+    expect(_carta(5), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    (m.api as _ApiLenta).espera!.complete();
+    await asentar(tester);
+    await tocar(tester, 'match_no');
+    expect(_carta(6), findsOneWidget);
+  });
+
+  testWidgets('«Leer» la deja por leer y la abre', (tester) async {
+    m.api.pildorasDadas = {1: pildoraPrueba(id: 1)};
     await montar(tester);
     final antes = m.servicios.cambios.value;
-
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Para leer'));
-    await asentar(tester);
-
-    expect(m.api.llamadas, contains('ponerEnCola 3'));
+    await tocar(tester, 'match_leer');
+    expect(m.api.llamadas, containsAllInOrder(['ponerEnCola 1', 'pildora 1']));
+    expect(find.byType(PildoraScreen), findsOneWidget);
     expect(m.servicios.cambios.value, antes + 1);
-    expect(find.text(_segunda), findsOneWidget);
-    expect(find.text(_primera), findsNothing);
-    expect(m.api.llamadas.where((l) => l.startsWith('pildora')), isEmpty);
+
+    Navigator.of(tester.element(find.byType(PildoraScreen))).pop();
+    await asentar(tester);
+    expect(_carta(2), findsOneWidget);
   });
 
-  testWidgets('arrastrar 200 a la derecha hace lo mismo', (tester) async {
+  testWidgets('deslizar a la derecha también la abre', (tester) async {
+    m.api.pildorasDadas = {1: pildoraPrueba(id: 1)};
+    await montar(tester);
+    await tester.drag(_carta(1), const Offset(200, 0));
+    await asentar(tester);
+    expect(find.byType(PildoraScreen), findsOneWidget);
+  });
+
+  testWidgets('«Luego» la deja por leer y sale la siguiente', (tester) async {
     await montar(tester);
     final antes = m.servicios.cambios.value;
-
-    await tester.drag(find.text(_primera), const Offset(200, 0));
-    await asentar(tester);
-
-    expect(m.api.llamadas, contains('ponerEnCola 3'));
+    await tocar(tester, 'match_luego');
+    expect(m.api.llamadas, contains('ponerEnCola 1'));
+    expect(m.api.llamadas.where((l) => l.startsWith('pildora')), isEmpty);
     expect(m.servicios.cambios.value, antes + 1);
-    expect(find.text(_segunda), findsOneWidget);
-    expect(m.api.llamadas.where((l) => l.startsWith('pildora')), isEmpty);
+    expect(_carta(2), findsOneWidget);
+    expect(_clave('match_deshacer'), findsNothing);
   });
 
-  testWidgets('a la izquierda descarta, sin avisar de cambios', (tester) async {
-    await montar(tester);
-    final antes = m.servicios.cambios.value;
-
-    await tester.drag(find.text(_primera), const Offset(-200, 0));
-    await asentar(tester);
-
-    expect(m.api.llamadas, contains('descartar 3'));
-    expect(m.api.llamadas.any((l) => l.startsWith('ponerEnCola')), isFalse);
-    expect(m.servicios.cambios.value, antes);
-    expect(find.text(_segunda), findsOneWidget);
-    expect(m.api.llamadas.where((l) => l.startsWith('pildora')), isEmpty);
-  });
-
-  testWidgets('sin red al guardar: aviso, la misma tarjeta y vuelve a ir', (
+  testWidgets('«Luego» sin guardar: vuelve la carta, se dice y se repite', (
     tester,
   ) async {
-    m.api.errores['ponerEnCola'] = errorApi(MotivoError.otro, codigo: 500);
+    final t = await textos();
+    m.api.errores['ponerEnCola'] = sinRed;
     await montar(tester);
-    final antes = m.servicios.cambios.value;
+    await tocar(tester, 'match_luego');
+    expect(_carta(1), findsOneWidget);
+    expect(find.text(t.matchErrorCola), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Para leer'));
-    await asentar(tester);
-
-    expect(find.text('No se ha guardado. Dale otra vez.'), findsOneWidget);
-    expect(find.text(_primera), findsOneWidget);
-    expect(m.servicios.cambios.value, antes);
-
-    m.api.errores.remove('ponerEnCola');
-    // Que el aviso se vaya: tapa el botón.
-    await tester.pump(const Duration(seconds: 6));
-    await asentar(tester);
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Para leer'));
-    await asentar(tester);
-
-    expect(m.api.llamadas.where((l) => l == 'ponerEnCola 3'), hasLength(2));
-    expect(find.text(_segunda), findsOneWidget);
+    m.api.errores.clear();
+    await tocar(tester, 'match_luego');
+    expect(find.text(t.matchErrorCola), findsNothing);
+    expect(_carta(2), findsOneWidget);
+    expect(m.api.llamadas.where((l) => l == 'ponerEnCola 1'), hasLength(2));
   });
 
-  testWidgets('si falla descartar, se pasa a la siguiente sin aviso', (
+  testWidgets('«No» se puede deshacer hasta la siguiente decisión', (
     tester,
   ) async {
+    await montar(tester);
+    expect(_clave('match_deshacer'), findsNothing);
+    await tocar(tester, 'match_no');
+    expect(m.api.llamadas, contains('descartar 1'));
+    expect(_carta(2), findsOneWidget);
+
+    await tocar(tester, 'match_deshacer');
+    expect(m.api.llamadas, contains('deshacerDescarte 1'));
+    expect(_carta(1), findsOneWidget);
+    expect(_clave('match_deshacer'), findsNothing);
+
+    await tocar(tester, 'match_no');
+    await tocar(tester, 'match_luego');
+    expect(_clave('match_deshacer'), findsNothing);
+  });
+
+  testWidgets('un «Deshacer» no adelanta a su «No»', (tester) async {
+    await montar(tester);
+    await tester.tap(_clave('match_no'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
+    await tocar(tester, 'match_deshacer');
+    expect(
+      m.api.llamadas,
+      containsAllInOrder(['descartar 1', 'deshacerDescarte 1']),
+    );
+  });
+
+  testWidgets('si falla el «No», se sigue sin decir nada', (tester) async {
     m.api.errores['descartar'] = sinRed;
     await montar(tester);
-    // El falso no la saca de la lista si falla: la sacamos como haría el
-    // sorteo del servidor.
-    m.api.matchDados.removeAt(0);
-
-    await tester.tap(find.text('Paso'));
-    await asentar(tester);
-
-    expect(find.byType(SnackBar), findsNothing);
-    expect(find.text(_segunda), findsOneWidget);
+    await tocar(tester, 'match_no');
+    final t = await textos();
+    expect(find.text(t.matchErrorCola), findsNothing);
+    expect(_carta(2), findsOneWidget);
   });
 
-  testWidgets('avisarCambio con tarjeta a la vista no pide otra', (
+  testWidgets('la última sin confirmar: espera al envío y dice el final', (
     tester,
   ) async {
+    m.api.tarjetasDadas = [tarjetaPrueba(1)];
+    m.api.finDado = FinMatch.porLeer;
     await montar(tester);
-    final tarjetas = pedidas();
-    final colas = cuentas();
-
-    m.servicios.avisarCambio();
-    await asentar(tester);
-
-    expect(pedidas(), tarjetas);
-    expect(cuentas(), colas + 1);
-    expect(find.text(_primera), findsOneWidget);
+    await tocar(tester, 'match_luego');
+    final t = await textos();
+    expect(find.text(t.matchPorLeerTitulo), findsOneWidget);
   });
 
-  testWidgets('es una pantalla con su título', (tester) async {
+  group('cada final, con su salida', () {
+    Future<void> acabar(
+      WidgetTester tester,
+      FinMatch fin, {
+      bool hayMas = false,
+    }) async {
+      m.api
+        ..tarjetasDadas = []
+        ..finDado = fin
+        ..hayMasDado = hayMas;
+      await montar(tester);
+    }
+
+    final accion = _clave('estado_vacio_accion');
+
+    testWidgets('quedan cerradas: a la Biblioteca', (tester) async {
+      await acabar(tester, FinMatch.cerradas);
+      final t = await textos();
+      expect(find.text(t.matchCerradasTitulo), findsOneWidget);
+      await tester.tap(accion);
+      expect(m.servicios.pestanaPedida.value, PestanaConocimiento.biblioteca);
+    });
+
+    testWidgets('todas por leer: a la Biblioteca', (tester) async {
+      await acabar(tester, FinMatch.porLeer, hayMas: true);
+      final t = await textos();
+      expect(find.text(t.matchPorLeerTextoMas), findsOneWidget);
+      await tester.tap(accion);
+      expect(m.servicios.pestanaPedida.value, PestanaConocimiento.biblioteca);
+    });
+
+    testWidgets('leídas las de sus temas: «Tus temas»', (tester) async {
+      await acabar(tester, FinMatch.todoLeido, hayMas: true);
+      await tester.tap(accion);
+      await asentar(tester);
+      expect(find.byType(HojaTemas), findsOneWidget);
+    });
+
+    testWidgets('leídas todas: escribirnos', (tester) async {
+      await acabar(tester, FinMatch.todoLeido);
+      final t = await textos();
+      expect(find.text(t.matchTodoTitulo), findsOneWidget);
+      expect(find.text(t.matchTodoAccion), findsOneWidget);
+    });
+
+    testWidgets('sin píldoras: probar otra vez', (tester) async {
+      await acabar(tester, FinMatch.sinPildoras);
+      m.api.tarjetasDadas = [tarjetaPrueba(1)];
+      await tester.tap(accion);
+      await asentar(tester);
+      expect(_carta(1), findsOneWidget);
+    });
+
+    testWidgets('un cambio de fuera vuelve a mirar', (tester) async {
+      await acabar(tester, FinMatch.cerradas);
+      m.api.tarjetasDadas = [tarjetaPrueba(8)];
+      m.servicios.avisarCambio();
+      await asentar(tester);
+      expect(_carta(8), findsOneWidget);
+    });
+  });
+
+  testWidgets('un solo subtema: se dice, se pide y se quita', (tester) async {
+    m.api.tarjetasDadas = [
+      tarjetaPrueba(1),
+      tarjetaPrueba(
+        2,
+        subtema: const CuentaSubtema(id: 9, titulo: 'Mesas', total: 12),
+      ),
+    ];
+    m.api.finDado = FinMatch.subtema;
+    m.servicios.verSolo(const CuentaSubtema(id: 9, titulo: 'Mesas'));
     await montar(tester);
     final t = await textos();
+    expect(pedidas(), ['match 9 ']);
+    expect(find.text('Solo Mesas'), findsOneWidget);
+    expect(_carta(2), findsOneWidget);
 
-    expect(
-      find.descendant(
-        of: find.byType(AppBar),
-        matching: find.text(t.matchTitulo),
-      ),
-      findsOneWidget,
-    );
+    await tocar(tester, 'match_no');
+    expect(find.text(t.matchSubtemaTitulo('Mesas')), findsOneWidget);
+    await tester.tap(_clave('estado_vacio_accion'));
+    await asentar(tester);
+    expect(find.text('Solo Mesas'), findsNothing);
+    expect(_carta(1), findsOneWidget);
   });
 
-  testWidgets('al acabarse, el vacío; con cola, su botón abre «Para leer»', (
-    tester,
-  ) async {
-    m.api.matchDados = [resumenPrueba(id: 3, gancho: _primera)];
-    m.api.colaDada = [resumenPrueba(id: 8, titulo: 'Guardada de antes')];
+  testWidgets('al cambiar «Tus temas» se empieza de cero', (tester) async {
     await montar(tester);
-
-    await tester.tap(find.text('Paso'));
+    await tocar(tester, 'match_temas');
+    m.api.tarjetasDadas = [tarjetaPrueba(30)];
+    await tester.tap(find.text('Farolas'));
+    await tester.pump();
+    await tocar(tester, 'temas_seguir');
     await asentar(tester);
-
-    expect(find.text('Has llegado al fondo del montón'), findsOneWidget);
-
-    await tester.tap(
-      find.descendant(
-        of: find.byType(EstadoVacio),
-        matching: find.text('Para leer'),
-      ),
-    );
-    await asentar(tester);
-
-    expect(find.byType(ParaLeerScreen), findsOneWidget);
-    expect(find.text('Guardada de antes'), findsOneWidget);
+    expect(_carta(30), findsOneWidget);
+    expect(_carta(1), findsNothing);
   });
 
-  testWidgets('vacío y sin cola: sin botón; avisarCambio vuelve a pedir', (
-    tester,
-  ) async {
-    m.api.matchDados = [];
+  testWidgets('sin red: reintentar, o la Biblioteca', (tester) async {
+    m.api.errores['match'] = sinRed;
     await montar(tester);
+    await tester.tap(_clave('match_error_biblioteca'));
+    expect(m.servicios.pestanaPedida.value, PestanaConocimiento.biblioteca);
 
-    expect(find.text('Has llegado al fondo del montón'), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byType(EstadoVacio),
-        matching: find.text('Para leer'),
-      ),
-      findsNothing,
-    );
-
-    m.api.matchDados = [resumenPrueba(id: 5, gancho: _segunda)];
-    m.servicios.avisarCambio();
-    await asentar(tester);
-
-    expect(find.text(_segunda), findsOneWidget);
-  });
-
-  testWidgets('sin red de entrada, ErrorCarga; reintentar la trae', (
-    tester,
-  ) async {
-    m.api.errores['siguienteMatch'] = sinRed;
-    await montar(tester);
-
-    expect(find.text('Reintentar'), findsOneWidget);
-
-    m.api.errores.remove('siguienteMatch');
+    m.api.errores.clear();
     await tester.tap(find.text('Reintentar'));
     await asentar(tester);
-
-    expect(find.text(_primera), findsOneWidget);
+    expect(_carta(1), findsOneWidget);
   });
 
-  testWidgets('si la siguiente no llega tras decidir, ErrorCarga', (
+  testWidgets('tras un fallo, volver a la pestaña prueba otra vez', (
     tester,
   ) async {
+    m.api.errores['match'] = errorApi(MotivoError.otro);
     await montar(tester);
-
-    await tester.tap(find.text('Paso'));
-    // Falla justo la petición que sigue.
-    m.api.errores['siguienteMatch'] = sinRed;
-    await asentar(tester);
-
-    expect(find.text('Reintentar'), findsOneWidget);
+    await montar(tester, activa: false);
+    m.api.errores.clear();
+    await montar(tester);
+    expect(_carta(1), findsOneWidget);
   });
 
   for (final identidad in identidadesPrueba) {
     for (final letra in [1.0, 2.0]) {
-      for (final conDibujo in [false, true]) {
-        testWidgets(
-          'a 320 en $identidad, letra ×$letra, ${conDibujo ? 'con' : 'sin'} '
-          'dibujo y gancho largo',
-          (tester) async {
-            pantalla(tester, identidad: identidad, letra: letra);
-            m.api.matchDados = [resumenPrueba(id: 3, gancho: 'a' * 100)];
-            if (conDibujo) m.api.portadasMatch = {3: svgPrueba};
-            await tester.pumpWidget(m.pestana(const MatchScreen()));
-            await asentar(tester);
-
-            expect(tester.takeException(), isNull);
-            final pantallaRect = Offset.zero & tester.view.physicalSize;
-            final botones = find.byWidgetPredicate(
-              (w) => w is ButtonStyleButton,
-            );
-            expect(botones, findsNWidgets(3));
-            for (final b in botones.evaluate()) {
-              final r = tester.getRect(find.byElementPredicate((e) => e == b));
-              expect(
-                pantallaRect.contains(r.topLeft) &&
-                    pantallaRect.contains(r.bottomRight),
-                isTrue,
-                reason: 'un botón se sale de la pantalla: $r',
-              );
-            }
-          },
+      testWidgets('a 320 en $identidad, letra ×$letra, sin desbordes', (
+        tester,
+      ) async {
+        pantalla(tester, identidad: identidad, letra: letra);
+        m.api.tarjetasDadas = [
+          for (var i = 1; i <= 3; i++) tarjetaPrueba(i, portadaSvg: svgPrueba),
+        ];
+        m.servicios.verSolo(
+          const CuentaSubtema(id: 4, titulo: 'Decisiones pequeñas'),
         );
-      }
+        await montar(tester);
+        await tocar(tester, 'match_no');
+        expect(tester.takeException(), isNull);
+        final marco = Offset.zero & tester.view.physicalSize;
+        for (final c in [
+          'match_leer',
+          'match_luego',
+          'match_no',
+          'match_deshacer',
+          'match_temas',
+        ]) {
+          final r = tester.getRect(_clave(c));
+          expect(marco.expandToInclude(r), marco, reason: c);
+          expect(r.height, greaterThanOrEqualTo(48), reason: c);
+        }
+        // Y los finales, con su botón a la vista o deslizando.
+        m.api.tarjetasDadas = [];
+        m.servicios.avisarTemas();
+        await asentar(tester);
+        expect(tester.takeException(), isNull);
+        await tester.ensureVisible(_clave('estado_vacio_accion'));
+      });
     }
   }
 }
