@@ -80,6 +80,52 @@
   "bibliotecaLeidas": "Leídas",
   "bibliotecaGuardadas": "Guardadas",
   "bibliotecaTodas": "Todas",
+  "bibliotecaPorLeer": "Por leer",
+  "bibliotecaTemas": "Todos los temas",
+  "bibliotecaIntro": "Aquí se guarda todo lo que consigas en Match. Lo gris aún no te ha salido.",
+  "bibliotecaApagados": "Lo que tienes de otros temas",
+  "bibliotecaLeida": "leída",
+  "bibliotecaGuardada": "guardada",
+  "bibliotecaTapada": "Aún no la tienes",
+  "bibliotecaCuenta": "{leidas} de {total} leídas",
+  "@bibliotecaCuenta": {
+    "placeholders": {
+      "leidas": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "bibliotecaMedallas": "{n} de {total} medallas",
+  "@bibliotecaMedallas": {
+    "placeholders": {
+      "n": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "bibliotecaIrMatch": "Ir a Match",
+  "bibliotecaSinPorLeerTitulo": "Nada por leer",
+  "bibliotecaSinPorLeerTexto": "En Match, dale a «Luego» y te la guardo aquí.",
+  "bibliotecaNadaTema": "De este tema, nada todavía",
+  "bibliotecaNadaTemaTexto": "Prueba con otro o míralos todos.",
+  "tapadaTitulo": "Esta aún no la tienes",
+  "tapadaAbierta": "Es de {titulo} y te saldrá en Match.",
+  "@tapadaAbierta": {
+    "placeholders": {
+      "titulo": {"type": "String"}
+    }
+  },
+  "tapadaCerrada": "Es de {titulo}. Lee alguna más de las que ya te salen y aparecerá en Match.",
+  "@tapadaCerrada": {
+    "placeholders": {
+      "titulo": {"type": "String"}
+    }
+  },
+  "tapadaBuscar": "Buscarla",
+  "tapadaBuscarOtras": "Ver más de {titulo}",
+  "@tapadaBuscarOtras": {
+    "placeholders": {
+      "titulo": {"type": "String"}
+    }
+  },
   "bibliotecaSinLeidasTitulo": "La estantería está por estrenar",
   "bibliotecaSinLeidasTexto": "Lo que leas se queda aquí, abierto para siempre.",
   "bibliotecaSinGuardadasTitulo": "Nada guardado todavía",
