@@ -277,7 +277,7 @@ void main() {
 
   testWidgets('si falla al releer, se queda lo que se veía', (tester) async {
     await montar(tester);
-    m.api.errores['biblioteca'] = sinRed;
+    m.api.errores['biblioteca'] = errorApi(MotivoError.otro);
     m.servicios.avisarCambio();
     await asentar(tester);
     expect(_clave('coleccion_4'), findsOneWidget);
