@@ -74,6 +74,15 @@
   "bibliotecaGuardadas": "Guardadas",
   "bibliotecaTodas": "Todas",
   "bibliotecaPorLeer": "Por leer",
+  "bibliotecaQuitar": "Quitar «{titulo}» de Por leer",
+  "@bibliotecaQuitar": {
+    "placeholders": {
+      "titulo": {"type": "String"}
+    }
+  },
+  "bibliotecaQuitada": "Quitada. Más adelante te volverá a salir en Match.",
+  "bibliotecaQuitarFallo": "No he podido quitarla. Prueba otra vez.",
+  "bibliotecaDeshacerFallo": "No he podido devolverla a Por leer.",
   "bibliotecaTemas": "Todos los temas",
   "bibliotecaIntro": "Aquí se guarda todo lo que consigas en Match. Lo gris aún no te ha salido.",
   "bibliotecaSinConexion": "Sin conexión. Esto es lo último que vi; lo que tienes por leer se puede abrir.",
@@ -291,6 +300,12 @@
   "finMedallaPlata": "Medalla de plata",
   "finMedallaOro": "Medalla de oro",
   "finMedallaDiamante": "Medalla de diamante: colección completa",
+  "finRacha": "{dias} días seguidos",
+  "@finRacha": {
+    "placeholders": {
+      "dias": {"type": "int"}
+    }
+  },
   "finHanSalido": "Han salido píldoras nuevas de {titulo}",
   "@finHanSalido": {
     "placeholders": {

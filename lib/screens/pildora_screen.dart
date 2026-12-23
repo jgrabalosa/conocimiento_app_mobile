@@ -1029,6 +1029,7 @@ class _PildoraScreenState extends State<PildoraScreen> {
         _Final.pegada || _Final.guardada => 'dormida',
       },
       premio: _premio,
+      racha: _apuntada?.racha?.dias ?? 0,
       subtema: _apuntada?.subtema,
       medallas: _apuntada?.medallas ?? const [],
       logrosMedallas: _apuntada?.logrosMedallas ?? const [],

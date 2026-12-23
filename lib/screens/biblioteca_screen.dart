@@ -9,6 +9,7 @@ import '../models/biblioteca.dart';
 import '../models/pestana.dart';
 import '../models/temas.dart';
 import '../services/servicios_conocimiento.dart';
+import '../theme/color_rama.dart';
 import '../widgets/celda_pildora.dart';
 import '../widgets/coleccion_subtema.dart';
 import '../widgets/error_carga.dart';
@@ -47,6 +48,9 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
 
   /// El apartado de los que ha apagado.
   bool _apagadosAbierto = false;
+
+  /// Las que se están quitando de «Por leer»: una vez cada una.
+  final Set<int> _quitando = {};
 
   /// Ha cambiado algo mientras no se veía: se relee al volver.
   bool _vieja = false;
@@ -121,6 +125,52 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
   void _reintentar() {
     setState(() => _error = null);
     unawaited(_cargar());
+  }
+
+  /// Fuera de «Por leer»: cuenta como un «No», así que volverá a salir en Match.
+  /// Con «Deshacer», por si ha sido sin querer.
+  Future<void> _quitar(Celda c) async {
+    final l = AppLocalizations.of(context)!;
+    final mensajero = ScaffoldMessenger.of(context);
+    final s = _servicios!;
+    setState(() => _quitando.add(c.id));
+    try {
+      await s.api.quitarDeCola(c.id);
+      s.avisarCambio();
+      mensajero
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(l.bibliotecaQuitada),
+            action: SnackBarAction(
+              label: l.matchDeshacer,
+              onPressed: () => unawaited(_volverAPoner(c)),
+            ),
+          ),
+        );
+    } catch (e) {
+      if (mounted) {
+        MensajesError.enSnackBar(context, e, generico: l.bibliotecaQuitarFallo);
+      }
+    } finally {
+      if (mounted) setState(() => _quitando.remove(c.id));
+    }
+  }
+
+  Future<void> _volverAPoner(Celda c) async {
+    final s = _servicios!;
+    try {
+      await s.api.ponerEnCola(c.id);
+      s.avisarCambio();
+    } catch (e) {
+      if (mounted) {
+        MensajesError.enSnackBar(
+          context,
+          e,
+          generico: AppLocalizations.of(context)!.bibliotecaDeshacerFallo,
+        );
+      }
+    }
   }
 
   void _abrir(Celda c) => unawaited(abrirPildora(context, c.id));
@@ -394,11 +444,18 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
                 if (i > 0) const SizedBox(width: AppSpacing.ms),
                 SizedBox(
                   width: 120 * letra.clamp(1.0, 1.5),
-                  child: CeldaPildora(
-                    key: ValueKey('por_leer_${p.celda.id}'),
-                    celda: p.celda,
-                    tema: p.tema,
-                    alTocar: () => _abrir(p.celda),
+                  child: Stack(
+                    children: [
+                      CeldaPildora(
+                        key: ValueKey('por_leer_${p.celda.id}'),
+                        celda: p.celda,
+                        tema: p.tema,
+                        alTocar: () => _abrir(p.celda),
+                      ),
+                      // Sin conexión no se puede quitar.
+                      if (!_deCopia)
+                        Positioned(top: 0, right: 0, child: _botonQuitar(l, p)),
+                    ],
                   ),
                 ),
               ],
@@ -408,6 +465,22 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
       ],
     );
   }
+
+  /// La ✕ de una por leer: pequeña, pero con sitio para el dedo.
+  Widget _botonQuitar(AppLocalizations l, CeldaConTema p) => IconButton(
+    key: ValueKey('por_leer_quitar_${p.celda.id}'),
+    tooltip: l.bibliotecaQuitar(p.celda.titulo),
+    constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+    padding: EdgeInsets.zero,
+    onPressed: _quitando.contains(p.celda.id)
+        ? null
+        : () => unawaited(_quitar(p.celda)),
+    icon: Icon(
+      LucideIcons.x,
+      size: 18,
+      color: sobreRama(colorDeRama(context, p.tema.color)),
+    ),
+  );
 
   Widget _titulo(String texto) => Semantics(
     header: true,

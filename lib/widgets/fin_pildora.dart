@@ -16,6 +16,7 @@ class FinPildora extends StatelessWidget {
     this.texto,
     this.estadoNori = 'exultante',
     this.premio = const Premio(),
+    this.racha = 0,
     this.subtema,
     this.medallas = const [],
     this.logrosMedallas = const [],
@@ -34,6 +35,9 @@ class FinPildora extends StatelessWidget {
 
   /// Lo de la lectura y lo del reto, sumado.
   final Premio premio;
+
+  /// Los días seguidos que lleva. Con uno no se dice nada: aún no es racha.
+  final int racha;
 
   /// Cómo va su subtema: «Farolas 4/12».
   final CuentaSubtema? subtema;
@@ -130,6 +134,10 @@ class FinPildora extends StatelessWidget {
                         ladoMoneda: 20,
                       ),
                     ],
+                    if (racha > 1) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      _racha(l, t, letra),
+                    ],
                     if (subtema case final subtema?) ...[
                       const SizedBox(height: AppSpacing.md),
                       _subtema(l, t, letra, subtema),
@@ -170,6 +178,23 @@ class FinPildora extends StatelessWidget {
       ],
     );
   }
+
+  /// «3 días seguidos».
+  Widget _racha(AppLocalizations l, TokensContextuales t, TextTheme letra) =>
+      Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(LucideIcons.flame, size: 20, color: t.points),
+          const SizedBox(width: AppSpacing.xs),
+          Flexible(
+            child: Text(
+              l.finRacha(racha),
+              key: const ValueKey('fin_racha'),
+              style: letra.bodyLarge?.copyWith(color: t.text),
+            ),
+          ),
+        ],
+      );
 
   /// La cuenta con su barra, las medallas ganadas ahora y si salen nuevas.
   Widget _subtema(

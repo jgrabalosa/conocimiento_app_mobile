@@ -652,6 +652,17 @@ void main() {
         );
       });
 
+      testWidgets('con dos días o más, la racha; con uno, nada', (
+        tester,
+      ) async {
+        await acabar(tester, const ResultadoLectura(racha: Racha(dias: 3)));
+        expect(find.text('3 días seguidos'), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+        await acabar(tester, const ResultadoLectura(racha: Racha(dias: 1)));
+        expect(clave('fin_otra'), findsOneWidget);
+        expect(clave('fin_racha'), findsNothing);
+      });
+
       testWidgets('tocar la medalla ganada abre Logros en ella, y se celebra '
           'una sola vez', (tester) async {
         final m = await acabar(

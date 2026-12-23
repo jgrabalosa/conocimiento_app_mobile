@@ -107,6 +107,38 @@ void main() {
     expect(find.text('0/4'), findsOneWidget);
   });
 
+  testWidgets('la ✕ quita una de Por leer, sin abrirla, y se puede deshacer', (
+    tester,
+  ) async {
+    await montar(tester);
+    final quitar = _clave('por_leer_quitar_6');
+    expect(tester.getSize(quitar).shortestSide, greaterThanOrEqualTo(48));
+    expect(find.byTooltip('Quitar «Píldora 6» de Por leer'), findsOneWidget);
+    final antes = pedidas();
+    await tocar(tester, quitar);
+    expect(m.api.llamadas, contains('quitarDeCola 6'));
+    expect(find.byType(PildoraScreen), findsNothing);
+    expect(pedidas(), antes + 1);
+    await tester.tap(find.text('Deshacer'));
+    await asentar(tester);
+    expect(
+      m.api.llamadas,
+      containsAllInOrder(['quitarDeCola 6', 'ponerEnCola 6', 'biblioteca']),
+    );
+  });
+
+  testWidgets('si quitarla falla, se dice y sigue ahí', (tester) async {
+    m.api.errores['quitarDeCola'] = errorApi(MotivoError.otro);
+    await montar(tester);
+    await tocar(tester, _clave('por_leer_quitar_6'));
+    expect(find.byType(SnackBar), findsOneWidget);
+    expect(find.text('Deshacer'), findsNothing);
+    expect(_clave('por_leer_6'), findsOneWidget);
+    m.api.errores.clear();
+    await tocar(tester, _clave('por_leer_quitar_6'));
+    expect(m.api.llamadas.where((l) => l == 'quitarDeCola 6'), hasLength(2));
+  });
+
   testWidgets('tocar una medalla abre Logros en ella, la tenga o no', (
     tester,
   ) async {
