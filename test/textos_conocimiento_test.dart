@@ -38,6 +38,6 @@ void main() {
     }
     // El de borrar la cuenta sí los nombra: borra lo de todas las apps.
     expect(TextosApp.eliminarCuentaDe(c), contains('hábitos'));
-    expect(TextosApp.pestanasDe(c), hasLength(5));
+    expect(TextosApp.pestanasDe(c), hasLength(4));
   });
 }

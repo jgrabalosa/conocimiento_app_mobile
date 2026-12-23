@@ -2,9 +2,8 @@ import 'package:conocimiento_app_mobile/models/lectura.dart';
 import 'package:conocimiento_app_mobile/models/pestana.dart';
 import 'package:conocimiento_app_mobile/services/api_conocimiento.dart';
 import 'package:conocimiento_app_mobile/screens/biblioteca_screen.dart';
-import 'package:conocimiento_app_mobile/screens/explorar_screen.dart';
 import 'package:conocimiento_app_mobile/screens/home_shell.dart';
-import 'package:conocimiento_app_mobile/screens/hoy_screen.dart';
+import 'package:conocimiento_app_mobile/screens/match_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -33,9 +32,8 @@ Future<void> _tocar(WidgetTester tester, String etiqueta) async {
 bool _activa(WidgetTester tester, Type tipo) {
   final w = tester.widget(find.byType(tipo, skipOffstage: false));
   return switch (w) {
-    HoyScreen() => w.activa,
+    MatchScreen() => w.activa,
     MascotaScreen() => w.activa,
-    ExplorarScreen() => w.activa,
     BibliotecaScreen() => w.activa,
     _ => throw StateError('no es una pestaña'),
   };
@@ -60,30 +58,23 @@ void main() {
   });
   tearDown(() => nombreMascotaNotifier.value = null);
 
-  testWidgets('abre en Hoy con las cinco etiquetas y solo Hoy montada', (
+  testWidgets('abre en Match con las cuatro etiquetas y solo Match montada', (
     tester,
   ) async {
     await _abrir(tester);
     final t = await textos();
 
-    final etiquetas = [
-      t.navHoy,
-      t.navNori,
-      t.navExplorar,
-      t.navBiblioteca,
-      t.navMenu,
-    ];
+    final etiquetas = [t.navMatch, t.navBiblioteca, t.navNori, t.navMenu];
     final x = [for (final e in etiquetas) tester.getCenter(_enBarra(e)).dx];
     expect(x, orderedEquals([...x]..sort()));
-    expect(find.byType(HoyScreen), findsOneWidget);
+    expect(find.byType(MatchScreen), findsOneWidget);
     expect(find.byType(MascotaScreen, skipOffstage: false), findsNothing);
-    expect(find.byType(ExplorarScreen, skipOffstage: false), findsNothing);
     expect(find.byType(BibliotecaScreen, skipOffstage: false), findsNothing);
 
-    await _tocar(tester, t.navExplorar);
-    await _tocar(tester, t.navHoy);
-    expect(find.byType(ExplorarScreen, skipOffstage: false), findsOneWidget);
-    expect(find.byType(HoyScreen), findsOneWidget);
+    await _tocar(tester, t.navBiblioteca);
+    await _tocar(tester, t.navMatch);
+    expect(find.byType(BibliotecaScreen, skipOffstage: false), findsOneWidget);
+    expect(find.byType(MatchScreen), findsOneWidget);
   });
 
   testWidgets('la pestaña de Nori lleva su nombre y se repinta al cambiarlo', (
@@ -126,14 +117,14 @@ void main() {
     ) async {
       await _abrir(tester);
       final t = await textos();
-      await _tocar(tester, t.navExplorar);
-      expect(_elegida(tester), PestanaConocimiento.explorar.index);
+      await _tocar(tester, t.navBiblioteca);
+      expect(_elegida(tester), PestanaConocimiento.biblioteca.index);
 
       await _tocar(tester, t.navMenu);
 
       expect(_panel, findsOneWidget);
-      expect(_elegida(tester), PestanaConocimiento.explorar.index);
-      expect(_activa(tester, ExplorarScreen), isTrue);
+      expect(_elegida(tester), PestanaConocimiento.biblioteca.index);
+      expect(_activa(tester, BibliotecaScreen), isTrue);
     });
 
     testWidgets('dos toques seguidos abren un solo panel', (tester) async {
@@ -183,12 +174,12 @@ void main() {
       await abrirHoja(tester);
       expect(find.byType(NavigationBar), findsNothing);
 
-      m.servicios.pedirPestana(PestanaConocimiento.explorar);
+      m.servicios.pedirPestana(PestanaConocimiento.biblioteca);
       await asentar(tester);
       expect(find.byType(NavigationBar), findsOneWidget);
     });
 
-    testWidgets('Atrás con la hoja abierta no lleva a Hoy', (tester) async {
+    testWidgets('Atrás con la hoja abierta no lleva a Match', (tester) async {
       await _abrir(tester);
       await abrirHoja(tester);
 
@@ -202,11 +193,11 @@ void main() {
   testWidgets('activa es true solo en la pestaña que se ve', (tester) async {
     await _abrir(tester);
     final t = await textos();
-    expect(_activa(tester, HoyScreen), isTrue);
+    expect(_activa(tester, MatchScreen), isTrue);
 
-    await _tocar(tester, t.navExplorar);
-    expect(_activa(tester, HoyScreen), isFalse);
-    expect(_activa(tester, ExplorarScreen), isTrue);
+    await _tocar(tester, t.navBiblioteca);
+    expect(_activa(tester, MatchScreen), isFalse);
+    expect(_activa(tester, BibliotecaScreen), isTrue);
   });
 
   testWidgets('pedirPestana cierra lo de encima y va a la pestaña', (
@@ -221,11 +212,11 @@ void main() {
     await asentar(tester);
     expect(find.text('encima'), findsOneWidget);
 
-    m.servicios.pedirPestana(PestanaConocimiento.explorar);
+    m.servicios.pedirPestana(PestanaConocimiento.biblioteca);
     await asentar(tester);
 
     expect(find.text('encima'), findsNothing);
-    expect(find.byType(ExplorarScreen), findsOneWidget);
+    expect(find.byType(BibliotecaScreen), findsOneWidget);
     expect(m.servicios.pestanaPedida.value, isNull);
   });
 
@@ -269,20 +260,20 @@ void main() {
       );
     }
 
-    testWidgets('desde otra pestaña va a Hoy sin salir', (tester) async {
+    testWidgets('desde otra pestaña va a Match sin salir', (tester) async {
       espiarPlataforma(tester);
       await _abrir(tester);
       final t = await textos();
-      await _tocar(tester, t.navExplorar);
+      await _tocar(tester, t.navBiblioteca);
 
       await tester.binding.handlePopRoute();
       await asentar(tester);
 
-      expect(_activa(tester, HoyScreen), isTrue);
+      expect(_activa(tester, MatchScreen), isTrue);
       expect(llamadasPlataforma, isNot(contains('SystemNavigator.pop')));
     });
 
-    testWidgets('en Hoy, la segunda seguida sale', (tester) async {
+    testWidgets('en Match, la segunda seguida sale', (tester) async {
       espiarPlataforma(tester);
       await _abrir(tester);
       final t = await textos();
@@ -338,17 +329,18 @@ void main() {
     PeticionLectura lectura(String clave, DateTime leida) =>
         PeticionLectura(clave: clave, pildoraId: 3, leidaUtc: leida);
 
-    testWidgets('al abrir el shell se envía lo guardado y Hoy recarga', (
-      tester,
-    ) async {
-      final m = Montaje();
-      await m.cola.encolar(lectura('a', m.ahora), usuarioId: 7);
-      await tester.pumpWidget(m.app(const HomeShell()));
-      await asentar(tester);
-      expect(m.api.lecturas.map((l) => l.clave), ['a']);
-      expect(m.cola.pendientes.value, isEmpty);
-      expect(m.servicios.cambios.value, 1);
-    });
+    testWidgets(
+      'al abrir el shell se envía lo guardado y se avisa del cambio',
+      (tester) async {
+        final m = Montaje();
+        await m.cola.encolar(lectura('a', m.ahora), usuarioId: 7);
+        await tester.pumpWidget(m.app(const HomeShell()));
+        await asentar(tester);
+        expect(m.api.lecturas.map((l) => l.clave), ['a']);
+        expect(m.cola.pendientes.value, isEmpty);
+        expect(m.servicios.cambios.value, 1);
+      },
+    );
 
     testWidgets('al volver a primer plano se vuelve a intentar', (
       tester,
@@ -424,10 +416,9 @@ void main() {
 
             expect(tester.takeException(), isNull);
             for (final e in [
-              t.navHoy,
-              t.navNori,
-              t.navExplorar,
+              t.navMatch,
               t.navBiblioteca,
+              t.navNori,
               t.navMenu,
             ]) {
               final r = tester.getRect(_enBarra(e));

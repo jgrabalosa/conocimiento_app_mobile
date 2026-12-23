@@ -438,7 +438,7 @@ class _Contenido extends StatelessWidget {
             OutlinedButton(
               key: const ValueKey('hoy_explorar'),
               onPressed: () =>
-                  servicios.pedirPestana(PestanaConocimiento.explorar),
+                  servicios.pedirPestana(PestanaConocimiento.match),
               child: Text(l.hoyIrExplorar),
             ),
           ],
