@@ -19,9 +19,12 @@ respuesta: acertar paga más y fallar no quita nada). Hay un tope diario de mone
 ## La racha
 
 Llega en la respuesta de cada lectura (`dias`, `hoyCuenta`, `protectores`,
-`protegidaAyer`). Hoy solo se usa para ofrecer guardar la cuenta a los 3 y a los 7
-días; se ve en Logros. Un día cuenta si se lee. Un protector salva un día sin actividad: ese día
-no suma, pero la racha sigue. La app no guarda días ni los suma.
+`protegidaAyer`). Se ve en el fin de la píldora («3 días seguidos», desde dos) y en
+su serie de Logros, y con ella se ofrece guardar la cuenta a los 3 y a los 7 días
+(`cuenta-invitado-conocimiento.md`). `hoyCuenta`, `protectores` y `protegidaAyer`
+llegan, pero ninguna pantalla los usa todavía. Un día cuenta si se lee. Un protector
+salva un día sin actividad: ese día no suma, pero la racha sigue. La app no guarda
+días ni los suma.
 
 ## Las medallas de cada tema
 
@@ -42,15 +45,16 @@ lectura). La app no los conoce de antemano: enseña el nombre que manda él.
 
 ## Los logros
 
-- Los 26 códigos fijos `CONO_…` (los de los temas van aparte) están en `codigosLogrosConocimiento`
+- Los 26 códigos fijos `CONO_…` (los `CONO_SUBTEMA_…` de las medallas van aparte)
+  están en `codigosLogrosConocimiento`
   (`lib/l10n/logros_conocimiento.dart`), que registra sus textos en el core con
   `CatalogosCore.registrarLogrosDeDominio`. Cuándo se da cada uno, en
   `docs/funcionamiento/conocimiento.md` de `habitos-app`.
 - **Habla Nori**, en primera persona, y el texto tiene que valer antes de
   conseguirlo («Por conseguir») y al celebrarlo.
 - **17 van en seis series con medalla** (memoria, aciertos, racha, días, píldoras
-  y rutas). «Tus series» las pinta el core desde el `v0.74.0`, que trae
-  sus nombres y la categoría «Memoria».
+  y colecciones). «Tus series» las pinta el core, que trae sus nombres y la
+  categoría «Memoria».
 - **Sus textos van a la vez aquí y en el backend**: si uno cambia, cambia en los
   dos. Un logro nuevo del backend sin texto aquí sale con el nombre que manda él.
 - Se celebran con `CelebracionService`, del core, al llegar en un premio, pero juntos

@@ -24,7 +24,8 @@ Bienvenida → `EntradaScreen` (`screens/entrada_screen.dart`) → Match. Solo l
 primera vez de esa cuenta; la bienvenida del core no se toca. Una pantalla: Nori,
 «Hola, soy Nori» y los temas (`SelectorTemas`, **todos encendidos**, con cuántas
 píldoras hay de cada uno) y, abajo, «Empezar», que los guarda (`PUT /temas`) y
-entra. Guardar es también lo que dice que ya no es nuevo. Mide `entrada_temas`.
+entra. Guardar es también lo que dice que ya no es nuevo. Sin ningún tema
+publicado no hay entrada: va al shell.
 
 **Qué se pide y cuándo.** Nada antes de leer. **El primer día, el aviso; desde el
 segundo, la identidad y «¿Cómo nos conociste?», nunca las dos juntas.** Lo decide
@@ -40,27 +41,25 @@ no, sin permiso, racha ≥ 3, no se ha hecho ya y hoy no se ha ofrecido guardar)
   clave es de cuando pedía un reto; `yyyy-MM-dd`, se pone una vez con
   `servicios.ahora()`), si ya se preguntó por los
   avisos (`conocimiento_avisos_preguntado_<id>`), las veces que se ofreció la
-  identidad, qué se ofreció de guardar la cuenta (`conocimiento_guardar_<id>`: el
+  identidad (`conocimiento_identidad_ofrecida_<id>`), qué se ofreció de guardar la cuenta (`conocimiento_guardar_<id>`: el
   día y `3`/`7`) y si ya se volvió a ofrecer avisar
   (`conocimiento_avisos_otra_vez_<id>`). «Primer día» es que ese día sea hoy.
 - **Los avisos** van en el fin de la píldora (`la-pildora.md`, «El fin»), no al salir.
 - **Al salir** (`preguntasDeEntrada`, solo con la píldora completa: leída y, si
-  trae reto, contestado): una sola cosa,
-  guardar la cuenta, los avisos otra vez, la identidad o la encuesta según
-  `queToca`; el primer día, ninguna. La racha (`racha:`) la pasa la pantalla: viene
-  en la respuesta de la lectura, y sin ella no se ofrece lo que dependa de ella. «Guarda a Nori» va por `servicios.guardarNori` (ver
-  `cuenta-invitado-conocimiento.md`). Los avisos otra vez son una hoja
+  trae reto, contestado): una sola cosa, guardar la cuenta, los avisos otra vez, la
+  identidad o la encuesta según `queToca`; el primer día, ninguna. La racha
+  (`racha:`) la pasa la pantalla: viene en la respuesta de la lectura, y sin ella no
+  se ofrece lo que dependa de ella. «Guarda a Nori» va por `servicios.guardarNori`
+  (ver `cuenta-invitado-conocimiento.md`). Los avisos otra vez son una hoja
   (`widgets/hoja_avisos.dart`, con la `TarjetaAvisos` del fin): «Sí» pide el
   permiso o, si el sistema ya no pregunta (`bloqueadoEnAjustes`), abre los
-  ajustes; mide `avisos_pregunta` con `si_2`, `denegado_2` o `no_2`. Se mira sin
-  enseñar con `ServiciosConocimiento.identidadPendiente` y `encuestaPendiente`. Sin
-  red, o si algo falla, no se pregunta y se sale como siempre.
+  ajustes. Se mira sin enseñar con `ServiciosConocimiento.identidadPendiente` y
+  `encuestaPendiente`. Sin red, o si algo falla, no se pregunta y se sale como
+  siempre.
 - La identidad se ofrece hasta tres veces por usuario y móvil, con «Ahora no»; sin
   red no se ofrece. Hasta entonces se ve la identidad de serie. Excepción del
   core: con Google o correo, si no hay identidad, el core la pone antes de
   `destinoTrasLogin`; el camino corto es el del invitado.
-- Quien ya tenía la app antes de esto: su primera píldora fue otro día, y se le ofrece
-  el aviso una vez, en el próximo fin.
 
 ## El shell
 `lib/screens/home_shell.dart`: la barra es **Match · Biblioteca · Nori · Menú**
@@ -105,10 +104,11 @@ Atrás: desde otra pestaña, a Match; en Match, dos pulsaciones en menos de 2 s.
 ## Lo que se mide
 
 `AnalyticsConocimiento` (`services/`), encima de `AnalyticsCore`: solo lo que el
-servidor no puede saber. **Hasta que la app lleve Firebase
-(`google-services.json`, `Firebase.initializeApp()`), los eventos se pierden sin
-romper nada.** Ningún método lanza y se llaman con `unawaited`. Nunca lo que se
-elige en «¿Tú qué crees?»: no sale del móvil.
+servidor no puede saber. Sale por Firebase, que arranca en `main()`
+(`variantes-y-entornos.md`); si no ha arrancado, los eventos se pierden sin
+romper nada. Ningún método lanza y se llaman con `unawaited`. Nunca lo que se
+elige en «¿Tú qué crees?»: no sale del móvil. Entrar, darse de alta y «Guarda a
+Nori» los mide el core.
 
 | Evento | Cuándo | Parámetros |
 |---|---|---|
@@ -119,6 +119,7 @@ elige en «¿Tú qué crees?»: no sale del móvil.
 | `pregunta_previa` | al terminar una con pregunta | `pildora`, `contestada` |
 | `reto_dejado` | «Dejarlo para luego» | `pildora` |
 | `freno_visto`, `freno_decision` | sale el freno; qué se hace | `faltan`; `decision` |
+| `avisos_pregunta` | se contesta a la tarjeta de los avisos o a su segunda vez | `respuesta`: `si`, `denegado`, `no`, `si_2`, `denegado_2`, `no_2` |
 | `match_decision` | se decide en Match | `decision`: `leer`, `luego`, `no`, `deshacer` |
 | `pildora_compartida`, `pildora_escuchada` | sus botones | `pildora` |
 | `lectura_ajuste` | se cierra la hoja «Aa» **con algo cambiado** (una vez; si no cambia, nada) | `paso` (0 a 4), `papel` (`aJuego`, `claro`, `sepia`, `oscuro`) |

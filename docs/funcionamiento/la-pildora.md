@@ -6,15 +6,16 @@ deslizar de lado sí vale.
 
 ## Fases
 
-`cargando` → `error` (con «Reintentar», o aviso de nivel cerrado / bandeja
-llena si el servidor contesta 409) → `leyendo` → `enviando` → `fin` o
-`falloEnvio` («Probar otra vez»). El servidor decide si se abre; la app no lo
+`cargando` → `error` (con «Reintentar», o «Esta aún no te ha salido» / el freno
+si el servidor contesta 409) → `leyendo` → `enviando` → `reto` (si trae uno) →
+`fin`; o `falloEnvio` («Probar otra vez»). La píldora se pide por
+`servicios.copias` (`sin-conexion.md`). El servidor decide si se abre; la app no lo
 calcula. Salir a medias no pregunta ni envía nada.
 
 ## Páginas
 
 1. **Portada** (`PortadaPildora`): color de la rama, dibujo de la apertura si
-   lo hay, rama y minutos, el gancho en grande, el título, los autores; debajo,
+   lo hay, tema y minutos, el gancho en grande, el título, los autores; debajo,
    Nori con la frase de la apertura. Sin apertura, sin Nori.
    **Ninguna portada sale vacía** (`DibujoPortada`, que usan también
    Match y la Biblioteca): sin dibujo, el mismo disco lleva el icono de
@@ -196,13 +197,14 @@ envía; si no llega, la píldora acaba en el fin «guardada».
 
 ## El reto
 
-Al terminar la lectura sale el reto inmediato (`TarjetaReto`, la misma pieza que
-usará la bandeja). Solo con la lectura aceptada; con `LecturaRechazada`, al fin
+Hoy no sale ninguno: los retos están apagados en el servidor
+(`bandeja-y-freno.md`). Encendidos, al terminar la lectura sale el reto inmediato
+(`TarjetaReto`, la misma pieza que usa la bandeja). Solo con la lectura aceptada; con `LecturaRechazada`, al fin
 sin reto. El reto sale de `ResultadoLectura.retoInmediato` o, si no viene, del
 de la píldora.
 
-- **En papel y a la vista:** la fase `reto` va en `HojaPapel(papelAJuego())`
-  con las barras del sistema a juego, dentro de `ConMas` (si no cabe, sale el
+- **En papel y a la vista:** la fase `reto` va en `HojaPapel`, con el papel de «Aa»
+  y las barras del sistema a juego, dentro de `ConMas` (si no cabe, sale el
   «Seguir leyendo»). El enunciado se queda en `headlineMedium`; las opciones,
   en `LetraLectura.mediana` (la elegida y la correcta, en negrita, con el sitio
   de la negrita ya reservado para que la caja no cambie de alto); la
@@ -240,7 +242,8 @@ de la píldora.
 `FinPildora`: Nori, lo ganado, cómo va su tema y dos botones: **«Otra»** (Match) y
 **«Biblioteca»**.
 
-- **Lo ganado** es la suma (`Premio.+`) de la lectura y del reto, si lo hay.
+- **Lo ganado** es la suma (`Premio.+`) de la lectura y del reto, si lo hay. Debajo,
+  la racha: «3 días seguidos» (`fin_racha`); con un día solo no se dice.
 - **Su tema**: todo viene en la respuesta de la lectura (`ResultadoLectura`), sin
   otra llamada. «Farolas 4/12» con su barra (`subtema`), cada medalla ganada ahora
   (`medallas`; al tocarla se abre Logros) y «Han salido píldoras nuevas de…» (`hanSalido`).

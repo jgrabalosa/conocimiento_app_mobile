@@ -22,7 +22,7 @@ demasiados atrasados.
 
 El servidor. **Cuántos faltan lo dice `faltan`**: `faltan > 0` es «el freno está
 puesto». La app no escribe ningún límite ni compara `pendientes` con `limite`
-(no es el mismo en todas las respuestas). Los retos de hoy no frenan: solo los
+(8 en la bandeja, 5 en el 409). Los retos de hoy no frenan: solo los
 atrasados. Se quita contestando, se acierte o no.
 
 ## Dónde no está el reto inmediato

@@ -15,7 +15,7 @@ invitado:
   Si falla (sin red, 5xx), la bienvenida.
 - Si no lo hay, la bienvenida. **Nunca se crea un invitado solo.**
 - **El invitado no elige identidad al entrar**: ve la de serie y se le ofrece
-  después de su primera píldora (`services/entrada.dart`). Con Google o correo la
+  al acabar una píldora, desde el segundo día (`services/entrada.dart`). Con Google o correo la
   pide antes el core, si no tiene.
 
 ## Cerrar sesión
@@ -30,7 +30,7 @@ Al cerrar se borra lo guardado para leer sin conexión (`sin-conexion.md`).
 «Guarda a Nori» sale en el Menú (origen `perfil`, el de siempre), en «Perfil» y,
 **solo a invitados y dos veces, cuando ya tienen algo que guardar**, al salir del
 fin de una píldora completa: con **3 días de racha** (origen `racha_3`,
-gana su primer protector) y con **7** (`racha_7`). Lo decide `queToca`
+cuando gana su primer protector) y con **7** (`racha_7`). Lo decide `queToca`
 (`Peticion.guardar`, ver `estructura-de-la-app.md`), una sola cosa por salida y
 después de los avisos. Si la racha llega a 7 sin que haya salido la de 3 (sin red
 aquel día), sale la de 7 y no hay más. Con «Más tarde» no pasa nada: queda la
