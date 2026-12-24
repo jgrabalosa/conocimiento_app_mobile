@@ -30,8 +30,8 @@ tickers, semántica, `gen-l10n`). Las de Focus que también valen aquí, en su
 
 ## Con el servidor
 
-- **Qué frena lo dice `faltan`, nunca una cuenta de la app**: `limite` no es el
-  mismo en la bandeja (8) que en el 409 (5).
+- **Qué frena lo dice `faltan`, nunca una cuenta de la app**
+  (`bandeja-y-freno.md`).
 - **La clave de un envío congela su contenido**: reintentar es la misma clave
   con el mismo cuerpo. Con otra opción, el servidor contesta 409.
 
@@ -40,7 +40,6 @@ tickers, semántica, `gen-l10n`). Las de Focus que también valen aquí, en su
 - **Los tres botones de Android llevan un velo oscuro si no se quita**
   (`barras_sistema.dart`): con gestos no se ve, y en los tests tampoco. Se mira
   en un móvil con botones.
-
 - **Lo que solo falla en release no lo ve ningún test.** R8 borra lo que Android
   o una librería crean por su nombre: lleva regla en
   `android/app/proguard-rules.pro` (aún no existe: se crea con la primera). La

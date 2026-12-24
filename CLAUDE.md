@@ -2,8 +2,8 @@
 
 Píldoras de divulgación de 2-4 minutos en tarjetas: en **Match** se consiguen y en
 la **Biblioteca** se llena la colección. Tiene también retos con repaso espaciado,
-**apagados por el servidor** hasta que tengan su pantalla. Tercera app del ecosistema Norday; el dominio se
-llama **conocimiento** en el código y en el backend. Lo genérico vive en
+**apagados por el servidor** hasta que tengan su pantalla. El dominio se llama
+**conocimiento** en el código y en el backend. Lo genérico vive en
 [norday_flutter_core](https://github.com/jgrabalosa/norday_flutter_core), que
 se consume por tag. **Nunca publicada y en construcción.** Este repo es
 **público**: aquí no van ni el diseño de producto ni las píldoras. Qué hace:
@@ -13,14 +13,14 @@ se consume por tag. **Nunca publicada y en construcción.** Este repo es
 ## Antes de tocar…, lee…
 
 - `main.dart`, `home_shell.dart`, `services/servicios_conocimiento.dart`, la
-  entrada o lo que se mide (`AnalyticsConocimiento`):
-  `docs/funcionamiento/estructura-de-la-app.md`.
-- Una pestaña (Match, Biblioteca, Nori), «Tus temas», las medallas o `Brinco`:
+  entrada, las barras de Android (`barras_sistema.dart`) o lo que se mide
+  (`AnalyticsConocimiento`): `docs/funcionamiento/estructura-de-la-app.md`.
+- Una pestaña (Match, Biblioteca, Nori), «Tus temas» o `Brinco`:
   `docs/funcionamiento/las-pestanas.md`.
 - `copias_movil.dart` o lo que se ve sin conexión:
   `docs/funcionamiento/sin-conexion.md`.
 - `pildora_screen.dart` o sus piezas (la portada, los dibujos, las animaciones,
-  «¿Tú qué crees?», el reto, el fin, `color_rama.dart`):
+  «¿Tú qué crees?», «Aa», el reto, el fin, `lib/theme/`):
   `docs/funcionamiento/la-pildora.md`.
 - `cola_lecturas.dart` o cómo se envía una lectura:
   `docs/funcionamiento/cola-de-lecturas.md`.
@@ -28,9 +28,9 @@ se consume por tag. **Nunca publicada y en construcción.** Este repo es
   `docs/funcionamiento/bandeja-y-freno.md`.
 - El audio (`barra_escuchar.dart`, `reproductor_audio.dart`):
   `docs/funcionamiento/escuchar.md`.
-- `menu_conocimiento.dart`, el Menú o el aviso diario:
+- `menu_conocimiento.dart`, `ajustes_screen.dart` o el aviso diario:
   `docs/funcionamiento/menu-y-aviso.md`.
-- El premio (`Premio`, `LineaGanado`), la racha o los logros:
+- El premio (`Premio`, `LineaGanado`), la racha, las medallas o los logros:
   `docs/funcionamiento/premio-racha-y-logros.md`.
 - El arranque sin sesión, el invitado, «Guarda a Nori» o cerrar sesión:
   `docs/funcionamiento/cuenta-invitado-conocimiento.md`.
