@@ -82,6 +82,23 @@ void main() {
     expect(find.byType(HomeShell), findsNothing);
   });
 
+  testWidgets(
+    'sin red, el segundo día pasa quien eligió sus temas el primero',
+    (tester) async {
+      pantalla(tester, tamano: const Size(400, 1400));
+      m.api.temasDados = temasPrueba(nuevo: true);
+      await abrir(tester);
+      await tester.tap(find.byKey(const ValueKey('temas_seguir')));
+      await asentar(tester);
+      expect(find.byType(HomeShell), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      m.api.errores['temas'] = sinRed;
+      await abrir(tester);
+      expect(find.byType(HomeShell), findsOneWidget);
+    },
+  );
+
   testWidgets('un fallo del servidor no deja pasar', (tester) async {
     await abrir(tester);
     await tester.pumpWidget(const SizedBox());

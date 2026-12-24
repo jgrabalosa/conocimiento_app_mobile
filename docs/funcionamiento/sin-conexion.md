@@ -33,7 +33,8 @@ nombre, para no dejar una a medias.
 ## Qué se ve sin red
 
 - **Al abrir la app**: si esa cuenta ya entró una vez, se pasa
-  (`conocimiento_ha_entrado_<id>`, `PortalConocimiento`).
+  (`conocimiento_ha_entrado_<id>`, `PortalConocimiento`). Se apunta al abrir con los temas
+  ya elegidos y, el primer día, al elegirlos.
 - **Biblioteca**: la última, con `bibliotecaSinConexion`. Lo acabado sin red sale
   ya como leído (`Biblioteca.conLeidas`, con lo que hay en `ColaLecturas`).
 - **La píldora**: su copia; al acabar, la lectura va a la cola

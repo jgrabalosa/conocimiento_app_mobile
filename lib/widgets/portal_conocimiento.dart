@@ -43,10 +43,13 @@ class _PortalConocimientoState extends State<PortalConocimiento> {
     _futuro ??= _entrar();
   }
 
+  static Future<String> _clave(ServiciosConocimiento s) async =>
+      '$claveHaEntrado${await s.usuarioActual() ?? 0}';
+
   Future<TemasUsuario?> _entrar() async {
     final s = AmbitoConocimiento.de(context);
     final prefs = await SharedPreferences.getInstance();
-    final clave = '$claveHaEntrado${await s.usuarioActual() ?? 0}';
+    final clave = await _clave(s);
     try {
       final temas = await s.api.temas();
       s.retosActivos = temas.retosActivos;
@@ -56,6 +59,16 @@ class _PortalConocimientoState extends State<PortalConocimiento> {
       if (esSinRed(e) && (prefs.getBool(clave) ?? false)) return null;
       rethrow;
     }
+  }
+
+  /// Recién elegidos sus temas: ya ha entrado. Se apunta aquí porque el
+  /// servidor lo daba por nuevo al abrir ([_entrar]); si no, al día siguiente
+  /// sin red no podría pasar.
+  Future<void> _alEmpezar() async {
+    setState(() => _elegidos = true);
+    final s = AmbitoConocimiento.de(context);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(await _clave(s), true);
   }
 
   void _reintentar() => setState(() {
@@ -90,10 +103,7 @@ class _PortalConocimientoState extends State<PortalConocimiento> {
             temas.nuevo &&
             temas.temas.isNotEmpty &&
             !_elegidos) {
-          return EntradaScreen(
-            temas: temas,
-            alEmpezar: () => setState(() => _elegidos = true),
-          );
+          return EntradaScreen(temas: temas, alEmpezar: _alEmpezar);
         }
         return const HomeShell();
       },
