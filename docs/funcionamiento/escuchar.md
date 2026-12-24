@@ -3,7 +3,8 @@
 Algunas píldoras traen `audioUrl` (un MP3) y `audioSegundos`. Con ellas, la
 cabecera de cada tarjeta lleva el botón «Escuchar» (`pildora_escuchar`) y, al
 tocarlo, sale la `BarraEscuchar` (`pildora_audio`) entre las páginas y los
-botones de abajo. Sin audio, o con la url en blanco, no hay botón.
+botones de abajo: play, la barra de tiempo, la velocidad (1, 1,25, 1,5 y 2) y
+cerrar. Sin audio, o con la url en blanco, no hay botón.
 
 - **La barra es dueña del reproductor**: lo pide a `nuevoReproductor()` de
   `ServiciosConocimiento`, suena al aparecer y lo cierra al desaparecer. Es una

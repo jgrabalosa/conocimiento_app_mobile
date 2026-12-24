@@ -1,8 +1,8 @@
 # Tocar el paquete (`norday_flutter_core`)
 
 El core va por tag: el `ref:` del `pubspec.yaml`, y su commit en el
-`resolved-ref` del `pubspec.lock`, que se versiona. Hoy, `v0.75.0`
-(`55e58bc091fd739ff5a424a5b21bf68e6e20a59e`).
+`resolved-ref` del `pubspec.lock`, que se versiona. Cuál es hoy, ahí y en el
+`CLAUDE.md`.
 
 ## Pasar a un tag nuevo
 
@@ -22,9 +22,10 @@ Un cambio en `norday_flutter_core` no llega solo:
 6. Leer el `CHANGELOG` del core entre los dos tags: un salto puede dejar algo
    de aquí repetido en el core, y entonces se quita de aquí.
 
-**Tres paquetes de esta app llegan también por el core** (`lottie`,
-`audioplayers` y `google_fonts`): su restricción en el `pubspec.yaml` se
-mantiene compatible con la del core.
+**Siete paquetes de esta app llegan también por el core** (`http`,
+`shared_preferences`, `google_fonts`, `lucide_icons_flutter`, `audioplayers`,
+`lottie` y `path_provider`): su restricción en el `pubspec.yaml` se mantiene
+compatible con la del core.
 
 ## Probar un core sin tag
 

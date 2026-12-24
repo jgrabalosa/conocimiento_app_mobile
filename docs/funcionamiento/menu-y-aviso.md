@@ -32,7 +32,8 @@ Los mismos grupos, orden, iconos y textos que el Menú de Norday Focus:
    cuenta desde Perfil, también se llama a `avisarCuentaGuardada()`.
 
 Ya no hay Perfil propio de la app: sus filas son estas entradas. Lo que aún no
-existe (un widget, «Invitar») no tiene entrada.
+existe (un widget, «Invitar») no tiene entrada. Nori es una pestaña
+(`las-pestanas.md`).
 
 ## Ajustes
 
@@ -45,13 +46,6 @@ mayúsculas (TalkBack las lee como texto normal) y una `SuperficieIdentidad` de
   una muestra con el fondo y el tamaño puestos.
 - **Match**: «Tus temas» (`mostrarHojaTemas`), que también se abre desde Match y la
   Biblioteca.
-
-## Nori
-
-Es una pestaña (`MascotaScreen` del core con `embebida`, `activa`,
-`disenoZona` y `alCambiarHojaAbierta`). Con una hoja del cuarto abierta
-(despensa, armario) el shell esconde la barra; la hoja trata «Atrás» ella sola
-y el shell no hace nada ese toque. Ver `las-pestanas.md`.
 
 ## El recordatorio
 
@@ -73,9 +67,5 @@ y el shell no hace nada ese toque. Ver `las-pestanas.md`.
   devuelve el servidor; si falla, vuelve a lo de antes y avisa. Mientras guarda,
   interruptor y hora no se tocan.
 - Tiene su propio interruptor; en «Perfil» no hay otro que lo apague.
-- Sin Firebase (otra tarea) todavía no llega ningún aviso.
-
-## Los logros
-
-Sus textos (`logros_conocimiento.dart`) van a la vez aquí y en el backend: si
-uno cambia, cambia en los dos. Sin ellos la celebración enseñaría el código.
+- Llega por Firebase, con el móvil registrado (`variantes-y-entornos.md`). Falta
+  verlo en un móvil.

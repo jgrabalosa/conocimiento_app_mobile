@@ -11,8 +11,8 @@ Las reglas de cada sesión (sin literales, «monedas», `gen-l10n`) están en el
   `app_<idioma>.arb`, quitar el `locale` fijo y tener las píldoras en ese idioma.
 - **`registrarTextosConocimiento()` es obligatorio** (`TextosApp.registrar`): sin
   él, las pantallas del core le hablan de hábitos a un invitado.
-- **Nunca «rama», «ruta» ni «nivel»**: en pantalla, «tema». Lo mira
-  `textos_conocimiento_test.dart`.
+- **Cómo se llama cada cosa** (en pantalla, «tema»): `las-pestanas.md`, «Las
+  palabras».
 - **Nori es chico**: «contento», «dormido». Habla en primera persona, corto y sin
   culpa: nunca «has fallado», nunca «todos los retos».
 - **La persona, de tú y sin género** cuando se pueda.

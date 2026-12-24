@@ -12,10 +12,11 @@ publicada: estado y pendientes en `docs/ESTADO.md`; lo que trae, en
   en una frase y sus fuentes. Algunas se pueden escuchar.
 - **Match**: Nori enseña una y se decide: «Leer», «Luego» o «No».
 - **Biblioteca**: la colección de cada tema, con lo leído, lo que está por leer y,
-  tapado, lo que falta por conseguir. Cuatro medallas por tema.
+  tapado, lo que falta por conseguir. Cuatro medallas por tema, que también son
+  logros.
 - **«Tus temas»**: qué temas salen en Match.
-- **La barra**: Match, Biblioteca, Nori (su cuarto) y Menú (tienda, logros, ajustes,
-  perfil).
+- **La barra**: Match, Biblioteca, Nori (su cuarto) y Menú (apariencia, tienda,
+  logros, ajustes, perfil y «Cómo funciona»).
 - **Retos** con repaso espaciado: hechos y **apagados** por el servidor hasta que
   tengan su pantalla.
 - **Racha con protectores** y un aviso diario como mucho.
@@ -36,8 +37,8 @@ por tag. Las píldoras viven en otro repositorio y se cargan en el backend.
 
 ## Compilar
 
-Fuera de Git, y solo para la release: `android/key.properties` con el keystore
-de la clave de subida. Todavía no lleva Firebase.
+Fuera de Git: `android/app/google-services.json`, sin el que no compila, y, solo
+para la release, `android/key.properties` con el keystore de la clave de subida.
 
 Dos variantes, y siempre se indica una con `--flavor`: `produccion`
 (`com.norday.conocimiento`, contra producción) y `prueba`
