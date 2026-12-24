@@ -1,4 +1,4 @@
-# Norday Conocimiento — estado (24-dic-2026)
+# Norday Conocimiento — estado (25-dic-2026)
 
 Aquí: en qué estado está, qué decisiones hay que respetar, qué falta y con qué
 condición. Cuando la app quede en pausa, este fichero pasa a ser su
@@ -10,13 +10,17 @@ condición. Cuando la app quede en pausa, este fichero pasa a ser su
   el `README.md`. `main` tiene la de antes, sin nada de esto. Nunca publicada.
 - **Rediseñada del 22 al 23-dic-2026**: Match, Biblioteca, Nori y Menú; las medallas
   son logros; se lee sin conexión, y los retos, apagados.
-- **Su backend**, en la rama `wip-conocimiento` de `habitos-app`, hasta la V54.
+- **Su backend**, en la rama `wip-conocimiento` de `habitos-app`, hasta la V55 (la V54
+  es lo suyo; la V55, la seguridad de la cuenta, y va con Spring Boot 3.5.16).
+- **Dos arreglos de la auditoría (25-dic)**: sin red, el segundo día se puede entrar
+  (`sin-conexion.md`), y las preferencias quedan fuera de la copia de Android
+  (`cuenta-invitado-conocimiento.md`).
 - **Firebase** (avisos, medición y errores) y el arranque propio: el código, puesto.
-- **Tests**: 49 ficheros `_test.dart`; 704 tests y `flutter analyze`, en verde el
-  23-dic-2026.
+- **Tests**: 50 ficheros `_test.dart`; 708 tests y `flutter analyze`, en verde el
+  25-dic-2026.
 
-**Lo que aún no se ha visto:** nada del rediseño se ha probado en un móvil. La V54 no
-está desplegada en ningún sitio: staging va por la V53 y producción, por la V51. La
+**Lo que aún no se ha visto:** nada del rediseño se ha probado en un móvil. Ni la V54 ni
+la V55 están desplegadas en ningún sitio: staging va por la V53 y producción, por la V51. La
 APK de prueba instalada (22-dic) es la de antes: vale contra la V53 y **deja de
 funcionar con la V54**, que quita los endpoints que pide.
 
@@ -67,23 +71,26 @@ variantes):
 
 En este orden:
 
-1. **Staging con la V54 y la APK nueva, a la vez** (la instalada deja de funcionar).
+1. **El core `v0.76.0`** en el `pubspec.yaml` (ya en `main` del core; falta su tag, de
+   Quim): Apariencia deja elegir la identidad el primer día, que hoy sale vacía, y
+   cambiar la contraseña no te echa.
+2. **Staging con la V54, la V55 y la APK nueva, a la vez** (la instalada deja de funcionar).
    Desplegar y cargar las píldoras: `docs/despliegue.md` de `habitos-app`. Sin
    píldoras cargadas no hay nada que enseñar. Compilar la APK: `README.md`.
-2. **Probarla en el móvil** (Quim): la entrada con los temas, Match con el dedo, una
+3. **Probarla en el móvil** (Quim): la entrada con los temas, Match con el dedo, una
    píldora entera, la Biblioteca, tocar una medalla y leer en modo avión; después, las
    animaciones, el arranque y los bordes de la pantalla; y de Firebase, el diálogo del
    permiso tras la primera píldora, que llega un aviso y que se mide.
-3. **Las píldoras, de una en una**, después de lo anterior. No van en este repo.
-4. **La APK en release**: con la clave de subida y su cliente de Google
+4. **Las píldoras, de una en una**, después de lo anterior. No van en este repo.
+5. **La APK en release**: con la clave de subida y su cliente de Google
    (`variantes-y-entornos.md`). Mirar que R8 no se lleva nada (el audio y las
    animaciones, lo primero).
-5. **`main`**: un PR en cada repo (app y backend), con un sí de Quim por cada uno.
-6. **Producción** (la V52, la V53 y la V54, de una vez): con el sí de Quim, después de
+6. **`main`**: un PR en cada repo (app y backend), con un sí de Quim por cada uno.
+7. **Producción** (de la V52 a la V55, de una vez): con el sí de Quim, después de
    verla bien en staging y antes de publicar.
-7. **Play**: con el sí de Quim. La ficha, los gráficos, las capturas, la declaración
+8. **Play**: con el sí de Quim. La ficha, los gráficos, las capturas, la declaración
    de datos y la prueba cerrada, sin empezar.
-8. **La voz, lo último.** El botón «Escuchar» está hecho y sale solo en las píldoras
+9. **La voz, lo último.** El botón «Escuchar» está hecho y sale solo en las píldoras
    que traen audio. Falta, además, que suene con la pantalla apagada y sus controles
    en el bloqueo: parte nativa sin hacer (`escuchar.md`).
 
