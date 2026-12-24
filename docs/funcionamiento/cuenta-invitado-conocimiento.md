@@ -61,3 +61,9 @@ Al guardar, el id puede ser el mismo (el invitado se convierte en cuenta) u otro
 Tests: `arranque_test.dart`, `entrada_test.dart`,
 `menu_conocimiento_test.dart`, `home_shell_test.dart` y
 `cola_lecturas_test.dart`.
+
+## Copia de Android
+
+Las preferencias y el almacén seguro **no van en la copia de Android**, como en
+Norday Habits: `android/app/src/main/res/xml/copia_android_12.xml` y
+`copia_android_antiguo.xml`. Test: `copia_android_test.dart`.
