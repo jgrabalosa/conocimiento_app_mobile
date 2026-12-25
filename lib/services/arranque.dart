@@ -102,7 +102,9 @@ class Sesion {
 }
 
 Future<Sesion> comprobarSesion() async {
-  if (await VersionMinimaService.hayQueActualizar()) {
+  // Sin esperar a la red (D-157): decide la última versión mínima que se supo,
+  // y si el servidor la ha subido, la pantalla de actualizar sale al contestar.
+  if (await VersionMinimaService.hayQueActualizarAlArrancar()) {
     return const Sesion(actualizar: true);
   }
   if (await ApiServiceCore.descartarSesionCaducada()) {
@@ -112,9 +114,10 @@ Future<Sesion> comprobarSesion() async {
   final usuario = await ApiServiceCore.getUsuarioLocal();
   final id = usuario?['usuarioId'];
   if (id is int && id > 0) {
-    // Pinta la identidad y las prendas. Si no tiene ninguna, no se le para:
-    // se le ofrece al acabar su primer reto.
-    await Equipamiento.cargarDeUsuarioSiSePuede(id);
+    // Pinta la identidad y las prendas que sabe el móvil y pregunta por detrás.
+    // Sin esperar: aquí nadie se queda parado por no tener identidad, y lo del
+    // móvil está puesto antes de que acabe la animación.
+    unawaited(Equipamiento.cargarAlArrancar(id));
     // El login ya registra el móvil para los avisos; esto cubre a quien abre
     // la app con la sesión guardada. No pide el permiso.
     unawaited(registrarMovil(id));

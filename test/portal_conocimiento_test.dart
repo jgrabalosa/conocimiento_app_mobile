@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:conocimiento_app_mobile/models/temas.dart';
 import 'package:conocimiento_app_mobile/screens/entrada_screen.dart';
 import 'package:conocimiento_app_mobile/screens/home_shell.dart';
@@ -99,11 +101,28 @@ void main() {
     },
   );
 
-  testWidgets('un fallo del servidor no deja pasar', (tester) async {
-    await abrir(tester);
-    await tester.pumpWidget(const SizedBox());
+  testWidgets('un fallo del servidor no deja pasar a quien no ha entrado '
+      'nunca', (tester) async {
     m.api.errores['temas'] = errorApi(MotivoError.otro);
     await abrir(tester);
     expect(find.byType(HomeShell), findsNothing);
+  });
+
+  testWidgets('quien ya había entrado pasa sin esperar al servidor; lo de los '
+      'retos, lo último que dijo (P11, D-157)', (tester) async {
+    m.api.temasDados = temasPrueba(retosActivos: true);
+    await abrir(tester);
+    await tester.pumpWidget(const SizedBox());
+
+    m.servicios.retosActivos = false;
+    final espera = m.api.esperas['temas'] = Completer<void>();
+    await abrir(tester);
+    expect(find.byType(HomeShell), findsOneWidget);
+    expect(m.servicios.retosActivos, isTrue);
+
+    m.api.temasDados = temasPrueba();
+    espera.complete();
+    await asentar(tester);
+    expect(m.servicios.retosActivos, isFalse);
   });
 }

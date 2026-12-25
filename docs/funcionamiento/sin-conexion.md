@@ -6,9 +6,18 @@ dibujos y animaciones. El audio, no.
 
 ## La regla
 
-**Con red manda siempre el servidor.** Las pantallas piden la Biblioteca y las
-píldoras por `servicios.copias`, nunca por `servicios.api`; la copia solo sale si
-no se llega a él (`esSinRed`). Un 409 o un 404 no los tapa ninguna copia.
+**Manda el servidor, pero no se le espera con lo guardado delante** (D-157). Las
+pantallas piden la Biblioteca y las píldoras por `servicios.copias`, nunca por
+`servicios.api`.
+
+- **Al abrir la app** no se espera a nada: la versión mínima, la identidad y haber
+  entrado ya salen del móvil, y se ponen al día por detrás.
+- **Biblioteca**: sale la copia (`ultimaBiblioteca`) y se cambia sola al contestar
+  el servidor. Mientras tanto no se dice nada y no hay ✕ en «Por leer».
+- **Una píldora guardada**: si el servidor no contesta en 1,5 s
+  (`CopiasMovil.ventaja`), su copia; lo que llegue después la renueva.
+- Si no se llega al servidor (`esSinRed`), la copia, y se dice. Un 409 o un 404 no
+  los tapa ninguna copia.
 
 ## Qué se guarda y dónde
 
@@ -32,11 +41,19 @@ nombre, para no dejar una a medias.
 
 ## Qué se ve sin red
 
-- **Al abrir la app**: si esa cuenta ya entró una vez, se pasa
-  (`conocimiento_ha_entrado_<id>`, `PortalConocimiento`). Se apunta al abrir con los temas
+- **Al abrir la app**: si esa cuenta ya entró una vez, se pasa sin preguntar
+  (`conocimiento_ha_entrado_<id>`, `PortalConocimiento`), con lo último que se supo
+  de los retos (`conocimiento_retos_activos_<id>`). Se apunta al abrir con los temas
   ya elegidos y, el primer día, al elegirlos.
 - **Biblioteca**: la última, con `bibliotecaSinConexion`. Lo acabado sin red sale
   ya como leído (`Biblioteca.conLeidas`, con lo que hay en `ColaLecturas`).
 - **La píldora**: su copia; al acabar, la lectura va a la cola
   (`cola-de-lecturas.md`). De una sin copia, que no hay conexión.
-- **Match**: dice que necesita conexión y manda a las guardadas.
+- **Match**: dice que necesita conexión y manda a las guardadas. Si solo tarda, a
+  los 4 s ofrece las guardadas y sigue esperando.
+
+## La idea de otro día
+
+`u<usuario>_recuerdo.json` guarda la frase final de la última píldora leída
+(`Recuerdo`), para «¿Te acuerdas de esta idea?» (`las-pestanas.md`). Solo vive en el
+móvil.

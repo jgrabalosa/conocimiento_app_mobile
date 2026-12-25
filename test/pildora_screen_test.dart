@@ -1955,4 +1955,22 @@ void main() {
       }
     }
   });
+
+  group('para mañana (P12, D-157)', () {
+    testWidgets('al terminar se apunta su idea', (tester) async {
+      final m = await abrir(tester);
+      await hastaElFinal(tester);
+      await tester.tap(clave('pildora_terminar'));
+      await asentar(tester);
+      expect(m.disco.datos, contains('u7_recuerdo.json'));
+    });
+
+    testWidgets('releer una no la apunta', (tester) async {
+      final m = await abrir(tester, pildora: pildoraPrueba(leida: true));
+      await hastaElFinal(tester);
+      await tester.tap(clave('pildora_terminar'));
+      await asentar(tester);
+      expect(m.disco.datos, isNot(contains('u7_recuerdo.json')));
+    });
+  });
 }

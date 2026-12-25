@@ -7,6 +7,7 @@ import 'package:norday_flutter_core/norday_flutter_core.dart';
 import '../l10n/app_localizations.dart';
 import '../models/match.dart';
 import '../models/pestana.dart';
+import '../models/recuerdo.dart';
 import '../models/temas.dart';
 import '../services/analytics_conocimiento.dart';
 import '../services/api_conocimiento.dart';
@@ -15,6 +16,7 @@ import '../widgets/carta_match.dart';
 import '../widgets/error_carga.dart';
 import '../widgets/escribirnos.dart';
 import '../widgets/hoja_temas.dart';
+import '../widgets/tarjeta_recuerdo.dart';
 import 'pildora_screen.dart';
 
 /// Match: una píldora en grande y qué hacer con ella.
@@ -32,7 +34,7 @@ class MatchScreen extends StatefulWidget {
   State<MatchScreen> createState() => _MatchScreenState();
 }
 
-class _MatchScreenState extends State<MatchScreen> {
+class _MatchScreenState extends State<MatchScreen> with WidgetsBindingObserver {
   /// Con estas o menos en la mano, se piden más.
   static const int _pocas = 2;
 
@@ -52,8 +54,18 @@ class _MatchScreenState extends State<MatchScreen> {
   LoteMatch? _fin;
   Object? _error;
 
-  /// Cuántas puede leer sin conexión. Se mira al fallar.
+  /// Cuántas puede leer sin conexión. Se mira al fallar o si tarda.
   int _guardadas = 0;
+
+  /// Lo que se espera sin nada en la mano antes de ofrecer las guardadas.
+  static const Duration _paciencia = Duration(seconds: 4);
+  Timer? _reloj;
+
+  /// Sin nada en la mano y el servidor tarda.
+  bool _tarda = false;
+
+  /// La idea de otro día por la que se pregunta, delante de la primera carta.
+  Recuerdo? _recuerdo;
   bool _pidiendo = false;
 
   /// No hay más que las de la mano: no se vuelve a pedir hasta acabarla.
@@ -62,8 +74,11 @@ class _MatchScreenState extends State<MatchScreen> {
   /// Sube al empezar de cero: lo pedido antes ya no vale.
   int _vuelta = 0;
 
-  /// La del último «No», mientras se puede deshacer.
+  /// La del último «No» o «Luego», mientras se puede deshacer.
   TarjetaMatch? _apartada;
+
+  /// Lo último ha sido un «Luego»: se dice dónde está.
+  bool _aLaBiblioteca = false;
 
   /// Lo último que se mandó no se guardó, y su carta ha vuelto.
   bool _fallo = false;
@@ -81,18 +96,52 @@ class _MatchScreenState extends State<MatchScreen> {
     s.cambios.addListener(_alCambiar);
     s.temasCambiados.addListener(_deCero);
     s.soloSubtema.addListener(_deCero);
+    WidgetsBinding.instance.addObserver(this);
     unawaited(_rellenar());
+    unawaited(_mirarRecuerdo());
+  }
+
+  /// La app vuelve con Match delante: puede ser otro día.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState estado) {
+    if (estado == AppLifecycleState.resumed && widget.activa) {
+      unawaited(_mirarRecuerdo());
+    }
+  }
+
+  /// «¿Te acuerdas de esta idea?», la de la última píldora de otro día (P12,
+  /// D-157). Mientras no haya retos: con ellos, preguntar es cosa suya.
+  Future<void> _mirarRecuerdo() async {
+    final s = _servicios!;
+    if (_recuerdo != null || s.retosActivos || _solo != null) return;
+    final r = await s.copias.recuerdoDeHoy(s.ahora());
+    if (r == null || !mounted || _recuerdo != null) return;
+    setState(() => _recuerdo = r);
+  }
+
+  void _cerrarRecuerdo(String respuesta) {
+    final r = _recuerdo;
+    if (r == null) return;
+    unawaited(AnalyticsConocimiento.recuerdo(respuesta));
+    unawaited(_servicios!.copias.olvidarRecuerdo());
+    setState(() => _recuerdo = null);
+    if (respuesta == 'releer') unawaited(abrirPildora(context, r.pildoraId));
   }
 
   @override
   void didUpdateWidget(MatchScreen anterior) {
     super.didUpdateWidget(anterior);
     // Al volver a la pestaña tras un fallo, se prueba otra vez.
-    if (widget.activa && !anterior.activa && _error != null) _reintentar();
+    if (widget.activa && !anterior.activa) {
+      if (_error != null) _reintentar();
+      unawaited(_mirarRecuerdo());
+    }
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _reloj?.cancel();
     _servicios?.cambios.removeListener(_alCambiar);
     _servicios?.temasCambiados.removeListener(_deCero);
     _servicios?.soloSubtema.removeListener(_deCero);
@@ -110,9 +159,26 @@ class _MatchScreenState extends State<MatchScreen> {
       _error = null;
       _agotado = false;
       _apartada = null;
+      _aLaBiblioteca = false;
+      _tarda = false;
       _fallo = false;
     });
     unawaited(_rellenar());
+  }
+
+  /// Sin nada en la mano, si el servidor tarda se ofrecen las guardadas; la
+  /// petición sigue, y lo que llegue sale solo.
+  void _ponerReloj() {
+    _reloj?.cancel();
+    if (_mano.isNotEmpty) return;
+    _reloj = Timer(_paciencia, () async {
+      final guardadas = (await _servicios!.copias.guardadas()).length;
+      if (!mounted || !_pidiendo || _mano.isNotEmpty || guardadas == 0) return;
+      setState(() {
+        _guardadas = guardadas;
+        _tarda = true;
+      });
+    });
   }
 
   /// Se ha leído algo, o ha cambiado lo que tiene: puede haber más que antes.
@@ -131,6 +197,7 @@ class _MatchScreenState extends State<MatchScreen> {
     if (_pidiendo || _mano.length > _pocas) return;
     if (_agotado && _mano.isNotEmpty) return;
     _pidiendo = true;
+    _ponerReloj();
     final vuelta = _vuelta;
     final excluir = {for (final t in _mano) t.id, ..._enVuelo};
     var otraVez = false;
@@ -144,6 +211,7 @@ class _MatchScreenState extends State<MatchScreen> {
         final ya = {for (final t in _mano) t.id, ..._enVuelo};
         _mano = [..._mano, ...lote.tarjetas.where((t) => !ya.contains(t.id))];
         _error = null;
+        _tarda = false;
         _agotado = lote.tarjetas.isEmpty;
         _fin = lote.tarjetas.isEmpty && (lote.fin != null || excluir.isEmpty)
             ? lote
@@ -157,9 +225,15 @@ class _MatchScreenState extends State<MatchScreen> {
       if (!mounted || vuelta != _vuelta) return;
       _guardadas = guardadas;
       // Con cartas en la mano no se dice nada: se volverá a pedir.
-      setState(() => _error = _mano.isEmpty ? e : null);
+      setState(() {
+        _error = _mano.isEmpty ? e : null;
+        _tarda = false;
+      });
     } finally {
-      if (vuelta == _vuelta) _pidiendo = false;
+      if (vuelta == _vuelta) {
+        _pidiendo = false;
+        _reloj?.cancel();
+      }
     }
     if (otraVez) {
       await _envios;
@@ -194,7 +268,8 @@ class _MatchScreenState extends State<MatchScreen> {
       _turno++;
       _fallo = false;
       _mano = [..._mano]..remove(t);
-      _apartada = decision == DecisionMatch.no ? t : null;
+      _apartada = decision == DecisionMatch.leer ? null : t;
+      _aLaBiblioteca = decision == DecisionMatch.luego;
     });
     switch (decision) {
       case DecisionMatch.no:
@@ -208,16 +283,21 @@ class _MatchScreenState extends State<MatchScreen> {
           alHacer: s.avisarCambio,
           alFallar: () {
             if (vuelta != _vuelta) return;
+            // Deshecho mientras tanto: ya está de vuelta.
+            if (_mano.any((o) => o.id == t.id)) return;
             setState(() {
               _turno++;
               _fallo = true;
+              if (_apartada == t) _apartada = null;
+              _aLaBiblioteca = false;
               _mano = [t, ..._mano];
             });
           },
         );
       case DecisionMatch.leer:
         _mandar(t.id, () => s.api.ponerEnCola(t.id), alHacer: s.avisarCambio);
-        unawaited(abrirPildora(context, t.id));
+        // Directo a leer: la portada repetiría lo que acaba de ver.
+        unawaited(abrirPildora(context, t.id, sinPortada: true));
     }
     unawaited(_rellenar());
   }
@@ -225,15 +305,23 @@ class _MatchScreenState extends State<MatchScreen> {
   void _deshacer() {
     final t = _apartada;
     if (t == null) return;
+    final s = _servicios!;
+    final deLuego = _aLaBiblioteca;
     setState(() {
       _turno++;
       _apartada = null;
+      _aLaBiblioteca = false;
       _fin = null;
       _error = null;
       _mano = [t, ..._mano.where((o) => o.id != t.id)];
     });
     unawaited(AnalyticsConocimiento.match('deshacer'));
-    _mandar(t.id, () => _servicios!.api.deshacerDescarte(t.id));
+    if (!deLuego) return _mandar(t.id, () => s.api.deshacerDescarte(t.id));
+    // Quitarla de «Por leer» es, para el servidor, un «No»: se deshace también.
+    _mandar(t.id, () async {
+      await s.api.quitarDeCola(t.id);
+      await s.api.deshacerDescarte(t.id);
+    }, alHacer: s.avisarCambio);
   }
 
   void _aBiblioteca() =>
@@ -246,7 +334,10 @@ class _MatchScreenState extends State<MatchScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _cabecera(context, l),
-        if (_fallo) _aviso(context, l.matchErrorCola),
+        if (_fallo)
+          _aviso(context, l.matchErrorCola)
+        else if (_aLaBiblioteca)
+          _aviso(context, l.matchLuegoHecho),
         Expanded(child: _cuerpo(context, l)),
       ],
     );
@@ -332,7 +423,12 @@ class _MatchScreenState extends State<MatchScreen> {
   void _quitarSolo() => _servicios!.verSolo(null);
 
   Widget _aviso(BuildContext context, String texto) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+    padding: const EdgeInsets.fromLTRB(
+      AppSpacing.md,
+      0,
+      AppSpacing.md,
+      AppSpacing.xs,
+    ),
     child: Semantics(
       liveRegion: true,
       child: Text(
@@ -346,6 +442,24 @@ class _MatchScreenState extends State<MatchScreen> {
   );
 
   Widget _cuerpo(BuildContext context, AppLocalizations l) {
+    final recuerdo = _recuerdo;
+    if (recuerdo != null) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          AppSpacing.xs,
+          AppSpacing.md,
+          AppSpacing.md,
+        ),
+        child: TarjetaRecuerdo(
+          key: ValueKey('recuerdo_${recuerdo.pildoraId}'),
+          recuerdo: recuerdo,
+          alAcordarse: () => _cerrarRecuerdo('si'),
+          alReleer: () => _cerrarRecuerdo('releer'),
+          alSaltar: () => _cerrarRecuerdo('ahora_no'),
+        ),
+      );
+    }
     final t = _mano.firstOrNull;
     if (t != null) {
       return Padding(
@@ -365,6 +479,15 @@ class _MatchScreenState extends State<MatchScreen> {
     final error = _error;
     if (error != null) return _pintarError(l, error);
     final fin = _fin;
+    if (fin == null && _tarda) {
+      return EstadoVacio(
+        key: const ValueKey('match_tarda'),
+        titulo: l.matchLentoTitulo,
+        texto: l.matchLentoTexto(_guardadas),
+        textoAccion: l.matchIrBiblioteca,
+        alAccion: _aBiblioteca,
+      );
+    }
     if (fin == null) return const Center(child: CircularProgressIndicator());
     return _pintarFin(l, fin);
   }

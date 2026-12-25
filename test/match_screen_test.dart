@@ -9,6 +9,7 @@ import 'package:conocimiento_app_mobile/services/api_conocimiento.dart';
 import 'package:conocimiento_app_mobile/widgets/hoja_temas.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 import 'montaje.dart';
 
@@ -110,7 +111,141 @@ void main() {
     expect(m.api.llamadas.where((l) => l.startsWith('pildora')), isEmpty);
     expect(m.servicios.cambios.value, antes + 1);
     expect(_carta(2), findsOneWidget);
+  });
+
+  testWidgets('«Luego» dice dónde la guarda y se puede deshacer (P11, D-157)', (
+    tester,
+  ) async {
+    final t = await textos();
+    await montar(tester);
+    await tocar(tester, 'match_luego');
+    expect(find.text(t.matchLuegoHecho), findsOneWidget);
+
+    await tocar(tester, 'match_deshacer');
+    expect(
+      m.api.llamadas,
+      containsAllInOrder([
+        'ponerEnCola 1',
+        'quitarDeCola 1',
+        'deshacerDescarte 1',
+      ]),
+    );
+    expect(_carta(1), findsOneWidget);
+    expect(find.text(t.matchLuegoHecho), findsNothing);
     expect(_clave('match_deshacer'), findsNothing);
+  });
+
+  testWidgets('desde Match se entra directo a leer; la portada sigue detrás '
+      '(P11, D-157)', (tester) async {
+    m.api.pildorasDadas = {1: pildoraPrueba(id: 1)};
+    await montar(tester);
+    await tocar(tester, 'match_leer');
+    expect(find.byType(PildoraScreen), findsOneWidget);
+    expect(_clave('pildora_progreso'), findsOneWidget);
+    expect(find.text('Empezar'), findsNothing);
+    await tocar(tester, 'pildora_anterior');
+    expect(find.text('Empezar'), findsOneWidget);
+  });
+
+  group('si el servidor tarda (P11, D-157)', () {
+    testWidgets('con algo guardado, a los 4 s se ofrece; lo que llegue sale '
+        'solo', (tester) async {
+      final t = await textos();
+      m.disco.datos['u7_p5_v1.json'] = '{"id":5}';
+      final espera = (m.api as _ApiLenta).espera = Completer<void>();
+      await montar(tester);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pump();
+      expect(find.text(t.matchLentoTitulo), findsOneWidget);
+      expect(find.text(t.matchLentoTexto(1)), findsOneWidget);
+      await tester.tap(_clave('estado_vacio_accion'));
+      expect(m.servicios.pestanaPedida.value, PestanaConocimiento.biblioteca);
+
+      espera.complete();
+      await asentar(tester);
+      expect(_carta(1), findsOneWidget);
+    });
+
+    testWidgets('sin nada guardado se sigue esperando', (tester) async {
+      final espera = (m.api as _ApiLenta).espera = Completer<void>();
+      await montar(tester);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pump();
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      espera.complete();
+      await asentar(tester);
+    });
+  });
+
+  group('«¿Te acuerdas de esta idea?» (P12, D-157)', () {
+    Future<void> leidaAyer() => m.servicios.copias.apuntarRecuerdo(
+      pildoraPrueba(id: 5),
+      m.ahora.subtract(const Duration(days: 1)),
+    );
+
+    testWidgets('delante de la primera carta; al ver la idea, «Me acordaba» la '
+        'quita y no vuelve', (tester) async {
+      final t = await textos();
+      await leidaAyer();
+      await montar(tester);
+      expect(find.text(t.recuerdoTitulo), findsOneWidget);
+      expect(find.text(resumenPrueba().gancho), findsOneWidget);
+      expect(_carta(1), findsNothing);
+      expect(find.text(t.recuerdoSi), findsNothing);
+
+      await tocar(tester, 'recuerdo_ver');
+      await tocar(tester, 'recuerdo_si');
+      expect(_carta(1), findsOneWidget);
+      expect(m.disco.datos, isNot(contains('u7_recuerdo.json')));
+    });
+
+    testWidgets('«Leerla otra vez» la abre; «Ahora no» sigue con Match', (
+      tester,
+    ) async {
+      m.api.pildorasDadas = {5: pildoraPrueba(id: 5, leida: true)};
+      await leidaAyer();
+      await montar(tester);
+      await tocar(tester, 'recuerdo_ver');
+      await tocar(tester, 'recuerdo_releer');
+      expect(m.api.llamadas, contains('pildora 5'));
+      expect(find.byType(PildoraScreen), findsOneWidget);
+    });
+
+    testWidgets('«Ahora no» sigue con Match', (tester) async {
+      await leidaAyer();
+      await montar(tester);
+      await tocar(tester, 'recuerdo_no');
+      expect(_carta(1), findsOneWidget);
+    });
+
+    testWidgets('el mismo día no sale, ni con los retos encendidos', (
+      tester,
+    ) async {
+      final t = await textos();
+      await m.servicios.copias.apuntarRecuerdo(pildoraPrueba(id: 5), m.ahora);
+      await montar(tester);
+      expect(find.text(t.recuerdoTitulo), findsNothing);
+
+      await tester.pumpWidget(const SizedBox());
+      await leidaAyer();
+      m.servicios.retosActivos = true;
+      await montar(tester);
+      expect(find.text(t.recuerdoTitulo), findsNothing);
+    });
+
+    for (final identidad in catalogoIdentidades.keys) {
+      testWidgets('a 320 en $identidad, con la letra al doble, sin desbordes', (
+        tester,
+      ) async {
+        pantalla(tester, identidad: identidad, letra: 2);
+        await leidaAyer();
+        await montar(tester);
+        await tester.ensureVisible(_clave('recuerdo_ver'));
+        await tocar(tester, 'recuerdo_ver');
+        expect(tester.takeException(), isNull);
+      });
+    }
   });
 
   testWidgets('«Luego» sin guardar: vuelve la carta, se dice y se repite', (
@@ -144,8 +279,11 @@ void main() {
     expect(_carta(1), findsOneWidget);
     expect(_clave('match_deshacer'), findsNothing);
 
+    m.api.pildorasDadas = {2: pildoraPrueba(id: 2)};
     await tocar(tester, 'match_no');
-    await tocar(tester, 'match_luego');
+    await tocar(tester, 'match_leer');
+    nordayNavigatorKey.currentState!.pop();
+    await asentar(tester);
     expect(_clave('match_deshacer'), findsNothing);
   });
 

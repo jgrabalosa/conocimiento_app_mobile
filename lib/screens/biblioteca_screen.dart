@@ -14,6 +14,7 @@ import '../widgets/celda_pildora.dart';
 import '../widgets/coleccion_subtema.dart';
 import '../widgets/error_carga.dart';
 import '../widgets/hoja_tapada.dart';
+import '../widgets/hoja_tema.dart';
 import '../widgets/hoja_temas.dart';
 import 'ir_a_logro.dart';
 import 'pildora_screen.dart';
@@ -39,6 +40,10 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
 
   /// Lo que se ve es la copia del móvil: no hay conexión.
   bool _deCopia = false;
+
+  /// Lo que se ve es la copia, mientras contesta el servidor. No se dice: se
+  /// lee igual y se cambia sola.
+  bool _provisional = false;
   int? _usuario;
   Object? _error;
   FiltroBiblioteca _filtro = FiltroBiblioteca.todas;
@@ -48,6 +53,9 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
 
   /// El apartado de los que ha apagado.
   bool _apagadosAbierto = false;
+
+  /// El de los que no ha empezado.
+  bool _sinEmpezarAbierto = false;
 
   /// Las que se están quitando de «Por leer»: una vez cada una.
   final Set<int> _quitando = {};
@@ -101,10 +109,24 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
       if (p.usuarioId == _usuario) p.peticion.pildoraId,
   });
 
+  /// La copia del móvil, al momento, mientras contesta el servidor (P11, D-157).
+  Future<void> _ponerCopia() async {
+    final s = _servicios!;
+    final usuario = await s.usuarioActual();
+    final copia = await s.copias.ultimaBiblioteca();
+    if (!mounted || copia == null || _biblioteca != null) return;
+    setState(() {
+      _usuario = usuario;
+      _biblioteca = copia;
+      _provisional = true;
+    });
+  }
+
   /// Lo que ya se ve se queda mientras llega lo nuevo, y también si falla.
   Future<void> _cargar() async {
     _vieja = false;
     final vuelta = ++_vuelta;
+    if (_biblioteca == null) unawaited(_ponerCopia());
     try {
       final usuario = await _servicios!.usuarioActual();
       final (biblioteca: b, :deCopia) = await _servicios!.copias.biblioteca();
@@ -113,6 +135,7 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
         _usuario = usuario;
         _biblioteca = b;
         _deCopia = deCopia;
+        _provisional = false;
         _error = null;
         if (b.temas.every((t) => t.id != _temaId)) _temaId = null;
       });
@@ -171,6 +194,16 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
         );
       }
     }
+  }
+
+  Future<void> _elegirTema(AppLocalizations l, Biblioteca b) async {
+    final elegido = await mostrarHojaTema(
+      context,
+      temas: b.temas,
+      elegido: _temaId,
+    );
+    if (elegido == null || !mounted) return;
+    setState(() => _temaId = elegido.id);
   }
 
   void _abrir(Celda c) => unawaited(abrirPildora(context, c.id));
@@ -275,7 +308,7 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
     ),
   );
 
-  /// Dos filas que se deslizan: qué se enseña y, con más de un tema, de cuál.
+  /// Una sola fila que se desliza: con más de un tema, de cuál; y qué se enseña.
   Widget _filtros(AppLocalizations l, Biblioteca b) {
     Widget fila(List<Widget> chips) => SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -289,10 +322,27 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
         ],
       ),
     );
+    final tema = b.temas.where((t) => t.id == _temaId).firstOrNull;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         fila([
+          if (b.temas.length > 1)
+            ChoiceChip(
+              key: const ValueKey('biblioteca_tema'),
+              showCheckmark: false,
+              tooltip: l.bibliotecaTemaElegir,
+              label: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(tema?.nombre ?? l.bibliotecaTema),
+                  const SizedBox(width: AppSpacing.xs),
+                  const Icon(LucideIcons.chevronDown, size: 16),
+                ],
+              ),
+              selected: tema != null,
+              onSelected: (_) => unawaited(_elegirTema(l, b)),
+            ),
           for (final f in FiltroBiblioteca.values)
             ChoiceChip(
               key: ValueKey('filtro_${f.name}'),
@@ -306,22 +356,6 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
               onSelected: (_) => setState(() => _filtro = f),
             ),
         ]),
-        if (b.temas.length > 1)
-          fila([
-            ChoiceChip(
-              key: const ValueKey('tema_todos'),
-              label: Text(l.bibliotecaTemas),
-              selected: _temaId == null,
-              onSelected: (_) => setState(() => _temaId = null),
-            ),
-            for (final t in b.temas)
-              ChoiceChip(
-                key: ValueKey('tema_${t.id}'),
-                label: Text(t.nombre),
-                selected: _temaId == t.id,
-                onSelected: (_) => setState(() => _temaId = t.id),
-              ),
-          ]),
         const SizedBox(height: AppSpacing.sm),
       ],
     );
@@ -368,33 +402,59 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
     final nuevo = b.temas.every(
       (t) => t.colecciones.every((s) => !s.tieneAlgo),
     );
+    bool suyo(Coleccion s) => s.elegido && !s.retirado;
+    // Lo empezado, primero; lo que está a cero, plegado (P11, D-157). Sin nada
+    // empezado de lo que se mira, todo a la vista: si no, quedaría vacío.
+    final empezados = [
+      for (final t in temas)
+        for (final s in t.colecciones)
+          if (suyo(s) && s.tieneAlgo) s,
+    ];
+    final sinEmpezar = [
+      if (empezados.isNotEmpty)
+        for (final t in temas)
+          for (final s in t.colecciones)
+            if (suyo(s) && !s.tieneAlgo) (t, s),
+    ];
+    bool aLaVista(Coleccion s) => suyo(s) && (s.tieneAlgo || empezados.isEmpty);
     return [
       if (nuevo) _texto(l.bibliotecaIntro),
       if (porLeer.isNotEmpty) _filaPorLeer(l, porLeer),
       for (final t in temas)
-        if (t.colecciones.any((s) => s.elegido && !s.retirado)) ...[
+        if (t.colecciones.any(aLaVista)) ...[
           _titulo(t.nombre),
           for (final s in t.colecciones)
-            if (s.elegido && !s.retirado) _coleccion(t, s),
+            if (aLaVista(s)) _coleccion(t, s),
         ],
+      if (sinEmpezar.isNotEmpty)
+        ApartadoDesplegable(
+          key: const ValueKey('biblioteca_sin_empezar'),
+          titulo: l.bibliotecaSinEmpezar(sinEmpezar.length),
+          abierto: _sinEmpezarAbierto,
+          alPulsar: () =>
+              setState(() => _sinEmpezarAbierto = !_sinEmpezarAbierto),
+          cuerpo: _apiladas(sinEmpezar),
+        ),
       if (otros.isNotEmpty)
         ApartadoDesplegable(
           key: const ValueKey('biblioteca_apagados'),
           titulo: l.bibliotecaApagados,
           abierto: _apagadosAbierto,
           alPulsar: () => setState(() => _apagadosAbierto = !_apagadosAbierto),
-          cuerpo: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final (i, (t, s)) in otros.indexed) ...[
-                if (i > 0) const SizedBox(height: AppSpacing.lg),
-                _contenido(t, s),
-              ],
-            ],
-          ),
+          cuerpo: _apiladas(otros),
         ),
     ];
   }
+
+  Widget _apiladas(List<(TemaColeccion, Coleccion)> cuales) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final (i, (t, s)) in cuales.indexed) ...[
+        if (i > 0) const SizedBox(height: AppSpacing.lg),
+        _contenido(t, s),
+      ],
+    ],
+  );
 
   /// Con un filtro, todo lo suyo que lo cumpla, también de lo apagado.
   List<Widget> _filtradas(List<TemaColeccion> temas) => [
@@ -452,8 +512,8 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
                         tema: p.tema,
                         alTocar: () => _abrir(p.celda),
                       ),
-                      // Sin conexión no se puede quitar.
-                      if (!_deCopia)
+                      // Sin el servidor no se puede quitar.
+                      if (!_deCopia && !_provisional)
                         Positioned(top: 0, right: 0, child: _botonQuitar(l, p)),
                     ],
                   ),

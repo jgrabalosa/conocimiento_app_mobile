@@ -27,7 +27,23 @@
   "matchLeer": "Leer",
   "matchLuego": "Luego",
   "matchNo": "No",
+  "muestraGancho": "Una idea buena en unos minutos",
   "matchDeshacer": "Deshacer",
+  "matchLuegoHecho": "Guardada en «Por leer», en tu Biblioteca.",
+  "matchLentoTitulo": "Está tardando en llegar",
+  "matchLentoTexto": "{n, plural, =1{Mientras, tienes una guardada en el móvil.} other{Mientras, tienes {n} guardadas en el móvil.}}",
+  "@matchLentoTexto": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "recuerdoTitulo": "¿Te acuerdas de esta idea?",
+  "recuerdoVer": "Ver la idea",
+  "recuerdoSi": "Me acordaba",
+  "recuerdoReleer": "Leerla otra vez",
+  "recuerdoNo": "Ahora no",
   "subtemaCuenta": "{titulo} {leidas}/{total}",
   "@subtemaCuenta": {
     "placeholders": {
@@ -84,6 +100,16 @@
   "bibliotecaQuitarFallo": "No he podido quitarla. Prueba otra vez.",
   "bibliotecaDeshacerFallo": "No he podido devolverla a Por leer.",
   "bibliotecaTemas": "Todos los temas",
+  "bibliotecaTema": "Tema",
+  "bibliotecaTemaElegir": "¿De qué tema?",
+  "bibliotecaSinEmpezar": "Aún sin empezar ({n})",
+  "@bibliotecaSinEmpezar": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "bibliotecaIntro": "Aquí se guarda todo lo que consigas en Match. Lo gris aún no te ha salido.",
   "bibliotecaSinConexion": "Sin conexión. Esto es lo último que vi; lo que tienes por leer se puede abrir.",
   "bibliotecaApagados": "Lo que tienes de otros temas",
@@ -373,7 +399,7 @@
       "nombre": {"type": "String"}
     }
   },
-  "entradaTexto": "Te cuento ideas de libros en unos minutos. ¿De qué te apetece?",
+  "entradaTexto": "Te cuento ideas de libros en unos minutos. Quita lo que no te apetezca.",
   "entradaEmpezar": "Empezar",
   "logroPrimeraPildora": "Primera píldora",
   "logroDescPrimeraPildora": "Termina tu primera píldora. Me la guardo de recuerdo.",

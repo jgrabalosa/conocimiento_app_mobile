@@ -92,6 +92,10 @@ class AnalyticsConocimiento {
   static Future<void> match(String decision) =>
       _medir('match_decision', {'decision': decision});
 
+  /// «¿Te acuerdas de esta idea?»: `si`, `releer` o `ahora_no`.
+  static Future<void> recuerdo(String respuesta) =>
+      _medir('recuerdo_idea', {'respuesta': respuesta});
+
   static Future<void> compartida(int pildoraId) =>
       _medir('pildora_compartida', {'pildora': pildoraId});
 

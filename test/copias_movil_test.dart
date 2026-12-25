@@ -4,6 +4,9 @@ import 'dart:io';
 import 'package:conocimiento_app_mobile/models/biblioteca.dart';
 import 'package:conocimiento_app_mobile/services/api_conocimiento.dart';
 import 'package:conocimiento_app_mobile/services/copias_movil.dart';
+// Viene con flutter_test.
+// ignore: depend_on_referenced_packages
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -201,6 +204,82 @@ void main() {
       await f.borrar('u7_p3_v1.json');
       await f.borrar('u7_p3_v1.json');
       expect(await f.nombres(), isEmpty);
+    });
+  });
+
+  group('sin esperar al servidor (P11, D-157)', () {
+    test('la última Biblioteca, sin preguntar a nadie', () async {
+      expect(await copias.ultimaBiblioteca(), isNull);
+      disco.datos['u7_biblioteca.json'] = '{"porLeer":[5],"temas":[]}';
+      expect((await copias.ultimaBiblioteca())?.porLeer, [5]);
+      expect(api.llamadas, isEmpty);
+    });
+
+    test('si el servidor tarda, la copia; si no hay copia, se le espera', () {
+      fakeAsync((reloj) {
+        disco.datos['u7_p5_v1.json'] = '{"id":5,"titulo":"De la copia"}';
+        servidor([5, 6]);
+        final espera = api.esperas['pildora'] = Completer<void>();
+        String? cinco, seis;
+        copias.pildora(5).then((p) => cinco = p.resumen.titulo);
+        copias.pildora(6).then((p) => seis = p.resumen.titulo);
+        reloj.elapse(const Duration(seconds: 1));
+        expect(cinco, isNull);
+        reloj.elapse(const Duration(seconds: 1));
+        expect(cinco, 'De la copia');
+        expect(seis, isNull);
+
+        espera.complete();
+        reloj.elapse(Duration.zero);
+        expect(seis, isNotNull);
+        // Lo del servidor, aunque llegue tarde, renueva la copia.
+        expect(disco.datos['u7_p5_v1.json'], contains('Copia 5'));
+      });
+    });
+
+    test('si contesta a tiempo, lo suyo', () async {
+      disco.datos['u7_p5_v1.json'] = '{"id":5,"titulo":"De la copia"}';
+      servidor([5]);
+      expect((await copias.pildora(5)).resumen.titulo, isNot('De la copia'));
+    });
+  });
+
+  group('la idea de ayer (P12, D-157)', () {
+    final lunes = DateTime(2026, 12, 21, 22);
+
+    test('sale desde el día siguiente y hasta que se contesta', () async {
+      await copias.apuntarRecuerdo(pildoraPrueba(id: 5), lunes);
+      expect(await copias.recuerdoDeHoy(DateTime(2026, 12, 21, 23)), isNull);
+      final martes = DateTime(2026, 12, 22, 0, 5);
+      final r = await copias.recuerdoDeHoy(martes);
+      expect(r?.pildoraId, 5);
+      expect(r?.idea, isNotEmpty);
+      expect(r?.idea, isNot(contains('Cómo aplicarlo hoy')));
+      expect(r?.gancho, resumenPrueba().gancho);
+
+      await copias.olvidarRecuerdo();
+      expect(await copias.recuerdoDeHoy(martes), isNull);
+    });
+
+    test('pasada una semana ya no sale', () async {
+      await copias.apuntarRecuerdo(pildoraPrueba(id: 5), lunes);
+      expect(await copias.recuerdoDeHoy(DateTime(2026, 12, 28)), isNotNull);
+      expect(await copias.recuerdoDeHoy(DateTime(2026, 12, 29)), isNull);
+    });
+
+    test('es de cada usuario, no cuenta como píldora guardada y se borra al '
+        'salir', () async {
+      await copias.apuntarRecuerdo(pildoraPrueba(id: 5), lunes);
+      expect(await copias.guardadas(), isEmpty);
+      usuario = 9;
+      expect(await copias.recuerdoDeHoy(DateTime(2026, 12, 22)), isNull);
+      await copias.borrarTodo();
+      expect(disco.datos, isEmpty);
+    });
+
+    test('uno roto es como no tenerlo', () async {
+      disco.datos['u7_recuerdo.json'] = '{"pildora":5}';
+      expect(await copias.recuerdoDeHoy(lunes), isNull);
     });
   });
 }

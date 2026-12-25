@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:conocimiento_app_mobile/models/biblioteca.dart';
 import 'package:conocimiento_app_mobile/models/pestana.dart';
 import 'package:conocimiento_app_mobile/screens/biblioteca_screen.dart';
@@ -104,7 +106,59 @@ void main() {
     expect(dentro(find.byType(CeldaPildora)), findsNWidgets(6));
     expect(dentro(find.byType(CeldaTapada)), findsNWidgets(6));
     expect(dentro(find.text('Píldora 1')), findsOneWidget);
-    expect(find.text('0/4'), findsOneWidget);
+  });
+
+  testWidgets(
+    'lo que está a cero, plegado debajo de lo empezado (P11, D-157)',
+    (tester) async {
+      await montar(tester);
+      final t = await textos();
+      expect(_clave('coleccion_5'), findsNothing);
+      expect(find.text('Productividad'), findsNothing);
+      final cabecera = find.text(t.bibliotecaSinEmpezar(1));
+      expect(
+        tester.getTopLeft(cabecera).dy,
+        greaterThan(tester.getTopLeft(_clave('coleccion_4')).dy),
+      );
+      await tocar(tester, cabecera);
+      expect(_clave('coleccion_5'), findsOneWidget);
+      expect(find.text('0/4'), findsOneWidget);
+    },
+  );
+
+  group('mientras contesta el servidor (P11, D-157)', () {
+    const copia = '''
+{"porLeer": [5], "temas": [{"id": 1, "codigo": "mente", "nombre": "Mente", "subtemas": [
+  {"id": 4, "titulo": "Farolas", "elegido": true, "leidas": 0, "total": 3, "medallas": [], "pildoras": [
+    {"id": 5, "estado": "POR_LEER", "titulo": "De la copia", "version": 1}]}]}]}''';
+
+    testWidgets('lo guardado, al momento y sin decir que no hay conexión; '
+        'después, lo del servidor', (tester) async {
+      m.disco.datos['u7_biblioteca.json'] = copia;
+      final espera = m.api.esperas['biblioteca'] = Completer<void>();
+      await montar(tester);
+      expect(_clave('por_leer_5'), findsOneWidget);
+      expect(find.text('De la copia'), findsWidgets);
+      expect(_clave('biblioteca_sin_conexion'), findsNothing);
+      // Sin el servidor no se puede quitar.
+      expect(_clave('por_leer_quitar_5'), findsNothing);
+
+      espera.complete();
+      await asentar(tester);
+      expect(find.text('De la copia'), findsNothing);
+      expect(_clave('por_leer_quitar_6'), findsOneWidget);
+    });
+
+    testWidgets('si al final no hay red, se dice', (tester) async {
+      m.disco.datos['u7_biblioteca.json'] = copia;
+      m.api.errores['biblioteca'] = sinRed;
+      final espera = m.api.esperas['biblioteca'] = Completer<void>();
+      await montar(tester);
+      expect(_clave('biblioteca_sin_conexion'), findsNothing);
+      espera.complete();
+      await asentar(tester);
+      expect(_clave('biblioteca_sin_conexion'), findsOneWidget);
+    });
   });
 
   testWidgets('la ✕ quita una de Por leer, sin abrirla, y se puede deshacer', (
@@ -296,6 +350,7 @@ void main() {
       tester,
     ) async {
       await montar(tester);
+      await tocar(tester, _clave('biblioteca_tema'));
       await tocar(tester, _clave('tema_2'));
       expect(_clave('coleccion_5'), findsOneWidget);
       expect(_clave('coleccion_4'), findsNothing);
@@ -308,6 +363,32 @@ void main() {
       expect(find.byType(CeldaPildora), findsNWidgets(5));
     });
 
+    testWidgets('una sola fila: el tema y lo que se enseña, a la misma altura '
+        '(P11, D-157)', (tester) async {
+      await montar(tester);
+      final alturas = {
+        for (final c in [
+          'biblioteca_tema',
+          for (final f in FiltroBiblioteca.values) 'filtro_${f.name}',
+        ])
+          tester.getCenter(_clave(c)).dy,
+      };
+      expect(alturas, hasLength(1));
+      // Elegido, el botón dice cuál; «Todos los temas» lo suelta.
+      await tocar(tester, _clave('biblioteca_tema'));
+      await tocar(tester, _clave('tema_1'));
+      expect(
+        find.descendant(
+          of: _clave('biblioteca_tema'),
+          matching: find.text('Filosofía'),
+        ),
+        findsOneWidget,
+      );
+      await tocar(tester, _clave('biblioteca_tema'));
+      await tocar(tester, _clave('tema_todos'));
+      expect(find.text('Tema'), findsOneWidget);
+    });
+
     testWidgets('con un solo tema no hay fila de temas', (tester) async {
       m.api.bibliotecaDada = Biblioteca(
         temas: [
@@ -315,7 +396,7 @@ void main() {
         ],
       );
       await montar(tester);
-      expect(_clave('tema_todos'), findsNothing);
+      expect(_clave('biblioteca_tema'), findsNothing);
     });
   });
 

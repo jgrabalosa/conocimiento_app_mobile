@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../models/biblioteca.dart';
 import '../models/pildora.dart';
+import '../models/recuerdo.dart';
 import 'api_conocimiento.dart';
 import 'cola_lecturas.dart' show Programador;
 
@@ -60,7 +61,9 @@ class FicherosDelMovil implements AlmacenCopias {
 /// Lo que se puede leer sin conexión: la última Biblioteca que se vio y, enteras,
 /// las píldoras que se tienen por leer (el audio, no).
 ///
-/// Con red manda siempre el servidor; la copia solo sale si no se llega a él.
+/// Manda el servidor, pero no se le espera con lo guardado delante (P11, D-157):
+/// la Biblioteca sale de la copia mientras llega la suya, y una píldora guardada,
+/// si él tarda más de [ventaja].
 /// Nunca rompe lo que se está haciendo: si no se puede guardar, se sigue.
 class CopiasMovil {
   CopiasMovil({
@@ -73,6 +76,9 @@ class CopiasMovil {
   final ApiConocimiento api;
   final Future<int?> Function() usuarioActual;
   final AlmacenCopias almacen;
+
+  /// Lo que se espera al servidor antes de abrir la copia de una píldora.
+  static const Duration ventaja = Duration(milliseconds: 1500);
 
   /// Cuántas píldoras como mucho: las que se pusieron por leer las últimas.
   static const int tope = 30;
@@ -111,15 +117,27 @@ class CopiasMovil {
       return (biblioteca: valor, deCopia: false);
     } catch (e) {
       if (!esSinRed(e)) rethrow;
-      final copia = await _leer(_nombreBiblioteca, Biblioteca.fromJson);
+      final copia = await ultimaBiblioteca();
       if (copia == null) rethrow;
       return (biblioteca: copia, deCopia: true);
     }
   }
 
-  /// La píldora del servidor o, si no se llega a él, su copia. Una sin leer se
-  /// guarda; una que ya no está, se borra.
-  Future<PildoraCompleta> pildora(int id) async {
+  /// La última Biblioteca que se vio, sin preguntar a nadie; `null` si no hay.
+  Future<Biblioteca?> ultimaBiblioteca() =>
+      _leer(_nombreBiblioteca, Biblioteca.fromJson);
+
+  /// La píldora del servidor o, si no se llega a él o tarda más de [ventaja], su
+  /// copia. Una sin leer se guarda; una que ya no está, se borra.
+  Future<PildoraCompleta> pildora(int id) {
+    final delServidor = _pildoraDelServidor(id);
+    return delServidor.timeout(
+      ventaja,
+      onTimeout: () async => await _copiaDe(id) ?? await delServidor,
+    );
+  }
+
+  Future<PildoraCompleta> _pildoraDelServidor(int id) async {
     try {
       final (:valor, :json) = await api.pildora(id);
       if (!valor.leida) {
@@ -150,6 +168,31 @@ class CopiasMovil {
       return const {};
     }
   }
+
+  static String _nombreRecuerdo(int usuario) => 'u${usuario}_recuerdo.json';
+
+  /// Apunta la idea de [p], recién leída, para preguntar por ella otro día.
+  /// Solo se guarda la última. Sin una idea final, nada.
+  Future<void> apuntarRecuerdo(PildoraCompleta p, DateTime ahora) async {
+    final recuerdo = Recuerdo.de(p, ahora);
+    if (recuerdo == null) return;
+    await _enTurno(
+      (usuario) => almacen.escribir(
+        _nombreRecuerdo(usuario),
+        jsonEncode(recuerdo.aJson()),
+      ),
+    );
+  }
+
+  /// La idea por la que toca preguntar hoy, o `null`.
+  Future<Recuerdo?> recuerdoDeHoy(DateTime ahora) async {
+    final r = await _leer(_nombreRecuerdo, Recuerdo.deJson);
+    return r != null && r.toca(ahora) ? r : null;
+  }
+
+  /// Ya se ha preguntado: no vuelve a salir.
+  Future<void> olvidarRecuerdo() =>
+      _enTurno((usuario) => almacen.borrar(_nombreRecuerdo(usuario)));
 
   /// Ha cambiado lo que tiene por leer: en un momento se ponen al día las
   /// copias, si antes no lo hace la propia Biblioteca.

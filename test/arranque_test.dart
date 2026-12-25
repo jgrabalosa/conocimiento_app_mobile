@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:conocimiento_app_mobile/screens/home_shell.dart';
@@ -132,8 +133,26 @@ void main() {
   });
 
   test('versión por debajo de la mínima: actualizar', () async {
+    SharedPreferences.setMockInitialValues({'version_minima_conocimiento': 99});
     VersionMinimaService.pedirVersionMinima = (_) async => 99;
     expect((await comprobarSesion()).actualizar, isTrue);
+  });
+
+  test('con sesión y la red parada no se espera a nada, y sale la identidad '
+      'del móvil (P8, D-157)', () async {
+    SharedPreferences.setMockInitialValues({
+      'usuarioId': 5,
+      'identidad_equipada_5': 'TEMA_DULCE',
+    });
+    FlutterSecureStorage.setMockInitialValues({'token': _jwt()});
+    VersionMinimaService.pedirVersionMinima = (_) => Completer<int>().future;
+    Equipamiento.obtenerInventario = (_) => Completer<List<dynamic>>().future;
+    addTearDown(() => aplicarIdentidadEquipada(null));
+
+    final sesion = await comprobarSesion().timeout(const Duration(seconds: 1));
+    expect(sesion.usuarioId, 5);
+    await pumpEventQueue();
+    expect(identidadEquipadaNotifier.value.codigo, 'TEMA_DULCE');
   });
 
   test(

@@ -16,10 +16,12 @@ comparte las monedas, a Nori y las identidades. (Cómo se construyó, en
   cuenta»; eliges de qué te apetece leer y a Match. Sin cuenta se usa entera, y
   «Guarda a Nori» la pasa a una cuenta (si ya existe, junta lo de las dos).
 - **Match:** Nori te enseña una píldora, con su libro y su autor, y tú decides:
-  «Leer» la abre, «Luego» te la guarda y «No» saca otra. También deslizando. Si te
-  has pasado de rápido, «Deshacer».
+  «Leer» la abre por donde se lee, «Luego» te la guarda en la Biblioteca y «No» saca
+  otra. También deslizando. Si te has pasado de rápido, «Deshacer».
+- **«¿Te acuerdas de esta idea?»:** al día siguiente, Match te pregunta por lo último
+  que leíste. Lo intentas, miras la idea y sigues. Sin nota.
 - **La Biblioteca:** la colección de cada tema, con lo que has leído, lo que tienes
-  por leer y, en gris, lo que aún no te ha salido. Cuatro medallas por tema, que
+  por leer y, en gris, lo que aún no te ha salido. Lo que has empezado, primero. Cuatro medallas por tema, que
   también son logros: al tocar una se abre Logros en ella. Con la ✕ quitas una de
   «Por leer»; volverá a salirte en Match.
 - **«Tus temas»:** enciende y apaga lo que quieres que te salga. Lo que ya es tuyo

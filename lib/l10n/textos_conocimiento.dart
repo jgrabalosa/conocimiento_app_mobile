@@ -1,6 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 
+import '../widgets/muestra_conocimiento.dart';
 import '../widgets/nori_bienvenida.dart';
 import 'app_localizations.dart';
 
@@ -31,6 +32,7 @@ void registrarTextosConocimiento() {
     // El Nori con el libro del icono.
     noriBienvenida: (c) => const NoriBienvenidaConocimiento(),
     pestanas: pestanasConocimiento,
+    muestraIdentidad: (_, id) => MuestraConocimiento(identidad: id),
   );
 }
 

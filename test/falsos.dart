@@ -204,8 +204,12 @@ class ApiFalsa implements ApiConocimiento {
   final List<RespuestaReto> respuestasEnOrden = [];
   final List<AvisoDiario> avisosGuardados = [];
 
+  /// Por nombre de método: si hay, el método espera a eso antes de contestar.
+  final Map<String, Completer<void>> esperas = {};
+
   Future<void> _entrar(String metodo, [List<Object?> args = const []]) async {
     llamadas.add([metodo, ...args.map((a) => a ?? '-')].join(' '));
+    await esperas[metodo]?.future;
     final error = errores[metodo];
     if (error != null) throw error;
   }

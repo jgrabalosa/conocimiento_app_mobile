@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -5,13 +7,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/temas.dart';
 import '../screens/entrada_screen.dart';
 import '../screens/home_shell.dart';
-import '../services/api_conocimiento.dart';
 import '../services/servicios_conocimiento.dart';
 import 'error_carga.dart';
 
-/// Este usuario ya entró alguna vez en este móvil: sin conexión se le deja
-/// pasar. Por usuario.
+/// Este usuario ya entró alguna vez en este móvil: pasa sin esperar al
+/// servidor. Por usuario.
 const String claveHaEntrado = 'conocimiento_ha_entrado_';
+
+/// Lo último que dijo el servidor de los retos (`TemasUsuario.retosActivos`).
+/// Por usuario.
+const String claveRetosActivos = 'conocimiento_retos_activos_';
 
 /// Punto de entrada único tras login y tras restaurar sesión. Pregunta al
 /// backend («Tus temas»), no a un dato del móvil: «cuenta recién creada» y
@@ -19,8 +24,8 @@ const String claveHaEntrado = 'conocimiento_ha_entrado_';
 /// entre las apps de Norday.
 ///
 /// Quien llega nuevo (`TemasUsuario.nuevo`) elige sus temas en [EntradaScreen];
-/// los demás van al shell. Sin conexión, quien ya ha entrado antes pasa igual:
-/// en la Biblioteca tiene lo suyo.
+/// los demás van al shell. Quien ya ha entrado antes en este móvil va directo,
+/// con red o sin ella (P11, D-157): lo del servidor se mira por detrás.
 class PortalConocimiento extends StatefulWidget {
   const PortalConocimiento({super.key});
 
@@ -29,7 +34,7 @@ class PortalConocimiento extends StatefulWidget {
 }
 
 class _PortalConocimientoState extends State<PortalConocimiento> {
-  /// `null` si no hay conexión pero puede pasar.
+  /// `null` si ya había entrado: pasa sin preguntar.
   Future<TemasUsuario?>? _futuro;
 
   /// Ya ha elegido sus temas, en esta misma entrada.
@@ -49,15 +54,35 @@ class _PortalConocimientoState extends State<PortalConocimiento> {
   Future<TemasUsuario?> _entrar() async {
     final s = AmbitoConocimiento.de(context);
     final prefs = await SharedPreferences.getInstance();
-    final clave = await _clave(s);
+    final usuario = await s.usuarioActual() ?? 0;
+    if (prefs.getBool('$claveHaEntrado$usuario') ?? false) {
+      s.retosActivos = prefs.getBool('$claveRetosActivos$usuario') ?? false;
+      unawaited(_ponerAlDia(s, usuario));
+      return null;
+    }
+    final temas = await _preguntar(s, usuario);
+    if (!temas.nuevo) await prefs.setBool('$claveHaEntrado$usuario', true);
+    return temas;
+  }
+
+  /// Los temas del servidor; de paso, se apunta lo de los retos.
+  static Future<TemasUsuario> _preguntar(
+    ServiciosConocimiento s,
+    int usuario,
+  ) async {
+    final temas = await s.api.temas();
+    s.retosActivos = temas.retosActivos;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('$claveRetosActivos$usuario', temas.retosActivos);
+    return temas;
+  }
+
+  /// Por detrás de quien ya está dentro: si falla, otra vez será.
+  static Future<void> _ponerAlDia(ServiciosConocimiento s, int usuario) async {
     try {
-      final temas = await s.api.temas();
-      s.retosActivos = temas.retosActivos;
-      if (!temas.nuevo) await prefs.setBool(clave, true);
-      return temas;
+      await _preguntar(s, usuario);
     } catch (e) {
-      if (esSinRed(e) && (prefs.getBool(clave) ?? false)) return null;
-      rethrow;
+      debugPrint('Entrada: no se pudo poner al día: $e');
     }
   }
 
