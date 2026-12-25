@@ -2,8 +2,8 @@ import 'json.dart';
 import 'pildora.dart';
 import 'texto_tarjeta.dart';
 
-/// La idea de una píldora ya leída, para preguntar «¿Te acuerdas?» otro día
-/// (P12, D-157). Vive solo en el móvil: ni cuenta, ni puntúa, ni llega al
+/// La idea de una píldora ya leída, para preguntar «¿Te acuerdas?» otro día.
+/// Vive solo en el móvil: ni cuenta, ni puntúa, ni llega al
 /// servidor.
 class Recuerdo {
   const Recuerdo({

@@ -7,8 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 import 'package:norday_flutter_core/widgets/preview_identidad_tienda.dart';
 
-/// La muestra de una identidad enseña Match, no los hábitos de Habits (P9,
-/// D-157).
+/// La muestra de una identidad enseña Match, no los hábitos de Habits.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   GoogleFonts.config.allowRuntimeFetching = false;

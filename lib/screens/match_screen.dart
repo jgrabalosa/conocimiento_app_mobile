@@ -109,8 +109,8 @@ class _MatchScreenState extends State<MatchScreen> with WidgetsBindingObserver {
     }
   }
 
-  /// «¿Te acuerdas de esta idea?», la de la última píldora de otro día (P12,
-  /// D-157). Mientras no haya retos: con ellos, preguntar es cosa suya.
+  /// «¿Te acuerdas de esta idea?», la de la última píldora de otro día.
+  /// Mientras no haya retos: con ellos, preguntar es cosa suya.
   Future<void> _mirarRecuerdo() async {
     final s = _servicios!;
     if (_recuerdo != null || s.retosActivos || _solo != null) return;

@@ -6,7 +6,7 @@ dibujos y animaciones. El audio, no.
 
 ## La regla
 
-**Manda el servidor, pero no se le espera con lo guardado delante** (D-157). Las
+**Manda el servidor, pero no se le espera con lo guardado delante**. Las
 pantallas piden la Biblioteca y las píldoras por `servicios.copias`, nunca por
 `servicios.api`.
 

@@ -207,7 +207,7 @@ void main() {
     });
   });
 
-  group('sin esperar al servidor (P11, D-157)', () {
+  group('sin esperar al servidor', () {
     test('la última Biblioteca, sin preguntar a nadie', () async {
       expect(await copias.ultimaBiblioteca(), isNull);
       disco.datos['u7_biblioteca.json'] = '{"porLeer":[5],"temas":[]}';
@@ -244,7 +244,7 @@ void main() {
     });
   });
 
-  group('la idea de ayer (P12, D-157)', () {
+  group('la idea de ayer', () {
     final lunes = DateTime(2026, 12, 21, 22);
 
     test('sale desde el día siguiente y hasta que se contesta', () async {

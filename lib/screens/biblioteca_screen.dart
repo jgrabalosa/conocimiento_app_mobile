@@ -109,7 +109,7 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
       if (p.usuarioId == _usuario) p.peticion.pildoraId,
   });
 
-  /// La copia del móvil, al momento, mientras contesta el servidor (P11, D-157).
+  /// La copia del móvil, al momento, mientras contesta el servidor.
   Future<void> _ponerCopia() async {
     final s = _servicios!;
     final usuario = await s.usuarioActual();
@@ -403,7 +403,7 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
       (t) => t.colecciones.every((s) => !s.tieneAlgo),
     );
     bool suyo(Coleccion s) => s.elegido && !s.retirado;
-    // Lo empezado, primero; lo que está a cero, plegado (P11, D-157). Sin nada
+    // Lo empezado, primero; lo que está a cero, plegado. Sin nada
     // empezado de lo que se mira, todo a la vista: si no, quedaría vacío.
     final empezados = [
       for (final t in temas)

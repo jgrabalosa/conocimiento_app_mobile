@@ -108,25 +108,24 @@ void main() {
     expect(dentro(find.text('Píldora 1')), findsOneWidget);
   });
 
-  testWidgets(
-    'lo que está a cero, plegado debajo de lo empezado (P11, D-157)',
-    (tester) async {
-      await montar(tester);
-      final t = await textos();
-      expect(_clave('coleccion_5'), findsNothing);
-      expect(find.text('Productividad'), findsNothing);
-      final cabecera = find.text(t.bibliotecaSinEmpezar(1));
-      expect(
-        tester.getTopLeft(cabecera).dy,
-        greaterThan(tester.getTopLeft(_clave('coleccion_4')).dy),
-      );
-      await tocar(tester, cabecera);
-      expect(_clave('coleccion_5'), findsOneWidget);
-      expect(find.text('0/4'), findsOneWidget);
-    },
-  );
+  testWidgets('lo que está a cero, plegado debajo de lo empezado', (
+    tester,
+  ) async {
+    await montar(tester);
+    final t = await textos();
+    expect(_clave('coleccion_5'), findsNothing);
+    expect(find.text('Productividad'), findsNothing);
+    final cabecera = find.text(t.bibliotecaSinEmpezar(1));
+    expect(
+      tester.getTopLeft(cabecera).dy,
+      greaterThan(tester.getTopLeft(_clave('coleccion_4')).dy),
+    );
+    await tocar(tester, cabecera);
+    expect(_clave('coleccion_5'), findsOneWidget);
+    expect(find.text('0/4'), findsOneWidget);
+  });
 
-  group('mientras contesta el servidor (P11, D-157)', () {
+  group('mientras contesta el servidor', () {
     const copia = '''
 {"porLeer": [5], "temas": [{"id": 1, "codigo": "mente", "nombre": "Mente", "subtemas": [
   {"id": 4, "titulo": "Farolas", "elegido": true, "leidas": 0, "total": 3, "medallas": [], "pildoras": [
@@ -363,31 +362,33 @@ void main() {
       expect(find.byType(CeldaPildora), findsNWidgets(5));
     });
 
-    testWidgets('una sola fila: el tema y lo que se enseña, a la misma altura '
-        '(P11, D-157)', (tester) async {
-      await montar(tester);
-      final alturas = {
-        for (final c in [
-          'biblioteca_tema',
-          for (final f in FiltroBiblioteca.values) 'filtro_${f.name}',
-        ])
-          tester.getCenter(_clave(c)).dy,
-      };
-      expect(alturas, hasLength(1));
-      // Elegido, el botón dice cuál; «Todos los temas» lo suelta.
-      await tocar(tester, _clave('biblioteca_tema'));
-      await tocar(tester, _clave('tema_1'));
-      expect(
-        find.descendant(
-          of: _clave('biblioteca_tema'),
-          matching: find.text('Filosofía'),
-        ),
-        findsOneWidget,
-      );
-      await tocar(tester, _clave('biblioteca_tema'));
-      await tocar(tester, _clave('tema_todos'));
-      expect(find.text('Tema'), findsOneWidget);
-    });
+    testWidgets(
+      'una sola fila: el tema y lo que se enseña, a la misma altura',
+      (tester) async {
+        await montar(tester);
+        final alturas = {
+          for (final c in [
+            'biblioteca_tema',
+            for (final f in FiltroBiblioteca.values) 'filtro_${f.name}',
+          ])
+            tester.getCenter(_clave(c)).dy,
+        };
+        expect(alturas, hasLength(1));
+        // Elegido, el botón dice cuál; «Todos los temas» lo suelta.
+        await tocar(tester, _clave('biblioteca_tema'));
+        await tocar(tester, _clave('tema_1'));
+        expect(
+          find.descendant(
+            of: _clave('biblioteca_tema'),
+            matching: find.text('Filosofía'),
+          ),
+          findsOneWidget,
+        );
+        await tocar(tester, _clave('biblioteca_tema'));
+        await tocar(tester, _clave('tema_todos'));
+        expect(find.text('Tema'), findsOneWidget);
+      },
+    );
 
     testWidgets('con un solo tema no hay fila de temas', (tester) async {
       m.api.bibliotecaDada = Biblioteca(

@@ -34,7 +34,7 @@ mira en todo el `.arb`).
 - **«Deshacer»** está mientras lo último haya sido un «No» o un «Luego»: sin
   reloj, para quien va despacio. El de «Luego» son dos envíos (`quitarDeCola` y
   `deshacerDescarte`): para el servidor, quitarla es un «No». Arriba y con su sitio reservado: un `SnackBar` taparía los botones.
-- **«¿Te acuerdas de esta idea?»** (`TarjetaRecuerdo`, P12): la primera vez que se
+- **«¿Te acuerdas de esta idea?»** (`TarjetaRecuerdo`): la primera vez que se
   ve Match otro día, delante de la carta, el gancho de la última píldora leída; al
   pulsar «Ver la idea», su frase final. «Me acordaba», «Leerla otra vez» o «Ahora
   no», y no vuelve. Caduca a los 7 días. Sin nota, ni monedas, ni servidor. **No
@@ -57,8 +57,8 @@ mira en todo el `.arb`).
   medallas con las píldoras que pide cada una (bronce, plata, oro y diamante, las
   del core), las suyas con portada y título, y las **tapadas** (`CeldaTapada`,
   un «?» de 48). De una tapada el servidor **no manda ni el título**.
-- **Lo empezado, primero; lo que está a cero, plegado** en «Aún sin empezar (N)»
-  (D-157). Sin nada empezado de lo que se mira, todo a la vista.
+- **Lo empezado, primero; lo que está a cero, plegado** en «Aún sin empezar (N)».
+  Sin nada empezado de lo que se mira, todo a la vista.
 - **Filtros,** en una sola fila: «Tema» (si hay más de uno; abre `mostrarHojaTema`
   y dice el elegido) · Todas · Por leer · Leídas · Guardadas. Con uno puesto salen solo las que cumplen, también las de lo apagado, sin
   medallas ni tapadas.

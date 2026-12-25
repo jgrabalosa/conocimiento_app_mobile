@@ -61,7 +61,7 @@ class FicherosDelMovil implements AlmacenCopias {
 /// Lo que se puede leer sin conexión: la última Biblioteca que se vio y, enteras,
 /// las píldoras que se tienen por leer (el audio, no).
 ///
-/// Manda el servidor, pero no se le espera con lo guardado delante (P11, D-157):
+/// Manda el servidor, pero no se le espera con lo guardado delante:
 /// la Biblioteca sale de la copia mientras llega la suya, y una píldora guardada,
 /// si él tarda más de [ventaja].
 /// Nunca rompe lo que se está haciendo: si no se puede guardar, se sigue.

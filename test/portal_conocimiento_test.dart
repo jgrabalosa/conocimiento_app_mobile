@@ -109,7 +109,7 @@ void main() {
   });
 
   testWidgets('quien ya había entrado pasa sin esperar al servidor; lo de los '
-      'retos, lo último que dijo (P11, D-157)', (tester) async {
+      'retos, lo último que dijo', (tester) async {
     m.api.temasDados = temasPrueba(retosActivos: true);
     await abrir(tester);
     await tester.pumpWidget(const SizedBox());

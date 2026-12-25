@@ -1956,7 +1956,7 @@ void main() {
     }
   });
 
-  group('para mañana (P12, D-157)', () {
+  group('para mañana', () {
     testWidgets('al terminar se apunta su idea', (tester) async {
       final m = await abrir(tester);
       await hastaElFinal(tester);

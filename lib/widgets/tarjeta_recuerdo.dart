@@ -6,7 +6,7 @@ import '../models/recuerdo.dart';
 import '../theme/color_rama.dart';
 import 'texto_pildora.dart';
 
-/// «¿Te acuerdas de esta idea?» (P12, D-157): el gancho de la última píldora de
+/// «¿Te acuerdas de esta idea?»: el gancho de la última píldora de
 /// otro día, para intentarlo de memoria; al pulsar «Ver la idea», su frase. Sin
 /// nota ni monedas, y se puede saltar.
 class TarjetaRecuerdo extends StatefulWidget {

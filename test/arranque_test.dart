@@ -139,7 +139,7 @@ void main() {
   });
 
   test('con sesión y la red parada no se espera a nada, y sale la identidad '
-      'del móvil (P8, D-157)', () async {
+      'del móvil', () async {
     SharedPreferences.setMockInitialValues({
       'usuarioId': 5,
       'identidad_equipada_5': 'TEMA_DULCE',

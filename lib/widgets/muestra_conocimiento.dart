@@ -7,7 +7,7 @@ import 'package:norday_flutter_core/widgets/preview_identidad_tienda.dart';
 import '../l10n/app_localizations.dart';
 
 /// Lo que enseña la muestra de una identidad en Conocimiento
-/// (`TextosApp.muestraIdentidad`, D-157): Match en pequeño, con una carta y sus
+/// (`TextosApp.muestraIdentidad`): Match en pequeño, con una carta y sus
 /// botones. Sin registrarla, el core enseña los hábitos de Habits.
 ///
 /// Todo sale de [identidad], la que se mira; nunca de la equipada. Es un

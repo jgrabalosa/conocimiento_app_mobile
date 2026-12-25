@@ -25,7 +25,7 @@ const String claveRetosActivos = 'conocimiento_retos_activos_';
 ///
 /// Quien llega nuevo (`TemasUsuario.nuevo`) elige sus temas en [EntradaScreen];
 /// los demás van al shell. Quien ya ha entrado antes en este móvil va directo,
-/// con red o sin ella (P11, D-157): lo del servidor se mira por detrás.
+/// con red o sin ella: lo del servidor se mira por detrás.
 class PortalConocimiento extends StatefulWidget {
   const PortalConocimiento({super.key});
 

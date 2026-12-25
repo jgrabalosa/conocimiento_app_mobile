@@ -113,7 +113,7 @@ void main() {
     expect(_carta(2), findsOneWidget);
   });
 
-  testWidgets('«Luego» dice dónde la guarda y se puede deshacer (P11, D-157)', (
+  testWidgets('«Luego» dice dónde la guarda y se puede deshacer', (
     tester,
   ) async {
     final t = await textos();
@@ -135,8 +135,9 @@ void main() {
     expect(_clave('match_deshacer'), findsNothing);
   });
 
-  testWidgets('desde Match se entra directo a leer; la portada sigue detrás '
-      '(P11, D-157)', (tester) async {
+  testWidgets('desde Match se entra directo a leer; la portada sigue detrás', (
+    tester,
+  ) async {
     m.api.pildorasDadas = {1: pildoraPrueba(id: 1)};
     await montar(tester);
     await tocar(tester, 'match_leer');
@@ -147,7 +148,7 @@ void main() {
     expect(find.text('Empezar'), findsOneWidget);
   });
 
-  group('si el servidor tarda (P11, D-157)', () {
+  group('si el servidor tarda', () {
     testWidgets('con algo guardado, a los 4 s se ofrece; lo que llegue sale '
         'solo', (tester) async {
       final t = await textos();
@@ -178,7 +179,7 @@ void main() {
     });
   });
 
-  group('«¿Te acuerdas de esta idea?» (P12, D-157)', () {
+  group('«¿Te acuerdas de esta idea?»', () {
     Future<void> leidaAyer() => m.servicios.copias.apuntarRecuerdo(
       pildoraPrueba(id: 5),
       m.ahora.subtract(const Duration(days: 1)),

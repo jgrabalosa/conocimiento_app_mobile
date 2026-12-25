@@ -102,7 +102,7 @@ class Sesion {
 }
 
 Future<Sesion> comprobarSesion() async {
-  // Sin esperar a la red (D-157): decide la última versión mínima que se supo,
+  // Sin esperar a la red: decide la última versión mínima que se supo,
   // y si el servidor la ha subido, la pantalla de actualizar sale al contestar.
   if (await VersionMinimaService.hayQueActualizarAlArrancar()) {
     return const Sesion(actualizar: true);
