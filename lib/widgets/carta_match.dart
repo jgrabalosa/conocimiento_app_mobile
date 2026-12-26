@@ -293,7 +293,7 @@ class _Cartel extends StatelessWidget {
               if (s != null) l.subtemaCuenta(s.titulo, s.leidas, s.total),
               l.pildoraMinutos(p.minutos),
             ].join(' · '),
-            style: letra.labelLarge?.copyWith(color: tinta),
+            style: estiloDato(context)?.copyWith(color: tinta),
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(

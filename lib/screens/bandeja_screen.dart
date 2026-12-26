@@ -127,7 +127,8 @@ class _BandejaScreenState extends State<BandejaScreen> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          if (!contestando) const Positioned.fill(child: FondoIdentidad()),
+          if (!contestando)
+            const Positioned.fill(child: FondoIdentidad.conTexto()),
           SafeArea(child: _cuerpo(l)),
         ],
       ),
@@ -164,7 +165,6 @@ class _BandejaScreenState extends State<BandejaScreen> {
 
   Widget _reto(AppLocalizations l) {
     final t = _papel;
-    final letra = Theme.of(context).textTheme;
     final reto = _retos[_indice];
     final ultimo = _indice == _retos.length - 1;
     final titulo = reto.pildoraTitulo;
@@ -181,7 +181,7 @@ class _BandejaScreenState extends State<BandejaScreen> {
         children: [
           Text(
             l.bandejaProgreso(_indice + 1, _retos.length),
-            style: letra.labelLarge?.copyWith(color: t.text),
+            style: estiloDato(context)?.copyWith(color: t.text),
           ),
           const SizedBox(height: AppSpacing.xs),
           BarraProgreso(valor: _indice / _retos.length),

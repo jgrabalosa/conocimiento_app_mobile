@@ -79,7 +79,7 @@ class TextoPildora extends StatelessWidget {
   static String? _familiaGoogle(BuildContext context, String? fontFamily) {
     if (fontFamily == null || fontFamily == LetraLectura.familia) return null;
     final id = identidad(context);
-    for (final nombre in [id.fontDisplay, id.fontBody]) {
+    for (final nombre in [id.fontDisplay, id.fontBody, ?id.fontNombres]) {
       if (fontFamily.startsWith(nombre.replaceAll(' ', ''))) return nombre;
     }
     return null;

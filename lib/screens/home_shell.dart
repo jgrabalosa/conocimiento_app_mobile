@@ -9,7 +9,6 @@ import '../l10n/textos_conocimiento.dart';
 import '../models/pestana.dart';
 import '../services/servicios_conocimiento.dart';
 import '../theme/barras_sistema.dart';
-import '../widgets/barra_navegacion.dart';
 import 'biblioteca_screen.dart';
 import 'ir_a_logro.dart';
 import 'match_screen.dart';
@@ -277,7 +276,7 @@ class _HomeShellState extends State<HomeShell> {
         body: Stack(
           fit: StackFit.expand,
           children: [
-            const Positioned.fill(child: FondoIdentidad()),
+            const Positioned.fill(child: FondoIdentidad.conTexto()),
             // El techo del cuarto es crema: detrás de la hora, ese color y los
             // iconos oscuros.
             if (enNori)
