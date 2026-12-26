@@ -16,7 +16,7 @@ dependencies:
   norday_flutter_core:
     git:
       url: https://github.com/jgrabalosa/norday_flutter_core.git
-      ref: b4d847ce8bb4d9b46f1afa0263aa72cbce398e31
+      ref: ff4c0859e0536adab2b6ad881cd74331fbb14a41
   intl: any
   cupertino_icons: ^1.0.8
   http: ^1.2.0
