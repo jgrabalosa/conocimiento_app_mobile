@@ -64,7 +64,7 @@ class _EntradaScreenState extends State<EntradaScreen> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          const Positioned.fill(child: FondoIdentidad()),
+          const Positioned.fill(child: FondoIdentidad.conTexto()),
           SafeArea(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -511,7 +511,10 @@ class _PildoraScreenState extends State<PildoraScreen> {
     body: Stack(
       fit: StackFit.expand,
       children: [
-        TickerMode(enabled: !_papelAlaVista, child: const FondoIdentidad()),
+        TickerMode(
+          enabled: !_papelAlaVista,
+          child: const FondoIdentidad.conTexto(),
+        ),
         switch (_fase) {
           _Fase.cargando => _marco(
             const Center(child: CircularProgressIndicator()),

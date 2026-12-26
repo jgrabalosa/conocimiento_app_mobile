@@ -87,7 +87,7 @@ class _ComoFuncionaScreenState extends State<ComoFuncionaScreen> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          const Positioned.fill(child: FondoIdentidad()),
+          const Positioned.fill(child: FondoIdentidad.conTexto()),
           SafeArea(
             child: ListView(
               padding: const EdgeInsets.all(AppSpacing.md),

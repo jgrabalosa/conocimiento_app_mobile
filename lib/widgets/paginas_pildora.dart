@@ -97,7 +97,7 @@ class PortadaPildora extends StatelessWidget {
                           ?r.rama?.nombre,
                           l.pildoraMinutos(r.minutos),
                         ].join(' · '),
-                        style: texto.labelLarge?.copyWith(color: encima),
+                        style: estiloDato(context)?.copyWith(color: encima),
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       Semantics(
