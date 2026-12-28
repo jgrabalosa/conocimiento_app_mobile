@@ -53,7 +53,7 @@ invitado pierde entonces sus datos de prueba.
   con la sesión guardada (`registrarMovil`), solo si el permiso ya está dado.
   **El permiso se pide tras la primera píldora leída** (tarjeta del fin,
   `ServiciosConocimiento.pedirAvisos` = `NotificacionesService.pedirYRegistrar`).
-  Falta verlo en el móvil: el diálogo de Android 13+ y que el aviso llega.
+  Por ver en el móvil: el diálogo de Android 13+ y que el aviso llega.
 - **Google** necesita un **cliente OAuth de Android por paquete y huella** en
   Google Cloud (depuración, subida y, ya en Play, las de firma de Play): Firebase
   no los crea al añadir huellas. Hoy está el de la de prueba con la clave de

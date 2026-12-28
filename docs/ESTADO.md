@@ -1,4 +1,4 @@
-# Norday Conocimiento — estado (25-dic-2026)
+# Norday Conocimiento — estado (28-dic-2026)
 
 Aquí: en qué estado está, qué decisiones hay que respetar, qué falta y con qué
 condición. Cuando la app quede en pausa, este fichero pasa a ser su
@@ -6,23 +6,43 @@ condición. Cuando la app quede en pausa, este fichero pasa a ser su
 
 ## Hecho
 
-- **La app, programada entera en la rama `wip-conocimiento`** (1.0.0+1): qué hace, en
-  el `README.md`. `main` tiene la de antes, sin nada de esto. Nunca publicada.
+- **La app, programada entera** (1.0.0+1), en ramas: qué hace, en el `README.md`; qué
+  lleva cada rama, abajo. `main` tiene la de antes, sin nada de esto. Nunca publicada.
 - **Rediseñada del 22 al 23-dic-2026**: Match, Biblioteca, Nori y Menú; las medallas
   son logros; se lee sin conexión, y los retos, apagados.
 - **Su backend**, en la rama `wip-conocimiento` de `habitos-app`, hasta la V55 (la V54
   es lo suyo; la V55, la seguridad de la cuenta, y va con Spring Boot 3.5.16).
+- **Instalada el 28-dic-2026** en el móvil de Quim: «Conocimiento PRUEBA»,
+  `wip-prueba-comun` `7e32bb5`, contra staging, que lleva desde ese día la V55 y el
+  mismo contrato. Es la primera APK con el rediseño.
+- **Abrir sin esperar a la red y otras mejoras (25 y 26-dic)**, en
+  `wip-conocimiento-mejoras`: la Biblioteca y las píldoras guardadas salen del móvil si
+  el servidor tarda (`sin-conexion.md`); lo empezado, primero, y una sola fila de
+  filtros; de Match se entra directo a la primera tarjeta, y «Luego» se deshace
+  (`las-pestanas.md`); «¿Te acuerdas de esta idea?»; la muestra de cada identidad enseña
+  esta app; y lo común del core: la barra, el fondo donde se lee, la letra de Dulce y
+  las contraseñas nuevas de 8.
 - **Dos arreglos de la auditoría (25-dic)**: sin red, el segundo día se puede entrar
   (`sin-conexion.md`), y las preferencias quedan fuera de la copia de Android
   (`cuenta-invitado-conocimiento.md`).
 - **Firebase** (avisos, medición y errores) y el arranque propio: el código, puesto.
-- **Tests**: 50 ficheros `_test.dart`; 708 tests y `flutter analyze`, en verde el
-  25-dic-2026.
+- **Tests**: 51 ficheros `_test.dart`; 740 tests y `flutter analyze`, en verde el
+  28-dic-2026 en un clon limpio de `wip-prueba-comun` `7e32bb5`.
 
-**Lo que aún no se ha visto:** nada del rediseño se ha probado en un móvil. Ni la V54 ni
-la V55 están desplegadas en ningún sitio: staging va por la V53 y producción, por la V51. La
-APK de prueba instalada (22-dic) es la de antes: vale contra la V53 y **deja de
-funcionar con la V54**, que quita los endpoints que pide.
+**Lo que aún no se ha visto:** está instalada, pero sin probar a fondo; eso va cuando
+estén cargadas las píldoras. En staging hay dos, de ejemplo. Producción sigue en la V51:
+esta app no funciona contra ella.
+
+## Las ramas
+
+| Rama | Qué lleva | ¿Compila sola? |
+|---|---|---|
+| `wip-conocimiento` | la app con el rediseño, hasta el 25-dic | sí, con el core `v0.75.0` |
+| `wip-conocimiento-mejoras` | lo anterior y las mejoras. **Aquí se trabaja**, y aquí está la documentación al día | no: usa piezas del core que aún no tienen tag |
+| `wip-prueba-comun` | la de mejoras y un commit que solo cambia el core (`pubspec.yaml` y `pubspec.lock`), por commit: `ff4c085`, de `wip-core-comun` | sí. **De aquí salen las APK.** No se mergea nunca |
+
+Cuando el core tenga su versión nueva (la 0.77.0) y su tag, `wip-conocimiento-mejoras`
+pasa a pedirlo y se une a `wip-conocimiento`.
 
 ## Decisiones en vigor
 
@@ -61,6 +81,10 @@ variantes):
 - **La entrada, corta**: una pantalla para elegir temas; el primer día, el aviso
   (tarjeta tras la primera píldora); desde el segundo, la identidad y «¿Cómo nos
   conociste?», nunca las dos juntas (`estructura-de-la-app.md`).
+- **Al abrir no se espera a la red**: sale lo guardado y se pone al día por detrás
+  (`sin-conexion.md`).
+- **«¿Te acuerdas de esta idea?»**: sin nota, sin monedas y solo en el móvil. Caduca a
+  los 7 días y **desaparece cuando se enciendan los retos** (`las-pestanas.md`).
 - **La cola guarda lecturas y solo lecturas** (`cola-de-lecturas.md`), y en el móvil
   se guarda lo que está por leer (`sin-conexion.md`).
 - **Solo español** en esta versión.
@@ -71,17 +95,17 @@ variantes):
 
 En este orden:
 
-1. **El core `v0.76.0`** en el `pubspec.yaml` (ya en `main` del core; falta su tag, de
-   Quim): Apariencia deja elegir la identidad el primer día, que hoy sale vacía, y
-   cambiar la contraseña no te echa.
-2. **Staging con la V54, la V55 y la APK nueva, a la vez** (la instalada deja de funcionar).
-   Desplegar y cargar las píldoras: `docs/despliegue.md` de `habitos-app`. Sin
-   píldoras cargadas no hay nada que enseñar. Compilar la APK: `README.md`.
-3. **Probarla en el móvil** (Quim): la entrada con los temas, Match con el dedo, una
-   píldora entera, la Biblioteca, tocar una medalla y leer en modo avión; después, las
-   animaciones, el arranque y los bordes de la pantalla; y de Firebase, el diálogo del
-   permiso tras la primera píldora, que llega un aviso y que se mide.
-4. **Las píldoras, de una en una**, después de lo anterior. No van en este repo.
+1. **Las píldoras, en staging.** No van en este repo: las escribe y las aprueba Quim en
+   el suyo y se cargan con `importar-contenido` (`docs/despliegue.md` de `habitos-app`).
+2. **Probarla a fondo en el móvil** (Quim), con ellas dentro: la entrada con los temas,
+   Match con el dedo, una píldora entera, la Biblioteca, tocar una medalla y leer en modo
+   avión; con mala red, que se abra al momento; al día siguiente de leer, «¿Te acuerdas
+   de esta idea?»; después, las animaciones, el arranque y los bordes de la pantalla; y de
+   Firebase, el diálogo del permiso tras la primera píldora, que llega un aviso y que se
+   mide.
+3. **Arreglar lo que salga**, de uno en uno.
+4. **El core con su versión y su tag** (0.77.0, con el sí de Quim) y, con él, las mejoras a
+   `wip-conocimiento` («Las ramas»). Sin eso la app no puede ir a `main`.
 5. **La APK en release**: con la clave de subida y su cliente de Google
    (`variantes-y-entornos.md`). Mirar que R8 no se lleva nada (el audio y las
    animaciones, lo primero).
@@ -101,10 +125,13 @@ apagados.
 ## Cómo ponerse con ella
 
 1. **Entorno** (Windows, `C:\Dev\Conocimiento\conocimiento_app_mobile`): Flutter
-   3.44.4 y la rama `wip-conocimiento`.
+   3.44.4. Para leer y programar, `wip-conocimiento-mejoras`; para compilar,
+   `wip-prueba-comun` («Las ramas»).
 2. **Primera compilación**: `android/app/google-services.json`
    (`variantes-y-entornos.md`), `flutter pub get --enforce-lockfile` y
    `flutter gen-l10n`.
 3. **Pruebas**: `dart format lib test`, `flutter analyze`, `flutter test`.
-4. **En el móvil**: la APK `prueba` contra staging (`README.md`).
+4. **En el móvil**: la APK `prueba` contra staging (`README.md`). Si `pub get` falla la
+   primera vez tras cambiar el core: `git checkout -- pubspec.lock`, `flutter clean` y
+   otra vez.
 5. **Cambiar el core**: `docs/procedimientos/tocar-el-paquete.md`.

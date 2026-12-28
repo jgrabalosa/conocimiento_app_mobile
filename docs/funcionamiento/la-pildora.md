@@ -1,8 +1,9 @@
 # La píldora
 
 `PildoraScreen` (`lib/screens/pildora_screen.dart`) es una ruta por encima del
-shell, abierta con `abrirPildora(context, id)` desde cualquier pestaña. Aquí
-deslizar de lado sí vale.
+shell, abierta con `abrirPildora(context, id)` desde cualquier pestaña. Desde Match,
+con `sinPortada: true`: se abre por la primera tarjeta, porque la carta ya era la
+portada, que sigue detrás. Aquí deslizar de lado sí vale.
 
 ## Fases
 
@@ -80,7 +81,7 @@ identidad. Dentro de las tarjetas no hay estrellas, tejados ni manuscrita.
   freno) se queda en la letra de la identidad.
 - **En la pantalla**: todas las tarjetas menos la portada van en `HojaPapel`, y
   los botones de abajo mientras se está en una de ellas. La portada, el fin y los
-  errores siguen en `FondoIdentidad`, que con una tarjeta a la vista no se anima
+  errores siguen en `FondoIdentidad.conTexto()`, que con una tarjeta a la vista no se anima
   (`TickerMode`). `BarrasSistema` sigue al papel. La barra de «Escuchar» no se
   reinicia al pasar de la portada a una tarjeta (`GlobalKey`).
 - **Con letra grande**, el dibujo de una tarjeta ocupa 0,55 del alto como mucho;
@@ -194,6 +195,10 @@ Cada vez que se llega al final se envía una. Se crea una vez (`clave` y hora) y
 los reintentos mandan la misma petición; un doble toque no envía dos. Va por la
 cola (`docs/funcionamiento/cola-de-lecturas.md`): se guarda en el móvil y se
 envía; si no llega, la píldora acaba en el fin «guardada».
+
+La primera vez que se lee una (releer no cuenta) se apunta en el móvil su idea final
+(`CopiasMovil.apuntarRecuerdo`), para «¿Te acuerdas de esta idea?» de otro día
+(`las-pestanas.md`).
 
 ## El reto
 

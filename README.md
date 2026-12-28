@@ -10,10 +10,11 @@ publicada: estado y pendientes en `docs/ESTADO.md`; lo que trae, en
 - **Píldoras de unos minutos**, en tarjetas que pasan de lado: una portada con
   Nori, «¿Tú qué crees?» (sin respuesta buena), dibujos y animaciones, la idea
   en una frase y sus fuentes. Algunas se pueden escuchar.
-- **Match**: Nori enseña una y se decide: «Leer», «Luego» o «No».
+- **Match**: Nori enseña una y se decide: «Leer», «Luego» o «No». Al día siguiente de
+  leer, además, pregunta «¿Te acuerdas de esta idea?».
 - **Biblioteca**: la colección de cada tema, con lo leído, lo que está por leer y,
-  tapado, lo que falta por conseguir. Cuatro medallas por tema, que también son
-  logros.
+  tapado, lo que falta por conseguir; lo empezado, primero. Cuatro medallas por tema,
+  que también son logros.
 - **«Tus temas»**: qué temas salen en Match.
 - **La barra**: Match, Biblioteca, Nori (su cuarto) y Menú (apariencia, tienda,
   logros, ajustes, perfil y «Cómo funciona»).
@@ -24,8 +25,8 @@ publicada: estado y pendientes en `docs/ESTADO.md`; lo que trae, en
   propios. Su cuarto, la tienda y la ropa son los de Norday Habits
   y Norday Focus.
 - **Sin cuenta** se usa entera; «Guarda a Nori» la pasa a una cuenta. Funciona
-  sola. Lo que está por leer se guarda en el móvil y se lee sin conexión; la
-  lectura se envía al volver la red.
+  sola. Se abre sin esperar a la red; lo que está por leer se guarda en el móvil y se
+  lee sin conexión, y la lectura se envía al volver la red.
 - Tres identidades (Profundidad, Neotokyo+ y Dulce). Solo en español.
 
 Flutter 3.44.4 (Dart 3.12), Android, `flutter_svg`, `lottie`, `audioplayers` y
@@ -44,6 +45,9 @@ Dos variantes, y siempre se indica una con `--flavor`: `produccion`
 (`com.norday.conocimiento`, contra producción) y `prueba`
 (`com.norday.conocimiento.prueba`, «Conocimiento PRUEBA», contra staging). El
 detalle, en `docs/procedimientos/variantes-y-entornos.md`.
+
+**De qué rama.** Mientras el core que necesita no tenga su tag, la app solo compila
+desde `wip-prueba-comun` (el porqué, en `docs/ESTADO.md`, «Las ramas»).
 
 ```powershell
 flutter pub get --enforce-lockfile

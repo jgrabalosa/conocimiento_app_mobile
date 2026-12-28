@@ -13,17 +13,17 @@ comparte las monedas, a Nori y las identidades. (Cómo se construyó, en
 `git log`.)
 
 - **La entrada:** «Continuar con Google», «Entrar con mi correo» o «Empezar sin
-  cuenta»; eliges de qué te apetece leer y a Match. Sin cuenta se usa entera, y
+  cuenta»; quitas lo que no te apetezca leer y a Match. Sin cuenta se usa entera, y
   «Guarda a Nori» la pasa a una cuenta (si ya existe, junta lo de las dos).
 - **Match:** Nori te enseña una píldora, con su libro y su autor, y tú decides:
   «Leer» la abre por donde se lee, «Luego» te la guarda en la Biblioteca y «No» saca
-  otra. También deslizando. Si te has pasado de rápido, «Deshacer».
+  otra. También deslizando. Si te has pasado de rápido, «Deshacer», también en «Luego».
 - **«¿Te acuerdas de esta idea?»:** al día siguiente, Match te pregunta por lo último
   que leíste. Lo intentas, miras la idea y sigues. Sin nota.
 - **La Biblioteca:** la colección de cada tema, con lo que has leído, lo que tienes
-  por leer y, en gris, lo que aún no te ha salido. Lo que has empezado, primero. Cuatro medallas por tema, que
-  también son logros: al tocar una se abre Logros en ella. Con la ✕ quitas una de
-  «Por leer»; volverá a salirte en Match.
+  por leer y, en gris, lo que aún no te ha salido. Lo que has empezado, primero.
+  Cuatro medallas por tema, que también son logros: al tocar una se abre Logros en
+  ella. Con la ✕ quitas una de «Por leer»; volverá a salirte en Match.
 - **«Tus temas»:** enciende y apaga lo que quieres que te salga. Lo que ya es tuyo
   se queda.
 - **La píldora:** tarjetas que pasas de lado, con su portada, sus dibujos y, en
@@ -44,8 +44,11 @@ comparte las monedas, a Nori y las identidades. (Cómo se construyó, en
   ese día no has leído. Nori pregunta si lo quieres tras tu primera píldora.
 - **El Menú, como el de Norday Focus,** con «Ajustes»: el recordatorio, cómo se ven
   tus píldoras y tus temas.
-- **Sin conexión:** lo que tienes por leer se guarda en el móvil y se puede leer sin
-  red; lo leído se apunta al volver.
+- **Sin conexión y con mala red:** la app se abre al momento, sin esperar a la red. Lo
+  que tienes por leer se guarda en el móvil y se puede leer sin ella; lo leído se
+  apunta al volver.
 - **«Cómo funciona»** lo explica todo, y desde ahí se escribe a Norday.
 - **Tres identidades** (Profundidad, Neotokyo+ y Dulce), letra grande, «reducir
-  movimiento» y TalkBack.
+  movimiento» y TalkBack. La muestra de cada una enseña esta app, y en Dulce lo que
+  se lee va en letra redonda.
+- **Una contraseña nueva,** de 8 caracteres o más. Cambiarla no te echa de este móvil.
