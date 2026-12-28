@@ -130,11 +130,12 @@ Future<void> abrir(
     m.app(
       const PildoraScreen(
         pildoraId: 3,
-        sinPortada: true,
         dibujos: {'prueba': DibujoDePrueba.new},
       ),
     ),
   );
+  await asentar(tester);
+  await tester.tap(clave('pildora_siguiente'));
   await asentar(tester);
 }
 

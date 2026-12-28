@@ -26,9 +26,9 @@ Future<Montaje> abrir(
   final m = Montaje();
   m.api.pildorasDadas = {3: pildora ?? pildoraPorPasos()};
   m.servicios.lectura.value = AjustesLectura(papel: papel);
-  await tester.pumpWidget(
-    m.app(const PildoraScreen(pildoraId: 3, sinPortada: true)),
-  );
+  await tester.pumpWidget(m.app(const PildoraScreen(pildoraId: 3)));
+  await asentar(tester);
+  await tester.tap(clave('pildora_siguiente'));
   await asentar(tester);
   return m;
 }

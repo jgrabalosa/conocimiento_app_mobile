@@ -51,7 +51,8 @@ void main() {
           expect(tester.takeException(), isNull);
           expect(find.byType(MuestraConocimiento), findsOneWidget);
           expect(find.text('Una idea buena en unos minutos'), findsOneWidget);
-          expect(find.text('Leer'), findsOneWidget);
+          expect(find.byIcon(Icons.favorite_rounded), findsOneWidget);
+          expect(find.byIcon(Icons.close_rounded), findsOneWidget);
           expect(find.text('Beber agua'), findsNothing);
         },
       );

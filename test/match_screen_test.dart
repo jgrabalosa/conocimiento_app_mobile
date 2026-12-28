@@ -81,11 +81,18 @@ void main() {
     expect(_carta(6), findsOneWidget);
   });
 
-  testWidgets('«Leer» la deja por leer y la abre', (tester) async {
+  /// La abre con el corazón y la cierra sin leerla.
+  Future<void> corazonYCerrar(WidgetTester tester) async {
+    await tocar(tester, 'match_si');
+    nordayNavigatorKey.currentState!.pop();
+    await asentar(tester);
+  }
+
+  testWidgets('el corazón la deja por leer y la abre', (tester) async {
     m.api.pildorasDadas = {1: pildoraPrueba(id: 1)};
     await montar(tester);
     final antes = m.servicios.cambios.value;
-    await tocar(tester, 'match_leer');
+    await tocar(tester, 'match_si');
     expect(m.api.llamadas, containsAllInOrder(['ponerEnCola 1', 'pildora 1']));
     expect(find.byType(PildoraScreen), findsOneWidget);
     expect(m.servicios.cambios.value, antes + 1);
@@ -95,7 +102,7 @@ void main() {
     expect(_carta(2), findsOneWidget);
   });
 
-  testWidgets('deslizar a la derecha también la abre', (tester) async {
+  testWidgets('deslizar a la derecha también', (tester) async {
     m.api.pildorasDadas = {1: pildoraPrueba(id: 1)};
     await montar(tester);
     await tester.drag(_carta(1), const Offset(200, 0));
@@ -103,23 +110,14 @@ void main() {
     expect(find.byType(PildoraScreen), findsOneWidget);
   });
 
-  testWidgets('«Luego» la deja por leer y sale la siguiente', (tester) async {
-    await montar(tester);
-    final antes = m.servicios.cambios.value;
-    await tocar(tester, 'match_luego');
-    expect(m.api.llamadas, contains('ponerEnCola 1'));
-    expect(m.api.llamadas.where((l) => l.startsWith('pildora')), isEmpty);
-    expect(m.servicios.cambios.value, antes + 1);
-    expect(_carta(2), findsOneWidget);
-  });
-
-  testWidgets('«Luego» dice dónde la guarda y se puede deshacer', (
+  testWidgets('cerrada sin leerla, dice dónde espera y se puede deshacer', (
     tester,
   ) async {
+    m.api.pildorasDadas = {1: pildoraPrueba(id: 1)};
     final t = await textos();
     await montar(tester);
-    await tocar(tester, 'match_luego');
-    expect(find.text(t.matchLuegoHecho), findsOneWidget);
+    await corazonYCerrar(tester);
+    expect(find.text(t.matchGuardada), findsOneWidget);
 
     await tocar(tester, 'match_deshacer');
     expect(
@@ -131,21 +129,35 @@ void main() {
       ]),
     );
     expect(_carta(1), findsOneWidget);
-    expect(find.text(t.matchLuegoHecho), findsNothing);
+    expect(find.text(t.matchGuardada), findsNothing);
     expect(_clave('match_deshacer'), findsNothing);
   });
 
-  testWidgets('desde Match se entra directo a leer; la portada sigue detrás', (
-    tester,
-  ) async {
+  testWidgets('leída, ni espera ni se deshace', (tester) async {
+    m.api.pildorasDadas = {1: pildoraPrueba(id: 1)};
+    final t = await textos();
+    await montar(tester);
+    await tocar(tester, 'match_si');
+    final siguiente = _clave('pildora_siguiente');
+    for (var i = 0; i < 20 && siguiente.evaluate().isNotEmpty; i++) {
+      await tocar(tester, 'pildora_siguiente');
+    }
+    await tocar(tester, 'pildora_terminar');
+    expect(m.api.llamadas, contains('enviarLectura 1'));
+    nordayNavigatorKey.currentState!.popUntil((r) => r.isFirst);
+    await asentar(tester);
+    expect(find.text(t.matchGuardada), findsNothing);
+    expect(_clave('match_deshacer'), findsNothing);
+    expect(_carta(2), findsOneWidget);
+  });
+
+  testWidgets('desde Match se entra por la portada', (tester) async {
     m.api.pildorasDadas = {1: pildoraPrueba(id: 1)};
     await montar(tester);
-    await tocar(tester, 'match_leer');
+    await tocar(tester, 'match_si');
     expect(find.byType(PildoraScreen), findsOneWidget);
-    expect(_clave('pildora_progreso'), findsOneWidget);
-    expect(find.text('Empezar'), findsNothing);
-    await tocar(tester, 'pildora_anterior');
     expect(find.text('Empezar'), findsOneWidget);
+    expect(_clave('pildora_progreso'), findsNothing);
   });
 
   group('si el servidor tarda', () {
@@ -249,21 +261,31 @@ void main() {
     }
   });
 
-  testWidgets('«Luego» sin guardar: vuelve la carta, se dice y se repite', (
-    tester,
-  ) async {
+  testWidgets('el corazón sin guardar: al cerrarla vuelve la carta, se dice y '
+      'se repite', (tester) async {
     final t = await textos();
+    m.api.pildorasDadas = {1: pildoraPrueba(id: 1)};
     m.api.errores['ponerEnCola'] = sinRed;
     await montar(tester);
-    await tocar(tester, 'match_luego');
+    await corazonYCerrar(tester);
     expect(_carta(1), findsOneWidget);
     expect(find.text(t.matchErrorCola), findsOneWidget);
 
     m.api.errores.clear();
-    await tocar(tester, 'match_luego');
+    await corazonYCerrar(tester);
     expect(find.text(t.matchErrorCola), findsNothing);
     expect(_carta(2), findsOneWidget);
     expect(m.api.llamadas.where((l) => l == 'ponerEnCola 1'), hasLength(2));
+  });
+
+  testWidgets('decidida la última, aún se puede deshacer', (tester) async {
+    m.api.tarjetasDadas = [tarjetaPrueba(1)];
+    m.api.finDado = FinMatch.cerradas;
+    await montar(tester);
+    await tocar(tester, 'match_no');
+    expect(_carta(1), findsNothing);
+    await tocar(tester, 'match_deshacer');
+    expect(_carta(1), findsOneWidget);
   });
 
   testWidgets('«No» se puede deshacer hasta la siguiente decisión', (
@@ -282,17 +304,20 @@ void main() {
 
     m.api.pildorasDadas = {2: pildoraPrueba(id: 2)};
     await tocar(tester, 'match_no');
-    await tocar(tester, 'match_leer');
+    await tocar(tester, 'match_si');
     nordayNavigatorKey.currentState!.pop();
     await asentar(tester);
-    expect(_clave('match_deshacer'), findsNothing);
+    // Ahora es la del corazón la que se deshace.
+    await tocar(tester, 'match_deshacer');
+    expect(m.api.llamadas.last, 'deshacerDescarte 2');
   });
 
   testWidgets('un «Deshacer» no adelanta a su «No»', (tester) async {
     await montar(tester);
     await tester.tap(_clave('match_no'));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 250));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump();
     await tocar(tester, 'match_deshacer');
     expect(
       m.api.llamadas,
@@ -315,7 +340,8 @@ void main() {
     m.api.tarjetasDadas = [tarjetaPrueba(1)];
     m.api.finDado = FinMatch.porLeer;
     await montar(tester);
-    await tocar(tester, 'match_luego');
+    m.api.pildorasDadas = {1: pildoraPrueba(id: 1)};
+    await corazonYCerrar(tester);
     final t = await textos();
     expect(find.text(t.matchPorLeerTitulo), findsOneWidget);
   });
@@ -458,8 +484,7 @@ void main() {
         expect(tester.takeException(), isNull);
         final marco = Offset.zero & tester.view.physicalSize;
         for (final c in [
-          'match_leer',
-          'match_luego',
+          'match_si',
           'match_no',
           'match_deshacer',
           'match_temas',
