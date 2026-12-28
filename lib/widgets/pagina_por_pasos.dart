@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
@@ -5,6 +7,7 @@ import 'package:norday_flutter_core/norday_flutter_core.dart';
 import '../l10n/app_localizations.dart';
 import '../models/guion_dibujo.dart';
 import '../models/pildora.dart';
+import '../models/ritmo_paso.dart';
 import '../models/texto_tarjeta.dart';
 import '../theme/color_rama.dart';
 import '../theme/letra_lectura.dart';
@@ -87,8 +90,9 @@ class TarjetaPorPasos {
 }
 
 /// La [tarjeta] en uno de sus pasos: el titular, la escena a todo el ancho, por
-/// qué paso va, su frase y qué se puede tocar. Ocupa todo el alto que haya, y
-/// la escena, lo que sobre. Tocar en cualquier sitio sigue.
+/// qué paso va, su frase y qué se puede tocar. La frase va pegada a su dibujo, y
+/// lo que sobre queda debajo; si falta sitio, cede la escena. Tocar en cualquier
+/// sitio sigue.
 class PaginaPorPasos extends StatefulWidget {
   const PaginaPorPasos({
     super.key,
@@ -177,13 +181,26 @@ class _PaginaPorPasosState extends State<PaginaPorPasos> {
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          Expanded(child: _escena(context, t)),
-          const SizedBox(height: AppSpacing.sm),
-          _puntos(t),
-          const SizedBox(height: AppSpacing.ms),
-          _columna(_frases(context)),
-          const SizedBox(height: AppSpacing.sm),
-          _columna(_pista(context, t)),
+          Expanded(
+            // Lo que sobre en un móvil alto, casi todo debajo: nunca entre el
+            // dibujo y su frase.
+            child: Align(
+              alignment: const Alignment(0, -0.4),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Flexible(child: _escena(context, t)),
+                  const SizedBox(height: AppSpacing.sm),
+                  _puntos(t),
+                  const SizedBox(height: AppSpacing.ms),
+                  _columna(_frases(context)),
+                  const SizedBox(height: AppSpacing.sm),
+                  _columna(_pista(context, t)),
+                ],
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -208,8 +225,19 @@ class _PaginaPorPasosState extends State<PaginaPorPasos> {
   Widget _escena(BuildContext context, TokensContextuales t) {
     final (:fondo, :colores) = escenaDe(context, widget.colorRama);
     final escena = widget.tarjeta.escena;
+    final ritmo = RitmoPaso.de(
+      widget.tarjeta.frases[widget.paso],
+      primero: widget.paso == 0,
+    );
     return CustomSingleChildLayout(
-      delegate: _AltoMinimo(widget.grande ? 120 : 170),
+      delegate: _AltoEscena(
+        minimo: widget.grande ? 120 : 170,
+        proporcion: switch (escena) {
+          EscenaLottie(:final composicion) =>
+            composicion.bounds.width / composicion.bounds.height,
+          EscenaConCodigo() => EscenaPropia.medidas.aspectRatio,
+        },
+      ),
       child: ColoredBox(
         // Los hechos con código tapan con su propia noche: no se cambia.
         color: escena is EscenaConCodigo ? fondoEscena : fondo ?? t.bg,
@@ -219,6 +247,7 @@ class _PaginaPorPasosState extends State<PaginaPorPasos> {
               composicion: composicion,
               guion: guion,
               paso: widget.paso,
+              ritmo: ritmo,
               entero: widget.entero,
               activa: widget.activa,
               colores: colores,
@@ -229,6 +258,7 @@ class _PaginaPorPasosState extends State<PaginaPorPasos> {
               compartido: compartido,
               tarjeta: tarjeta,
               paso: widget.paso,
+              ritmo: ritmo,
               entero: widget.entero,
               activa: widget.activa,
               alSeguir: widget.alSeguir,
@@ -322,23 +352,30 @@ class _PaginaPorPasosState extends State<PaginaPorPasos> {
   }
 }
 
-/// Todo el sitio que le den, y [minimo] cuando se le pregunta cuánto necesita:
-/// así la escena se queda con lo que sobre de la tarjeta.
-class _AltoMinimo extends SingleChildLayoutDelegate {
-  const _AltoMinimo(this.minimo);
+/// Todo el ancho y el alto que le toque por su [proporcion], si cabe. Cuando se le
+/// pregunta cuánto necesita, dice [minimo]: con menos sitio, cede.
+class _AltoEscena extends SingleChildLayoutDelegate {
+  const _AltoEscena({required this.minimo, required this.proporcion});
 
   final double minimo;
+  final double proporcion;
 
   @override
-  Size getSize(BoxConstraints constraints) => Size(
-    constraints.hasBoundedWidth ? constraints.maxWidth : 0,
-    constraints.hasBoundedHeight ? constraints.maxHeight : minimo,
-  );
+  Size getSize(BoxConstraints constraints) {
+    final ancho = constraints.hasBoundedWidth ? constraints.maxWidth : 0.0;
+    return Size(
+      ancho,
+      constraints.hasBoundedHeight
+          ? math.min(ancho / proporcion, constraints.maxHeight)
+          : minimo,
+    );
+  }
 
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
-      BoxConstraints.tight(constraints.biggest);
+      BoxConstraints.tight(getSize(constraints));
 
   @override
-  bool shouldRelayout(_AltoMinimo anterior) => anterior.minimo != minimo;
+  bool shouldRelayout(_AltoEscena anterior) =>
+      anterior.minimo != minimo || anterior.proporcion != proporcion;
 }

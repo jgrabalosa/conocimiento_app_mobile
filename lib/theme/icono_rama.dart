@@ -7,5 +7,6 @@ IconData iconoDeRama(String? codigo) => switch (codigo?.trim().toLowerCase()) {
   'mente' => LucideIcons.brain,
   'filosofia' => LucideIcons.landmark,
   'productividad' => LucideIcons.target,
+  'finanzas' => LucideIcons.coins,
   _ => LucideIcons.bookOpen,
 };
