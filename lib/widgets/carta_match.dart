@@ -286,7 +286,8 @@ const Color rojoMatch = Color(0xFFF0484F);
 Color tintaMatch({required bool si, required Color fondo}) =>
     ajustarContraste(si ? verdeMatch : rojoMatch, [fondo], minimo: 3);
 
-/// Uno de los dos botones grandes. Se llena de su color según [fuerza] (de 0 a
+/// Uno de los dos botones grandes. Sus iconos son los de Material: Lucide no tiene
+/// un corazón relleno. Se llena de su color según [fuerza] (de 0 a
 /// 1), lo que lleve arrastrada la carta hacia él.
 class _BotonRedondo extends StatelessWidget {
   const _BotonRedondo({
