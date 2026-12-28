@@ -15,7 +15,8 @@ se consume por tag. **Nunca publicada y en construcción.** Este repo es
 - `main.dart`, `home_shell.dart`, `services/servicios_conocimiento.dart`, la
   entrada, las barras de Android (`barras_sistema.dart`) o lo que se mide
   (`AnalyticsConocimiento`): `docs/funcionamiento/estructura-de-la-app.md`.
-- Una pestaña (Match, Biblioteca, Nori), «Tus temas» o `Brinco`:
+- Una pestaña (Match, Biblioteca, Nori), «Tus temas», «¿Te acuerdas de esta idea?»
+  (`recuerdo.dart`) o `Brinco`:
   `docs/funcionamiento/las-pestanas.md`.
 - `copias_movil.dart` o lo que se ve sin conexión:
   `docs/funcionamiento/sin-conexion.md`.
@@ -52,7 +53,7 @@ se consume por tag. **Nunca publicada y en construcción.** Este repo es
 - **El servidor manda**: qué sale en Match, qué está abierto, las cuentas, las
   medallas y todo lo de los retos lo decide el backend. La app no lo calcula.
 - **La Biblioteca y las píldoras se piden por `servicios.copias`**, no por la API:
-  es lo que deja leer sin conexión.
+  es lo que deja leer sin conexión y abrir sin esperar.
 - Las pantallas cogen todo de `AmbitoConocimiento.de(context)`
   (`ServiciosConocimiento`); en los tests, `Montaje` y `ApiFalsa`
   (`test/montaje.dart`).
@@ -64,7 +65,9 @@ se consume por tag. **Nunca publicada y en construcción.** Este repo es
   verde sobre terracota (`#D9663F`), de marketing; las capas, en `store/`. No
   inventar otro.
 - `SuperficieIdentidad` (nunca un `Card` ni un `Container` con borde a mano) y
-  `FondoIdentidad`. Paleta por `tokens(context)`, iconos Lucide, `AppSpacing`
+  `FondoIdentidad`; donde se lee, `FondoIdentidad.conTexto()`. Un dato (una cuenta,
+  unos minutos), en `estiloDato(context)`. La barra de abajo, la del core
+  (`barraNavegacionIdentidad`). Paleta por `tokens(context)`, iconos Lucide, `AppSpacing`
   (rejilla de 4) y letra por roles de `textTheme`, nunca `fontSize`. Un
   `ListTile` no va dentro de un `DecoratedBox` con color.
 - **Lo que se lee va en papel** (`HojaPapel`, `tintas(context)`; `lib/theme/papel.dart`)
@@ -81,9 +84,12 @@ la palabra entera, salvo lo ganado (`LineaGanado`, del core).
 
 - **`--flavor` siempre** (`produccion` o `prueba`, esta contra staging).
   `lib/entorno.dart` para la app si el flavor y la URL no cuadran: no se quita.
-- **El core va por tag** (hoy `v0.75.0`); `pubspec.lock` se versiona y de él
-  solo cambian las líneas del core; `pubspec_overrides.yaml` no se commitea.
-  Sin mover el lock: `flutter pub get --enforce-lockfile`.
+- **El core va por tag.** El `pubspec.yaml` dice `v0.75.0`, pero **el código ya pide
+  el siguiente, que aún no tiene tag: así no compila.** Se compila desde
+  `wip-prueba-comun`, con ese core por commit (`docs/ESTADO.md`, «Las ramas»).
+- `pubspec.lock` se versiona y de él solo cambian las líneas del core;
+  `pubspec_overrides.yaml` no se commitea. Sin mover el lock:
+  `flutter pub get --enforce-lockfile`.
 - Una dependencia nueva, solo si la tarea la nombra.
 - El servidor del robot no compila Android: `analyze` y `test`.
 - **R8 (release) borra lo que se crea por reflexión**: lo nativo se prueba en

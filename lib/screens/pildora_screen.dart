@@ -31,6 +31,7 @@ import '../widgets/fin_pildora.dart';
 import '../widgets/hoja_fuentes.dart';
 import '../widgets/hoja_lectura.dart';
 import '../widgets/nori_dice.dart';
+import '../widgets/pagina_por_pasos.dart';
 import '../widgets/paginas_pildora.dart';
 import '../widgets/tarjeta_avisos.dart';
 import '../widgets/tarjeta_pregunta.dart';
@@ -126,7 +127,29 @@ class _PildoraScreenState extends State<PildoraScreen> {
   int? _elegida;
   bool? _sigue;
 
+  // Las tarjetas que se cuentan toque a toque.
+  /// Por página; `null` si es de las de siempre. Abrir su animación cuesta: una
+  /// vez, y la siguiente se prepara mientras se lee esta.
+  final Map<int, TarjetaPorPasos?> _porPasos = {};
+  Timer? _preparar;
+
+  /// En qué paso está cada página; sin apuntar, en el primero.
+  final Map<int, int> _pasos = {};
+
+  /// Se ha vuelto atrás: lo que se ve ya se contó, y sale acabado.
+  bool _yaVista = false;
+
   int get _total => _tarjetas.length + 1;
+
+  TarjetaPorPasos? _pasosDe(int pagina) =>
+      pagina < 1 || pagina > _tarjetas.length
+      ? null
+      : _porPasos.putIfAbsent(
+          pagina,
+          () => TarjetaPorPasos.de(_tarjetas[pagina - 1]),
+        );
+
+  int _pasoDe(int pagina) => _pasos[pagina] ?? 0;
 
   @override
   void didChangeDependencies() {
@@ -152,6 +175,7 @@ class _PildoraScreenState extends State<PildoraScreen> {
       );
     }
     _servicios?.lectura.removeListener(_alCambiarLectura);
+    _preparar?.cancel();
     _logros.cerrar();
     _paginas.dispose();
     super.dispose();
@@ -182,6 +206,8 @@ class _PildoraScreenState extends State<PildoraScreen> {
           }
         }
         _tarjetas = tarjetas;
+        _porPasos.clear();
+        _pasos.clear();
         if (widget.sinPortada && !_empezada && tarjetas.isNotEmpty) {
           _pagina = 1;
           _apuntarEmpezada();
@@ -220,7 +246,52 @@ class _PildoraScreenState extends State<PildoraScreen> {
 
   void _alPasar(int pagina) {
     if (!_empezada && pagina > 0) _apuntarEmpezada();
-    setState(() => _pagina = pagina);
+    setState(() {
+      _yaVista = pagina < _pagina;
+      _pagina = pagina;
+    });
+  }
+
+  /// Con la página ya quieta: las de delante vuelven a empezar y la siguiente
+  /// se prepara.
+  bool _alAsentar(ScrollEndNotification n) {
+    if (n.depth != 0) return false;
+    if (_pasos.keys.any((p) => p > _pagina)) {
+      setState(() => _pasos.removeWhere((p, _) => p > _pagina));
+    }
+    _preparar?.cancel();
+    _preparar = Timer(
+      const Duration(milliseconds: 600),
+      () => _pasosDe(_pagina + 1),
+    );
+    return false;
+  }
+
+  /// Un toque: el paso siguiente o, si no quedan, la página siguiente.
+  void _seguir() {
+    if (_fase != _Fase.leyendo) return;
+    final paso = _pasoDe(_pagina);
+    if (paso + 1 < (_pasosDe(_pagina)?.pasos ?? 0)) {
+      setState(() {
+        _pasos[_pagina] = paso + 1;
+        _yaVista = false;
+      });
+    } else if (_pagina < _total - 1) {
+      _irA(_pagina + 1);
+    }
+  }
+
+  /// Al revés, y sin volver a contar nada: el paso de antes, ya acabado.
+  void _volver() {
+    final paso = _pasoDe(_pagina);
+    if (paso > 0) {
+      setState(() {
+        _pasos[_pagina] = paso - 1;
+        _yaVista = true;
+      });
+    } else {
+      _irA(_pagina - 1);
+    }
   }
 
   void _apuntarEmpezada() {
@@ -657,11 +728,14 @@ class _PildoraScreenState extends State<PildoraScreen> {
       child: Column(
         children: [
           Expanded(
-            child: PageView.builder(
-              controller: _paginas,
-              itemCount: _total,
-              onPageChanged: _alPasar,
-              itemBuilder: (_, i) => i == 0 ? _portada(rama) : _hoja(i),
+            child: NotificationListener<ScrollEndNotification>(
+              onNotification: _alAsentar,
+              child: PageView.builder(
+                controller: _paginas,
+                itemCount: _total,
+                onPageChanged: _alPasar,
+                itemBuilder: (_, i) => i == 0 ? _portada(rama) : _hoja(i),
+              ),
             ),
           ),
           // Los botones, en el papel cuando se está en una tarjeta.
@@ -713,6 +787,8 @@ class _PildoraScreenState extends State<PildoraScreen> {
     // sitio al texto.
     final grande =
         MediaQuery.textScalerOf(context).scale(1) * _ajustes.factor > 1.3;
+    final porPasos = _pasosDe(i);
+    final paso = _pasoDe(i);
     return SafeArea(
       bottom: false,
       child: Column(
@@ -725,6 +801,7 @@ class _PildoraScreenState extends State<PildoraScreen> {
                   key: const ValueKey('pildora_progreso'),
                   total: _total,
                   hechos: i + 1,
+                  ultimo: porPasos == null ? 1 : (paso + 1) / porPasos.pasos,
                   color: rama,
                   etiquetaSemantica: AppLocalizations.of(
                     context,
@@ -740,7 +817,18 @@ class _PildoraScreenState extends State<PildoraScreen> {
               // Todas empiezan arriba, a la misma altura; solo el cierre de
               // Nori va en medio.
               arriba: tarjeta.tipo != TipoTarjeta.noriCierre,
+              llena: porPasos != null,
               hijo: (alto) => switch (tarjeta.tipo) {
+                _ when porPasos != null => PaginaPorPasos(
+                  tarjeta: porPasos,
+                  paso: paso,
+                  rama: rama,
+                  colorRama: _pildora!.resumen.rama?.color,
+                  entero: i < _pagina || (i == _pagina && _yaVista),
+                  activa: _pagina == i,
+                  grande: grande,
+                  alSeguir: _seguir,
+                ),
                 TipoTarjeta.ultima => PaginaFinal(
                   tarjeta: tarjeta,
                   rama: rama,
@@ -849,7 +937,9 @@ class _PildoraScreenState extends State<PildoraScreen> {
   Widget _botones() {
     final l = AppLocalizations.of(context)!;
     final enviando = _fase == _Fase.enviando;
-    final ultima = _pagina == _total - 1;
+    final ultima =
+        _pagina == _total - 1 &&
+        _pasoDe(_pagina) + 1 >= (_pasosDe(_pagina)?.pasos ?? 1);
     final enPregunta =
         _pagina > 0 &&
         _pagina <= _tarjetas.length &&
@@ -865,7 +955,7 @@ class _PildoraScreenState extends State<PildoraScreen> {
               if (_pagina > 0) ...[
                 IconButton.outlined(
                   key: const ValueKey('pildora_anterior'),
-                  onPressed: enviando ? null : () => _irA(_pagina - 1),
+                  onPressed: enviando ? null : _volver,
                   tooltip: l.pildoraAnterior,
                   style: IconButton.styleFrom(
                     minimumSize: const Size(48, 48),
@@ -894,7 +984,7 @@ class _PildoraScreenState extends State<PildoraScreen> {
                       ? null
                       : ultima
                       ? _terminar
-                      : () => _irA(_pagina + 1),
+                      : _seguir,
                   child: enviando
                       ? const SizedBox.square(
                           dimension: 20,

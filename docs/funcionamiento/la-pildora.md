@@ -1,8 +1,9 @@
 # La píldora
 
 `PildoraScreen` (`lib/screens/pildora_screen.dart`) es una ruta por encima del
-shell, abierta con `abrirPildora(context, id)` desde cualquier pestaña. Aquí
-deslizar de lado sí vale.
+shell, abierta con `abrirPildora(context, id)` desde cualquier pestaña. Desde Match,
+con `sinPortada: true`: se abre por la primera tarjeta, porque la carta ya era la
+portada, que sigue detrás. Aquí deslizar de lado sí vale.
 
 ## Fases
 
@@ -27,7 +28,8 @@ calcula. Salir a medias no pregunta ni envía nada.
    antetítulo, en el color de la rama a 7:1 sobre el papel; el titular, siempre
    en `headlineLarge` y en la tinta del papel, con dibujo y sin él. **Todas las
    tarjetas empiezan arriba**, a la misma altura (solo el cierre de Nori va en
-   medio).
+   medio). Con una animación con marcas se cuenta toque a toque
+   (`PaginaPorPasos`, «Toque a toque»).
 3. **Final** (`PaginaFinal`): «Quédate con esto» sobre la rama y «Pruébalo hoy».
 4. **Cierre**: Nori, si hay tarjeta `NORI_CIERRE`.
 
@@ -80,7 +82,7 @@ identidad. Dentro de las tarjetas no hay estrellas, tejados ni manuscrita.
   freno) se queda en la letra de la identidad.
 - **En la pantalla**: todas las tarjetas menos la portada van en `HojaPapel`, y
   los botones de abajo mientras se está en una de ellas. La portada, el fin y los
-  errores siguen en `FondoIdentidad`, que con una tarjeta a la vista no se anima
+  errores siguen en `FondoIdentidad.conTexto()`, que con una tarjeta a la vista no se anima
   (`TickerMode`). `BarrasSistema` sigue al papel. La barra de «Escuchar» no se
   reinicia al pasar de la portada a una tarjeta (`GlobalKey`).
 - **Con letra grande**, el dibujo de una tarjeta ocupa 0,55 del alto como mucho;
@@ -167,6 +169,58 @@ un botón «Pausar» / «Mover». Sin `visualAnimado`, nada se mueve.
   sin botón y sin excepción.
 - Sin `pumpAndSettle` en los tests donde haya una en marcha: no acaba nunca.
 
+## Toque a toque
+
+Una tarjeta de contenido cuya animación lleva las marcas `paso-1`, `paso-2`… y
+**tantos párrafos como marcas** se cuenta de paso en paso: cada toque trae el
+párrafo siguiente y el trozo de dibujo que le toca, que se para al acabar
+(`TarjetaPorPasos`, `PaginaPorPasos` y `EscenaPorPasos`). No hay nada nuevo en la
+API: sale todo del Lottie y del texto de siempre. Si no cuadran los números, si no
+hay marcas o si el JSON está roto, es una tarjeta como las demás.
+
+- **Se sigue tocando** en cualquier sitio de la tarjeta o con «Siguiente»; al
+  acabar los pasos, pasa de página. «Anterior» deshace un paso, y sale ya contado.
+  Deslizar cambia de tarjeta entera. Al volver a una, está donde se dejó; al llegar
+  a ella desde atrás, empieza (`_seguir`, `_volver` y `_alAsentar`, en la pantalla).
+  El segmento de la barra se llena por partes (`BarraSegmentos.ultimo`).
+- **La página** ocupa todo el alto (`ConMas.llena`): titular, escena a todo el ancho
+  con lo que sobre, un punto por paso, la frase y una línea que dice qué se puede
+  tocar. Todas las frases ocupan su sitio, para que el dibujo no cambie de alto; con la
+  letra muy grande, solo la de ahora.
+- **La escena es de noche** (`escenaDe`): se dibuja para un fondo oscuro. En un papel
+  claro lleva el suyo (`fondoEscena`); en uno oscuro, el del papel.
+- **«Reducir movimiento»:** cada paso sale acabado, sin moverse.
+- **Abrir una animación cuesta:** se hace una vez por tarjeta, y la siguiente se
+  prepara a los 600 ms de llegar a una.
+
+### Los juegos
+
+Un juego es otro trozo de la misma animación: tocar una zona salta a él y arrastrar
+elige el fotograma. Nada de código por píldora. Va en el propio Lottie, en un campo
+`juego` de la raíz (uno por tarjeta), que `GuionDibujo.leer` entiende así:
+
+```json
+"juego": {
+  "paso": 2,
+  "dice": "Toca una marca.", "luego": "Prueba otra, o sigue.",
+  "zonas": [{"x0": 10, "y0": 144, "x1": 120, "y1": 250, "tramo": "uno", "nombre": "La primera"}]
+}
+```
+
+o, para arrastrar, `"dedo": {"tramo": "uno", "x0": 30, "x1": 330, "y0": 20, "y": 240,
+"en": 0, "va": 0.55}` en lugar de `zonas`.
+
+- Las medidas son las de la animación. `tramo` es el nombre de otra marca;
+  `bucle-<marca>`, si la hay, es lo que se repite cuando acaba. `nombre` es lo que lee
+  TalkBack: sin él, la zona no se anuncia.
+- `dice` sale hasta que se juega; `luego`, después. **Jugar no es obligatorio.**
+- En el paso del juego, un toque en el dibujo fuera de las zonas no pasa de paso hasta
+  que se ha jugado.
+- `dedo`: se coge por debajo de `y0`, y un dedo lo enseña una vez a la altura `y`, de
+  `en` a `va` (de 0 a 1). Se queda con el gesto desde el primer toque (`_Dedo`): si no,
+  arrastrar pasaría de tarjeta. TalkBack lo trata como una barra que se sube y se baja.
+- Un juego mal escrito se queda fuera y la tarjeta se cuenta igual.
+
 ## ¿Tú qué crees?
 
 Una tarjeta `PREGUNTA` (opcional, una por píldora) detrás de la portada: la
@@ -194,6 +248,10 @@ Cada vez que se llega al final se envía una. Se crea una vez (`clave` y hora) y
 los reintentos mandan la misma petición; un doble toque no envía dos. Va por la
 cola (`docs/funcionamiento/cola-de-lecturas.md`): se guarda en el móvil y se
 envía; si no llega, la píldora acaba en el fin «guardada».
+
+La primera vez que se lee una (releer no cuenta) se apunta en el móvil su idea final
+(`CopiasMovil.apuntarRecuerdo`), para «¿Te acuerdas de esta idea?» de otro día
+(`las-pestanas.md`).
 
 ## El reto
 

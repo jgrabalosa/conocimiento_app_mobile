@@ -27,13 +27,15 @@ mira en todo el `.arb`).
 - **Leer** (el botón principal y deslizar a la derecha): por leer
   (`ponerEnCola`) y se abre ya, **por su primera tarjeta** (`sinPortada`: la
   portada repetiría la carta; sigue detrás). **Luego** (sale hacia arriba, sin
-  gesto): por leer, se dice dónde queda, y la siguiente. **No** (y a la izquierda): `descartar`, y la siguiente.
+  gesto): por leer, se dice dónde queda, y la siguiente. **No** (y a la izquierda):
+  `descartar`, y la siguiente.
 - **Los envíos van de fondo y en orden** (`_mandar`): un «Deshacer» no adelanta a
   su «No». Si falla «Luego», la carta vuelve, con `matchErrorCola` arriba; si
   falla «No», no se dice nada (lo peor es que vuelva a salir).
 - **«Deshacer»** está mientras lo último haya sido un «No» o un «Luego»: sin
   reloj, para quien va despacio. El de «Luego» son dos envíos (`quitarDeCola` y
-  `deshacerDescarte`): para el servidor, quitarla es un «No». Arriba y con su sitio reservado: un `SnackBar` taparía los botones.
+  `deshacerDescarte`): para el servidor, quitarla es un «No». Arriba y con su sitio
+  reservado: un `SnackBar` taparía los botones.
 - **«¿Te acuerdas de esta idea?»** (`TarjetaRecuerdo`): la primera vez que se
   ve Match otro día, delante de la carta, el gancho de la última píldora leída; al
   pulsar «Ver la idea», su frase final. «Me acordaba», «Leerla otra vez» o «Ahora
@@ -42,7 +44,8 @@ mira en todo el `.arb`).
 - **«Solo Farolas ✕»** (`servicios.soloSubtema`, `verSolo`): se llega desde una
   tapada de la Biblioteca. No cambia «Tus temas».
 - **Nunca se queda vacía:** cada `FinMatch` tiene su texto y su botón. Sin red,
-  las guardadas en el móvil, si hay (`sin-conexion.md`).
+  las guardadas en el móvil, si hay; y si el servidor tarda más de 4 s sin nada en la
+  mano, se ofrecen mientras llega (`sin-conexion.md`).
 - Empieza de cero con otros temas (`temasCambiados`) o con otro filtro. Con
   cualquier otro cambio (`cambios`) la mano sigue valiendo.
 
@@ -60,14 +63,15 @@ mira en todo el `.arb`).
 - **Lo empezado, primero; lo que está a cero, plegado** en «Aún sin empezar (N)».
   Sin nada empezado de lo que se mira, todo a la vista.
 - **Filtros,** en una sola fila: «Tema» (si hay más de uno; abre `mostrarHojaTema`
-  y dice el elegido) · Todas · Por leer · Leídas · Guardadas. Con uno puesto salen solo las que cumplen, también las de lo apagado, sin
-  medallas ni tapadas.
+  y dice el elegido) · Todas · Por leer · Leídas · Guardadas. Con uno puesto salen
+  solo las que cumplen, también las de lo apagado, sin medallas ni tapadas.
 - **Lo de los temas apagados o retirados**, al final y plegado, solo si tiene
   algo.
 - **Tocar una tapada** (`hoja_tapada.dart`) dice cómo se consigue; el botón lleva
   a Match solo con los de ahí.
 - Recarga sin rueda al subir `cambios` si se ve y, si no, al volver a ella. Si
-  falla, se queda lo que había.
+  falla, se queda lo que había. La primera vez sale la copia del móvil mientras
+  contesta el servidor.
 
 ## «Tus temas»
 

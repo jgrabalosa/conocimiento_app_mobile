@@ -6,18 +6,27 @@
 core habla de hábitos a un invitado), monta `ServiciosConocimiento` bajo
 `AmbitoConocimiento` y arranca con `SplashScreen`.
 
-`comprobarSesion` (`services/arranque.dart`) mira, en este orden: 1) si la
-versión instalada está por debajo de la mínima (`actualizar`: se bloquea);
+**Lo normal es no esperar a la red.**
+`comprobarSesion` (`services/arranque.dart`) mira, en este orden: 1) si hay que
+actualizar (`VersionMinimaService.hayQueActualizarAlArrancar`): con la última versión
+mínima que supo el móvil, si la instalada llega, sigue y pregunta por detrás (si ha
+subido, la pantalla de actualizar sale al contestar); si no llega, espera al servidor,
+que es quien manda;
 2) si había sesión y ya no vale (`caducada`: al login con el aviso); 3) la
 sesión local con `ApiServiceCore.getUsuarioLocal()` — el token va cifrado en el
-almacén seguro, así que solo lo da el core, nunca `SharedPreferences`; 4) el
+almacén seguro, así que solo lo da el core, nunca `SharedPreferences` —, y con
+ella, por detrás, la identidad y las prendas guardadas
+(`Equipamiento.cargarAlArrancar`), el registro del móvil para los avisos y
+Crashlytics; 4) el
 invitado que guarda el móvil (`ArranqueInvitado`), que entra solo. Sin nada de
 eso, la bienvenida del core (Google, correo o «Empezar sin cuenta»).
 
-Con sesión entra `PortalConocimiento`: pide `GET /temas` una sola vez (otra en
-«Reintentar»). Si `nuevo` (aún no ha elegido temas ni ha leído nada en esta app),
-la entrada; si no, `HomeShell`. Lo decide el backend, no un dato local. Sin red,
-quien ya entró alguna vez en ese móvil (`conocimiento_ha_entrado_<id>`) pasa.
+Con sesión entra `PortalConocimiento`. **Quien ya entró alguna vez en ese móvil**
+(`conocimiento_ha_entrado_<id>`) pasa directo a `HomeShell`, con red o sin ella, con
+lo último que se supo de los retos (`conocimiento_retos_activos_<id>`), y `GET /temas`
+va por detrás. **La primera vez** sí se pregunta: si `nuevo` (aún no ha elegido temas
+ni ha leído nada en esta app), la entrada; si no, `HomeShell`. Lo decide el backend,
+no un dato local.
 
 ## La entrada corta
 Bienvenida → `EntradaScreen` (`screens/entrada_screen.dart`) → Match. Solo la
@@ -57,13 +66,18 @@ no, sin permiso, racha ≥ 3, no se ha hecho ya y hoy no se ha ofrecido guardar)
   `encuestaPendiente`. Sin red, o si algo falla, no se pregunta y se sale como
   siempre.
 - La identidad se ofrece hasta tres veces por usuario y móvil, con «Ahora no»; sin
-  red no se ofrece. Hasta entonces se ve la identidad de serie. Excepción del
+  red no se ofrece. Hasta entonces se ve la identidad de serie. Elegirla entra directo:
+  su logro se da igual, sin ventana (del core). La muestra de cada identidad es Match
+  en pequeño (`MuestraConocimiento`, registrada en `TextosApp.muestraIdentidad`; sin
+  ella, el core enseñaría los hábitos). Excepción del
   core: con Google o correo, si no hay identidad, el core la pone antes de
   `destinoTrasLogin`; el camino corto es el del invitado.
 
 ## El shell
 `lib/screens/home_shell.dart`: la barra es **Match · Biblioteca · Nori · Menú**
-(`pestanasConocimiento`, con los textos de `textos_conocimiento.dart`). Las tres
+(`pestanasConocimiento`, con los textos de `textos_conocimiento.dart`), con el aspecto
+que da el core a las tres apps (`barraNavegacionIdentidad`: la elegida, en una
+pastilla). El fondo de lo que se lee es `FondoIdentidad.conTexto()`. Las tres
 primeras son `PestanaConocimiento` y la app abre en Match; «Menú» es el cuarto
 destino y no es una pestaña: abre el panel del core (`menu_conocimiento.dart`),
 con los Ajustes (`ajustes_screen.dart`) dentro (`menu-y-aviso.md`).
@@ -114,13 +128,14 @@ Nori» los mide el core.
 |---|---|---|
 | `entrada_temas` | «Empezar» en la entrada | `encendidos` |
 | `temas_cambiados` | se guarda «Tus temas» con algo cambiado | `encendidos` |
-| `pildora_empezada` | se pasa de la portada | `pildora` |
+| `pildora_empezada` | se pasa de la portada, o se abre desde Match, que entra sin ella | `pildora` |
 | `pildora_abandonada` | se cierra a medio leer (no al releer) | `pildora`, `pagina`, `total` |
 | `pregunta_previa` | al terminar una con pregunta | `pildora`, `contestada` |
 | `reto_dejado` | «Dejarlo para luego» | `pildora` |
 | `freno_visto`, `freno_decision` | sale el freno; qué se hace | `faltan`; `decision` |
 | `avisos_pregunta` | se contesta a la tarjeta de los avisos o a su segunda vez | `respuesta`: `si`, `denegado`, `no`, `si_2`, `denegado_2`, `no_2` |
 | `match_decision` | se decide en Match | `decision`: `leer`, `luego`, `no`, `deshacer` |
+| `recuerdo_idea` | se contesta a «¿Te acuerdas de esta idea?» | `respuesta`: `si`, `releer`, `ahora_no` |
 | `pildora_compartida`, `pildora_escuchada` | sus botones | `pildora` |
 | `lectura_ajuste` | se cierra la hoja «Aa» **con algo cambiado** (una vez; si no cambia, nada) | `paso` (0 a 4), `papel` (`aJuego`, `claro`, `sepia`, `oscuro`) |
 

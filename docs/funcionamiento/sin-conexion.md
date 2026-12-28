@@ -10,8 +10,9 @@ dibujos y animaciones. El audio, no.
 pantallas piden la Biblioteca y las píldoras por `servicios.copias`, nunca por
 `servicios.api`.
 
-- **Al abrir la app** no se espera a nada: la versión mínima, la identidad y haber
-  entrado ya salen del móvil, y se ponen al día por detrás.
+- **Al abrir la app**, quien ya entró no espera: la versión mínima, la identidad y haber
+  entrado ya salen del móvil, y se ponen al día por detrás
+  (`estructura-de-la-app.md`).
 - **Biblioteca**: sale la copia (`ultimaBiblioteca`) y se cambia sola al contestar
   el servidor. Mientras tanto no se dice nada y no hay ✕ en «Por leer».
 - **Una píldora guardada**: si el servidor no contesta en 1,5 s

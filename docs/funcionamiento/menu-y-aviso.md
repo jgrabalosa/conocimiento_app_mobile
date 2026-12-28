@@ -67,5 +67,5 @@ mayúsculas (TalkBack las lee como texto normal) y una `SuperficieIdentidad` de
   devuelve el servidor; si falla, vuelve a lo de antes y avisa. Mientras guarda,
   interruptor y hora no se tocan.
 - Tiene su propio interruptor; en «Perfil» no hay otro que lo apague.
-- Llega por Firebase, con el móvil registrado (`variantes-y-entornos.md`). Falta
-  verlo en un móvil.
+- Llega por Firebase, con el móvil registrado (`variantes-y-entornos.md`). No consta
+  que se haya visto llegar uno en un móvil.

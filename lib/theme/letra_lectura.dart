@@ -31,6 +31,9 @@ class LetraLectura {
 
   static const String familia = 'Literata';
 
+  /// Lo ancho que es, como mucho, un texto que se lee.
+  static const double anchoColumna = 460;
+
   TextStyle _estilo(
     double tamano,
     double interlineado, {

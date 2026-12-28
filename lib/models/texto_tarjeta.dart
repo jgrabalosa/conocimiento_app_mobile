@@ -29,7 +29,15 @@ class TextoTarjeta {
   final String? antetitulo;
   final String? titular;
   final String cuerpo;
+
+  /// Los del cuerpo, separados por una línea en blanco.
+  List<String> get parrafos => _parrafos(cuerpo);
 }
+
+List<String> _parrafos(String texto) => [
+  for (final p in texto.replaceAll('\r\n', '\n').split(RegExp(r'\n[ \t]*\n')))
+    if (p.trim().isNotEmpty) p.trim(),
+];
 
 /// El texto de la tarjeta final: la idea y, aparte, el párrafo que empieza por
 /// `**Cómo aplicarlo hoy:**`, si lo hay, sin esa entradilla.
@@ -39,12 +47,7 @@ class TextoFinal {
   factory TextoFinal.leer(String texto) {
     final idea = <String>[];
     String? aplicarlo;
-    for (final parrafo
-        in texto
-            .replaceAll('\r\n', '\n')
-            .split(RegExp(r'\n[ \t]*\n'))
-            .map((p) => p.trim())
-            .where((p) => p.isNotEmpty)) {
+    for (final parrafo in _parrafos(texto)) {
       final marca = _entradilla.firstMatch(parrafo);
       if (marca == null || aplicarlo != null) {
         idea.add(parrafo);

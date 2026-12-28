@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:conocimiento_app_mobile/models/biblioteca.dart';
 import 'package:conocimiento_app_mobile/models/match.dart';
 import 'package:conocimiento_app_mobile/models/pildora.dart';
@@ -233,3 +235,72 @@ PildoraCompleta pildoraPrueba({
     ),
   ],
 );
+
+/// `animacionPrueba` contada en tres pasos de 15, 15 y 10 fotogramas, con dos
+/// tramos más (`uno` y `dos`, de 10) para los juegos. Mide 100 × 100.
+String animacionPorPasos({Map<String, Object?>? juego, int pasos = 3}) {
+  final m = jsonDecode(animacionPrueba) as Map<String, Object?>;
+  m['markers'] = [
+    for (final (cm, tm, dr) in [
+      ('paso-1', 0, 15),
+      ('paso-2', 15, 15),
+      ('paso-3', 50, 10),
+    ].take(pasos))
+      {'cm': cm, 'tm': tm, 'dr': dr},
+    {'cm': 'uno', 'tm': 30, 'dr': 10},
+    {'cm': 'dos', 'tm': 40, 'dr': 10},
+  ];
+  if (juego != null) m['juego'] = juego;
+  return jsonEncode(m);
+}
+
+/// En el segundo paso, dos botones abajo: `uno` a la izquierda y `dos` a la
+/// derecha.
+const juegoZonas = <String, Object?>{
+  'paso': 2,
+  'dice': 'Toca una farola.',
+  'luego': 'Prueba la otra, o sigue.',
+  'zonas': [
+    {'x0': 0, 'y0': 70, 'x1': 50, 'y1': 100, 'tramo': 'uno', 'nombre': 'Una'},
+    {'x0': 50, 'y0': 70, 'x1': 100, 'y1': 100, 'tramo': 'dos', 'nombre': 'Dos'},
+  ],
+};
+
+/// En el primer paso, un arrastre de lado a lado por la mitad de abajo.
+const juegoDedo = <String, Object?>{
+  'paso': 1,
+  'dice': 'Lleva la luz con el dedo.',
+  'luego': 'Muévela si quieres. O sigue.',
+  'dedo': {
+    'tramo': 'uno',
+    'x0': 10,
+    'x1': 90,
+    'y0': 50,
+    'y': 80,
+    'en': 0,
+    'va': 0.5,
+  },
+};
+
+/// Una píldora con una tarjeta por pasos entre dos de las de siempre.
+PildoraCompleta pildoraPorPasos({
+  Map<String, Object?>? juego,
+  int parrafos = 3,
+  int pasos = 3,
+}) {
+  final p = pildoraPrueba();
+  return PildoraCompleta(
+    resumen: p.resumen,
+    tarjetas: [
+      p.tarjetas.first,
+      Tarjeta(
+        orden: 2,
+        texto:
+            '## Tres farolas\n\n${['Se enciende la primera.', 'Se enciende **la segunda**.', 'Y se apagan las tres.'].take(parrafos).join('\n\n')}',
+        visualSvg: svgPrueba,
+        visualAnimado: animacionPorPasos(juego: juego, pasos: pasos),
+      ),
+      ...p.tarjetas.skip(1),
+    ],
+  );
+}
