@@ -20,7 +20,7 @@ calcula. Salir a medias no pregunta ni envía nada.
    Nori con la frase de la apertura. Sin apertura, sin Nori.
    **Ninguna portada sale vacía** (`DibujoPortada`, que usan también
    Match y la Biblioteca): sin dibujo, el mismo disco lleva el icono de
-   su rama (`iconoDeRama(codigo)`: `mente` cerebro, `filosofia` templo,
+   su rama (`iconoDeRama(codigo)`: `mente` cerebro, `filosofia` templo, `finanzas` monedas,
    `productividad` diana, lo demás un libro; en `sobreRama`, sin semántica). Un
    SVG que no se puede pintar sigue sin verse: `VisualPildora` lo oculta y no
    cae al icono.
@@ -186,9 +186,15 @@ hay marcas o si el JSON está roto, es una tarjeta como las demás.
   Deslizar cambia de tarjeta entera. Al volver a una, está donde se dejó; al llegar
   a ella desde atrás, empieza (`_seguir`, `_volver` y `_alAsentar`, en la pantalla).
   El segmento de la barra se llena por partes (`BarraSegmentos.ultimo`).
-- **La página** ocupa todo el alto (`ConMas.llena`): titular, escena a todo el ancho
-  con lo que sobre, un punto por paso, la frase y una línea que dice qué se puede
-  tocar. Todas las frases ocupan su sitio, para que el dibujo no cambie de alto; con la
+- **Al ritmo de su frase** (`RitmoPaso`, Quim, 28-dic: «va a destiempo»): el dibujo
+  espera a que se empiece a leer y se frena para no acabar antes de que dé tiempo a
+  leerla; como mucho, a la mitad de su velocidad. En el primero de la tarjeta casi no
+  espera: aún no hay nada dibujado. Al tocar un juego, ni espera ni freno. Pasando
+  deprisa, el paso de antes sale acabado, nunca a medias.
+- **La página** ocupa todo el alto (`ConMas.llena`): titular, escena a todo el ancho,
+  un punto por paso, la frase y una línea que dice qué se puede tocar. **La frase va
+  pegada a su dibujo:** en un móvil alto, lo que sobra es algo más de cielo encima del
+  dibujo y, el resto, aire debajo de todo. Todas las frases ocupan su sitio, para que el dibujo no cambie de alto; con la
   letra muy grande, solo la de ahora.
 - **La escena es de noche** (`escenaDe`): se dibuja para un fondo oscuro. En un papel
   claro lleva el suyo (`fondoEscena`); en uno oscuro, el del papel.

@@ -18,7 +18,8 @@ condición. Cuando la app quede en pausa, este fichero pasa a ser su
 - **Abrir sin esperar a la red y otras mejoras (25 y 26-dic)**, en
   `wip-conocimiento-mejoras`: la Biblioteca y las píldoras guardadas salen del móvil si
   el servidor tarda (`sin-conexion.md`); lo empezado, primero, y una sola fila de
-  filtros; de Match se entra directo a la primera tarjeta, y «Luego» se deshace
+  filtros; de Match se entraba directo a la primera tarjeta (desde el 28-dic, por la
+  portada), y «Luego» se deshacía
   (`las-pestanas.md`); «¿Te acuerdas de esta idea?»; la muestra de cada identidad enseña
   esta app; y lo común del core: la barra, el fondo donde se lee, la letra de Dulce y
   las contraseñas nuevas de 8.
@@ -30,6 +31,10 @@ condición. Cuando la app quede en pausa, este fichero pasa a ser su
   También las que llevan el dibujo hecho con código, que va en un repositorio privado y aquí
   es un hueco (`los-dibujos-propios.md`). Probada en tests con las 57 píldoras de la primera
   versión (25 en Lottie y 32 con código); **sin ver en un móvil**.
+- **Lo que vio Quim al probarla (28 y 29-dic)**, en `wip-toque-a-toque`: Match como Tinder,
+  con corazón y ✕, y la píldora por su portada (`las-pestanas.md`); el dibujo, al ritmo de su
+  frase y pegado a ella (`la-pildora.md`, «Toque a toque»). La app instalada no enseña los
+  dibujos hechos con código: deja un hueco. Pide APK nueva.
 - **Firebase** (avisos, medición y errores) y el arranque propio: el código, puesto.
 - **Tests**: 51 ficheros `_test.dart`; 740 tests y `flutter analyze`, en verde el
   28-dic-2026 en un clon limpio de `wip-prueba-comun` `7e32bb5`. En `wip-toque-a-toque`,
