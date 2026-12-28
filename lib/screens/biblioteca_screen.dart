@@ -165,6 +165,8 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
         ..showSnackBar(
           SnackBar(
             content: Text(l.bibliotecaQuitada),
+            // Con un botón, Flutter lo dejaría fijo hasta que lo toques.
+            persist: false,
             action: SnackBarAction(
               label: l.matchDeshacer,
               onPressed: () => unawaited(_volverAPoner(c)),
