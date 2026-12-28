@@ -25,9 +25,13 @@ condición. Cuando la app quede en pausa, este fichero pasa a ser su
 - **Dos arreglos de la auditoría (25-dic)**: sin red, el segundo día se puede entrar
   (`sin-conexion.md`), y las preferencias quedan fuera de la copia de Android
   (`cuenta-invitado-conocimiento.md`).
+- **Las píldoras, toque a toque (28-dic)**, en `wip-toque-a-toque`: la tarjeta avanza con
+  el dedo, con sus juegos y el dibujo a todo el ancho (`la-pildora.md`, «Toque a toque»).
+  Probada con las 26 píldoras que ya están en Lottie, en tests; **sin ver en un móvil**.
 - **Firebase** (avisos, medición y errores) y el arranque propio: el código, puesto.
 - **Tests**: 51 ficheros `_test.dart`; 740 tests y `flutter analyze`, en verde el
-  28-dic-2026 en un clon limpio de `wip-prueba-comun` `7e32bb5`.
+  28-dic-2026 en un clon limpio de `wip-prueba-comun` `7e32bb5`. En `wip-toque-a-toque`,
+  53 ficheros y 777 tests.
 
 **Lo que aún no se ha visto:** está instalada, pero sin probar a fondo; eso va cuando
 estén cargadas las píldoras. En staging hay dos, de ejemplo. Producción sigue en la V51:
@@ -39,6 +43,8 @@ esta app no funciona contra ella.
 |---|---|---|
 | `wip-conocimiento` | la app con el rediseño, hasta el 25-dic | sí, con el core `v0.75.0` |
 | `wip-conocimiento-mejoras` | lo anterior y las mejoras. **Aquí se trabaja**, y aquí está la documentación al día | no: usa piezas del core que aún no tienen tag |
+| `wip-toque-a-toque` | la de mejoras y las píldoras toque a toque. Espera a que Quim las vea en su móvil para entrar en ella | no, por lo mismo |
+| `wip-prueba-toque` | la anterior sobre `wip-prueba-comun`: **la APK para verlas**. No se mergea nunca | sí |
 | `wip-prueba-comun` | la de mejoras y un commit que solo cambia el core (`pubspec.yaml` y `pubspec.lock`), por commit: `ff4c085`, de `wip-core-comun` | sí. **De aquí salen las APK.** No se mergea nunca |
 
 Cuando el core tenga su versión nueva (la 0.77.0) y su tag, `wip-conocimiento-mejoras`

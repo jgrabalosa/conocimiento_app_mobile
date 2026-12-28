@@ -33,12 +33,43 @@ Color ajustarContraste(Color color, List<Color> fondos, {double minimo = 4.5}) {
 /// fondo y sobre las tarjetas. Sin color, o si no se entiende, el acento.
 Color colorDeRama(BuildContext context, String? hex, {double minimo = 4.5}) {
   final t = tintas(context);
+  return ajustarContraste(_colorDe(hex) ?? t.primary, [
+    t.bg,
+    t.surface,
+  ], minimo: minimo);
+}
+
+Color? _colorDe(String? hex) {
   final limpio = (hex ?? '').replaceFirst('#', '').trim();
   final valor = limpio.length == 6 ? int.tryParse(limpio, radix: 16) : null;
-  return ajustarContraste(
-    valor == null ? t.primary : Color(0xFF000000 | valor),
-    [t.bg, t.surface],
-    minimo: minimo,
+  return valor == null ? null : Color(0xFF000000 | valor);
+}
+
+/// El fondo de una escena sobre un papel claro. Las escenas se dibujan para la
+/// noche: llevan cajas oscuras con la letra clara encima.
+const Color fondoEscena = Color(0xFF0D1524);
+
+/// Con qué se pinta una escena que se cuenta por pasos. Sobre un papel oscuro,
+/// como cualquier dibujo ([fondo] es `null`); sobre uno claro, en su noche.
+({Color? fondo, ColoresDibujo colores}) escenaDe(
+  BuildContext context,
+  String? hexRama,
+) {
+  final t = tintas(context);
+  if (t.bg.computeLuminance() < 0.18) {
+    return (
+      fondo: null,
+      colores: ColoresDibujo.pagina(context, colorDeRama(context, hexRama)),
+    );
+  }
+  const fondos = [fondoEscena];
+  return (
+    fondo: fondoEscena,
+    colores: ColoresDibujo(
+      texto: const Color(0xFFE6E9EF),
+      acento: ajustarContraste(_colorDe(hexRama) ?? t.primary, fondos),
+      exito: ajustarContraste(AppColors.verdeEsmeralda, fondos),
+    ),
   );
 }
 

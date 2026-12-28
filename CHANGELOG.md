@@ -26,8 +26,9 @@ comparte las monedas, a Nori y las identidades. (Cómo se construyó, en
   ella. Con la ✕ quitas una de «Por leer»; volverá a salirte en Match.
 - **«Tus temas»:** enciende y apaga lo que quieres que te salga. Lo que ya es tuyo
   se queda.
-- **La píldora:** tarjetas que pasas de lado, con su portada, sus dibujos y, en
-  algunas, animaciones que puedes pausar. Al final, la idea en una frase,
+- **La píldora:** tarjetas con su portada y sus dibujos. En muchas, cada toque trae
+  una frase y mueve el dibujo, y a veces te toca a ti: elegir, tocar o arrastrar. De
+  lado pasas de tarjeta. Al final, la idea en una frase,
   «Pruébalo hoy» y las fuentes. La puedes guardar y compartir.
 - **«¿Tú qué crees?»:** antes de leer, dices qué piensas; al final, si sigues
   ahí. Sin respuesta buena, y no sale de tu móvil.

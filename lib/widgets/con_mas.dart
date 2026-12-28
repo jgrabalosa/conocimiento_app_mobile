@@ -17,12 +17,21 @@ import '../theme/papel.dart';
 /// Se vuelve a mirar solo cuando cambia la ventana, la letra o el contenido
 /// (el dibujo tarda): lo avisa el propio scroll.
 class ConMas extends StatefulWidget {
-  const ConMas({super.key, required this.hijo, this.arriba = false});
+  const ConMas({
+    super.key,
+    required this.hijo,
+    this.arriba = false,
+    this.llena = false,
+  });
 
   /// El contenido, con el alto que hay a la vista. Si cabe, va en medio (o
   /// arriba, con [arriba]).
   final Widget Function(double alto) hijo;
   final bool arriba;
+
+  /// El contenido va de borde a borde y ocupa al menos todo el alto: lo que
+  /// lleve un `Expanded` se queda con lo que sobre. Los márgenes los pone él.
+  final bool llena;
 
   /// Lo que se funde con el papel por abajo.
   static const double alturaFundido = 80;
@@ -109,10 +118,10 @@ class _ConMasState extends State<ConMas> {
             onNotification: _alAvisar,
             child: SingleChildScrollView(
               controller: _scroll,
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
+              padding: EdgeInsets.fromLTRB(
+                widget.llena ? 0 : AppSpacing.lg,
                 AppSpacing.sm,
-                AppSpacing.lg,
+                widget.llena ? 0 : AppSpacing.lg,
                 // Al llegar abajo el fundido se va: basta con un respiro.
                 ConMas.respiro,
               ),
@@ -123,15 +132,19 @@ class _ConMasState extends State<ConMas> {
                     hueco.maxHeight - AppSpacing.sm - ConMas.respiro,
                   ),
                 ),
-                child: Align(
-                  alignment: widget.arriba
-                      ? Alignment.topCenter
-                      : Alignment.center,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 460),
-                    child: widget.hijo(hueco.maxHeight),
-                  ),
-                ),
+                child: widget.llena
+                    ? IntrinsicHeight(child: widget.hijo(hueco.maxHeight))
+                    : Align(
+                        alignment: widget.arriba
+                            ? Alignment.topCenter
+                            : Alignment.center,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            maxWidth: LetraLectura.anchoColumna,
+                          ),
+                          child: widget.hijo(hueco.maxHeight),
+                        ),
+                      ),
               ),
             ),
           ),

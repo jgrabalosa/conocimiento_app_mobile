@@ -10,11 +10,15 @@ class BarraSegmentos extends StatelessWidget {
     required this.total,
     required this.hechos,
     required this.color,
+    this.ultimo = 1,
     this.etiquetaSemantica,
   });
 
   final int total;
   final int hechos;
+
+  /// Cuánto lleva el último de los hechos, de 0 a 1.
+  final double ultimo;
   final Color color;
   final String? etiquetaSemantica;
 
@@ -29,12 +33,21 @@ class BarraSegmentos extends StatelessWidget {
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 2),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: i < hechos ? color : apagado,
-                    borderRadius: BorderRadius.circular(AppRadius.capsula),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadius.capsula),
+                  child: ColoredBox(
+                    color: apagado,
+                    child: SizedBox(
+                      height: AppSpacing.xs,
+                      child: i < hechos
+                          ? FractionallySizedBox(
+                              alignment: AlignmentDirectional.centerStart,
+                              widthFactor: i == hechos - 1 ? ultimo : 1,
+                              child: ColoredBox(color: color),
+                            )
+                          : null,
+                    ),
                   ),
-                  child: const SizedBox(height: AppSpacing.xs),
                 ),
               ),
             ),

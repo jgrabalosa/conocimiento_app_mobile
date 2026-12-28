@@ -7,6 +7,35 @@ import '../l10n/app_localizations.dart';
 import '../theme/color_rama.dart';
 import '../theme/papel.dart';
 
+/// La animación de [json], o `null` si está rota: un JSON malo no puede tumbar
+/// la píldora.
+LottieComposition? leerAnimacion(String json) {
+  try {
+    final c = LottieComposition.parseJsonBytes(utf8.encode(json));
+    if (c.bounds.width <= 0 || c.bounds.height <= 0) return null;
+    if (c.duration <= Duration.zero || c.layers.isEmpty) return null;
+    return c;
+  } catch (e) {
+    debugPrint('Animación rota, sale el dibujo: $e');
+    return null;
+  }
+}
+
+/// Los rellenos y trazos dicen su color con el nombre (`nm`): `texto`, `acento`
+/// o `exito`. Lo que no lleve ninguno se queda como venga.
+LottieDelegates tintarAnimacion(ColoresDibujo colores) => LottieDelegates(
+  values: [
+    for (final (nombre, color) in [
+      ('texto', colores.texto),
+      ('acento', colores.acento),
+      ('exito', colores.exito),
+    ]) ...[
+      ValueDelegate.color(['**', nombre], value: color),
+      ValueDelegate.strokeColor(['**', nombre], value: color),
+    ],
+  ],
+);
+
 /// La animación de una tarjeta (un Lottie que llega como texto), con su botón
 /// de pausar. Lleva siempre [quieto], el dibujo SVG de esa misma tarjeta: es
 /// lo que se ve con «reducir movimiento» y si la animación está rota.
@@ -28,8 +57,7 @@ class VisualAnimado extends StatefulWidget {
   /// Es la tarjeta que se está viendo. Con `false` se para donde esté.
   final bool activo;
 
-  /// Los rellenos y trazos del JSON dicen su color con el nombre (`nm`):
-  /// `texto`, `acento` o `exito`. Lo que no lleve ninguno se queda como venga.
+  /// Ver [tintarAnimacion].
   final ColoresDibujo colores;
 
   /// Lo que va alrededor del dibujo y no del botón (el disco de la portada).
@@ -80,22 +108,14 @@ class _VisualAnimadoState extends State<VisualAnimado>
     super.dispose();
   }
 
-  /// Un JSON roto no puede tumbar la píldora: se queda en `null` y sale el
-  /// dibujo quieto.
+  /// Rota, se queda en `null` y sale el dibujo quieto.
   void _leer() {
     _reloj.stop();
-    _composicion = null;
-    try {
-      final c = LottieComposition.parseJsonBytes(utf8.encode(widget.json));
-      if (c.bounds.width <= 0 || c.bounds.height <= 0) return;
-      if (c.duration <= Duration.zero || c.layers.isEmpty) return;
-      _reloj
-        ..duration = c.duration
-        ..value = 0;
-      _composicion = c;
-    } catch (e) {
-      debugPrint('VisualAnimado: animación rota, sale el dibujo: $e');
-    }
+    final c = _composicion = leerAnimacion(widget.json);
+    if (c == null) return;
+    _reloj
+      ..duration = c.duration
+      ..value = 0;
   }
 
   void _ajustar() {
@@ -105,19 +125,6 @@ class _VisualAnimadoState extends State<VisualAnimado>
       _reloj.stop();
     }
   }
-
-  LottieDelegates _colores() => LottieDelegates(
-    values: [
-      for (final (nombre, color) in [
-        ('texto', widget.colores.texto),
-        ('acento', widget.colores.acento),
-        ('exito', widget.colores.exito),
-      ]) ...[
-        ValueDelegate.color(['**', nombre], value: color),
-        ValueDelegate.strokeColor(['**', nombre], value: color),
-      ],
-    ],
-  );
 
   @override
   Widget build(BuildContext context) {
@@ -164,7 +171,7 @@ class _VisualAnimadoState extends State<VisualAnimado>
               key: const ValueKey('visual_lottie'),
               composition: composicion,
               controller: _reloj,
-              delegates: _colores(),
+              delegates: tintarAnimacion(widget.colores),
               fit: BoxFit.contain,
             ),
           ),
