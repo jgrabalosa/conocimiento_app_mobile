@@ -182,10 +182,10 @@ class _PaginaPorPasosState extends State<PaginaPorPasos> {
           ),
           const SizedBox(height: AppSpacing.sm),
           Expanded(
-            // Lo que sobre en un móvil alto, casi todo debajo: nunca entre el
-            // dibujo y su frase.
+            // Lo que sobre en un móvil alto, debajo: nunca entre el dibujo y su
+            // frase.
             child: Align(
-              alignment: const Alignment(0, -0.4),
+              alignment: Alignment.topCenter,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -241,7 +241,9 @@ class _PaginaPorPasosState extends State<PaginaPorPasos> {
       child: ColoredBox(
         // Los hechos con código tapan con su propia noche: no se cambia.
         color: escena is EscenaConCodigo ? fondoEscena : fondo ?? t.bg,
-        child: Center(
+        // El dibujo, abajo, junto a su frase; por encima, más noche.
+        child: Align(
+          alignment: Alignment.bottomCenter,
           child: switch (escena) {
             EscenaLottie(:final composicion, :final guion) => EscenaPorPasos(
               composicion: composicion,
@@ -352,23 +354,26 @@ class _PaginaPorPasosState extends State<PaginaPorPasos> {
   }
 }
 
-/// Todo el ancho y el alto que le toque por su [proporcion], si cabe. Cuando se le
-/// pregunta cuánto necesita, dice [minimo]: con menos sitio, cede.
+/// Todo el ancho y el alto que le toque por su [proporcion], con algo más de
+/// cielo por arriba si sobra sitio. Cuando se le pregunta cuánto necesita, dice
+/// [minimo]: con menos, cede.
 class _AltoEscena extends SingleChildLayoutDelegate {
   const _AltoEscena({required this.minimo, required this.proporcion});
 
   final double minimo;
   final double proporcion;
 
+  /// Lo más que crece el cielo.
+  static const double _cielo = 72;
+
   @override
   Size getSize(BoxConstraints constraints) {
     final ancho = constraints.hasBoundedWidth ? constraints.maxWidth : 0.0;
-    return Size(
-      ancho,
-      constraints.hasBoundedHeight
-          ? math.min(ancho / proporcion, constraints.maxHeight)
-          : minimo,
-    );
+    if (!constraints.hasBoundedHeight) return Size(ancho, minimo);
+    final suyo = ancho / proporcion;
+    final sobra = constraints.maxHeight - suyo;
+    if (sobra <= 0) return Size(ancho, constraints.maxHeight);
+    return Size(ancho, suyo + math.min(sobra * 0.3, _cielo));
   }
 
   @override
