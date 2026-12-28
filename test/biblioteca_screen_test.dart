@@ -180,6 +180,17 @@ void main() {
     );
   });
 
+  testWidgets('el aviso de «Quitada» se va solo aunque no lo toques', (
+    tester,
+  ) async {
+    await montar(tester);
+    await tocar(tester, _clave('por_leer_quitar_6'));
+    expect(find.text('Deshacer'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await asentar(tester);
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
   testWidgets('si quitarla falla, se dice y sigue ahí', (tester) async {
     m.api.errores['quitarDeCola'] = errorApi(MotivoError.otro);
     await montar(tester);
