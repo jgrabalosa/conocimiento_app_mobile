@@ -224,6 +224,32 @@ o, para arrastrar, `"dedo": {"tramo": "uno", "x0": 30, "x1": 330, "y0": 20, "y":
   arrastrar pasaría de tarjeta. TalkBack lo trata como una barra que se sube y se baja.
 - Un juego mal escrito se queda fuera y la tarjeta se cuenta igual.
 
+### Los dibujos hechos con código
+
+Donde hay azar o cálculo (mil monedas que se sortean de verdad), el dibujo es una clase de
+Flutter que lleva la app. Su animación no trae nada que ver: solo las marcas `paso-1`,
+`paso-2`… y, en la raíz, cuál es (`DibujoPedido`):
+
+```json
+"dibujo": {"nombre": "moneda", "tarjeta": 1}
+```
+
+- **Dónde está el código:** en el paquete `norday_conocimiento_dibujos`, que aquí es un hueco
+  vacío (`docs/procedimientos/los-dibujos-propios.md`). `dibujosPropios` da cada uno por su
+  nombre, que no se cambia nunca.
+- **En una versión que no lo lleve**, `TarjetaPorPasos.de` da `null` y `leerAnimacion` también:
+  sale la tarjeta de siempre, con su dibujo quieto y todo el texto.
+- **Uno por píldora** (`DibujosDePildora`, de la pantalla): lo que se hace en una tarjeta puede
+  salir en otra. Lo tiene la que se ve; al cogerlo otra, la de antes se queda con una foto
+  (`DibujoCompartido`).
+- **`EscenaPropia`** le pasa el tiempo, el paso y el dedo. El dibujo dice si se queda el dedo
+  (`baja`); si no lo quiere, el toque sigue. También dice qué se puede hacer (`pista`): vacía,
+  «Toca donde quieras para seguir».
+- **Su noche es la suya** en cualquier papel: tapa con ella partes del dibujo.
+- **«Reducir movimiento»:** cada paso sale acabado; los juegos se mueven, porque los mueve el
+  dedo.
+- **TalkBack** no entra en estos juegos. El texto y «Siguiente», sí, y jugar no es obligatorio.
+
 ## ¿Tú qué crees?
 
 Una tarjeta `PREGUNTA` (opcional, una por píldora) detrás de la portada: la

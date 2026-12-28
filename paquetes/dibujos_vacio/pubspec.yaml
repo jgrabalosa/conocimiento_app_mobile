@@ -1,0 +1,11 @@
+name: norday_conocimiento_dibujos
+description: El hueco de los dibujos hechos con código. Los de verdad van en un repositorio privado.
+publish_to: 'none'
+version: 0.0.0
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  flutter:
+    sdk: flutter

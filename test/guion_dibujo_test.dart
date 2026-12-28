@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:conocimiento_app_mobile/models/guion_dibujo.dart';
 import 'package:conocimiento_app_mobile/models/pildora.dart';
 import 'package:conocimiento_app_mobile/models/texto_tarjeta.dart';
+import 'package:conocimiento_app_mobile/widgets/escena_propia.dart';
 import 'package:conocimiento_app_mobile/widgets/pagina_por_pasos.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -113,6 +114,7 @@ void main() {
         visualSvg: svgPrueba,
         visualAnimado: json ?? animacionPorPasos(),
       ),
+      DibujosDePildora(const {}),
     );
     expect(de()!.pasos, 3);
     expect(de()!.titular, 'T');

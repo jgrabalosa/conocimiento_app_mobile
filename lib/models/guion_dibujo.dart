@@ -68,6 +68,30 @@ class JuegoDibujo {
   final DedoJuego? dedo;
 }
 
+/// Una animación que no trae el dibujo, sino cuál es: uno hecho con código que lleva
+/// la app. En la raíz, `"dibujo": {"nombre": "moneda", "tarjeta": 1}`.
+class DibujoPedido {
+  const DibujoPedido(this.nombre, this.tarjeta);
+
+  final String nombre;
+
+  /// Cuál de las suyas, desde 0.
+  final int tarjeta;
+
+  static DibujoPedido? leer(String json) {
+    if (!json.contains('"dibujo"')) return null;
+    try {
+      final m = mapaDe(mapaDe(jsonDecode(json))?['dibujo']);
+      final nombre = textoSinBlancos(m?['nombre']);
+      final tarjeta = enteroDe(m?['tarjeta']);
+      if (nombre == null || tarjeta == null || tarjeta < 1) return null;
+      return DibujoPedido(nombre, tarjeta - 1);
+    } on FormatException {
+      return null;
+    }
+  }
+}
+
 /// Cómo se cuenta una animación toque a toque. Sale del propio Lottie: sus
 /// marcas (`paso-1`, `paso-2`…) dicen los pasos; las demás, los tramos de los
 /// juegos; `bucle-<nombre>`, lo que se repite al acabar un paso o un tramo; y el

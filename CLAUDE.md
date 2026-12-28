@@ -39,6 +39,8 @@ se consume por tag. **Nunca publicada y en construcción.** Este repo es
   `docs/funcionamiento/textos.md`.
 - El `ref:` del core, el `pubspec.lock` o un core sin tag:
   `docs/procedimientos/tocar-el-paquete.md`.
+- **Los dibujos hechos con código** van en un repositorio privado; aquí, su hueco:
+  `docs/procedimientos/los-dibujos-propios.md`. Nada de ellos se sube a este.
 - Flavors, `lib/entorno.dart`, la cinta «PRUEBA», Firebase, Google Sign-In o
   `build.gradle.kts`: `docs/procedimientos/variantes-y-entornos.md`.
 - Un test o algo que solo falla en release: `docs/lecciones.md`.
