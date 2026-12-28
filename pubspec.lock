@@ -621,6 +621,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.0.0"
+  norday_conocimiento_dibujos:
+    dependency: "direct main"
+    description:
+      path: "paquetes/dibujos_vacio"
+      relative: true
+    source: path
+    version: "0.0.0"
   norday_flutter_core:
     dependency: "direct main"
     description:

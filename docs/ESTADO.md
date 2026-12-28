@@ -27,11 +27,13 @@ condición. Cuando la app quede en pausa, este fichero pasa a ser su
   (`cuenta-invitado-conocimiento.md`).
 - **Las píldoras, toque a toque (28-dic)**, en `wip-toque-a-toque`: la tarjeta avanza con
   el dedo, con sus juegos y el dibujo a todo el ancho (`la-pildora.md`, «Toque a toque»).
-  Probada en tests con las 25 píldoras en Lottie de la primera versión; **sin ver en un móvil**.
+  También las que llevan el dibujo hecho con código, que va en un repositorio privado y aquí
+  es un hueco (`los-dibujos-propios.md`). Probada en tests con las 57 píldoras de la primera
+  versión (25 en Lottie y 32 con código); **sin ver en un móvil**.
 - **Firebase** (avisos, medición y errores) y el arranque propio: el código, puesto.
 - **Tests**: 51 ficheros `_test.dart`; 740 tests y `flutter analyze`, en verde el
   28-dic-2026 en un clon limpio de `wip-prueba-comun` `7e32bb5`. En `wip-toque-a-toque`,
-  53 ficheros y 779 tests.
+  54 ficheros y 789 tests.
 
 **Lo que aún no se ha visto:** está instalada, pero sin probar a fondo; eso va cuando
 estén cargadas las píldoras. En staging hay dos, de ejemplo. Producción sigue en la V51:

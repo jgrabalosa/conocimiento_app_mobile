@@ -10,22 +10,43 @@ import '../theme/color_rama.dart';
 import '../theme/letra_lectura.dart';
 import '../theme/papel.dart';
 import 'escena_por_pasos.dart';
+import 'escena_propia.dart';
 import 'texto_pildora.dart';
 import 'visual_animado.dart';
+
+/// Lo que se ve en una tarjeta que va por pasos: una animación o un dibujo hecho
+/// con código.
+sealed class EscenaDeTarjeta {
+  const EscenaDeTarjeta();
+}
+
+class EscenaLottie extends EscenaDeTarjeta {
+  const EscenaLottie(this.composicion, this.guion);
+
+  final LottieComposition composicion;
+  final GuionDibujo guion;
+}
+
+class EscenaConCodigo extends EscenaDeTarjeta {
+  const EscenaConCodigo(this.compartido, this.tarjeta);
+
+  final DibujoCompartido compartido;
+
+  /// Cuál de las del dibujo, desde 0.
+  final int tarjeta;
+}
 
 /// Una tarjeta que se cuenta toque a toque: tantos párrafos como pasos tiene su
 /// animación, y cada toque trae el siguiente.
 class TarjetaPorPasos {
   const TarjetaPorPasos._(
-    this.composicion,
-    this.guion,
+    this.escena,
     this.frases, {
     this.antetitulo,
     this.titular,
   });
 
-  final LottieComposition composicion;
-  final GuionDibujo guion;
+  final EscenaDeTarjeta escena;
 
   /// Una por paso, en Markdown.
   final List<String> frases;
@@ -34,9 +55,10 @@ class TarjetaPorPasos {
 
   int get pasos => frases.length;
 
-  /// `null` si no va por pasos (sin animación, sin marcas, rota o con otro
-  /// número de párrafos): se enseña como cualquier tarjeta.
-  static TarjetaPorPasos? de(Tarjeta tarjeta) {
+  /// `null` si no va por pasos (sin animación, sin marcas, rota, con otro número de
+  /// párrafos o con un dibujo que no está en [dibujos]): se enseña como cualquier
+  /// tarjeta.
+  static TarjetaPorPasos? de(Tarjeta tarjeta, DibujosDePildora dibujos) {
     final json = tarjeta.visualAnimado;
     if (tarjeta.tipo != TipoTarjeta.contenido || json == null) return null;
     // Las de siempre no llevan marcas: ni se abren.
@@ -45,11 +67,18 @@ class TarjetaPorPasos {
     final frases = leido.parrafos;
     final guion = GuionDibujo.leer(json);
     if (guion == null || guion.pasos.length != frases.length) return null;
-    final composicion = leerAnimacion(json);
-    if (composicion == null) return null;
+    final EscenaDeTarjeta escena;
+    if (DibujoPedido.leer(json) case final pedido?) {
+      final dibujo = dibujos[pedido.nombre];
+      if (dibujo == null) return null;
+      escena = EscenaConCodigo(dibujo, pedido.tarjeta);
+    } else {
+      final composicion = leerAnimacion(json);
+      if (composicion == null) return null;
+      escena = EscenaLottie(composicion, guion);
+    }
     return TarjetaPorPasos._(
-      composicion,
-      guion,
+      escena,
       frases,
       antetitulo: leido.antetitulo,
       titular: leido.titular,
@@ -99,6 +128,9 @@ class PaginaPorPasos extends StatefulWidget {
 class _PaginaPorPasosState extends State<PaginaPorPasos> {
   /// El paso en el que ya se ha jugado, si se ha hecho.
   int? _jugado;
+
+  /// Lo que dice un dibujo hecho con código que se puede hacer ahora.
+  String _pistaPropia = '';
 
   @override
   void didUpdateWidget(PaginaPorPasos anterior) {
@@ -175,21 +207,34 @@ class _PaginaPorPasosState extends State<PaginaPorPasos> {
 
   Widget _escena(BuildContext context, TokensContextuales t) {
     final (:fondo, :colores) = escenaDe(context, widget.colorRama);
+    final escena = widget.tarjeta.escena;
     return CustomSingleChildLayout(
       delegate: _AltoMinimo(widget.grande ? 120 : 170),
       child: ColoredBox(
-        color: fondo ?? t.bg,
+        // Los hechos con código tapan con su propia noche: no se cambia.
+        color: escena is EscenaConCodigo ? fondoEscena : fondo ?? t.bg,
         child: Center(
-          child: EscenaPorPasos(
-            composicion: widget.tarjeta.composicion,
-            guion: widget.tarjeta.guion,
-            paso: widget.paso,
-            entero: widget.entero,
-            activa: widget.activa,
-            colores: colores,
-            alSeguir: widget.alSeguir,
-            alJugar: () => setState(() => _jugado = widget.paso),
-          ),
+          child: switch (escena) {
+            EscenaLottie(:final composicion, :final guion) => EscenaPorPasos(
+              composicion: composicion,
+              guion: guion,
+              paso: widget.paso,
+              entero: widget.entero,
+              activa: widget.activa,
+              colores: colores,
+              alSeguir: widget.alSeguir,
+              alJugar: () => setState(() => _jugado = widget.paso),
+            ),
+            EscenaConCodigo(:final compartido, :final tarjeta) => EscenaPropia(
+              compartido: compartido,
+              tarjeta: tarjeta,
+              paso: widget.paso,
+              entero: widget.entero,
+              activa: widget.activa,
+              alSeguir: widget.alSeguir,
+              alCambiarPista: (pista) => setState(() => _pistaPropia = pista),
+            ),
+          },
         ),
       ),
     );
@@ -254,13 +299,18 @@ class _PaginaPorPasosState extends State<PaginaPorPasos> {
   );
 
   Widget _pista(BuildContext context, TokensContextuales t) {
-    final juego = widget.tarjeta.guion.juego;
-    final tocaJuego = juego != null && juego.paso == widget.paso;
-    final texto = !tocaJuego
-        ? AppLocalizations.of(context)!.pildoraTocaParaSeguir
-        : _jugado == widget.paso
-        ? juego.luego
-        : juego.dice;
+    final juego = switch (widget.tarjeta.escena) {
+      EscenaLottie(:final guion) => switch (guion.juego) {
+        final juego? when juego.paso == widget.paso =>
+          _jugado == widget.paso ? juego.luego : juego.dice,
+        _ => '',
+      },
+      EscenaConCodigo() => _pistaPropia,
+    };
+    final tocaJuego = juego.isNotEmpty;
+    final texto = tocaJuego
+        ? juego
+        : AppLocalizations.of(context)!.pildoraTocaParaSeguir;
     return Text(
       texto,
       key: const ValueKey('pasos_pista'),

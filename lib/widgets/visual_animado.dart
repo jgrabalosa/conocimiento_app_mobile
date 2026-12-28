@@ -4,12 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../l10n/app_localizations.dart';
+import '../models/guion_dibujo.dart';
 import '../theme/color_rama.dart';
 import '../theme/papel.dart';
 
 /// La animación de [json], o `null` si está rota: un JSON malo no puede tumbar
 /// la píldora.
 LottieComposition? leerAnimacion(String json) {
+  // Solo dice qué dibujo es, y no está en esta versión: sale el quieto.
+  if (DibujoPedido.leer(json) != null) return null;
   try {
     final c = LottieComposition.parseJsonBytes(utf8.encode(json));
     if (c.bounds.width <= 0 || c.bounds.height <= 0) return null;

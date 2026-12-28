@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:norday_conocimiento_dibujos/norday_conocimiento_dibujos.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 import '../l10n/app_localizations.dart';
@@ -32,6 +33,7 @@ import '../widgets/fin_pildora.dart';
 import '../widgets/hoja_fuentes.dart';
 import '../widgets/hoja_lectura.dart';
 import '../widgets/nori_dice.dart';
+import '../widgets/escena_propia.dart';
 import '../widgets/pagina_por_pasos.dart';
 import '../widgets/paginas_pildora.dart';
 import '../widgets/tarjeta_avisos.dart';
@@ -63,12 +65,16 @@ class PildoraScreen extends StatefulWidget {
     super.key,
     required this.pildoraId,
     this.sinPortada = false,
+    this.dibujos = dibujosPropios,
   });
 
   final int pildoraId;
 
   /// Se abre por la primera tarjeta; la portada sigue detrás.
   final bool sinPortada;
+
+  /// Los que esta versión lleva hechos con código, por su nombre.
+  final Map<String, DibujoPropio Function()> dibujos;
 
   @override
   State<PildoraScreen> createState() => _PildoraScreenState();
@@ -134,6 +140,9 @@ class _PildoraScreenState extends State<PildoraScreen> {
   final Map<int, TarjetaPorPasos?> _porPasos = {};
   Timer? _preparar;
 
+  /// Los que lleva hechos con código, si lleva alguno.
+  late final DibujosDePildora _dibujos = DibujosDePildora(widget.dibujos);
+
   /// En qué paso está cada página; sin apuntar, en el primero.
   final Map<int, int> _pasos = {};
 
@@ -147,7 +156,7 @@ class _PildoraScreenState extends State<PildoraScreen> {
       ? null
       : _porPasos.putIfAbsent(
           pagina,
-          () => TarjetaPorPasos.de(_tarjetas[pagina - 1]),
+          () => TarjetaPorPasos.de(_tarjetas[pagina - 1], _dibujos),
         );
 
   int _pasoDe(int pagina) => _pasos[pagina] ?? 0;
@@ -180,6 +189,8 @@ class _PildoraScreenState extends State<PildoraScreen> {
     _logros.cerrar();
     _paginas.dispose();
     super.dispose();
+    // Al final: la escena que se cierra aún lo suelta.
+    _dibujos.cerrar();
   }
 
   Future<void> _cargar() async {
