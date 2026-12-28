@@ -136,7 +136,7 @@ Future<void> abrir(
   );
   await asentar(tester);
   await tester.tap(clave('pildora_siguiente'));
-  await asentar(tester);
+  await contar(tester);
 }
 
 DibujoDePrueba get dibujo => DibujoDePrueba.ultimo!;
@@ -146,7 +146,14 @@ String pista(WidgetTester tester) =>
 
 Future<void> tocar(WidgetTester tester, Finder donde) async {
   await tester.tap(donde);
-  await asentar(tester);
+  await contar(tester);
+}
+
+/// Deja que se lea la frase y el dibujo acabe su paso.
+Future<void> contar(WidgetTester tester) async {
+  for (var i = 0; i < 4; i++) {
+    await asentar(tester);
+  }
 }
 
 /// Un punto del dibujo, que mide 360 × 256.
@@ -181,6 +188,26 @@ void main() {
     expect(dibujo.pedido.last, '1.0');
     expect(DibujoDePrueba.hechos, 1);
   });
+
+  testWidgets(
+    'el dibujo espera a que se empiece a leer la frase, y si se toca no '
+    'espera',
+    (tester) async {
+      pantalla(tester);
+      await abrir(tester);
+      await tester.tap(clave('pildora_siguiente'));
+      await tester.pump();
+      final antes = dibujo.reloj;
+      expect(dibujo.pedido.last, '0.1');
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(dibujo.reloj, antes);
+      await tester.tapAt(punto(tester, 90, 200));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(dibujo.reloj, closeTo(antes + 0.1, 0.001));
+      await contar(tester);
+    },
+  );
 
   testWidgets('atrás sale ya contado', (tester) async {
     pantalla(tester);

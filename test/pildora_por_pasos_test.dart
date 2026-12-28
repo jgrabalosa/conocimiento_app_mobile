@@ -22,6 +22,7 @@ Future<Montaje> abrir(
   WidgetTester tester, {
   PildoraCompleta? pildora,
   Papel papel = Papel.aJuego,
+  bool contada = true,
 }) async {
   final m = Montaje();
   m.api.pildorasDadas = {3: pildora ?? pildoraPorPasos()};
@@ -30,6 +31,7 @@ Future<Montaje> abrir(
   await asentar(tester);
   await tester.tap(clave('pildora_siguiente'));
   await asentar(tester);
+  if (contada) await contar(tester);
   return m;
 }
 
@@ -60,7 +62,14 @@ String pista(WidgetTester tester) =>
 
 Future<void> tocar(WidgetTester tester, Finder donde) async {
   await tester.tap(donde);
-  await asentar(tester);
+  await contar(tester);
+}
+
+/// Deja que se lea la frase y el dibujo acabe su paso.
+Future<void> contar(WidgetTester tester) async {
+  for (var i = 0; i < 5; i++) {
+    await asentar(tester);
+  }
 }
 
 /// Un punto del dibujo, que mide 100 × 100.
@@ -89,6 +98,43 @@ void main() {
     await tocar(tester, clave('pasos_pista'));
     expect(find.text('Una farola no hace verano'), findsOneWidget);
     expect(find.byType(PaginaPorPasos), findsNothing);
+  });
+
+  testWidgets('el dibujo espera a que se empiece a leer la frase', (
+    tester,
+  ) async {
+    pantalla(tester);
+    await abrir(tester);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.tap(clave('pildora_siguiente'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    // La frase ya está; el dibujo sigue donde estaba.
+    va(tester, 1, 14);
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(seconds: 4));
+    va(tester, 1, 29);
+  });
+
+  testWidgets('tocando deprisa, el paso de antes sale acabado', (tester) async {
+    pantalla(tester);
+    await abrir(tester, contada: false);
+    await tester.tap(clave('pildora_siguiente'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    // El primero no había terminado: mientras se lee el segundo, no se ve a medias.
+    va(tester, 1, 14);
+    await contar(tester);
+  });
+
+  testWidgets('en un móvil alto, la frase va pegada a su dibujo', (
+    tester,
+  ) async {
+    pantalla(tester, tamano: const Size(393, 852));
+    await abrir(tester);
+    final dibujo = tester.getRect(clave('escena_lottie'));
+    final frase = tester.getRect(clave('frase_0'));
+    expect(frase.top - dibujo.bottom, lessThan(48));
   });
 
   testWidgets('se para al acabar el paso, sin seguir con el siguiente', (
@@ -247,7 +293,12 @@ void main() {
 
     testWidgets('un dedo lo enseña una vez, y se va', (tester) async {
       pantalla(tester);
-      await abrir(tester, pildora: pildoraPorPasos(juego: juegoDedo));
+      await abrir(
+        tester,
+        pildora: pildoraPorPasos(juego: juegoDedo),
+        contada: false,
+      );
+      await tester.pump(const Duration(milliseconds: 1600));
       await tester.pump(const Duration(milliseconds: 1100));
       expect(clave('escena_dedo'), findsOneWidget);
       expect(fotograma(tester), greaterThan(31));

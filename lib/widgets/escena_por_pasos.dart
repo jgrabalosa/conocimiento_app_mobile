@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
@@ -6,6 +7,7 @@ import 'package:lottie/lottie.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/guion_dibujo.dart';
+import '../models/ritmo_paso.dart';
 import '../theme/color_rama.dart';
 import 'visual_animado.dart';
 
@@ -19,6 +21,7 @@ class EscenaPorPasos extends StatefulWidget {
     required this.guion,
     required this.paso,
     required this.colores,
+    required this.ritmo,
     this.entero = false,
     this.activa = true,
     this.alSeguir,
@@ -30,6 +33,9 @@ class EscenaPorPasos extends StatefulWidget {
 
   /// El que se cuenta, desde 0.
   final int paso;
+
+  /// El de la frase de este paso.
+  final RitmoPaso ritmo;
 
   /// El paso, ya acabado: es lo que se ve al volver atrás.
   final bool entero;
@@ -75,6 +81,9 @@ class _EscenaPorPasosState extends State<EscenaPorPasos>
   late Tramo _tramo;
   bool _jugado = false;
   bool _reducir = false;
+
+  /// Mientras se empieza a leer la frase, el dibujo se queda como estaba.
+  Timer? _espera;
 
   /// La posición del dedo en el arrastre, de 0 a 1.
   double _dedo = 0;
@@ -123,6 +132,7 @@ class _EscenaPorPasosState extends State<EscenaPorPasos>
 
   @override
   void dispose() {
+    _espera?.cancel();
     _reloj.dispose();
     _velo.dispose();
     _muestra.dispose();
@@ -136,6 +146,7 @@ class _EscenaPorPasosState extends State<EscenaPorPasos>
   }
 
   void _parar() {
+    _espera?.cancel();
     _reloj.stop();
     _muestra.stop();
     _muestra.value = 0;
@@ -144,7 +155,13 @@ class _EscenaPorPasosState extends State<EscenaPorPasos>
   /// Cuenta el paso desde el principio o, con «reducir movimiento» o ya visto,
   /// enseña cómo acaba. Con [seguido] no hay nada antes que deshacer.
   void _contar({bool seguido = false}) {
+    // Si el de antes no había terminado, se acaba: a medias no se entiende.
+    final aMedias =
+        !seguido &&
+        ((_espera?.isActive ?? false) ||
+            _reloj.isAnimating && _reloj.value < _valor(_tramo.hasta));
     _parar();
+    if (aMedias) _pasarA(_valor(_tramo.hasta));
     _jugado = false;
     _dedo = _juego?.dedo?.en ?? 0;
     final paso = widget.guion.pasos[widget.paso];
@@ -154,7 +171,15 @@ class _EscenaPorPasosState extends State<EscenaPorPasos>
       _reloj.value = _valor(paso.hasta);
       _repetir();
     } else if (widget.activa) {
-      _ir(paso, seguido: seguido);
+      _tramo = paso;
+      if (seguido) {
+        _quitarVelo();
+        _reloj.value = _valor(paso.desde);
+      }
+      _espera = Timer(
+        Duration(microseconds: (widget.ritmo.espera * 1e6).round()),
+        () => _ir(paso, seguido: seguido, alRitmo: true),
+      );
     } else {
       _tramo = paso;
       _quitarVelo();
@@ -162,24 +187,33 @@ class _EscenaPorPasosState extends State<EscenaPorPasos>
     }
   }
 
-  void _ir(Tramo tramo, {bool seguido = false}) {
+  /// Con [alRitmo] se frena lo que haga falta para que dé tiempo a leer la frase;
+  /// lo que sale al tocar un juego va a su velocidad.
+  void _ir(Tramo tramo, {bool seguido = false, bool alRitmo = false}) {
+    _espera?.cancel();
     final c = widget.composicion;
     final desde = _valor(tramo.desde);
     final salto = (_reloj.value - desde).abs() * c.durationFrames > 3;
+    _tramo = tramo;
     if (salto && !seguido) {
-      _antes = _reloj.value;
-      _velo.forward(from: 0);
+      _pasarA(desde);
     } else {
       _quitarVelo();
+      _reloj.value = desde;
     }
-    _tramo = tramo;
-    _reloj.value = desde;
+    final dura = (tramo.hasta - tramo.desde) / c.frameRate;
+    final velocidad = alRitmo ? widget.ritmo.velocidad(dura) : 1;
     _reloj.animateTo(
       _valor(tramo.hasta),
-      duration: Duration(
-        microseconds: ((tramo.hasta - tramo.desde) / c.frameRate * 1e6).round(),
-      ),
+      duration: Duration(microseconds: (dura / velocidad * 1e6).round()),
     );
+  }
+
+  /// Salta a otro fotograma, y lo que se veía se deshace encima.
+  void _pasarA(double valor) {
+    _antes = _reloj.value;
+    _reloj.value = valor;
+    _velo.forward(from: 0);
   }
 
   void _quitarVelo() {
@@ -247,6 +281,7 @@ class _EscenaPorPasosState extends State<EscenaPorPasos>
 
   void _elegir(ZonaJuego zona) {
     if (!widget.activa) return;
+    _espera?.cancel();
     _apuntarJugado();
     if (_reducir) {
       setState(() => _tramo = zona.tramo);
@@ -260,6 +295,7 @@ class _EscenaPorPasosState extends State<EscenaPorPasos>
     final dedo = _juego?.dedo;
     if (dedo == null || !widget.activa) return;
     if (!muestra) _apuntarJugado();
+    _espera?.cancel();
     _reloj.stop();
     _tramo = dedo.tramo;
     _dedo = u.clamp(0.0, 1.0);

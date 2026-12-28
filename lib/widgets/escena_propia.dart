@@ -7,6 +7,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:norday_conocimiento_dibujos/norday_conocimiento_dibujos.dart';
 
 import '../l10n/app_localizations.dart';
+import '../models/ritmo_paso.dart';
 
 /// Los dibujos hechos con código que lleva una píldora, uno por nombre. Es el
 /// mismo para todas sus tarjetas: lo que se hace en una puede salir en otra.
@@ -57,17 +58,24 @@ class EscenaPropia extends StatefulWidget {
     required this.compartido,
     required this.tarjeta,
     required this.paso,
+    required this.ritmo,
     this.entero = false,
     this.activa = true,
     this.alSeguir,
     this.alCambiarPista,
   });
 
+  /// Las de todos los dibujos.
+  static const medidas = Size(360, 256);
+
   final DibujoCompartido compartido;
 
   /// Cuál de las del dibujo, desde 0.
   final int tarjeta;
   final int paso;
+
+  /// El de la frase de este paso.
+  final RitmoPaso ritmo;
 
   /// El paso, ya acabado: es lo que se ve al volver atrás.
   final bool entero;
@@ -87,10 +95,13 @@ class EscenaPropia extends StatefulWidget {
 
 class _EscenaPropiaState extends State<EscenaPropia>
     with SingleTickerProviderStateMixin {
-  static const _medidas = Size(360, 256);
-
   late final Ticker _reloj = createTicker(_pasar);
   Duration _antes = Duration.zero;
+
+  /// Lo que queda de espera mientras se empieza a leer la frase, y a qué velocidad
+  /// se cuenta el paso. Si quien lee toca, ni espera ni freno.
+  double _espera = 0;
+  double _velocidad = 1;
 
   /// Cuánto lleva contándose el paso, y si ya se ha pasado solo.
   double _lleva = 0;
@@ -149,6 +160,10 @@ class _EscenaPropiaState extends State<EscenaPropia>
       ..pon(widget.tarjeta, widget.paso, widget.entero || _reducir);
     _lleva = 0;
     _pasado = widget.entero || _reducir;
+    _espera = _pasado ? 0 : widget.ritmo.espera;
+    _velocidad = widget.ritmo.velocidad(
+      _dibujo.dura(widget.tarjeta, widget.paso),
+    );
     if (!_reloj.isActive) {
       _antes = Duration.zero;
       unawaited(_reloj.start());
@@ -162,12 +177,18 @@ class _EscenaPropiaState extends State<EscenaPropia>
   }
 
   void _pasar(Duration t) {
-    final dt = (t - _antes).inMicroseconds / 1e6;
+    var dt = (t - _antes).inMicroseconds / 1e6;
     _antes = t;
     if (!_mia) return _parar();
+    if (_espera > 0) {
+      _espera -= dt;
+      return _mirarPista();
+    }
+    final dura = _dibujo.dura(widget.tarjeta, widget.paso);
+    if (_lleva < dura) dt *= _velocidad;
     _dibujo.avanza(dt);
     _lleva += dt;
-    if (!_pasado && _lleva >= _dibujo.dura(widget.tarjeta, widget.paso)) {
+    if (!_pasado && _lleva >= dura) {
       _pasado = true;
       if (_dibujo.pasaSolo(widget.tarjeta, widget.paso)) {
         widget.alSeguir?.call();
@@ -186,26 +207,29 @@ class _EscenaPropiaState extends State<EscenaPropia>
 
   void _fotografiar() {
     final grabadora = ui.PictureRecorder();
-    _dibujo.pinta(Canvas(grabadora), _medidas);
+    _dibujo.pinta(Canvas(grabadora), EscenaPropia.medidas);
     _foto?.dispose();
     _foto = grabadora.endRecording();
   }
 
   @override
   Widget build(BuildContext context) => AspectRatio(
-    aspectRatio: _medidas.aspectRatio,
+    aspectRatio: EscenaPropia.medidas.aspectRatio,
     child: LayoutBuilder(
       builder: (context, hueco) {
-        final escala = hueco.maxWidth / _medidas.width;
+        final escala = hueco.maxWidth / EscenaPropia.medidas.width;
         return RawGestureDetector(
           gestures: {
             _Dedo: GestureRecognizerFactoryWithHandlers<_Dedo>(
               _Dedo.new,
               (r) => r
-                ..alBajar = ((p) =>
-                    widget.activa &&
-                    _mia &&
-                    _dibujo.baja(p.dx / escala, p.dy / escala))
+                ..alBajar = ((p) {
+                  if (!widget.activa || !_mia) return false;
+                  if (!_dibujo.baja(p.dx / escala, p.dy / escala)) return false;
+                  _espera = 0;
+                  _velocidad = 1;
+                  return true;
+                })
                 ..alMover = ((p) => _dibujo.mueve(p.dx / escala, p.dy / escala))
                 ..alSubir = ((p) => _dibujo.sube(p.dx / escala, p.dy / escala)),
             ),
@@ -246,7 +270,7 @@ class _Pintor extends CustomPainter {
     if (foto == null) return;
     canvas
       ..save()
-      ..scale(size.width / _EscenaPropiaState._medidas.width)
+      ..scale(size.width / EscenaPropia.medidas.width)
       ..drawPicture(foto)
       ..restore();
   }
