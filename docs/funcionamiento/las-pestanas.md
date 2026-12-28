@@ -24,18 +24,22 @@ mira en todo el `.arb`).
   poco alto o la letra por encima de 1,5 se va el dibujo, y lo que no quepa se
   desliza. No sabe nada de red: decide una sola vez y avisa **al salir** de la
   pantalla.
-- **Leer** (el botón principal y deslizar a la derecha): por leer
-  (`ponerEnCola`) y se abre ya, **por su primera tarjeta** (`sinPortada`: la
-  portada repetiría la carta; sigue detrás). **Luego** (sale hacia arriba, sin
-  gesto): por leer, se dice dónde queda, y la siguiente. **No** (y a la izquierda):
-  `descartar`, y la siguiente.
+- **Como Tinder** (Quim, 28-dic): dos botones redondos, la ✕ roja y el corazón verde,
+  iguales en todas las identidades. La carta se arrastra con el dedo, gira, enseña su
+  sello («¡Match!» o «No») y deja ver la siguiente debajo. Decide al pasar de 100
+  píxeles o con un tirón rápido; con menos, vuelve.
+- **El corazón** (y a la derecha): a «Por leer» (`ponerEnCola`) y se abre **por su
+  portada**. Si se cierra sin leerla, arriba dice que espera en «Por leer». **La ✕** (y a
+  la izquierda): `descartar`, y la siguiente. No hay botón de «Luego»: es el corazón y
+  cerrar.
 - **Los envíos van de fondo y en orden** (`_mandar`): un «Deshacer» no adelanta a
-  su «No». Si falla «Luego», la carta vuelve, con `matchErrorCola` arriba; si
-  falla «No», no se dice nada (lo peor es que vuelva a salir).
-- **«Deshacer»** está mientras lo último haya sido un «No» o un «Luego»: sin
-  reloj, para quien va despacio. El de «Luego» son dos envíos (`quitarDeCola` y
-  `deshacerDescarte`): para el servidor, quitarla es un «No». Arriba y con su sitio
-  reservado: un `SnackBar` taparía los botones.
+  su «No». Si falla el corazón, la carta vuelve al cerrar la píldora, con
+  `matchErrorCola` arriba, salvo que ya la haya leído; si falla la ✕, no se dice nada
+  (lo peor es que vuelva a salir).
+- **«Deshacer»**, la flecha pequeña a la izquierda de la ✕: vuelve la última carta, sea
+  de ✕ o de corazón, mientras no se haya leído. Sin reloj, para quien va despacio. El
+  del corazón son dos envíos (`quitarDeCola` y `deshacerDescarte`): para el servidor,
+  quitarla es un «No». Decidida la última carta, sale debajo del final.
 - **«¿Te acuerdas de esta idea?»** (`TarjetaRecuerdo`): la primera vez que se
   ve Match otro día, delante de la carta, el gancho de la última píldora leída; al
   pulsar «Ver la idea», su frase final. «Me acordaba», «Leerla otra vez» o «Ahora

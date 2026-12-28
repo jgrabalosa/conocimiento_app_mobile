@@ -1,9 +1,9 @@
 # La píldora
 
 `PildoraScreen` (`lib/screens/pildora_screen.dart`) es una ruta por encima del
-shell, abierta con `abrirPildora(context, id)` desde cualquier pestaña. Desde Match,
-con `sinPortada: true`: se abre por la primera tarjeta, porque la carta ya era la
-portada, que sigue detrás. Aquí deslizar de lado sí vale.
+shell, abierta con `abrirPildora(context, id)` desde cualquier pestaña. Siempre por la
+portada, también desde Match (Quim, 28-dic). Aquí deslizar de lado sí vale. `alLeerla`
+avisa a quien la abrió de que se ha terminado.
 
 ## Fases
 

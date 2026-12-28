@@ -128,13 +128,13 @@ Nori» los mide el core.
 |---|---|---|
 | `entrada_temas` | «Empezar» en la entrada | `encendidos` |
 | `temas_cambiados` | se guarda «Tus temas» con algo cambiado | `encendidos` |
-| `pildora_empezada` | se pasa de la portada, o se abre desde Match, que entra sin ella | `pildora` |
+| `pildora_empezada` | se pasa de la portada | `pildora` |
 | `pildora_abandonada` | se cierra a medio leer (no al releer) | `pildora`, `pagina`, `total` |
 | `pregunta_previa` | al terminar una con pregunta | `pildora`, `contestada` |
 | `reto_dejado` | «Dejarlo para luego» | `pildora` |
 | `freno_visto`, `freno_decision` | sale el freno; qué se hace | `faltan`; `decision` |
 | `avisos_pregunta` | se contesta a la tarjeta de los avisos o a su segunda vez | `respuesta`: `si`, `denegado`, `no`, `si_2`, `denegado_2`, `no_2` |
-| `match_decision` | se decide en Match | `decision`: `leer`, `luego`, `no`, `deshacer` |
+| `match_decision` | se decide en Match | `decision`: `si`, `no`, `deshacer` |
 | `recuerdo_idea` | se contesta a «¿Te acuerdas de esta idea?» | `respuesta`: `si`, `releer`, `ahora_no` |
 | `pildora_compartida`, `pildora_escuchada` | sus botones | `pildora` |
 | `lectura_ajuste` | se cierra la hoja «Aa» **con algo cambiado** (una vez; si no cambia, nada) | `paso` (0 a 4), `papel` (`aJuego`, `claro`, `sepia`, `oscuro`) |

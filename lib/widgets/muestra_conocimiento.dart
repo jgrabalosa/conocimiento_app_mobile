@@ -5,6 +5,7 @@ import 'package:norday_flutter_core/norday_flutter_core.dart';
 import 'package:norday_flutter_core/widgets/preview_identidad_tienda.dart';
 
 import '../l10n/app_localizations.dart';
+import 'carta_match.dart';
 
 /// Lo que enseña la muestra de una identidad en Conocimiento
 /// (`TextosApp.muestraIdentidad`): Match en pequeño, con una carta y sus
@@ -29,27 +30,20 @@ class MuestraConocimiento extends StatelessWidget {
           fontWeight: FontWeight.w600,
           color: color,
         );
-    Widget boton(String texto, {bool lleno = false}) => Expanded(
-      child: Container(
+    Widget boton(IconData icono, {required bool si}) {
+      final color = tintaMatch(si: si, fondo: p.surface);
+      return Container(
+        width: 46,
+        height: 46,
         alignment: Alignment.center,
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        decoration: ShapeDecoration(
-          color: lleno ? p.primary : null,
-          shape: formaIdentidad(
-            id,
-            radio: id.radioSecundario,
-            lado: lleno
-                ? BorderSide.none
-                : BorderSide(color: p.textMuted.withValues(alpha: 0.6)),
-          ),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: p.surface,
+          border: Border.all(color: color, width: 2),
         ),
-        child: Text(
-          texto,
-          maxLines: 1,
-          style: letra(id.fontDisplay, 13, lleno ? p.tinta : p.text),
-        ),
-      ),
-    );
+        child: Icon(icono, size: 24, color: color),
+      );
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -80,12 +74,11 @@ class MuestraConocimiento extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         Row(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            boton(l.matchNo),
-            const SizedBox(width: 8),
-            boton(l.matchLuego),
-            const SizedBox(width: 8),
-            boton(l.matchLeer, lleno: true),
+            boton(Icons.close_rounded, si: false),
+            const SizedBox(width: 20),
+            boton(Icons.favorite_rounded, si: true),
           ],
         ),
       ],

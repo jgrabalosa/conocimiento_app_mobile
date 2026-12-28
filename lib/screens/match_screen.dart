@@ -74,10 +74,11 @@ class _MatchScreenState extends State<MatchScreen> with WidgetsBindingObserver {
   /// Sube al empezar de cero: lo pedido antes ya no vale.
   int _vuelta = 0;
 
-  /// La del último «No» o «Luego», mientras se puede deshacer.
+  /// La última decidida, mientras se puede deshacer. Una leída ya no.
   TarjetaMatch? _apartada;
 
-  /// Lo último ha sido un «Luego»: se dice dónde está.
+  /// Lo último ha sido un corazón y se ha dejado para otro rato: se dice dónde
+  /// está.
   bool _aLaBiblioteca = false;
 
   /// Lo último que se mandó no se guardó, y su carta ha vuelto.
@@ -268,45 +269,59 @@ class _MatchScreenState extends State<MatchScreen> with WidgetsBindingObserver {
       _turno++;
       _fallo = false;
       _mano = [..._mano]..remove(t);
-      _apartada = decision == DecisionMatch.leer ? null : t;
-      _aLaBiblioteca = decision == DecisionMatch.luego;
+      _apartada = decision == DecisionMatch.no ? t : null;
+      _aLaBiblioteca = false;
     });
     switch (decision) {
       case DecisionMatch.no:
         // Si falla, lo peor es que vuelva a salir otro día.
         _mandar(t.id, () => s.api.descartar(t.id));
-      case DecisionMatch.luego:
-        final vuelta = _vuelta;
-        _mandar(
-          t.id,
-          () => s.api.ponerEnCola(t.id),
-          alHacer: s.avisarCambio,
-          alFallar: () {
-            if (vuelta != _vuelta) return;
-            // Deshecho mientras tanto: ya está de vuelta.
-            if (_mano.any((o) => o.id == t.id)) return;
-            setState(() {
-              _turno++;
-              _fallo = true;
-              if (_apartada == t) _apartada = null;
-              _aLaBiblioteca = false;
-              _mano = [t, ..._mano];
-            });
-          },
-        );
-      case DecisionMatch.leer:
-        _mandar(t.id, () => s.api.ponerEnCola(t.id), alHacer: s.avisarCambio);
-        // Directo a leer: la portada repetiría lo que acaba de ver.
-        unawaited(abrirPildora(context, t.id, sinPortada: true));
+      case DecisionMatch.si:
+        unawaited(_abrir(t));
     }
     unawaited(_rellenar());
+  }
+
+  /// El corazón: la abre por su portada y la deja en «Por leer», donde espera si
+  /// se cierra sin leerla.
+  Future<void> _abrir(TarjetaMatch t) async {
+    final s = _servicios!;
+    final vuelta = _vuelta;
+    var cerrada = false, leida = false, perdida = false;
+    // El envío y quien lee van cada uno a su ritmo: mira el último en llegar.
+    void mirar() {
+      if (!mounted || !cerrada || leida || vuelta != _vuelta) return;
+      // Deshecha mientras tanto: ya está de vuelta.
+      if (_mano.any((o) => o.id == t.id)) return;
+      setState(() {
+        _apartada = perdida ? null : t;
+        _aLaBiblioteca = !perdida;
+        if (!perdida) return;
+        _turno++;
+        _fallo = true;
+        _mano = [t, ..._mano];
+      });
+    }
+
+    _mandar(
+      t.id,
+      () => s.api.ponerEnCola(t.id),
+      alHacer: s.avisarCambio,
+      alFallar: () {
+        perdida = true;
+        mirar();
+      },
+    );
+    await abrirPildora(context, t.id, alLeerla: () => leida = true);
+    cerrada = true;
+    mirar();
   }
 
   void _deshacer() {
     final t = _apartada;
     if (t == null) return;
     final s = _servicios!;
-    final deLuego = _aLaBiblioteca;
+    final deCorazon = _aLaBiblioteca;
     setState(() {
       _turno++;
       _apartada = null;
@@ -316,7 +331,7 @@ class _MatchScreenState extends State<MatchScreen> with WidgetsBindingObserver {
       _mano = [t, ..._mano.where((o) => o.id != t.id)];
     });
     unawaited(AnalyticsConocimiento.match('deshacer'));
-    if (!deLuego) return _mandar(t.id, () => s.api.deshacerDescarte(t.id));
+    if (!deCorazon) return _mandar(t.id, () => s.api.deshacerDescarte(t.id));
     // Quitarla de «Por leer» es, para el servidor, un «No»: se deshace también.
     _mandar(t.id, () async {
       await s.api.quitarDeCola(t.id);
@@ -334,41 +349,34 @@ class _MatchScreenState extends State<MatchScreen> with WidgetsBindingObserver {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _cabecera(context, l),
-        if (_fallo)
-          _aviso(context, l.matchErrorCola)
-        else if (_aLaBiblioteca)
-          _aviso(context, l.matchLuegoHecho),
         Expanded(child: _cuerpo(context, l)),
+        // Con carta, el botón va con los suyos; sin ella, aquí.
+        if (_apartada != null && _mano.isEmpty && _recuerdo == null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.md),
+            child: Center(
+              child: TextButton.icon(
+                key: const ValueKey('match_deshacer'),
+                onPressed: _deshacer,
+                icon: const Icon(LucideIcons.undo2, size: 18),
+                label: Text(l.matchDeshacer),
+              ),
+            ),
+          ),
       ],
     );
   }
 
-  /// «Deshacer» a la izquierda, con su sitio siempre reservado, y «Tus temas» a
-  /// la derecha. Debajo, si se mira un solo subtema, cuál.
+  /// A la izquierda, qué ha pasado con la última; a la derecha, «Tus temas».
+  /// Debajo, si se mira un solo subtema, cuál.
   Widget _cabecera(BuildContext context, AppLocalizations l) {
     final conIcono = MediaQuery.textScalerOf(context).scale(1) <= 1.3;
     final solo = _solo;
-    Widget boton(String clave, String texto, IconData icono, VoidCallback al) =>
-        TextButton(
-          key: ValueKey(clave),
-          onPressed: al,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (conIcono) ...[
-                Icon(icono, size: 18),
-                const SizedBox(width: AppSpacing.sm),
-              ],
-              Flexible(
-                child: Text(
-                  texto,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ),
-        );
+    final aviso = _fallo
+        ? l.matchErrorCola
+        : _aLaBiblioteca
+        ? l.matchGuardada
+        : null;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.sm,
@@ -380,25 +388,20 @@ class _MatchScreenState extends State<MatchScreen> with WidgetsBindingObserver {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              if (_apartada == null)
-                const SizedBox.shrink()
-              else
-                Flexible(
-                  child: boton(
-                    'match_deshacer',
-                    l.matchDeshacer,
-                    LucideIcons.undo2,
-                    _deshacer,
-                  ),
-                ),
-              Flexible(
-                child: boton(
-                  'match_temas',
-                  l.temasTitulo,
-                  LucideIcons.slidersHorizontal,
-                  () => unawaited(mostrarHojaTemas(context)),
+              Expanded(child: aviso == null ? const SizedBox() : _aviso(aviso)),
+              TextButton(
+                key: const ValueKey('match_temas'),
+                onPressed: () => unawaited(mostrarHojaTemas(context)),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (conIcono) ...[
+                      const Icon(LucideIcons.slidersHorizontal, size: 18),
+                      const SizedBox(width: AppSpacing.sm),
+                    ],
+                    Text(l.temasTitulo),
+                  ],
                 ),
               ),
             ],
@@ -422,18 +425,12 @@ class _MatchScreenState extends State<MatchScreen> with WidgetsBindingObserver {
 
   void _quitarSolo() => _servicios!.verSolo(null);
 
-  Widget _aviso(BuildContext context, String texto) => Padding(
-    padding: const EdgeInsets.fromLTRB(
-      AppSpacing.md,
-      0,
-      AppSpacing.md,
-      AppSpacing.xs,
-    ),
+  Widget _aviso(String texto) => Padding(
+    padding: const EdgeInsets.only(left: AppSpacing.sm),
     child: Semantics(
       liveRegion: true,
       child: Text(
         texto,
-        textAlign: TextAlign.center,
         style: Theme.of(
           context,
         ).textTheme.bodyMedium?.copyWith(color: tokens(context).text),
@@ -472,7 +469,9 @@ class _MatchScreenState extends State<MatchScreen> with WidgetsBindingObserver {
         child: CartaMatch(
           key: ValueKey('carta_${t.id}_$_turno'),
           tarjeta: t,
+          siguiente: _mano.elementAtOrNull(1),
           alDecidir: (d) => _decidir(t, d),
+          alDeshacer: _apartada == null ? null : _deshacer,
         ),
       );
     }

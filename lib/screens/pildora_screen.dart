@@ -41,15 +41,15 @@ import '../widgets/tarjeta_pregunta.dart';
 import '../widgets/tarjeta_reto.dart';
 import '../widgets/vista_freno.dart';
 
-/// Abre una píldora por encima de todo. Acaba al cerrarse. Con [sinPortada], por
-/// su primera tarjeta: quien viene de Match ya ha leído la portada en la carta.
+/// Abre una píldora por encima de todo, por su portada. Acaba al cerrarse; si se
+/// ha leído, antes avisa a [alLeerla].
 Future<void> abrirPildora(
   BuildContext context,
   int pildoraId, {
-  bool sinPortada = false,
+  VoidCallback? alLeerla,
 }) => Navigator.of(context).push(
   MaterialPageRoute<void>(
-    builder: (_) => PildoraScreen(pildoraId: pildoraId, sinPortada: sinPortada),
+    builder: (_) => PildoraScreen(pildoraId: pildoraId, alLeerla: alLeerla),
   ),
 );
 
@@ -64,14 +64,14 @@ class PildoraScreen extends StatefulWidget {
   const PildoraScreen({
     super.key,
     required this.pildoraId,
-    this.sinPortada = false,
+    this.alLeerla,
     this.dibujos = dibujosPropios,
   });
 
   final int pildoraId;
 
-  /// Se abre por la primera tarjeta; la portada sigue detrás.
-  final bool sinPortada;
+  /// Se ha terminado de leer, haya llegado o no al servidor.
+  final VoidCallback? alLeerla;
 
   /// Los que esta versión lleva hechos con código, por su nombre.
   final Map<String, DibujoPropio Function()> dibujos;
@@ -81,9 +81,7 @@ class PildoraScreen extends StatefulWidget {
 }
 
 class _PildoraScreenState extends State<PildoraScreen> {
-  late final PageController _paginas = PageController(
-    initialPage: widget.sinPortada ? 1 : 0,
-  );
+  final PageController _paginas = PageController();
   ServiciosConocimiento? _servicios;
 
   /// Los logros de lectura y reto, juntos hasta el final.
@@ -220,10 +218,6 @@ class _PildoraScreenState extends State<PildoraScreen> {
         _tarjetas = tarjetas;
         _porPasos.clear();
         _pasos.clear();
-        if (widget.sinPortada && !_empezada && tarjetas.isNotEmpty) {
-          _pagina = 1;
-          _apuntarEmpezada();
-        }
         // Leída y sin contestar: el reto la estaba esperando.
         _reto = p.leida ? p.retoInmediato : null;
         _fase = _reto == null ? _Fase.leyendo : _Fase.reto;
@@ -337,6 +331,7 @@ class _PildoraScreenState extends State<PildoraScreen> {
     );
     setState(() => _fase = _Fase.enviando);
     final resultado = await _enviar(peticion);
+    if (resultado is! LecturaFallida) widget.alLeerla?.call();
     // Mañana, «¿Te acuerdas de esta idea?». Releer una no cuenta.
     if (resultado is LecturaAceptada? && !_pildora!.leida) {
       unawaited(s.copias.apuntarRecuerdo(_pildora!, s.ahora()));

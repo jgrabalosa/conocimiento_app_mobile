@@ -15,9 +15,9 @@ comparte las monedas, a Nori y las identidades. (Cómo se construyó, en
 - **La entrada:** «Continuar con Google», «Entrar con mi correo» o «Empezar sin
   cuenta»; quitas lo que no te apetezca leer y a Match. Sin cuenta se usa entera, y
   «Guarda a Nori» la pasa a una cuenta (si ya existe, junta lo de las dos).
-- **Match:** Nori te enseña una píldora, con su libro y su autor, y tú decides:
-  «Leer» la abre por donde se lee, «Luego» te la guarda en la Biblioteca y «No» saca
-  otra. También deslizando. Si te has pasado de rápido, «Deshacer», también en «Luego».
+- **Match:** Nori te enseña una píldora, con su libro y su autor. Si te gusta, corazón:
+  se abre, y si la dejas para otro rato te espera en la Biblioteca. Si no, ✕ y sale otra.
+  Con los botones o arrastrando la carta. Si te has pasado de rápido, vuelve la anterior.
 - **«¿Te acuerdas de esta idea?»:** al día siguiente, Match te pregunta por lo último
   que leíste. Lo intentas, miras la idea y sigues. Sin nota.
 - **La Biblioteca:** la colección de cada tema, con lo que has leído, lo que tienes

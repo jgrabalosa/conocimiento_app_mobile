@@ -9,8 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'montaje.dart';
 
 final _gancho = find.textContaining('Gancho 7');
-final _leer = find.byKey(const ValueKey('match_leer'));
-final _luego = find.byKey(const ValueKey('match_luego'));
+final _si = find.byKey(const ValueKey('match_si'));
 final _no = find.byKey(const ValueKey('match_no'));
 
 Future<void> _salir(WidgetTester tester) async {
@@ -34,6 +33,8 @@ void main() {
     Size tamano = const Size(400, 800),
     double letra = 1,
     String identidad = 'TEMA_PROFUNDIDAD',
+    TarjetaMatch? siguiente,
+    VoidCallback? alDeshacer,
   }) async {
     pantalla(tester, tamano: tamano, letra: letra, identidad: identidad);
     await tester.pumpWidget(
@@ -45,6 +46,8 @@ void main() {
               padding: const EdgeInsets.all(16),
               child: CartaMatch(
                 tarjeta: tarjeta ?? tarjetaPrueba(7),
+                siguiente: siguiente,
+                alDeshacer: alDeshacer,
                 alDecidir: decisiones.add,
               ),
             ),
@@ -58,8 +61,7 @@ void main() {
     tester,
   ) async {
     for (final (boton, decision) in [
-      (_leer, DecisionMatch.leer),
-      (_luego, DecisionMatch.luego),
+      (_si, DecisionMatch.si),
       (_no, DecisionMatch.no),
     ]) {
       decisiones.clear();
@@ -73,13 +75,13 @@ void main() {
     }
   });
 
-  testWidgets('deslizar a la derecha la lee y a la izquierda no', (
+  testWidgets('deslizar a la derecha es un corazón, y a la izquierda, una ✕', (
     tester,
   ) async {
     await montar(tester);
     await tester.drag(_gancho, const Offset(200, 0));
     await _salir(tester);
-    expect(decisiones, [DecisionMatch.leer]);
+    expect(decisiones, [DecisionMatch.si]);
 
     decisiones.clear();
     await tester.pumpWidget(const SizedBox());
@@ -87,6 +89,86 @@ void main() {
     await tester.drag(_gancho, const Offset(-200, 0));
     await _salir(tester);
     expect(decisiones, [DecisionMatch.no]);
+  });
+
+  testWidgets('un tirón corto y rápido también decide', (tester) async {
+    await montar(tester);
+    await tester.fling(_gancho, const Offset(-70, 0), 1500);
+    await _salir(tester);
+    expect(decisiones, [DecisionMatch.no]);
+  });
+
+  testWidgets('al arrastrar sale su sello y asoma la siguiente', (
+    tester,
+  ) async {
+    final l = await textos();
+    await montar(tester, siguiente: tarjetaPrueba(8));
+    final debajo = find.textContaining('Gancho 8');
+    expect(debajo, findsNothing);
+
+    final dedo = await tester.startGesture(tester.getCenter(_gancho));
+    for (var i = 0; i < 6; i++) {
+      await dedo.moveBy(const Offset(20, 5));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text(l.matchSelloSi), findsOneWidget);
+    expect(find.text(l.matchSelloNo), findsNothing);
+    expect(debajo, findsOneWidget);
+
+    for (var i = 0; i < 9; i++) {
+      await dedo.moveBy(const Offset(-20, 0));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text(l.matchSelloSi), findsNothing);
+    expect(find.text(l.matchSelloNo), findsOneWidget);
+
+    // Soltada cerca del centro, no se decide nada.
+    await dedo.moveBy(const Offset(40, 0));
+    await tester.pump(const Duration(milliseconds: 300));
+    await dedo.up();
+    await _salir(tester);
+    expect(decisiones, isEmpty);
+    expect(debajo, findsNothing);
+    expect(find.text(l.matchSelloNo), findsNothing);
+  });
+
+  testWidgets('el corazón y la ✕: redondos, grandes y con su nombre', (
+    tester,
+  ) async {
+    final lectura = tester.ensureSemantics();
+    final l = await textos();
+    for (final identidad in identidadesPrueba) {
+      await montar(tester, identidad: identidad, alDeshacer: () {});
+      for (final (boton, nombre) in [(_si, l.matchSi), (_no, l.matchNo)]) {
+        final r = tester.getSize(boton);
+        expect(r.width, r.height, reason: identidad);
+        expect(r.width, greaterThanOrEqualTo(64), reason: identidad);
+        expect(find.byTooltip(nombre), findsOneWidget, reason: identidad);
+      }
+      final icono = tester.widget<Icon>(
+        find.descendant(of: _si, matching: find.byType(Icon)),
+      );
+      expect(icono.icon, Icons.favorite_rounded);
+      // Los dos, a la misma distancia del centro.
+      final medio = tester.getCenter(find.byType(CartaMatch)).dx;
+      expect(
+        medio - tester.getCenter(_no).dx,
+        moreOrLessEquals(tester.getCenter(_si).dx - medio, epsilon: 0.5),
+      );
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    }
+    lectura.dispose();
+  });
+
+  testWidgets('volver a la anterior solo está si hay a dónde', (tester) async {
+    final deshacer = find.byKey(const ValueKey('match_deshacer'));
+    await montar(tester);
+    expect(deshacer, findsNothing);
+    var veces = 0;
+    await montar(tester, alDeshacer: () => veces++);
+    await tester.tap(deshacer);
+    expect(veces, 1);
+    expect(decisiones, isEmpty);
   });
 
   testWidgets('poco arrastre vuelve al centro, sin decidir ni vibrar', (
@@ -107,21 +189,21 @@ void main() {
   ) async {
     final vibraciones = escucharVibracion(tester);
     await montar(tester);
-    await tester.tap(_leer);
+    await tester.tap(_si);
     await tester.pump(const Duration(milliseconds: 50));
-    await tester.tap(_leer, warnIfMissed: false);
+    await tester.tap(_si, warnIfMissed: false);
     await tester.tap(_no, warnIfMissed: false);
     await _salir(tester);
-    expect(decisiones, [DecisionMatch.leer]);
+    expect(decisiones, [DecisionMatch.si]);
     expect(vibraciones, ['HapticFeedbackType.lightImpact']);
   });
 
   testWidgets('con «quitar animaciones» se va de golpe', (tester) async {
     await montar(tester, quieta: true);
-    await tester.tap(_luego);
+    await tester.tap(_si);
     await tester.pump();
     await tester.pump();
-    expect(decisiones, [DecisionMatch.luego]);
+    expect(decisiones, [DecisionMatch.si]);
   });
 
   testWidgets(
