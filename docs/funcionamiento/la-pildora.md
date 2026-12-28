@@ -39,7 +39,10 @@ salta; el servidor puede ir por delante.
 ## Texto
 
 `TextoTarjeta.leer`: una línea `### Antetítulo` y otra `## Titular` arriba; el
-resto es Markdown. `TextoFinal.leer` aparta el párrafo `**Cómo aplicarlo hoy:**`.
+resto es Markdown. `TextoFinal.leer` aparta el párrafo `**Cómo aplicarlo hoy:**` y
+todo lo que va detrás de `**De dónde sale:**`: qué viene de cada fuente, qué es nuestro
+y los «ojo». Eso no se lee con la idea, sale en «De dónde sale» (`HojaFuentes`), encima
+de las fuentes.
 
 ## El papel y la letra
 

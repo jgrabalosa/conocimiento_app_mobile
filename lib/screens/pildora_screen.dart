@@ -12,6 +12,7 @@ import '../models/pregunta.dart';
 import '../models/pestana.dart';
 import '../models/premio.dart';
 import '../models/reto.dart';
+import '../models/texto_tarjeta.dart';
 import '../services/ajustes_lectura.dart';
 import '../services/analytics_conocimiento.dart';
 import '../services/api_conocimiento.dart';
@@ -523,6 +524,12 @@ class _PildoraScreenState extends State<PildoraScreen> {
       context,
       fuentes: _pildora!.fuentes,
       autores: _pildora!.autores,
+      texto: switch (_tarjetas
+          .where((t) => t.tipo == TipoTarjeta.ultima)
+          .firstOrNull) {
+        final ultima? => TextoFinal.leer(ultima.texto).deDonde,
+        null => null,
+      },
     ),
   );
 

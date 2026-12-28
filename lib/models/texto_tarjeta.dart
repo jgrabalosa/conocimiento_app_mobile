@@ -40,14 +40,27 @@ List<String> _parrafos(String texto) => [
 ];
 
 /// El texto de la tarjeta final: la idea y, aparte, el párrafo que empieza por
-/// `**Cómo aplicarlo hoy:**`, si lo hay, sin esa entradilla.
+/// `**Cómo aplicarlo hoy:**` y lo que va detrás de `**De dónde sale:**`, si los
+/// hay, sin esas entradillas.
 class TextoFinal {
-  const TextoFinal({required this.idea, this.aplicarlo});
+  const TextoFinal({required this.idea, this.aplicarlo, this.deDonde});
 
   factory TextoFinal.leer(String texto) {
     final idea = <String>[];
+    final deDonde = <String>[];
     String? aplicarlo;
+    var enFuentes = false;
     for (final parrafo in _parrafos(texto)) {
+      if (enFuentes) {
+        deDonde.add(parrafo);
+        continue;
+      }
+      if (_fuentes.firstMatch(parrafo) case final marca?) {
+        enFuentes = true;
+        final resto = parrafo.substring(marca.end);
+        if (resto.isNotEmpty) deDonde.add(resto);
+        continue;
+      }
       final marca = _entradilla.firstMatch(parrafo);
       if (marca == null || aplicarlo != null) {
         idea.add(parrafo);
@@ -58,14 +71,24 @@ class TextoFinal {
       // Pasa a ir debajo de su título: con mayúscula.
       aplicarlo = resto[0].toUpperCase() + resto.substring(1);
     }
-    return TextoFinal(idea: idea.join('\n\n'), aplicarlo: aplicarlo);
+    return TextoFinal(
+      idea: idea.join('\n\n'),
+      aplicarlo: aplicarlo,
+      deDonde: deDonde.isEmpty ? null : deDonde.join('\n\n'),
+    );
   }
 
-  static final _entradilla = RegExp(
-    r'^\*\*\s*cómo aplicarlo hoy\s*:?\s*\*\*\s*:?\s*',
+  static RegExp _marca(String nombre) => RegExp(
+    '^\\*\\*\\s*$nombre\\s*:?\\s*\\*\\*\\s*:?\\s*',
     caseSensitive: false,
   );
+  static final _entradilla = _marca('cómo aplicarlo hoy');
+  static final _fuentes = _marca('de dónde sale');
 
   final String idea;
   final String? aplicarlo;
+
+  /// Qué viene de cada fuente, qué es nuestro y sus «ojo», en Markdown. Sale en
+  /// «De dónde sale», con las fuentes.
+  final String? deDonde;
 }

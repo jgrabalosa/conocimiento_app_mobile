@@ -61,5 +61,17 @@ void main() {
       );
       expect(TextoFinal.leer('A.\n\n**Cómo aplicarlo hoy:**').aplicarlo, null);
     });
+
+    test('de dónde sale: todo lo que va detrás, aparte', () {
+      final t = TextoFinal.leer(
+        'La idea.\n\n**Cómo aplicarlo hoy:** corta el pan.\n\n'
+        '**De dónde sale:** *El pan*, de Ana Miga.\n\nOjo: es solo un libro.',
+      );
+      expect(t.idea, 'La idea.');
+      expect(t.aplicarlo, 'Corta el pan.');
+      expect(t.deDonde, '*El pan*, de Ana Miga.\n\nOjo: es solo un libro.');
+      expect(TextoFinal.leer('A.').deDonde, isNull);
+      expect(TextoFinal.leer('A.\n\n**De dónde sale:**').deDonde, isNull);
+    });
   });
 }

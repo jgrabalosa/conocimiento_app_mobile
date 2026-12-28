@@ -121,6 +121,43 @@ void main() {
     expect(clave('pildora_terminar'), findsOneWidget);
   });
 
+  testWidgets('lo que cuenta de sus fuentes sale en «De dónde sale», y no con '
+      'la idea', (tester) async {
+    pantalla(tester, tamano: const Size(390, 844));
+    final p = pildoraPrueba();
+    await abrir(
+      tester,
+      pildora: PildoraCompleta(
+        resumen: p.resumen,
+        fuentes: p.fuentes,
+        tarjetas: [
+          p.tarjetas.first,
+          const Tarjeta(
+            orden: 2,
+            tipo: TipoTarjeta.ultima,
+            texto:
+                'Duerme más.\n\n**De dónde sale:** De *La farola tranquila*.'
+                '\n\nOjo: la farola es inventada.',
+          ),
+        ],
+      ),
+    );
+    await tester.tap(clave('pildora_fuentes'));
+    await asentar(tester);
+    expect(find.textContaining('la farola es inventada'), findsOneWidget);
+    expect(find.text('La farola tranquila'), findsOneWidget);
+    await tester.tapAt(const Offset(195, 20));
+    await asentar(tester);
+    await tester.tap(clave('pildora_siguiente'));
+    await asentar(tester);
+    expect(find.text('Duerme más.'), findsOneWidget);
+    expect(find.textContaining('la farola es inventada'), findsNothing);
+    await tester.tap(clave('pildora_fuentes'));
+    await asentar(tester);
+    expect(find.textContaining('la farola es inventada'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('una tarjeta de un tipo desconocido se salta', (tester) async {
     pantalla(tester);
     final p = pildoraPrueba();
