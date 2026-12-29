@@ -21,7 +21,7 @@ comparte las monedas, a Nori y las identidades. (Cómo se construyó, en
 - **«¿Te acuerdas de esta idea?»:** al día siguiente, Match te pregunta por lo último
   que leíste. Lo intentas, miras la idea y sigues. Sin nota.
 - **La Biblioteca:** la colección de cada tema, con lo que has leído, lo que tienes
-  por leer y, en gris, lo que aún no te ha salido. Lo que has empezado, primero.
+  por leer y, con un «?», lo que aún no te ha salido. Lo que has empezado, primero.
   Cuatro medallas por tema, que también son logros: al tocar una se abre Logros en
   ella. Con la ✕ quitas una de «Por leer»; volverá a salirte en Match.
 - **«Tus temas»:** enciende y apaga lo que quieres que te salga. Lo que ya es tuyo
