@@ -273,8 +273,10 @@ una buena, y la cuenta la píldora), no da nada, se puede saltar y no sale del m
   Las opciones no se barajan.
 - **Qué se guarda:** `_pregunta`, `_elegida` y `_sigue` viven en el estado de la
   pantalla. Ni se guardan ni se envían; la lectura es la de siempre.
-- **Pasar sin elegir** vale, igual que «Saltar» (que además borra lo elegido).
-  Se puede volver y cambiar: manda lo último y «¿Y ahora?» empieza de nuevo.
+- **Un solo botón** (Quim, 29-dic): el de siempre, que dice «Saltar» mientras no se
+  ha elegido y «Vamos a verlo» al elegir. Es el mismo widget, así que ni el foco ni
+  TalkBack lo pierden. Se puede volver y cambiar: manda lo último y «¿Y ahora?»
+  empieza de nuevo.
 - **Al final**, si hay algo elegido, `SigoPensando` va entre la idea y
   «Pruébalo hoy».
 - **Mal escrita** (sin pregunta o con menos de dos opciones) se salta como un

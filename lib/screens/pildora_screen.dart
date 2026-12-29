@@ -1060,26 +1060,17 @@ class _PildoraScreenState extends State<PildoraScreen> {
                                     : l.pildoraAlReto
                               : _pagina == 0
                               ? l.pildoraEmpezar
+                              // Sin elegir, seguir es saltársela.
                               : enPregunta
-                              ? l.preguntaSeguir
+                              ? _elegida == null
+                                    ? l.preguntaSaltar
+                                    : l.preguntaSeguir
                               : l.pildoraSiguiente,
                         ),
                 ),
               ),
             ],
           ),
-          if (enPregunta && !ultima)
-            TextButton(
-              key: const ValueKey('pregunta_saltar'),
-              onPressed: () {
-                setState(() {
-                  _elegida = null;
-                  _sigue = null;
-                });
-                _irA(_pagina + 1);
-              },
-              child: Text(l.preguntaSaltar),
-            ),
         ],
       ),
     );
