@@ -27,7 +27,7 @@ void main() {
   });
 
   // Los de los cuatro temas de la app.
-  const temas = ['#D9663F', '#8C7BD6', '#27C76F', '#D4A843'];
+  const temas = ['#D9663F', '#8C7BD6', '#2F9E9A', '#D4A843'];
   // Y claros, oscuros, chillones y los dos extremos.
   const hex = [
     ...temas,
@@ -39,6 +39,35 @@ void main() {
     '#FFFFFF',
   ];
   for (final codigo in identidadesPrueba) {
+    testWidgets('los cuatro temas se distinguen entre ellos y del acento en '
+        '$codigo', (tester) async {
+      pantalla(tester, identidad: codigo);
+      late BuildContext context;
+      await tester.pumpWidget(
+        Builder(
+          builder: (c) {
+            context = c;
+            return const SizedBox();
+          },
+        ),
+      );
+      double tono(Color c) => HSLColor.fromColor(c).hue;
+      final tonos = {
+        for (final h in temas) h: tono(colorDeRama(context, h)),
+        'acento': tono(tokens(context).primary),
+      }.entries.toList();
+      for (final (i, a) in tonos.indexed) {
+        for (final b in tonos.skip(i + 1)) {
+          final d = (a.value - b.value).abs();
+          expect(
+            d > 180 ? 360 - d : d,
+            greaterThan(20),
+            reason: '${a.key} y ${b.key}',
+          );
+        }
+      }
+    });
+
     testWidgets('el color de la rama se lee en $codigo', (tester) async {
       pantalla(tester, identidad: codigo);
       late BuildContext context;
