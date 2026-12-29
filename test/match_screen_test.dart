@@ -444,8 +444,18 @@ void main() {
     expect(_carta(1), findsNothing);
   });
 
-  testWidgets('sin red: reintentar, o la Biblioteca', (tester) async {
+  testWidgets('sin red y sin nada guardado, solo reintentar', (tester) async {
     m.api.errores['match'] = sinRed;
+    await montar(tester);
+    expect(_clave('match_error_otra'), findsNothing);
+    m.api.errores.clear();
+    await tester.tap(find.text('Reintentar'));
+    await asentar(tester);
+    expect(_carta(1), findsOneWidget);
+  });
+
+  testWidgets('con un fallo: reintentar, o la Biblioteca', (tester) async {
+    m.api.errores['match'] = errorApi(MotivoError.otro);
     await montar(tester);
     await tester.tap(_clave('match_error_otra'));
     expect(m.servicios.pestanaPedida.value, PestanaConocimiento.biblioteca);

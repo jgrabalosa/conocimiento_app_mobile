@@ -51,10 +51,9 @@ class TarjetaPregunta extends StatelessWidget {
           header: true,
           child: Text(
             pregunta.enunciado,
-            style: LetraLectura.en(
-              context,
-              t.text,
-            ).titular(texto.headlineSmall?.copyWith(color: t.text)),
+            style: LetraLectura.en(context, t.text).titular(
+              texto.headlineMedium?.copyWith(color: t.text, height: 1.15),
+            ),
           ),
         ),
         const SizedBox(height: AppSpacing.lg),

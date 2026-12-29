@@ -330,11 +330,11 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
       children: [
         fila([
           if (b.temas.length > 1)
-            ChoiceChip(
-              key: const ValueKey('biblioteca_tema'),
-              showCheckmark: false,
+            _filtroChip(
+              clave: 'biblioteca_tema',
+              conMarca: false,
               tooltip: l.bibliotecaTemaElegir,
-              label: Row(
+              etiqueta: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(tema?.nombre ?? l.bibliotecaTema),
@@ -342,20 +342,20 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
                   const Icon(LucideIcons.chevronDown, size: 16),
                 ],
               ),
-              selected: tema != null,
-              onSelected: (_) => unawaited(_elegirTema(l, b)),
+              elegido: tema != null,
+              alTocar: () => unawaited(_elegirTema(l, b)),
             ),
           for (final f in FiltroBiblioteca.values)
-            ChoiceChip(
-              key: ValueKey('filtro_${f.name}'),
-              label: Text(switch (f) {
+            _filtroChip(
+              clave: 'filtro_${f.name}',
+              etiqueta: Text(switch (f) {
                 FiltroBiblioteca.todas => l.bibliotecaTodas,
                 FiltroBiblioteca.porLeer => l.bibliotecaPorLeer,
                 FiltroBiblioteca.leidas => l.bibliotecaLeidas,
                 FiltroBiblioteca.guardadas => l.bibliotecaGuardadas,
               }),
-              selected: _filtro == f,
-              onSelected: (_) => setState(() => _filtro = f),
+              elegido: _filtro == f,
+              alTocar: () => setState(() => _filtro = f),
             ),
         ]),
         const SizedBox(height: AppSpacing.sm),
@@ -458,13 +458,48 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
     ],
   );
 
+  /// Un filtro, con la forma y los colores de la identidad: los de Material se los
+  /// inventa.
+  Widget _filtroChip({
+    required String clave,
+    required Widget etiqueta,
+    required bool elegido,
+    required VoidCallback alTocar,
+    bool conMarca = true,
+    String? tooltip,
+  }) {
+    final t = tokens(context);
+    final id = identidad(context);
+    return ChoiceChip(
+      key: ValueKey(clave),
+      showCheckmark: conMarca,
+      checkmarkColor: t.text,
+      tooltip: tooltip,
+      label: etiqueta,
+      selected: elegido,
+      onSelected: (_) => alTocar(),
+      selectedColor: Color.alphaBlend(
+        t.primary.withValues(alpha: AppOpacidad.seleccion),
+        t.bg,
+      ),
+      side: BorderSide(color: elegido ? t.primaryTrazo : t.aroVacio),
+      shape: formaBotonIdentidad(id),
+      labelStyle: Theme.of(
+        context,
+      ).textTheme.labelLarge?.copyWith(color: elegido ? t.text : t.textMuted),
+    );
+  }
+
   /// Con un filtro, todo lo suyo que lo cumpla, también de lo apagado.
   List<Widget> _filtradas(List<TemaColeccion> temas) => [
     for (final t in temas)
       for (final s in t.colecciones)
         if (s.celdas.where(_cumple).toList() case final celdas
             when celdas.isNotEmpty)
-          SuperficieIdentidad(child: _contenido(t, s, soloEstas: celdas)),
+          SuperficieIdentidad(
+            elegible: true,
+            child: _contenido(t, s, soloEstas: celdas),
+          ),
   ];
 
   bool _cumple(Celda c) => switch (_filtro) {
@@ -475,7 +510,7 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
   };
 
   Widget _coleccion(TemaColeccion t, Coleccion s) =>
-      SuperficieIdentidad(child: _contenido(t, s));
+      SuperficieIdentidad(elegible: true, child: _contenido(t, s));
 
   Widget _contenido(TemaColeccion t, Coleccion s, {List<Celda>? soloEstas}) =>
       ColeccionSubtema(
@@ -498,6 +533,8 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
         const SizedBox(height: AppSpacing.sm),
         SingleChildScrollView(
           key: const ValueKey('biblioteca_por_leer'),
+          // Llega al borde de la pantalla: se ve que sigue.
+          clipBehavior: Clip.none,
           scrollDirection: Axis.horizontal,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -533,13 +570,14 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
     key: ValueKey('por_leer_quitar_${p.celda.id}'),
     tooltip: l.bibliotecaQuitar(p.celda.titulo),
     constraints: const BoxConstraints.tightFor(width: 48, height: 48),
-    padding: EdgeInsets.zero,
+    alignment: Alignment.topRight,
+    padding: const EdgeInsets.all(AppSpacing.sm),
     onPressed: _quitando.contains(p.celda.id)
         ? null
         : () => unawaited(_quitar(p.celda)),
     icon: Icon(
       LucideIcons.x,
-      size: 18,
+      size: 16,
       color: sobreRama(colorDeRama(context, p.tema.color)),
     ),
   );

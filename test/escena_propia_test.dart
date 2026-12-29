@@ -315,15 +315,15 @@ void main() {
     for (final papel in [Papel.claro, Papel.oscuro]) {
       pantalla(tester);
       await abrir(tester, papel: papel);
-      final fondo = tester.widget<ColoredBox>(
+      final fondo = tester.widget<Container>(
         find
             .ancestor(
               of: find.byType(EscenaPropia),
-              matching: find.byType(ColoredBox),
+              matching: find.byType(Container),
             )
             .first,
       );
-      expect(fondo.color, fondoEscena);
+      expect((fondo.decoration! as ShapeDecoration).color, fondoEscena);
       await tester.pumpWidget(const SizedBox());
     }
   });

@@ -958,7 +958,11 @@ class _PildoraScreenState extends State<PildoraScreen> {
         _pagina <= _tarjetas.length &&
         _tarjetas[_pagina - 1].tipo == TipoTarjeta.pregunta;
     return Padding(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      // A ras de lo que se lee.
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -64,8 +64,13 @@ class NoriDice extends StatelessWidget {
         if (enFila)
           Row(
             children: [
-              nori,
-              const SizedBox(width: AppSpacing.ms),
+              // Su imagen trae aire a los lados: el sitio es de lo que se ve.
+              SizedBox(
+                width: tamano * 0.52,
+                height: tamano,
+                child: OverflowBox(maxWidth: tamano, child: nori),
+              ),
+              const SizedBox(width: AppSpacing.md),
               Expanded(child: bocadillo),
             ],
           )

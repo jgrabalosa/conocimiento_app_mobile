@@ -10,15 +10,11 @@ import 'tarjeta_avisos.dart';
 /// La segunda y última vez que se ofrece avisar, a quien dijo «Ahora no»: una
 /// hoja con la misma tarjeta que el fin de la primera vez.
 Future<void> mostrarHojaAvisos(BuildContext context, {required int usuarioId}) {
-  final t = tokens(context);
-  final id = identidad(context);
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
     useSafeArea: true,
-    backgroundColor: t.surface,
-    shape: formaIdentidad(id, radio: id.radioHero),
     builder: (_) => HojaAvisos(usuarioId: usuarioId),
   );
 }

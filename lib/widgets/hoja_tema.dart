@@ -11,14 +11,11 @@ Future<({int? id})?> mostrarHojaTema(
   required List<TemaColeccion> temas,
   required int? elegido,
 }) {
-  final id = identidad(context);
   return showModalBottomSheet<({int? id})>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
     useSafeArea: true,
-    backgroundColor: tokens(context).surface,
-    shape: formaIdentidad(id, radio: id.radioHero),
     builder: (context) {
       final l = AppLocalizations.of(context)!;
       Widget opcion(String clave, String titulo, int? tema) => Padding(

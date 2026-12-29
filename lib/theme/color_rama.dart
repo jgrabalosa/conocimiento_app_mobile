@@ -49,22 +49,17 @@ Color? _colorDe(String? hex) {
 /// noche: llevan cajas oscuras con la letra clara encima.
 const Color fondoEscena = Color(0xFF0D1524);
 
-/// Con qué se pinta una escena que se cuenta por pasos. Sobre un papel oscuro,
-/// como cualquier dibujo ([fondo] es `null`); sobre uno claro, en su noche.
-({Color? fondo, ColoresDibujo colores}) escenaDe(
+/// Con qué se pinta una escena que se cuenta por pasos: siempre en su noche, sea
+/// cual sea el papel. Las hechas con código tapan con ella, y así todas las de la
+/// app se ven iguales. [enmarcada], si esa noche no es la del papel.
+({bool enmarcada, ColoresDibujo colores}) escenaDe(
   BuildContext context,
   String? hexRama,
 ) {
   final t = tintas(context);
-  if (t.bg.computeLuminance() < 0.18) {
-    return (
-      fondo: null,
-      colores: ColoresDibujo.pagina(context, colorDeRama(context, hexRama)),
-    );
-  }
   const fondos = [fondoEscena];
   return (
-    fondo: fondoEscena,
+    enmarcada: t.bg != fondoEscena,
     colores: ColoresDibujo(
       texto: const Color(0xFFE6E9EF),
       acento: ajustarContraste(_colorDe(hexRama) ?? t.primary, fondos),
@@ -83,11 +78,10 @@ Color sobreRama(Color rama) {
       : Colors.black;
 }
 
-/// El disco sobre el que va el dibujo de la portada: [rama], un punto más
-/// lejos de la letra.
-Color discoDeRama(Color rama) => sobreRama(rama).computeLuminance() > 0.5
-    ? Color.lerp(rama, Colors.black, 0.18)!
-    : Color.lerp(rama, Colors.white, 0.25)!;
+/// El disco sobre el que va el dibujo de la portada: siempre claro, para que la
+/// línea del dibujo sea oscura. Sus rellenos son claros: con la línea blanca se
+/// borrarían.
+Color discoDeRama(Color rama) => Color.lerp(rama, Colors.white, 0.8)!;
 
 /// Los tres colores con los que se dibuja una píldora: la app cambia por ellos
 /// los del fichero.
@@ -105,11 +99,12 @@ class ColoresDibujo {
     return ColoresDibujo(texto: t.text, acento: rama, exito: t.success);
   }
 
-  /// Sobre el color de la rama y su disco. Son figuras, no letra: 3:1.
+  /// Sobre el disco de la portada. Son figuras, no letra: 3:1.
   factory ColoresDibujo.portada(Color rama) {
-    final fondos = [rama, discoDeRama(rama)];
+    final disco = discoDeRama(rama);
+    final fondos = [disco];
     return ColoresDibujo(
-      texto: sobreRama(rama),
+      texto: sobreRama(disco),
       acento: ajustarContraste(rama, fondos, minimo: 3),
       exito: ajustarContraste(AppColors.verdeEsmeralda, fondos, minimo: 3),
     );

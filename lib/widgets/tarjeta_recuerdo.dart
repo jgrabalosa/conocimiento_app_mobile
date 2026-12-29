@@ -51,6 +51,22 @@ class _TarjetaRecuerdoState extends State<TarjetaRecuerdo> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  // Es Nori quien lo pregunta. Con la letra grande, cede el sitio.
+                  if (MediaQuery.textScalerOf(context).scale(1) <= 1.3)
+                    ExcludeSemantics(
+                      child: Center(
+                        child: ValueListenableBuilder<String?>(
+                          valueListenable: faseMascotaNotifier,
+                          builder: (context, fase, _) => MascotaAnimadaViva(
+                            fase: fase ?? 'CRIA',
+                            estado: 'feliz',
+                            tamano: 120,
+                            vestida: true,
+                            permiteToque: false,
+                          ),
+                        ),
+                      ),
+                    ),
                   Semantics(
                     header: true,
                     child: Text(
@@ -61,6 +77,7 @@ class _TarjetaRecuerdoState extends State<TarjetaRecuerdo> {
                   ),
                   const SizedBox(height: AppSpacing.md),
                   SuperficieIdentidad(
+                    elegible: true,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
