@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/match.dart';
 import '../models/temas.dart';
 import '../screens/entrada_screen.dart';
 import '../screens/home_shell.dart';
+import '../screens/pildora_screen.dart';
 import '../services/servicios_conocimiento.dart';
 import 'error_carga.dart';
 
@@ -23,8 +25,8 @@ const String claveRetosActivos = 'conocimiento_retos_activos_';
 /// «primera vez en esta app» son cosas distintas cuando la cuenta se comparte
 /// entre las apps de Norday.
 ///
-/// Quien llega nuevo (`TemasUsuario.nuevo`) elige sus temas en [EntradaScreen];
-/// los demás van al shell. Quien ya ha entrado antes en este móvil va directo,
+/// Quien llega nuevo (`TemasUsuario.nuevo`) elige su primera píldora en
+/// [EntradaScreen]; los demás van al shell. Quien ya ha entrado antes en este móvil va directo,
 /// con red o sin ella: lo del servidor se mira por detrás.
 class PortalConocimiento extends StatefulWidget {
   const PortalConocimiento({super.key});
@@ -37,8 +39,8 @@ class _PortalConocimientoState extends State<PortalConocimiento> {
   /// `null` si ya había entrado: pasa sin preguntar.
   Future<TemasUsuario?>? _futuro;
 
-  /// Ya ha elegido sus temas, en esta misma entrada.
-  bool _elegidos = false;
+  /// Ya ha pasado por la entrada: lo que hay aquí es el shell.
+  bool _pasada = false;
 
   @override
   void didChangeDependencies() {
@@ -86,14 +88,63 @@ class _PortalConocimientoState extends State<PortalConocimiento> {
     }
   }
 
-  /// Recién elegidos sus temas: ya ha entrado. Se apunta aquí porque el
-  /// servidor lo daba por nuevo al abrir ([_entrar]); si no, al día siguiente
-  /// sin red no podría pasar.
-  Future<void> _alEmpezar() async {
-    setState(() => _elegidos = true);
+  /// Elegida la primera: se abre por su portada, encima. El shell se monta aquí
+  /// debajo cuando ella ya lo tapa, así que al cerrarla no hay más entrada, y
+  /// con la píldora ya en «Por leer», para que Match no la vuelva a sacar.
+  Future<void> _abrirPrimera(TemasUsuario temas, TarjetaMatch t) async {
     final s = AmbitoConocimiento.de(context);
+    final ruta = MaterialPageRoute<void>(
+      builder: (_) => PildoraScreen(pildoraId: t.id),
+    );
+    final cerrada = Navigator.of(context).push(ruta);
+    unawaited(_darPorVista(s, temas));
+    await Future.any([
+      cerrada,
+      Future.wait([
+        _tapado(ruta.animation!),
+        _porLeer(s, t.id).timeout(const Duration(seconds: 4), onTimeout: () {}),
+      ]),
+    ]);
+    if (mounted) setState(() => _pasada = true);
+  }
+
+  /// La pantalla que entra ya ha acabado de entrar.
+  static Future<void> _tapado(Animation<double> entra) {
+    if (entra.isCompleted) return Future.value();
+    final hecho = Completer<void>();
+    void mirar(AnimationStatus estado) {
+      if (!estado.isCompleted) return;
+      entra.removeStatusListener(mirar);
+      hecho.complete();
+    }
+
+    entra.addStatusListener(mirar);
+    return hecho.future;
+  }
+
+  /// Como el corazón de Match: si se cierra sin leerla, espera allí.
+  static Future<void> _porLeer(ServiciosConocimiento s, int id) async {
+    try {
+      await s.api.ponerEnCola(id);
+      s.avisarCambio();
+    } catch (e) {
+      debugPrint('Entrada: no se pudo dejar por leer: $e');
+    }
+  }
+
+  /// No vuelve a salir: en este móvil, por lo apuntado (el servidor lo daba por
+  /// nuevo al abrir ([_entrar]); si no, al día siguiente sin red no podría
+  /// pasar), y en los demás, porque guardar los temas es lo que dice que ya no es
+  /// nuevo. Se mandan como están, todos encendidos. Si eso falla no se queda sin
+  /// ninguno: para el servidor, quien no ha guardado nada los quiere todos.
+  Future<void> _darPorVista(ServiciosConocimiento s, TemasUsuario temas) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(await _clave(s), true);
+    try {
+      await s.api.guardarTemas(temas.apagados);
+    } catch (e) {
+      debugPrint('Entrada: no se pudieron guardar los temas: $e');
+    }
   }
 
   void _reintentar() => setState(() {
@@ -127,8 +178,12 @@ class _PortalConocimientoState extends State<PortalConocimiento> {
         if (temas != null &&
             temas.nuevo &&
             temas.temas.isNotEmpty &&
-            !_elegidos) {
-          return EntradaScreen(temas: temas, alEmpezar: _alEmpezar);
+            !_pasada) {
+          return EntradaScreen(
+            temas: temas,
+            alElegir: (t) => unawaited(_abrirPrimera(temas, t)),
+            alNoHaber: () => setState(() => _pasada = true),
+          );
         }
         return const HomeShell();
       },

@@ -10,8 +10,10 @@ publicada: estado y pendientes en `docs/ESTADO.md`; lo que trae, en
 - **Píldoras de unos minutos**, en tarjetas que pasan de lado: una portada con
   Nori, «¿Tú qué crees?» (sin respuesta buena), dibujos y animaciones, la idea
   en una frase y sus fuentes. Algunas se pueden escuchar.
-- **Match**: Nori enseña una y se decide: «Leer», «Luego» o «No». Al día siguiente de
-  leer, además, pregunta «¿Te acuerdas de esta idea?».
+- **La entrada**: Nori pregunta «¿Cuál te cuento primero?», con una píldora de cada
+  tema, y se abre la que se elija.
+- **Match**: Nori enseña una y se decide: corazón o ✕. Al día siguiente de leer,
+  además, pregunta «¿Te acuerdas de esta idea?».
 - **Biblioteca**: la colección de cada tema, con lo leído, lo que está por leer y,
   tapado, lo que falta por conseguir; lo empezado, primero. Cuatro medallas por tema,
   que también son logros.

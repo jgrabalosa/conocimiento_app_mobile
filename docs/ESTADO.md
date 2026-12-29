@@ -38,6 +38,10 @@ condición. Cuando la app quede en pausa, este fichero pasa a ser su
 - **Repaso a fondo (29-dic)**, en la misma rama: las 57 píldoras redibujadas en sus
   repositorios privados, la escena en su marco, portadas sobre disco claro, y arreglado lo que
   salió al usarla con prisa, sin red y con TalkBack (`test/uso_*_test.dart`).
+- **La entrada nueva (29-dic)**, en la misma rama: «¿Cuál te cuento primero?», un gancho de
+  cada tema, y se abre la que se elija (`estructura-de-la-app.md`). Sustituye a elegir
+  temas con casillas, que se quedan en «Tus temas». Y la pregunta del principio, con un
+  solo botón; el core, al día; y con la cuenta borrada, nada suyo en el móvil.
 - **Firebase** (avisos, medición y errores) y el arranque propio: el código, puesto.
 - **Tests**: 51 ficheros `_test.dart`; 740 tests y `flutter analyze`, en verde el
   28-dic-2026 en un clon limpio de `wip-prueba-comun` `7e32bb5`. En `wip-toque-a-toque`,
@@ -94,7 +98,7 @@ variantes):
 - **Lo elegido en «¿Tú qué crees?» no sale del móvil**: ni se envía, ni se guarda, ni
   se mide. Se mide solo si se contestó.
 - **Fallar no quita nada**, y Nori nunca está triste por ello.
-- **La entrada, corta**: una pantalla para elegir temas; el primer día, el aviso
+- **La entrada, corta**: una pantalla para elegir la primera píldora, sin elegir temas; el primer día, el aviso
   (tarjeta tras la primera píldora); desde el segundo, la identidad y «¿Cómo nos
   conociste?», nunca las dos juntas (`estructura-de-la-app.md`).
 - **Al abrir no se espera a la red**: sale lo guardado y se pone al día por detrás
@@ -113,7 +117,7 @@ En este orden:
 
 1. **Las píldoras, en staging.** No van en este repo: las escribe y las aprueba Quim en
    el suyo y se cargan con `importar-contenido` (`docs/despliegue.md` de `habitos-app`).
-2. **Probarla a fondo en el móvil** (Quim), con ellas dentro: la entrada con los temas,
+2. **Probarla a fondo en el móvil** (Quim), con ellas dentro: la entrada con sus cuatro ganchos,
    Match con el dedo, una píldora entera, la Biblioteca, tocar una medalla y leer en modo
    avión; con mala red, que se abra al momento; al día siguiente de leer, «¿Te acuerdas
    de esta idea?»; después, las animaciones, el arranque y los bordes de la pantalla; y de

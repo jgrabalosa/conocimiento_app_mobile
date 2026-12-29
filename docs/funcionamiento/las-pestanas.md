@@ -80,8 +80,8 @@ mira en todo el `.arb`).
 
 ## «Tus temas»
 
-`mostrarHojaTemas` (`widgets/hoja_temas.dart`), desde Match y la Biblioteca. El
-mismo `SelectorTemas` que la entrada. Tocar un tema enciende o apaga los suyos;
+`mostrarHojaTemas` (`widgets/hoja_temas.dart`), desde Match, la Biblioteca y Ajustes.
+Es el único sitio donde se eligen: la entrada ya no los pregunta. Tocar un tema enciende o apaga los suyos;
 al menos uno encendido. Se guarda con «Listo», y lo que viaja es **lo apagado**
 (`PUT /temas`). Un fallo se dice dentro de la hoja. Al guardar, `avisarTemas()`.
 
