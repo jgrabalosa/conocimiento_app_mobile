@@ -40,6 +40,23 @@ Future<void> cerrarSesion(BuildContext context) async {
   );
 }
 
+/// El servidor ya no admite la sesión (un 401): ha caducado, se ha cambiado la
+/// contraseña en otro móvil o la cuenta se ha borrado desde otra app. El core ya
+/// la ha quitado de este; aquí se va al login con el aviso, y lo guardado para
+/// leer sin conexión se borra, como al cerrar sesión: la cuenta puede no volver.
+void alPerderSesion(ServiciosConocimiento s) {
+  unawaited(s.copias.borrarTodo());
+  nordayNavigatorKey.currentState?.pushAndRemoveUntil(
+    MaterialPageRoute<void>(
+      builder: (_) => const LoginScreen(
+        destinoTrasLogin: destinoTrasLogin,
+        sesionCaducada: true,
+      ),
+    ),
+    (_) => false,
+  );
+}
+
 /// Entrar solo con el invitado que guarda este móvil. Copiado de Norday Focus.
 class ArranqueInvitado {
   const ArranqueInvitado._();

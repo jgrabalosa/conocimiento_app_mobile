@@ -54,19 +54,6 @@ Future<void> main() async {
   LicenseRegistry.addLicense(licenciasDeFuentes);
   await arrancarFirebase();
   await SonidoService.cargarPreferencia();
-  // La sesión caduca con la app abierta: el core ya la ha borrado; aquí solo se
-  // lleva al login con el aviso.
-  ApiServiceCore.alCaducarSesion = () {
-    nordayNavigatorKey.currentState?.pushAndRemoveUntil(
-      MaterialPageRoute<void>(
-        builder: (_) => const LoginScreen(
-          destinoTrasLogin: destinoTrasLogin,
-          sesionCaducada: true,
-        ),
-      ),
-      (_) => false,
-    );
-  };
   final api = ApiConocimientoHttp();
   final servicios = ServiciosConocimiento(
     api: api,
@@ -90,6 +77,8 @@ Future<void> main() async {
     guardarNori: guardarNoriDeLaApp,
     flavor: appFlavor,
   );
+  // El servidor deja de admitir la sesión con la app abierta.
+  ApiServiceCore.alCaducarSesion = () => alPerderSesion(servicios);
   // Cómo se lee en este móvil: sin esperar, que no retrase el arranque.
   unawaited(servicios.cargarLectura());
   runApp(ConocimientoApp(servicios: servicios));
