@@ -45,7 +45,7 @@ condición. Cuando la app quede en pausa, este fichero pasa a ser su
 - **Firebase** (avisos, medición y errores) y el arranque propio: el código, puesto.
 - **Tests**: 51 ficheros `_test.dart`; 740 tests y `flutter analyze`, en verde el
   28-dic-2026 en un clon limpio de `wip-prueba-comun` `7e32bb5`. En `wip-toque-a-toque`,
-  66 ficheros y 834 tests (29-dic).
+  68 ficheros y 854 tests (29-dic).
 
 **Lo que aún no se ha visto:** está instalada, pero sin probar a fondo; eso va cuando
 estén cargadas las píldoras. En staging hay dos, de ejemplo. Producción sigue en la V51:
@@ -58,7 +58,7 @@ esta app no funciona contra ella.
 | `wip-conocimiento` | la app con el rediseño, hasta el 25-dic | sí, con el core `v0.75.0` |
 | `wip-conocimiento-mejoras` | lo anterior y las mejoras. **Aquí se trabaja**, y aquí está la documentación al día | no: usa piezas del core que aún no tienen tag |
 | `wip-toque-a-toque` | la de mejoras y las píldoras toque a toque. Espera a que Quim las vea en su móvil para entrar en ella | no, por lo mismo |
-| `wip-prueba-toque` | la anterior sobre `wip-prueba-comun`: **la APK para verlas**. No se mergea nunca | sí |
+| `wip-prueba-toque` | la anterior sobre `wip-prueba-comun`, con el core más nuevo (`6225b1f`, de `wip-core-comun`): **la APK para verlas**. No se mergea nunca | sí |
 | `wip-prueba-comun` | la de mejoras y un commit que solo cambia el core (`pubspec.yaml` y `pubspec.lock`), por commit: `ff4c085`, de `wip-core-comun` | sí. **De aquí salen las APK.** No se mergea nunca |
 
 Cuando el core tenga su versión nueva (la 0.77.0) y su tag, `wip-conocimiento-mejoras`
@@ -98,9 +98,9 @@ variantes):
 - **Lo elegido en «¿Tú qué crees?» no sale del móvil**: ni se envía, ni se guarda, ni
   se mide. Se mide solo si se contestó.
 - **Fallar no quita nada**, y Nori nunca está triste por ello.
-- **La entrada, corta**: una pantalla para elegir la primera píldora, sin elegir temas; el primer día, el aviso
-  (tarjeta tras la primera píldora); desde el segundo, la identidad y «¿Cómo nos
-  conociste?», nunca las dos juntas (`estructura-de-la-app.md`).
+- **La entrada, corta**: una pantalla para elegir la primera píldora, y ningún tema; el
+  primer día, el aviso (tarjeta tras la primera píldora); desde el segundo, la identidad y
+  «¿Cómo nos conociste?», nunca las dos juntas (`estructura-de-la-app.md`).
 - **Al abrir no se espera a la red**: sale lo guardado y se pone al día por detrás
   (`sin-conexion.md`).
 - **«¿Te acuerdas de esta idea?»**: sin nota, sin monedas y solo en el móvil. Caduca a
