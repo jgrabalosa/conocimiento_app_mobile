@@ -10,6 +10,7 @@ import 'package:norday_flutter_core/norday_flutter_core.dart';
 import '../l10n/app_localizations.dart';
 import '../models/match.dart';
 import '../theme/color_rama.dart';
+import '../theme/letra_lectura.dart';
 import 'dibujo_portada.dart';
 
 /// Lo que se puede hacer con una carta de Match: el corazón o la ✕.
@@ -380,7 +381,13 @@ class _Cartel extends StatelessWidget {
                   ),
                 ),
                 ConstrainedBox(
-                  constraints: BoxConstraints(maxHeight: caja.maxHeight * 0.55),
+                  constraints: BoxConstraints(
+                    maxHeight:
+                        caja.maxHeight *
+                        (MediaQuery.textScalerOf(context).scale(1) > 1.3
+                            ? 0.68
+                            : 0.55),
+                  ),
                   child: _letra(context, color),
                 ),
               ],
@@ -420,6 +427,7 @@ class _Cartel extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           Text(
             p.gancho.isEmpty ? p.titulo : p.gancho,
+            textScaler: escalaTitular(context),
             style: letra.headlineMedium?.copyWith(color: tinta),
           ),
           if (libro.isNotEmpty) ...[

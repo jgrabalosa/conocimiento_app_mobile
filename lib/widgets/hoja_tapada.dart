@@ -11,14 +11,11 @@ Future<bool> mostrarHojaTapada(
   required Celda celda,
   required CuentaSubtema subtema,
 }) async {
-  final id = identidad(context);
   final buscar = await showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
     useSafeArea: true,
-    backgroundColor: tokens(context).surface,
-    shape: formaIdentidad(id, radio: id.radioHero),
     builder: (context) {
       final l = AppLocalizations.of(context)!;
       final t = tokens(context);

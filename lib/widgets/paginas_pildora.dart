@@ -53,6 +53,8 @@ class PortadaPildora extends StatelessWidget {
     final frase = apertura?.texto.trim() ?? '';
     // Sin gancho (no debería), el título hace de gancho.
     final gancho = r.gancho.trim().isEmpty ? r.titulo : r.gancho;
+    final letra = MediaQuery.textScalerOf(context);
+    final parte = alto < 620 || letra.scale(1) > 1.3 ? 0.2 : 0.3;
     return Column(
       // El color arriba, y Nori en medio de lo que quede.
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -60,12 +62,7 @@ class PortadaPildora extends StatelessWidget {
       children: [
         Container(
           constraints: BoxConstraints(minHeight: alto * 0.6),
-          decoration: BoxDecoration(
-            color: rama,
-            borderRadius: BorderRadius.vertical(
-              bottom: Radius.circular(id.radioHero),
-            ),
-          ),
+          decoration: ShapeDecoration(color: rama, shape: _abajo(id)),
           child: SafeArea(
             bottom: false,
             child: Column(
@@ -87,7 +84,8 @@ class PortadaPildora extends StatelessWidget {
                         svg: svg,
                         rama: rama,
                         codigoRama: r.rama?.codigo,
-                        alto: math.min(250, math.max(120, alto * 0.3)),
+                        // Con poco sitio, cede para que Nori asome entero.
+                        alto: math.min(250, math.max(96, alto * parte)),
                         animado: apertura?.visualAnimado,
                         activo: activa,
                       ),
@@ -104,6 +102,7 @@ class PortadaPildora extends StatelessWidget {
                         header: true,
                         child: Text(
                           gancho,
+                          textScaler: escalaTitular(context),
                           style: texto.headlineLarge?.copyWith(
                             color: encima,
                             height: 1.15,
@@ -133,10 +132,13 @@ class PortadaPildora extends StatelessWidget {
         ),
         if (frase.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.md,
+            ),
             child: NoriDice(
               texto: frase,
-              tamano: 112,
+              tamano: 144,
               enFila: true,
               enLaPildora: true,
             ),
@@ -145,6 +147,20 @@ class PortadaPildora extends StatelessWidget {
       ],
     );
   }
+
+  /// Las dos esquinas de abajo, como las hace la identidad.
+  static ShapeBorder _abajo(IdentidadPaleta id) =>
+      id.forma == FormaIdentidad.chamfer
+      ? BeveledRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            bottom: Radius.circular(id.chaflan),
+          ),
+        )
+      : RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            bottom: Radius.circular(id.radioHero),
+          ),
+        );
 
   /// «Ana, Bruno y Carla».
   static String _enumerar(AppLocalizations l, List<String> nombres) =>
@@ -283,15 +299,18 @@ class PaginaFinal extends StatelessWidget {
                     style: letra.labelLarge?.copyWith(color: encima),
                   ),
                   const SizedBox(height: AppSpacing.ms),
-                  TextoPildora(
-                    leido.idea,
-                    // Una frase, en grande; si es más larga, que quepa.
-                    estilo:
-                        (leido.idea.length <= 120
-                                ? letra.headlineLarge
-                                : letra.headlineSmall)
-                            ?.copyWith(height: 1.2),
-                    color: encima,
+                  MediaQuery.withClampedTextScaling(
+                    maxScaleFactor: letraMaximaTitular,
+                    child: TextoPildora(
+                      leido.idea,
+                      // Una frase, en grande; si es más larga, que quepa.
+                      estilo:
+                          (leido.idea.length <= 120
+                                  ? letra.headlineLarge
+                                  : letra.headlineSmall)
+                              ?.copyWith(height: 1.2),
+                      color: encima,
+                    ),
                   ),
                 ],
               ),
@@ -312,7 +331,11 @@ class PaginaFinal extends StatelessWidget {
         ],
         if (acciones.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.md),
-          Wrap(spacing: AppSpacing.sm, children: acciones),
+          // Lo que se lee del primero, a ras del texto: el botón trae su margen.
+          Transform.translate(
+            offset: const Offset(-AppSpacing.ms, 0),
+            child: Wrap(spacing: AppSpacing.sm, children: acciones),
+          ),
         ],
       ],
     );

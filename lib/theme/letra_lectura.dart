@@ -60,3 +60,10 @@ class LetraLectura {
   /// La etiqueta que encabeza una tarjeta.
   TextStyle get antetitulo => _estilo(15, 1.3, peso: FontWeight.w700);
 }
+
+/// Lo más que crece un titular grande con la letra del móvil: al doble partiría
+/// las palabras por la mitad. Lo demás sí crece al doble.
+const double letraMaximaTitular = 1.35;
+
+TextScaler escalaTitular(BuildContext context) =>
+    MediaQuery.textScalerOf(context).clamp(maxScaleFactor: letraMaximaTitular);

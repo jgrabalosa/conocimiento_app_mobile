@@ -13,14 +13,11 @@ import 'selector_temas.dart';
 /// «Tus temas»: la abren Match y la Biblioteca. `true` si se guardó un cambio.
 /// Cerrarla sin «Listo» no guarda nada.
 Future<bool> mostrarHojaTemas(BuildContext context) async {
-  final id = identidad(context);
   final cambio = await showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
     useSafeArea: true,
-    backgroundColor: tokens(context).surface,
-    shape: formaIdentidad(id, radio: id.radioHero),
     builder: (_) => const HojaTemas(),
   );
   return cambio ?? false;
@@ -133,7 +130,7 @@ class _HojaTemasState extends State<HojaTemas> {
                     header: true,
                     child: Text(
                       l.temasTitulo,
-                      style: letra.headlineMedium?.copyWith(color: t.text),
+                      style: letra.headlineSmall?.copyWith(color: t.text),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xs),

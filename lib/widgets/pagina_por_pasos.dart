@@ -182,15 +182,15 @@ class _PaginaPorPasosState extends State<PaginaPorPasos> {
           ),
           const SizedBox(height: AppSpacing.sm),
           Expanded(
-            // Lo que sobre en un móvil alto, debajo: nunca entre el dibujo y su
-            // frase.
+            // Lo que sobre en un móvil alto, casi todo debajo y algo encima:
+            // nunca entre el dibujo y su frase.
             child: Align(
-              alignment: Alignment.topCenter,
+              alignment: const Alignment(0, -0.7),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Flexible(child: _escena(context, t)),
+                  Flexible(child: _escena(context)),
                   const SizedBox(height: AppSpacing.sm),
                   _puntos(t),
                   const SizedBox(height: AppSpacing.ms),
@@ -222,8 +222,8 @@ class _PaginaPorPasosState extends State<PaginaPorPasos> {
     ),
   );
 
-  Widget _escena(BuildContext context, TokensContextuales t) {
-    final (:fondo, :colores) = escenaDe(context, widget.colorRama);
+  Widget _escena(BuildContext context) {
+    final (:enmarcada, :colores) = escenaDe(context, widget.colorRama);
     final escena = widget.tarjeta.escena;
     final ritmo = RitmoPaso.de(
       widget.tarjeta.frases[widget.paso],
@@ -232,18 +232,26 @@ class _PaginaPorPasosState extends State<PaginaPorPasos> {
     return CustomSingleChildLayout(
       delegate: _AltoEscena(
         minimo: widget.grande ? 120 : 170,
+        enmarcada: enmarcada,
         proporcion: switch (escena) {
           EscenaLottie(:final composicion) =>
             composicion.bounds.width / composicion.bounds.height,
           EscenaConCodigo() => EscenaPropia.medidas.aspectRatio,
         },
       ),
-      child: ColoredBox(
-        // Los hechos con código tapan con su propia noche: no se cambia.
-        color: escena is EscenaConCodigo ? fondoEscena : fondo ?? t.bg,
-        // El dibujo, abajo, junto a su frase; por encima, más noche.
-        child: Align(
-          alignment: Alignment.bottomCenter,
+      child: Container(
+        // Una noche que no es la del papel, en su marco: a sangre parecería un
+        // parche.
+        margin: enmarcada ? _AltoEscena.margen : null,
+        clipBehavior: Clip.antiAlias,
+        decoration: ShapeDecoration(
+          color: fondoEscena,
+          // La misma esquina en las tres identidades: es la de los dibujos.
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(enmarcada ? AppRadius.xl : 0),
+          ),
+        ),
+        child: Center(
           child: switch (escena) {
             EscenaLottie(:final composicion, :final guion) => EscenaPorPasos(
               composicion: composicion,
@@ -354,26 +362,28 @@ class _PaginaPorPasosState extends State<PaginaPorPasos> {
   }
 }
 
-/// Todo el ancho y el alto que le toque por su [proporcion], con algo más de
-/// cielo por arriba si sobra sitio. Cuando se le pregunta cuánto necesita, dice
-/// [minimo]: con menos, cede.
+/// Todo el ancho, y el alto que le toque por su [proporcion]. Cuando se le
+/// pregunta cuánto necesita, dice [minimo]: con menos, cede.
 class _AltoEscena extends SingleChildLayoutDelegate {
-  const _AltoEscena({required this.minimo, required this.proporcion});
+  const _AltoEscena({
+    required this.minimo,
+    required this.proporcion,
+    required this.enmarcada,
+  });
+
+  /// El del marco.
+  static const margen = EdgeInsets.symmetric(horizontal: AppSpacing.ms);
 
   final double minimo;
   final double proporcion;
-
-  /// Lo más que crece el cielo.
-  static const double _cielo = 72;
+  final bool enmarcada;
 
   @override
   Size getSize(BoxConstraints constraints) {
     final ancho = constraints.hasBoundedWidth ? constraints.maxWidth : 0.0;
     if (!constraints.hasBoundedHeight) return Size(ancho, minimo);
-    final suyo = ancho / proporcion;
-    final sobra = constraints.maxHeight - suyo;
-    if (sobra <= 0) return Size(ancho, constraints.maxHeight);
-    return Size(ancho, suyo + math.min(sobra * 0.3, _cielo));
+    final suyo = (ancho - (enmarcada ? margen.horizontal : 0)) / proporcion;
+    return Size(ancho, math.min(suyo, constraints.maxHeight));
   }
 
   @override
@@ -382,5 +392,7 @@ class _AltoEscena extends SingleChildLayoutDelegate {
 
   @override
   bool shouldRelayout(_AltoEscena anterior) =>
-      anterior.minimo != minimo || anterior.proporcion != proporcion;
+      anterior.minimo != minimo ||
+      anterior.proporcion != proporcion ||
+      anterior.enmarcada != enmarcada;
 }

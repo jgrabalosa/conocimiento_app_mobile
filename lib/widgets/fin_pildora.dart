@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 import '../l10n/app_localizations.dart';
+import '../theme/letra_lectura.dart';
 import '../models/premio.dart';
 import '../models/temas.dart';
 import 'coleccion_subtema.dart';
@@ -109,6 +110,7 @@ class FinPildora extends StatelessWidget {
                       child: Text(
                         titulo,
                         textAlign: TextAlign.center,
+                        textScaler: escalaTitular(context),
                         style: letra.headlineLarge?.copyWith(
                           color: t.text,
                           height: 1.15,

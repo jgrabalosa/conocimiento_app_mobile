@@ -89,16 +89,27 @@ class ColeccionSubtema extends StatelessWidget {
         ],
         if (tapadas.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.md),
-          Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xs,
-            children: [
-              for (final c in tapadas)
-                CeldaTapada(
-                  key: ValueKey('tapada_${c.id}'),
-                  alTocar: () => alTapada(c),
-                ),
-            ],
+          // Las que quepan por fila, de un borde al otro.
+          LayoutBuilder(
+            builder: (context, caja) {
+              const lado = CeldaTapada.lado;
+              final n =
+                  ((caja.maxWidth + AppSpacing.xs) / (lado + AppSpacing.xs))
+                      .floor();
+              return Wrap(
+                spacing: n < 2
+                    ? 0
+                    : (caja.maxWidth - lado * n) / (n - 1) - 0.01,
+                runSpacing: AppSpacing.sm,
+                children: [
+                  for (final c in tapadas)
+                    CeldaTapada(
+                      key: ValueKey('tapada_${c.id}'),
+                      alTocar: () => alTapada(c),
+                    ),
+                ],
+              );
+            },
           ),
         ],
       ],

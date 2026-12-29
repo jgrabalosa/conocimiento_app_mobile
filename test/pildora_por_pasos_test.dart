@@ -2,7 +2,6 @@ import 'package:conocimiento_app_mobile/models/pildora.dart';
 import 'package:conocimiento_app_mobile/screens/pildora_screen.dart';
 import 'package:conocimiento_app_mobile/services/ajustes_lectura.dart';
 import 'package:conocimiento_app_mobile/theme/color_rama.dart';
-import 'package:conocimiento_app_mobile/theme/papel.dart';
 import 'package:conocimiento_app_mobile/widgets/barra_segmentos.dart';
 import 'package:conocimiento_app_mobile/widgets/con_mas.dart';
 import 'package:conocimiento_app_mobile/widgets/escena_por_pasos.dart';
@@ -341,38 +340,40 @@ void main() {
     });
   });
 
-  group('la noche de la escena', () {
-    Color? fondo(WidgetTester tester) => tester
-        .widget<ColoredBox>(
-          find
-              .ancestor(
-                of: find.byType(EscenaPorPasos),
-                matching: find.byType(ColoredBox),
-              )
-              .first,
-        )
-        .color;
+  group('la escena es de noche en cualquier papel', () {
+    /// El marco: su color y si se separa de los bordes.
+    (Color?, bool) marco(WidgetTester tester) {
+      final caja = tester.widget<Container>(
+        find
+            .ancestor(
+              of: find.byType(EscenaPorPasos),
+              matching: find.byType(Container),
+            )
+            .first,
+      );
+      return ((caja.decoration! as ShapeDecoration).color, caja.margin != null);
+    }
 
-    for (final (identidad, papel, noche) in [
+    for (final (identidad, papel, enmarcada) in [
+      // Su papel ya es esa noche: no se nota.
       ('TEMA_PROFUNDIDAD', Papel.aJuego, false),
-      ('TEMA_NEOTOKYO_PLUS', Papel.aJuego, false),
-      ('TEMA_DULCE', Papel.oscuro, false),
+      ('TEMA_NEOTOKYO_PLUS', Papel.aJuego, true),
+      ('TEMA_DULCE', Papel.oscuro, true),
       ('TEMA_DULCE', Papel.aJuego, true),
       ('TEMA_PROFUNDIDAD', Papel.claro, true),
       ('TEMA_PROFUNDIDAD', Papel.sepia, true),
     ]) {
-      testWidgets('$identidad en ${papel.name}: ${noche ? 'sí' : 'no'}', (
-        tester,
-      ) async {
+      testWidgets('$identidad en ${papel.name}, '
+          '${enmarcada ? 'en su marco' : 'a sangre'}', (tester) async {
         pantalla(tester, identidad: identidad);
         await abrir(tester, papel: papel);
-        expect(fondo(tester), noche ? fondoEscena : papelDe(papel).bg);
+        expect(marco(tester), (fondoEscena, enmarcada));
         final colores = tester
             .widget<EscenaPorPasos>(find.byType(EscenaPorPasos))
             .colores;
-        expect(contraste(colores.texto, fondo(tester)!), greaterThan(7));
-        expect(contraste(colores.acento, fondo(tester)!), greaterThan(4.49));
-        expect(contraste(colores.exito, fondo(tester)!), greaterThan(2.99));
+        expect(contraste(colores.texto, fondoEscena), greaterThan(7));
+        expect(contraste(colores.acento, fondoEscena), greaterThan(4.49));
+        expect(contraste(colores.exito, fondoEscena), greaterThan(2.99));
       });
     }
   });

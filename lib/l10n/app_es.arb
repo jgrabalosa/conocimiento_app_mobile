@@ -111,7 +111,7 @@
       }
     }
   },
-  "bibliotecaIntro": "Aquí se guarda todo lo que consigas en Match. Lo gris aún no te ha salido.",
+  "bibliotecaIntro": "Aquí se guarda todo lo que consigas en Match. Las que llevan un «?» aún no te han salido.",
   "bibliotecaSinConexion": "Sin conexión. Esto es lo último que vi; lo que tienes por leer se puede abrir.",
   "bibliotecaApagados": "Lo que tienes de otros temas",
   "bibliotecaLeida": "leída",

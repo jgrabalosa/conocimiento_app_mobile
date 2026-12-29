@@ -75,6 +75,7 @@ class _Grupo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SuperficieIdentidad(
+    elegible: true,
     margen: const EdgeInsets.only(bottom: AppSpacing.md),
     child: child,
   );

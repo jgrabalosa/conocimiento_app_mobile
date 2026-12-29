@@ -491,13 +491,16 @@ class _MatchScreenState extends State<MatchScreen> with WidgetsBindingObserver {
     return _pintarFin(l, fin);
   }
 
-  /// Sin conexión no hay Match, pero sí lo guardado en el móvil.
+  /// Sin conexión no hay Match, pero sí lo guardado en el móvil. Sin nada
+  /// guardado, la Biblioteca tampoco abriría: no se manda allí a nadie.
   Widget _pintarError(AppLocalizations l, Object error) {
+    final sinRed = esSinRed(error);
     final guardadas = _guardadas;
+    final conGuardadas = sinRed && guardadas > 0;
     return Column(
       children: [
         Expanded(
-          child: esSinRed(error) && guardadas > 0
+          child: conGuardadas
               ? EstadoVacio(
                   titulo: l.matchSinConexionTitulo,
                   texto: l.matchSinConexionTexto(guardadas),
@@ -506,17 +509,12 @@ class _MatchScreenState extends State<MatchScreen> with WidgetsBindingObserver {
                 )
               : ErrorCarga(error: error, onReintentar: _reintentar),
         ),
-        TextButton(
-          key: const ValueKey('match_error_otra'),
-          onPressed: guardadas > 0 && esSinRed(error)
-              ? _reintentar
-              : _aBiblioteca,
-          child: Text(
-            guardadas > 0 && esSinRed(error)
-                ? l.errorReintentar
-                : l.matchIrBiblioteca,
+        if (conGuardadas || !sinRed)
+          TextButton(
+            key: const ValueKey('match_error_otra'),
+            onPressed: conGuardadas ? _reintentar : _aBiblioteca,
+            child: Text(conGuardadas ? l.errorReintentar : l.matchIrBiblioteca),
           ),
-        ),
         const SizedBox(height: AppSpacing.md),
       ],
     );

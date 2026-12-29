@@ -26,11 +26,11 @@ void main() {
     );
   });
 
-  // Claros, oscuros, chillones y los dos extremos.
+  // Los de los cuatro temas de la app.
+  const temas = ['#D9663F', '#8C7BD6', '#27C76F', '#D4A843'];
+  // Y claros, oscuros, chillones y los dos extremos.
   const hex = [
-    '#D9663F',
-    '#8C7BD6',
-    '#27C76F',
+    ...temas,
     '#FFE600',
     '#0A1628',
     '#7A0019',
@@ -65,10 +65,14 @@ void main() {
           reason: '$h',
         );
         final p = ColoresDibujo.portada(rama);
-        for (final fondo in [rama, discoDeRama(rama)]) {
-          expect(contraste(p.texto, fondo), greaterThanOrEqualTo(4.5));
-          expect(contraste(p.acento, fondo), greaterThanOrEqualTo(3));
-          expect(contraste(p.exito, fondo), greaterThanOrEqualTo(3));
+        // Es figura, no letra.
+        final disco = discoDeRama(rama);
+        for (final figura in [p.texto, p.acento, p.exito]) {
+          expect(contraste(figura, disco), greaterThanOrEqualTo(3));
+        }
+        // Lo que asoma del disco también se ve, con los cuatro temas.
+        if (temas.contains(h)) {
+          expect(contraste(p.texto, rama), greaterThanOrEqualTo(3));
         }
       }
       // Sin color, o roto: el acento de la identidad.

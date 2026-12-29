@@ -109,7 +109,10 @@ class HojaLectura extends StatelessWidget {
               : () => s.ajustarLectura(
                   s.lectura.value.copia(paso: s.lectura.value.paso + delta),
                 ),
-          icon: ExcludeSemantics(child: Text('A', style: estilo)),
+          icon: ExcludeSemantics(
+            // Es un dibujo de la letra, no letra: no crece.
+            child: Text('A', style: estilo, textScaler: TextScaler.noScaling),
+          ),
         );
     return Row(
       children: [

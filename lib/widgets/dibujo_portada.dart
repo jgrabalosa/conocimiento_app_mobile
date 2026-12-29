@@ -38,7 +38,7 @@ class DibujoPortada extends StatelessWidget {
           child: Icon(
             iconoDeRama(codigoRama),
             size: alto * 0.55,
-            color: sobreRama(rama),
+            color: colores.texto,
           ),
         ),
       );
@@ -55,7 +55,7 @@ class DibujoPortada extends StatelessWidget {
       quieto: quieto,
       activo: activo,
       colores: colores,
-      colorBoton: colores.texto,
+      colorBoton: sobreRama(rama),
       altoMaximo: alto * 0.84,
       envolver: _disco,
     );

@@ -83,7 +83,10 @@ class CeldaPildora extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             Text(
               celda.titulo,
-              maxLines: 3,
+              // Con la letra grande, entero.
+              maxLines: MediaQuery.textScalerOf(context).scale(1) <= 1.3
+                  ? 3
+                  : null,
               overflow: TextOverflow.ellipsis,
               style: letra.labelMedium?.copyWith(color: t.text),
             ),
@@ -137,7 +140,7 @@ class CeldaTapada extends StatelessWidget {
                   '?',
                   style: Theme.of(
                     context,
-                  ).textTheme.titleMedium?.copyWith(color: t.text),
+                  ).textTheme.titleLarge?.copyWith(color: t.text),
                 ),
               ),
             ),
