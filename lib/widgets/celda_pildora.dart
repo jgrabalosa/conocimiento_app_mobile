@@ -31,6 +31,7 @@ class CeldaPildora extends StatelessWidget {
     final forma = formaIdentidad(id, radio: id.radioSecundario);
     final leida = celda.estado == EstadoCelda.leida;
     final minutos = celda.minutos;
+    final grande = MediaQuery.textScalerOf(context).scale(1) > 1.3;
     return Semantics(
       container: true,
       button: true,
@@ -83,11 +84,10 @@ class CeldaPildora extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             Text(
               celda.titulo,
-              // Con la letra grande, entero.
-              maxLines: MediaQuery.textScalerOf(context).scale(1) <= 1.3
-                  ? 3
-                  : null,
-              overflow: TextOverflow.ellipsis,
+              // Con la letra grande, entero: con «ellipsis» y sin tope de líneas
+              // se queda en una.
+              maxLines: grande ? null : 3,
+              overflow: grande ? null : TextOverflow.ellipsis,
               style: letra.labelMedium?.copyWith(color: t.text),
             ),
             if (!leida && minutos != null)
