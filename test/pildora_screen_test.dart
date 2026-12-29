@@ -241,8 +241,11 @@ void main() {
       await asentar(tester);
       await alFinal(tester);
       expect(find.text('Al empezar pensabas como Ana Miga'), findsOneWidget);
-      expect(find.text('«Bastante». ¿Sigues ahí?'), findsOneWidget);
-      expect(find.text('Firme. Y ahora, con motivos.'), findsNothing);
+      expect(find.text('«Bastante». ¿Y ahora?'), findsOneWidget);
+      expect(
+        find.text('Firme. Yo he cambiado de idea tres veces mientras leías.'),
+        findsNothing,
+      );
       await tester.tap(clave('sigo_no'));
       await asentar(tester);
       expect(
@@ -263,7 +266,10 @@ void main() {
       expect(find.textContaining('pensabas como'), findsNothing);
       await tester.tap(clave('sigo_si'));
       await asentar(tester);
-      expect(find.text('Firme. Y ahora, con motivos.'), findsOneWidget);
+      expect(
+        find.text('Firme. Yo he cambiado de idea tres veces mientras leías.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('Saltar tras elegir borra lo elegido', (tester) async {
@@ -311,8 +317,11 @@ void main() {
       await tester.tap(clave('pregunta_opcion_1'));
       await asentar(tester);
       await alFinal(tester);
-      expect(find.text('«Un poco, si llevo linterna». ¿Sigues ahí?'), findsOne);
-      expect(find.text('Firme. Y ahora, con motivos.'), findsNothing);
+      expect(find.text('«Un poco, si llevo linterna». ¿Y ahora?'), findsOne);
+      expect(
+        find.text('Firme. Yo he cambiado de idea tres veces mientras leías.'),
+        findsNothing,
+      );
     });
 
     testWidgets('terminar manda una lectura sin rastro de la pregunta', (
@@ -458,7 +467,7 @@ void main() {
     m.api.errores.clear();
     await tester.tap(clave('pildora_guardar'));
     await asentar(tester);
-    expect(find.byTooltip('Quitar de guardados'), findsOneWidget);
+    expect(find.byTooltip('Quitar de Guardadas'), findsOneWidget);
     expect(m.api.llamadas.last, 'guardar 3 true');
     await tester.tap(clave('pildora_compartir'));
     expect(m.compartidos.single, contains('Por qué bostezan'));
@@ -611,7 +620,7 @@ void main() {
         },
       );
       await hastaElFinal(tester);
-      expect(find.text('Venga, el reto'), findsOneWidget);
+      expect(find.text('Vamos con el reto'), findsOneWidget);
       await tocar(tester, 'pildora_terminar');
       expect(find.text('El reto'), findsOneWidget);
       await tocar(tester, 'reto_opcion_1');
@@ -1654,7 +1663,7 @@ void main() {
     }
 
     Future<void> cerrarHoja(WidgetTester tester) async {
-      await tester.drag(find.text('Cómo lo lees'), const Offset(0, 600));
+      await tester.drag(find.text('Tamaño y fondo'), const Offset(0, 600));
       await asentar(tester);
     }
 
@@ -1678,7 +1687,7 @@ void main() {
       expect(clave('lectura_ajustes'), findsNothing);
       await alSiguiente(tester);
       expect(clave('lectura_ajustes'), findsOneWidget);
-      expect(find.byTooltip('Cómo lo lees'), findsOneWidget);
+      expect(find.byTooltip('Tamaño y fondo'), findsOneWidget);
       // Guardar va justo después.
       final aa = tester.getRect(clave('lectura_ajustes'));
       final guardar = tester.getRect(clave('pildora_guardar'));

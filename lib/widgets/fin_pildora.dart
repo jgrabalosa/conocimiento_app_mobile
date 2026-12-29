@@ -66,8 +66,8 @@ class FinPildora extends StatelessWidget {
   final Color acento;
 
   /// A Match, a por otra.
-  final VoidCallback alOtra;
-  final VoidCallback alBiblioteca;
+  final VoidCallback? alOtra;
+  final VoidCallback? alBiblioteca;
 
   @override
   Widget build(BuildContext context) {
@@ -134,6 +134,14 @@ class FinPildora extends StatelessWidget {
                           color: t.pointsText,
                         ),
                         ladoMoneda: 20,
+                      ),
+                    ],
+                    if (premio.topeAlcanzado) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      Text(
+                        l.retoTope,
+                        textAlign: TextAlign.center,
+                        style: letra.bodyLarge?.copyWith(color: t.textMuted),
                       ),
                     ],
                     if (racha > 1) ...[

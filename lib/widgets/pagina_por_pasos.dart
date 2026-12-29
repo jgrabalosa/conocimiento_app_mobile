@@ -351,13 +351,17 @@ class _PaginaPorPasosState extends State<PaginaPorPasos> {
     final texto = tocaJuego
         ? juego
         : AppLocalizations.of(context)!.pildoraTocaParaSeguir;
-    return Text(
-      texto,
-      key: const ValueKey('pasos_pista'),
-      style: LetraLectura.en(
-        context,
-        tocaJuego ? _ramaLegible(t) : t.textMuted,
-      ).nota,
+    // «Toca donde quieras» no vale con TalkBack: ahí se sigue con el botón.
+    return ExcludeSemantics(
+      excluding: !tocaJuego,
+      child: Text(
+        texto,
+        key: const ValueKey('pasos_pista'),
+        style: LetraLectura.en(
+          context,
+          tocaJuego ? _ramaLegible(t) : t.textMuted,
+        ).nota,
+      ),
     );
   }
 }

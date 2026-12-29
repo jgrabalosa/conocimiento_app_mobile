@@ -27,6 +27,8 @@ class BarraSegmentos extends StatelessWidget {
     final apagado = tintas(context).inactivo;
     return Semantics(
       label: etiquetaSemantica,
+      // Al pasar de tarjeta, TalkBack dice por cuál va.
+      liveRegion: etiquetaSemantica != null,
       child: Row(
         children: [
           for (var i = 0; i < total; i++)

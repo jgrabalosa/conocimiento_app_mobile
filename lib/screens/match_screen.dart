@@ -132,6 +132,11 @@ class _MatchScreenState extends State<MatchScreen> with WidgetsBindingObserver {
   @override
   void didUpdateWidget(MatchScreen anterior) {
     super.didUpdateWidget(anterior);
+    // En la Biblioteca se puede leer o quitar: al volver, ya no se sabe si espera.
+    if (!widget.activa && anterior.activa && _aLaBiblioteca) {
+      _aLaBiblioteca = false;
+      _apartada = null;
+    }
     // Al volver a la pestaña tras un fallo, se prueba otra vez.
     if (widget.activa && !anterior.activa) {
       if (_error != null) _reintentar();
@@ -173,13 +178,23 @@ class _MatchScreenState extends State<MatchScreen> with WidgetsBindingObserver {
     _reloj?.cancel();
     if (_mano.isNotEmpty) return;
     _reloj = Timer(_paciencia, () async {
-      final guardadas = (await _servicios!.copias.guardadas()).length;
+      final guardadas = await _sinLeer();
       if (!mounted || !_pidiendo || _mano.isNotEmpty || guardadas == 0) return;
       setState(() {
         _guardadas = guardadas;
         _tarda = true;
       });
     });
+  }
+
+  /// Las guardadas en el móvil que faltan por leer: lo acabado sin red espera en
+  /// la cola y su copia sigue ahí.
+  Future<int> _sinLeer() async {
+    final s = _servicios!;
+    final leidas = {
+      for (final p in s.colaLecturas.pendientes.value) p.peticion.pildoraId,
+    };
+    return (await s.copias.guardadas()).difference(leidas).length;
   }
 
   /// Se ha leído algo, o ha cambiado lo que tiene: puede haber más que antes.
@@ -222,7 +237,7 @@ class _MatchScreenState extends State<MatchScreen> with WidgetsBindingObserver {
       // sabe qué hay de verdad.
       otraVez = _mano.isEmpty && _fin == null;
     } catch (e) {
-      final guardadas = (await _servicios!.copias.guardadas()).length;
+      final guardadas = await _sinLeer();
       if (!mounted || vuelta != _vuelta) return;
       _guardadas = guardadas;
       // Con cartas en la mano no se dice nada: se volverá a pedir.
@@ -351,7 +366,9 @@ class _MatchScreenState extends State<MatchScreen> with WidgetsBindingObserver {
         _cabecera(context, l),
         Expanded(child: _cuerpo(context, l)),
         // Con carta, el botón va con los suyos; sin ella, aquí.
-        if (_apartada != null && _mano.isEmpty && _recuerdo == null)
+        if (_apartada != null &&
+            _mano.isEmpty &&
+            (_recuerdo == null || _solo != null))
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.md),
             child: Center(
@@ -439,7 +456,8 @@ class _MatchScreenState extends State<MatchScreen> with WidgetsBindingObserver {
   );
 
   Widget _cuerpo(BuildContext context, AppLocalizations l) {
-    final recuerdo = _recuerdo;
+    // Quien viene a buscar una de un tema, primero su carta.
+    final recuerdo = _solo == null ? _recuerdo : null;
     if (recuerdo != null) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(

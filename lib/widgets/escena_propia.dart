@@ -110,6 +110,10 @@ class _EscenaPropiaState extends State<EscenaPropia>
   bool _empezada = false;
   String _pista = '';
 
+  /// Se ha tocado el dibujo en este paso, y cuánto hace.
+  bool _jugado = false;
+  double _desdeToque = 0;
+
   /// Lo último que enseñó, si el dibujo lo tiene ya otra tarjeta.
   ui.Picture? _foto;
 
@@ -158,6 +162,7 @@ class _EscenaPropiaState extends State<EscenaPropia>
     _dibujo
       ..quieto = _reducir
       ..pon(widget.tarjeta, widget.paso, widget.entero || _reducir);
+    _jugado = false;
     _lleva = 0;
     _pasado = widget.entero || _reducir;
     _espera = _pasado ? 0 : widget.ritmo.espera;
@@ -179,6 +184,7 @@ class _EscenaPropiaState extends State<EscenaPropia>
   void _pasar(Duration t) {
     var dt = (t - _antes).inMicroseconds / 1e6;
     _antes = t;
+    _desdeToque += dt;
     if (!_mia) return _parar();
     if (_espera > 0) {
       _espera -= dt;
@@ -195,6 +201,14 @@ class _EscenaPropiaState extends State<EscenaPropia>
       }
     }
     _mirarPista();
+  }
+
+  /// Un toque que el dibujo no quiere. Como en `EscenaPorPasos`: sin jugar, fallar
+  /// por poco no se lleva la tarjeta, y recién jugado, un segundo toque tampoco.
+  void _tocar() {
+    if (_pista.isNotEmpty && !_jugado) return;
+    if (_jugado && _desdeToque < 0.7) return;
+    widget.alSeguir?.call();
   }
 
   void _mirarPista() {
@@ -228,6 +242,8 @@ class _EscenaPropiaState extends State<EscenaPropia>
                   if (!_dibujo.baja(p.dx / escala, p.dy / escala)) return false;
                   _espera = 0;
                   _velocidad = 1;
+                  _jugado = true;
+                  _desdeToque = 0;
                   return true;
                 })
                 ..alMover = ((p) => _dibujo.mueve(p.dx / escala, p.dy / escala))
@@ -238,7 +254,7 @@ class _EscenaPropiaState extends State<EscenaPropia>
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             excludeFromSemantics: true,
-            onTap: widget.alSeguir,
+            onTap: _tocar,
             child: Semantics(
               image: true,
               label: AppLocalizations.of(context)!.pildoraVisual,

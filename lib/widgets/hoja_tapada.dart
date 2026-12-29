@@ -10,6 +10,7 @@ Future<bool> mostrarHojaTapada(
   BuildContext context, {
   required Celda celda,
   required CuentaSubtema subtema,
+  bool elegido = true,
 }) async {
   final buscar = await showModalBottomSheet<bool>(
     context: context,
@@ -41,7 +42,9 @@ Future<bool> mostrarHojaTapada(
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
-                celda.abierta
+                !elegido
+                    ? l.tapadaApagada(subtema.titulo)
+                    : celda.abierta
                     ? l.tapadaAbierta(subtema.titulo)
                     : l.tapadaCerrada(subtema.titulo),
                 style: letra.bodyMedium?.copyWith(color: t.textMuted),

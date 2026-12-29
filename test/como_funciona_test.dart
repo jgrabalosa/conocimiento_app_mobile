@@ -116,6 +116,8 @@ void main() {
         final t = await textos();
 
         for (final a in ApartadoComoFunciona.values) {
+          // La lista no monta lo que queda lejos: primero se baja hasta él.
+          await tester.scrollUntilVisible(find.text(a.titulo(t)), 200);
           await tester.ensureVisible(find.text(a.titulo(t)));
           await asentar(tester);
           await tester.tap(find.text(a.titulo(t)));

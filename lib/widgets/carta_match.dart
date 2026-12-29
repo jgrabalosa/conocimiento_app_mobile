@@ -157,6 +157,8 @@ class _CartaMatchState extends State<CartaMatch>
                     ),
                   ),
                 GestureDetector(
+                  // TalkBack decide con los botones, no desplazando.
+                  excludeFromSemantics: true,
                   // Desde donde se puso el dedo: la carta no se le escapa.
                   dragStartBehavior: DragStartBehavior.down,
                   onPanDown: (d) => _giro =
