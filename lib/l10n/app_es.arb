@@ -402,15 +402,17 @@
   "fuentesTitulo": "De dónde sale todo esto",
   "fuentesAutores": "Quién lo pensó",
   "fuentesVacio": "Esta píldora aún no tiene las fuentes puestas.",
-  "entradaTitulo": "Hola, soy Nori",
-  "entradaTituloNombre": "Hola, soy {nombre}",
-  "@entradaTituloNombre": {
-    "placeholders": {
-      "nombre": {"type": "String"}
-    }
+  "entradaSaludo": "Hola, soy {nori}. Te cuento ideas de libros en dos minutos.",
+  "@entradaSaludo": {
+    "description": "La primera pantalla. {nori}: Nori, o el nombre que le haya puesto en otra app de Norday.",
+    "placeholders": { "nori": { "type": "String" } }
   },
-  "entradaTexto": "Te cuento ideas de libros en unos minutos. Quita lo que no te apetezca.",
-  "entradaEmpezar": "Empezar",
+  "entradaPregunta": "¿Cuál te cuento primero?",
+  "entradaPreguntaUna": "¿Te cuento esta?",
+  "entradaEligeTu": "Elige tú, {nori}",
+  "@entradaEligeTu": {
+    "placeholders": { "nori": { "type": "String" } }
+  },
   "logroPrimeraPildora": "Primera píldora",
   "logroDescPrimeraPildora": "Termina tu primera píldora. Me la guardo de recuerdo.",
   "logroPrimerAcierto": "Primer acierto",

@@ -64,6 +64,8 @@ List<List<EntradaMenuNorday>> gruposMenuConocimiento(
         alCerrarSesion: () => unawaited(cerrarSesion(context)),
       ),
     );
+    // Allí se puede borrar la cuenta: lo guardado en el móvil se va con ella.
+    if (await s.usuarioActual() == null) return s.copias.borrarTodo();
     // También se puede guardar la cuenta desde allí.
     final sigueInvitado = await ApiServiceCore.esInvitado();
     if (invitado && !sigueInvitado) s.avisarCuentaGuardada();

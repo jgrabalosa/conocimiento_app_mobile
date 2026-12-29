@@ -24,17 +24,41 @@ eso, la bienvenida del core (Google, correo o «Empezar sin cuenta»).
 Con sesión entra `PortalConocimiento`. **Quien ya entró alguna vez en ese móvil**
 (`conocimiento_ha_entrado_<id>`) pasa directo a `HomeShell`, con red o sin ella, con
 lo último que se supo de los retos (`conocimiento_retos_activos_<id>`), y `GET /temas`
-va por detrás. **La primera vez** sí se pregunta: si `nuevo` (aún no ha elegido temas
+va por detrás. **La primera vez** sí se pregunta: si `nuevo` (aún no ha guardado temas
 ni ha leído nada en esta app), la entrada; si no, `HomeShell`. Lo decide el backend,
 no un dato local.
 
+**Si el servidor deja de admitir la sesión** (un 401: caducada, la contraseña cambiada
+en otro móvil o la cuenta borrada desde otra app de Norday), el core la quita y llama a
+`ApiServiceCore.alCaducarSesion`; aquí es `alPerderSesion` (`services/arranque.dart`): al
+login con el aviso y fuera las copias del móvil (`sin-conexion.md`). Un invitado no se
+entera: el core renueva su sesión solo.
+
 ## La entrada corta
-Bienvenida → `EntradaScreen` (`screens/entrada_screen.dart`) → Match. Solo la
-primera vez de esa cuenta; la bienvenida del core no se toca. Una pantalla: Nori,
-«Hola, soy Nori» y los temas (`SelectorTemas`, **todos encendidos**, con cuántas
-píldoras hay de cada uno) y, abajo, «Empezar», que los guarda (`PUT /temas`) y
-entra. Guardar es también lo que dice que ya no es nuevo. Sin ningún tema
-publicado no hay entrada: va al shell.
+Bienvenida → `EntradaScreen` (`screens/entrada_screen.dart`) → la píldora elegida →
+Match. Solo la primera vez de esa cuenta; la bienvenida del core no se toca. **No se
+eligen temas** (Quim, 29-dic): Nori pregunta «¿Cuál te cuento primero?» y enseña el gancho
+de una píldora de cada tema, con su dibujo; se toca una, o «Elige tú, Nori», que abre una
+de las que se ven. Los temas quedan todos encendidos y se cambian en «Tus temas».
+
+- **Los ganchos los da el servidor** (`GET /match?subtemaId=`, uno por tema, a la vez, de
+  un subtema suyo al azar; si de ese no hay, de otro). Cuatro sitios: con menos temas, más
+  de los que hay, por turnos (`repartirGanchos`); con más, cuatro al azar en su orden. Con
+  una sola, «¿Te cuento esta?», sin botón. Un gancho largo se ve entero: la tarjeta crece
+  (`GanchoEntrada`).
+- **Mientras llegan**, los huecos. Si uno tarda más de 4 s y ya hay otros, salen esos. Si
+  falla alguno, los demás ocupan su sitio; si fallan todos, el error con «Reintentar».
+- **Al elegir** (`PortalConocimiento._abrirPrimera`) se abre la píldora por su portada,
+  encima, y es como un corazón de Match: queda en «Por leer» (`ponerEnCola`). El shell se
+  monta debajo cuando ella ya tapa la pantalla y está apuntada en «Por leer» (4 s como
+  mucho), para que no asome ni Match la repita. Si se cierra antes, se monta en ese
+  momento: nunca se vuelve a la entrada.
+- **No sale más**: en ese móvil, por `conocimiento_ha_entrado_<id>`, que se pone al elegir;
+  en otro, porque se guardan los temas tal como están (`PUT /temas`, sin nada apagado), y
+  eso es lo que dice que ya no es nuevo. Va por detrás; si falla, el servidor los da por
+  encendidos igual.
+- **Sin ninguna que enseñar** no hay entrada: va al shell, sin apuntar nada; saldrá cuando
+  las haya.
 
 **Qué se pide y cuándo.** Nada antes de leer. **El primer día, el aviso; desde el
 segundo, la identidad y «¿Cómo nos conociste?», nunca las dos juntas.** Lo decide
@@ -126,7 +150,7 @@ Nori» los mide el core.
 
 | Evento | Cuándo | Parámetros |
 |---|---|---|
-| `entrada_temas` | «Empezar» en la entrada | `encendidos` |
+| `entrada_pildora` | se elige la primera, en la entrada | `pildora`, `elige` (`usuario`, `nori`) |
 | `temas_cambiados` | se guarda «Tus temas» con algo cambiado | `encendidos` |
 | `pildora_empezada` | se pasa de la portada | `pildora` |
 | `pildora_abandonada` | se cierra a medio leer (no al releer) | `pildora`, `pagina`, `total` |

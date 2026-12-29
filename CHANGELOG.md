@@ -13,7 +13,8 @@ comparte las monedas, a Nori y las identidades. (Cómo se construyó, en
 `git log`.)
 
 - **La entrada:** «Continuar con Google», «Entrar con mi correo» o «Empezar sin
-  cuenta»; quitas lo que no te apetezca leer y a Match. Sin cuenta se usa entera, y
+  cuenta»; Nori te pregunta «¿Cuál te cuento primero?», con una píldora de cada tema, y la
+  que toques se abre. O que elija él. Sin cuenta se usa entera, y
   «Guarda a Nori» la pasa a una cuenta (si ya existe, junta lo de las dos).
 - **Match:** Nori te enseña una píldora, con su libro y su autor. Si te gusta, corazón:
   se abre, y si la dejas para otro rato te espera en la Biblioteca. Si no, ✕ y sale otra.
@@ -31,7 +32,7 @@ comparte las monedas, a Nori y las identidades. (Cómo se construyó, en
   lado pasas de tarjeta. Al final, la idea en una frase,
   «Pruébalo hoy» y las fuentes. La puedes guardar y compartir.
 - **«¿Tú qué crees?»:** antes de leer, dices qué piensas; al final, si has
-  cambiado de idea. Nadie te pone nota, y no sale de tu móvil.
+  cambiado de idea. Nadie te pone nota, no sale de tu móvil y te la puedes saltar.
 - **«Aa»:** el tamaño de la letra y el color del papel, a tu gusto.
 - **Escuchar:** en las que llevan audio. Oírla hasta el final cuenta como leerla.
 - **Al acabar:** lo que has ganado, los días seguidos que llevas, cómo va ese

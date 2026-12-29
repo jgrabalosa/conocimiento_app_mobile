@@ -38,7 +38,7 @@ void main() {
     };
     await abre(t, m);
     await toca(t, k('pildora_siguiente'));
-    await dosToques(t, k('pregunta_saltar'), 150);
+    await dosToques(t, k('pildora_siguiente'), 150);
     expect(find.text('Una farola no hace verano'), findsOneWidget);
   });
 

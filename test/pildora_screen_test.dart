@@ -28,6 +28,10 @@ import 'montaje.dart';
 
 Finder clave(String k) => find.byKey(ValueKey(k));
 
+/// El botón principal de una tarjeta, con ese texto.
+Finder boton(String texto) =>
+    find.descendant(of: clave('pildora_siguiente'), matching: find.text(texto));
+
 Future<Montaje> abrir(
   WidgetTester tester, {
   PildoraCompleta? pildora,
@@ -210,8 +214,10 @@ void main() {
       expect(find.text('Una farola no hace verano'), findsNothing);
       final barra = tester.widget<BarraSegmentos>(clave('pildora_progreso'));
       expect((barra.hechos, barra.total), (2, 6));
-      expect(find.text('Vamos a verlo'), findsOneWidget);
-      expect(clave('pregunta_saltar'), findsOneWidget);
+      // Un solo botón, y dice lo que hace sin haber elegido.
+      expect(boton('Saltar'), findsOneWidget);
+      expect(find.text('Saltar'), findsOneWidget);
+      expect(find.text('Vamos a verlo'), findsNothing);
       final textos = [
         for (final o in tester.widgetList<OpcionRespuesta>(
           find.byType(OpcionRespuesta),
@@ -272,18 +278,49 @@ void main() {
       );
     });
 
-    testWidgets('Saltar tras elegir borra lo elegido', (tester) async {
+    testWidgets('el botón dice «Saltar» hasta que se elige, y es el mismo: ni '
+        'el foco ni TalkBack lo pierden', (tester) async {
       pantalla(tester, tamano: const Size(390, 844));
+      final lector = tester.ensureSemantics();
       await conPregunta(tester);
       await tester.tap(clave('pildora_siguiente'));
       await asentar(tester);
-      await tester.tap(clave('pregunta_opcion_0'));
+      final foco = Focus.of(tester.element(find.text('Saltar')))
+        ..requestFocus();
+      await tester.pump();
+      await tester.pump();
+      final nodo = tester.getSemantics(clave('pildora_siguiente'));
+      expect(
+        nodo,
+        isSemantics(
+          label: 'Saltar',
+          isButton: true,
+          isEnabled: true,
+          isFocused: true,
+          hasTapAction: true,
+        ),
+      );
+
+      // Con el lector, sin tocar la pantalla: el foco se queda donde estaba.
+      tester.semantics.tap(
+        find.semantics.byLabel(RegExp('Un poco, si llevo linterna')),
+      );
       await asentar(tester);
-      await tester.tap(clave('pregunta_saltar'));
-      await asentar(tester);
-      expect(find.text('Una farola no hace verano'), findsOneWidget);
-      await alFinal(tester);
-      expect(clave('sigo_si'), findsNothing);
+      expect(boton('Vamos a verlo'), findsOneWidget);
+      expect(find.text('Saltar'), findsNothing);
+      expect(foco.hasFocus, isTrue);
+      final despues = tester.getSemantics(clave('pildora_siguiente'));
+      expect(despues.id, nodo.id);
+      expect(
+        despues,
+        isSemantics(
+          label: 'Vamos a verlo',
+          isButton: true,
+          isFocused: true,
+          hasTapAction: true,
+        ),
+      );
+      lector.dispose();
     });
 
     testWidgets('seguir sin elegir: nada al final', (tester) async {
@@ -374,7 +411,7 @@ void main() {
           );
           await tester.tap(clave('pildora_siguiente'));
           await asentar(tester);
-          expect(clave('pregunta_saltar'), findsOneWidget);
+          expect(boton('Saltar'), findsOneWidget);
           await tester.ensureVisible(clave('pregunta_opcion_0'));
           // Por un lado: en el centro puede quedar el botón «Seguir leyendo».
           await tester.tapAt(

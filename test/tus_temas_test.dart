@@ -1,4 +1,3 @@
-import 'package:conocimiento_app_mobile/screens/entrada_screen.dart';
 import 'package:conocimiento_app_mobile/services/analytics_conocimiento.dart';
 import 'package:conocimiento_app_mobile/widgets/hoja_temas.dart';
 import 'package:flutter/material.dart';
@@ -169,59 +168,5 @@ void main() {
       );
       lector.dispose();
     });
-  });
-
-  group('la entrada', () {
-    var empezado = 0;
-    Future<void> abrir(WidgetTester tester) async {
-      empezado = 0;
-      await tester.pumpWidget(
-        m.app(
-          EntradaScreen(temas: m.api.temasDados, alEmpezar: () => empezado++),
-        ),
-      );
-      await asentar(tester);
-    }
-
-    testWidgets('todos encendidos, y «Empezar» los guarda', (tester) async {
-      pantalla(tester, tamano: const Size(400, 1400));
-      await abrir(tester);
-      expect(find.text((await textos()).entradaTitulo), findsOneWidget);
-      await tester.tap(_seguir);
-      await asentar(tester);
-      expect(m.api.temasGuardados, [<int>{}]);
-      expect(empezado, 1);
-      expect(eventos, ['entrada_temas {encendidos: 6}']);
-    });
-
-    testWidgets('sin red no pasa: lo dice y se puede repetir', (tester) async {
-      pantalla(tester, tamano: const Size(400, 1400));
-      await abrir(tester);
-      m.api.errores['guardarTemas'] = sinRed;
-      await tester.tap(_seguir);
-      await asentar(tester);
-      expect(empezado, 0);
-      expect(find.text((await textos()).temasErrorGuardar), findsOneWidget);
-      m.api.errores.clear();
-      await tester.tap(_seguir);
-      await asentar(tester);
-      expect(empezado, 1);
-    });
-
-    for (final identidad in identidadesPrueba) {
-      for (final letra in [1.0, 2.0]) {
-        testWidgets('a 320 en $identidad, letra ×$letra, sin desbordes y con '
-            'el botón a la vista', (tester) async {
-          pantalla(tester, identidad: identidad, letra: letra);
-          await abrir(tester);
-          expect(tester.takeException(), isNull);
-          expect(tester.getRect(_seguir).bottom, lessThanOrEqualTo(640));
-          await tester.ensureVisible(_subtema(6));
-          await tester.pump(const Duration(milliseconds: 100));
-          expect(tester.takeException(), isNull);
-          expect(tester.getSize(_subtema(6)).height, greaterThanOrEqualTo(48));
-        });
-      }
-    }
   });
 }

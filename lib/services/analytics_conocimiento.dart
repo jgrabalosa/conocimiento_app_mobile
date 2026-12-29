@@ -42,9 +42,13 @@ class AnalyticsConocimiento {
   static Future<void> temasCambiados(int encendidos) =>
       _medir('temas_cambiados', {'encendidos': encendidos});
 
-  /// Los que quedaron encendidos en la primera elección.
-  static Future<void> entradaTemas(int encendidos) =>
-      _medir('entrada_temas', {'encendidos': encendidos});
+  /// La primera píldora de quien llega nuevo: si la ha elegido él o ha dejado
+  /// que elija Nori.
+  static Future<void> entradaPildora(int pildoraId, {required bool nori}) =>
+      _medir('entrada_pildora', {
+        'pildora': pildoraId,
+        'elige': nori ? 'nori' : 'usuario',
+      });
 
   /// Pasó de la portada.
   static Future<void> pildoraEmpezada(int pildoraId) =>

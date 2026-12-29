@@ -35,8 +35,9 @@ nombre, para no dejar una a medias.
 - **Cuándo:** al ver la Biblioteca; diez segundos después de un cambio
   (`hayCambios`: en Match se deciden varias seguidas); al esconderse la app, si
   había algo a la espera; y al entrar. Además, al abrir una sin leer se guarda.
-- Un 404 borra su copia. Cerrar sesión lo borra todo; al entrar otra cuenta, lo
-  de las demás.
+- Un 404 borra su copia. Cerrar sesión lo borra todo, y también borrar la cuenta o
+  que el servidor deje de admitir la sesión (un 401: puede que la cuenta ya no exista); al
+  entrar otra cuenta, lo de las demás.
 - Todo va en fila (`_enTurno`) y **nunca rompe lo que se está haciendo**: con el
   disco lleno, se sigue sin copia.
 
@@ -44,8 +45,8 @@ nombre, para no dejar una a medias.
 
 - **Al abrir la app**: si esa cuenta ya entró una vez, se pasa sin preguntar
   (`conocimiento_ha_entrado_<id>`, `PortalConocimiento`), con lo último que se supo
-  de los retos (`conocimiento_retos_activos_<id>`). Se apunta al abrir con los temas
-  ya elegidos y, el primer día, al elegirlos.
+  de los retos (`conocimiento_retos_activos_<id>`). Se apunta al abrir, si ya no es
+  nuevo, y el primer día, al elegir la primera píldora.
 - **Biblioteca**: la última, con `bibliotecaSinConexion`. Lo acabado sin red sale
   ya como leído (`Biblioteca.conLeidas`, con lo que hay en `ColaLecturas`).
 - **La píldora**: su copia; al acabar, la lectura va a la cola
