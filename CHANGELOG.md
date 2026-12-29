@@ -30,8 +30,8 @@ comparte las monedas, a Nori y las identidades. (Cómo se construyó, en
   una frase y mueve el dibujo, y a veces te toca a ti: elegir, tocar o arrastrar. De
   lado pasas de tarjeta. Al final, la idea en una frase,
   «Pruébalo hoy» y las fuentes. La puedes guardar y compartir.
-- **«¿Tú qué crees?»:** antes de leer, dices qué piensas; al final, si sigues
-  ahí. Sin respuesta buena, y no sale de tu móvil.
+- **«¿Tú qué crees?»:** antes de leer, dices qué piensas; al final, si has
+  cambiado de idea. Nadie te pone nota, y no sale de tu móvil.
 - **«Aa»:** el tamaño de la letra y el color del papel, a tu gusto.
 - **Escuchar:** en las que llevan audio. Oírla hasta el final cuenta como leerla.
 - **Al acabar:** lo que has ganado, los días seguidos que llevas, cómo va ese

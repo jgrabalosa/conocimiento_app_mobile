@@ -35,10 +35,13 @@ condición. Cuando la app quede en pausa, este fichero pasa a ser su
   con corazón y ✕, y la píldora por su portada (`las-pestanas.md`); el dibujo, al ritmo de su
   frase y pegado a ella (`la-pildora.md`, «Toque a toque»). La app instalada no enseña los
   dibujos hechos con código: deja un hueco. Pide APK nueva.
+- **Repaso a fondo (29-dic)**, en la misma rama: las 57 píldoras redibujadas en sus
+  repositorios privados, la escena en su marco, portadas sobre disco claro, y arreglado lo que
+  salió al usarla con prisa, sin red y con TalkBack (`test/uso_*_test.dart`).
 - **Firebase** (avisos, medición y errores) y el arranque propio: el código, puesto.
 - **Tests**: 51 ficheros `_test.dart`; 740 tests y `flutter analyze`, en verde el
   28-dic-2026 en un clon limpio de `wip-prueba-comun` `7e32bb5`. En `wip-toque-a-toque`,
-  54 ficheros y 789 tests.
+  66 ficheros y 834 tests (29-dic).
 
 **Lo que aún no se ha visto:** está instalada, pero sin probar a fondo; eso va cuando
 estén cargadas las píldoras. En staging hay dos, de ejemplo. Producción sigue en la V51:
