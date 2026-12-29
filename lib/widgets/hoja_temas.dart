@@ -87,6 +87,8 @@ class _HojaTemasState extends State<HojaTemas> {
       }
       return;
     }
+    // Quien elige sus temas quiere verlos: fuera el filtro de uno solo.
+    s.verSolo(null);
     s.avisarTemas();
     unawaited(
       AnalyticsConocimiento.temasCambiados(

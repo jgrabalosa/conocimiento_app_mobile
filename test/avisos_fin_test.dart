@@ -131,7 +131,10 @@ void main() {
       expect(find.byType(TarjetaAvisos), findsNothing);
       expect(find.text('Apuntado'), findsOneWidget);
       expect(
-        find.text('Mañana te aviso a las 20:00. La hora se cambia en el Menú.'),
+        find.text(
+          'Si mañana a las 20:00 aún no has leído, te aviso. '
+          'La hora se cambia en Menú › Ajustes.',
+        ),
         findsOneWidget,
       );
       expect(find.text('Para que no se te olvide'), findsOneWidget);

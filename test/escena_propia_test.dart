@@ -266,6 +266,30 @@ void main() {
     expect(pista(tester), 'Toca donde quieras para seguir.');
   });
 
+  testWidgets('con el juego pendiente, un toque fuera no pasa de paso; recién '
+      'jugado, el segundo toque tampoco', (tester) async {
+    pantalla(tester);
+    await abrir(tester);
+    await tester.tapAt(punto(tester, 180, 200));
+    await asentar(tester);
+    expect(pista(tester), 'Toca abajo.');
+    await tester.tapAt(punto(tester, 180, 40));
+    await asentar(tester);
+    expect(dibujo.pedido.last, '0.1');
+    expect(dibujo.dedo, isEmpty);
+    // Se juega, y a los 200 ms se toca otra vez donde el dibujo no lo quiere.
+    await tester.tapAt(punto(tester, 90, 200));
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.tapAt(punto(tester, 180, 40));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(dibujo.pedido.last, '0.1');
+    // Visto lo que ha pasado, sigue.
+    await asentar(tester);
+    await tester.tapAt(punto(tester, 180, 40));
+    await asentar(tester);
+    expect(dibujo.pedido.last, '0.2');
+  });
+
   testWidgets('un paso que pasa solo, pasa al acabar y una vez', (
     tester,
   ) async {

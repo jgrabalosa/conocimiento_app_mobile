@@ -102,7 +102,7 @@ void main() {
     await tester.pump();
     expect(m.servicios.lectura.value.papel, Papel.sepia);
     // La hoja sigue abierta.
-    expect(find.text('Cómo lo lees'), findsOneWidget);
+    expect(find.text('Tamaño y fondo'), findsOneWidget);
   });
 
   testWidgets('TalkBack: botones con nombre, «Tamaño 2 de 5» y la elegida '
@@ -124,7 +124,7 @@ void main() {
       isSemantics(label: 'Sepia', isButton: true, isSelected: true),
     );
     for (final (p, nombre) in [
-      (Papel.aJuego, 'A juego'),
+      (Papel.aJuego, 'Como la app'),
       (Papel.claro, 'Claro'),
       (Papel.oscuro, 'Oscuro'),
     ]) {
@@ -148,18 +148,18 @@ void main() {
     await tester.tap(find.byKey(HojaLectura.clavePapel(Papel.oscuro)));
     await tester.pump();
     expect(eventos, isEmpty);
-    await tester.drag(find.text('Cómo lo lees'), const Offset(0, 600));
+    await tester.drag(find.text('Tamaño y fondo'), const Offset(0, 600));
     await asentar(tester);
-    expect(find.text('Cómo lo lees'), findsNothing);
+    expect(find.text('Tamaño y fondo'), findsNothing);
     expect(eventos, ['lectura_ajuste {paso: 2, papel: oscuro}']);
   });
 
   testWidgets('cerrarla sin cambiar nada no mide', (tester) async {
     pantalla(tester);
     await abrirHoja(tester);
-    await tester.drag(find.text('Cómo lo lees'), const Offset(0, 600));
+    await tester.drag(find.text('Tamaño y fondo'), const Offset(0, 600));
     await asentar(tester);
-    expect(find.text('Cómo lo lees'), findsNothing);
+    expect(find.text('Tamaño y fondo'), findsNothing);
     expect(eventos, isEmpty);
   });
 
@@ -169,7 +169,7 @@ void main() {
     await tester.tap(find.byKey(HojaLectura.claveMayor));
     await tester.tap(find.byKey(HojaLectura.claveMenor));
     await tester.pump();
-    await tester.drag(find.text('Cómo lo lees'), const Offset(0, 600));
+    await tester.drag(find.text('Tamaño y fondo'), const Offset(0, 600));
     await asentar(tester);
     expect(eventos, isEmpty);
   });

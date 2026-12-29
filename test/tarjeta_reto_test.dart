@@ -400,7 +400,7 @@ void main() {
           find.text('Tu respuesta'),
           find.text('Una explicación inventada.'),
           find.text('Vuelve en 3 días'),
-          find.textContaining('Hucha llena'),
+          find.textContaining('Por hoy no me caben'),
         ];
         for (final f in lee) {
           expect(f, findsOneWidget);
@@ -494,7 +494,7 @@ void main() {
       expect(e.fontSize, greaterThanOrEqualTo(15));
       expect(contraste(e.color!, papel.bg), greaterThanOrEqualTo(7));
       expect(contraste(e.color!, papel.surface), greaterThanOrEqualTo(7));
-      final nota = estilo(tester, find.textContaining('Aquí no hay respuesta'));
+      final nota = estilo(tester, find.textContaining('nadie te pone nota'));
       expect(nota.fontFamily, 'Literata');
       expect(nota.fontSize, greaterThanOrEqualTo(15));
       expect(estilo(tester, find.text('Una')).fontFamily, 'Literata');

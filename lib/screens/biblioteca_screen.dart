@@ -7,7 +7,6 @@ import 'package:norday_flutter_core/norday_flutter_core.dart';
 import '../l10n/app_localizations.dart';
 import '../models/biblioteca.dart';
 import '../models/pestana.dart';
-import '../models/temas.dart';
 import '../services/servicios_conocimiento.dart';
 import '../theme/color_rama.dart';
 import '../widgets/celda_pildora.dart';
@@ -212,8 +211,14 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
 
   void _aMatch() => _servicios!.pedirPestana(PestanaConocimiento.match);
 
-  Future<void> _tapada(Celda c, CuentaSubtema subtema) async {
-    final buscar = await mostrarHojaTapada(context, celda: c, subtema: subtema);
+  Future<void> _tapada(Celda c, Coleccion coleccion) async {
+    final subtema = coleccion.cuenta;
+    final buscar = await mostrarHojaTapada(
+      context,
+      celda: c,
+      subtema: subtema,
+      elegido: coleccion.elegido,
+    );
     if (!buscar || !mounted) return;
     _servicios!.verSolo(subtema);
     _aMatch();
@@ -519,7 +524,7 @@ class _BibliotecaScreenState extends State<BibliotecaScreen> {
         coleccion: s,
         soloEstas: soloEstas,
         alAbrir: _abrir,
-        alTapada: (c) => unawaited(_tapada(c, s.cuenta)),
+        alTapada: (c) => unawaited(_tapada(c, s)),
         alVerLogro: (codigo) => unawaited(irALogro(context, codigo)),
       );
 

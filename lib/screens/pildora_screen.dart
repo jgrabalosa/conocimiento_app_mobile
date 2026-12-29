@@ -184,6 +184,7 @@ class _PildoraScreenState extends State<PildoraScreen> {
     }
     _servicios?.lectura.removeListener(_alCambiarLectura);
     _preparar?.cancel();
+    _paso?.cancel();
     _logros.cerrar();
     _paginas.dispose();
     super.dispose();
@@ -234,9 +235,30 @@ class _PildoraScreenState extends State<PildoraScreen> {
     }
   }
 
-  void _cerrar() => Navigator.of(context).pop();
+  /// Con la última tarjeta contada, cerrar es haberla leído: lo mismo que
+  /// «Terminar».
+  void _cerrar() {
+    final leidaEntera =
+        _fase == _Fase.leyendo &&
+        _tarjetas.isNotEmpty &&
+        !_pildora!.leida &&
+        _pagina == _total - 1 &&
+        _pasoDe(_pagina) + 1 >= (_pasosDe(_pagina)?.pasos ?? 1);
+    if (leidaEntera) {
+      unawaited(_terminar());
+    } else {
+      Navigator.of(context).pop();
+    }
+  }
+
+  /// Se está pasando de página: un segundo toque no se lleva también la que
+  /// llega, ni termina la píldora.
+  bool get _pasando => _paso?.isActive ?? false;
+  Timer? _paso;
 
   void _irA(int pagina) {
+    _paso?.cancel();
+    _paso = Timer(AppMovimiento.medio, () {});
     if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
       _paginas.jumpToPage(pagina);
     } else {
@@ -275,7 +297,7 @@ class _PildoraScreenState extends State<PildoraScreen> {
 
   /// Un toque: el paso siguiente o, si no quedan, la página siguiente.
   void _seguir() {
-    if (_fase != _Fase.leyendo) return;
+    if (_fase != _Fase.leyendo || _pasando) return;
     final paso = _pasoDe(_pagina);
     if (paso + 1 < (_pasosDe(_pagina)?.pasos ?? 0)) {
       setState(() {
@@ -310,6 +332,10 @@ class _PildoraScreenState extends State<PildoraScreen> {
   void _alTerminarAudio() {
     if (_fase != _Fase.leyendo) return;
     unawaited(_terminar());
+  }
+
+  void _pulsarTerminar() {
+    if (!_pasando) unawaited(_terminar());
   }
 
   Future<void> _terminar() async {
@@ -371,7 +397,10 @@ class _PildoraScreenState extends State<PildoraScreen> {
         !await cola.encolar(peticion, usuarioId: usuarioId)) {
       return s.api.enviarLectura(peticion);
     }
-    await cola.procesar(forzar: true);
+    // Guardada ya está: con mala red no se tiene a nadie mirando una rueda.
+    await cola
+        .procesar(forzar: true)
+        .timeout(const Duration(seconds: 4), onTimeout: () {});
     final resultado = cola.resultadoDe(peticion.clave);
     return resultado is LecturaFallida ? null : resultado;
   }
@@ -476,6 +505,9 @@ class _PildoraScreenState extends State<PildoraScreen> {
   }
 
   void _ponerFin(_Final como) {
+    // Sus botones salen donde estaba «Terminar»: un segundo toque no los pulsa.
+    _paso?.cancel();
+    _paso = Timer(const Duration(milliseconds: 600), () {});
     setState(() {
       _final = como;
       _fase = _Fase.fin;
@@ -489,8 +521,8 @@ class _PildoraScreenState extends State<PildoraScreen> {
   /// Sale del fin a [pestana]. Con la píldora completa, antes van las
   /// preguntas de quien llega nuevo.
   Future<void> _salir(PestanaConocimiento pestana) async {
-    if (_saliendo) return;
-    _saliendo = true;
+    if (_saliendo || _pasando) return;
+    setState(() => _saliendo = true);
     if (_completa(_final)) {
       await preguntasDeEntrada(context, racha: _apuntada?.racha?.dias ?? 0);
     }
@@ -514,7 +546,21 @@ class _PildoraScreenState extends State<PildoraScreen> {
       if (!mounted) return;
       setState(() => _pildora = p.conGuardada(poner));
     } catch (_) {
-      if (mounted) aviso.showSnackBar(SnackBar(content: Text(fallo)));
+      if (mounted) {
+        aviso.showSnackBar(
+          SnackBar(
+            content: Text(fallo),
+            // Por encima de los botones de abajo.
+            behavior: SnackBarBehavior.floating,
+            margin: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              0,
+              AppSpacing.md,
+              AppSpacing.xl * 3,
+            ),
+          ),
+        );
+      }
     } finally {
       _guardando = false;
     }
@@ -1000,7 +1046,7 @@ class _PildoraScreenState extends State<PildoraScreen> {
                   onPressed: enviando
                       ? null
                       : ultima
-                      ? _terminar
+                      ? _pulsarTerminar
                       : _seguir,
                   child: enviando
                       ? const SizedBox.square(
@@ -1059,7 +1105,11 @@ class _PildoraScreenState extends State<PildoraScreen> {
         textoAccion: l.pildoraVolver,
         alAccion: _cerrar,
       ),
-      final e => ErrorCarga(error: e, onReintentar: _cargar),
+      final e => ErrorCarga(
+        error: e,
+        onReintentar: _cargar,
+        generico: l.pildoraErrorAbrir,
+      ),
     };
   }
 
@@ -1087,7 +1137,7 @@ class _PildoraScreenState extends State<PildoraScreen> {
             TextButton(
               key: const ValueKey('pildora_listo'),
               onPressed: _cerrar,
-              child: Text(l.pildoraListo),
+              child: Text(l.pildoraDejarla),
             ),
           ],
         ),
@@ -1142,6 +1192,8 @@ class _PildoraScreenState extends State<PildoraScreen> {
     return FinPildora(
       titulo: switch (_final) {
         _ when completa && _apuntado => l.avisosApuntadoTitulo,
+        // Lo que era antes de esta vez.
+        _Final.leida when _pildora!.leida => l.pildoraFinReleida,
         _Final.leida => l.pildoraFin,
         _Final.hecha when _tarjetaAvisos && _diasRetos.contains(1) =>
           l.finMananaTitulo,
@@ -1179,8 +1231,12 @@ class _PildoraScreenState extends State<PildoraScreen> {
             )
           : null,
       acento: acento,
-      alOtra: () => unawaited(_salir(PestanaConocimiento.match)),
-      alBiblioteca: () => unawaited(_salir(PestanaConocimiento.biblioteca)),
+      alOtra: _saliendo
+          ? null
+          : () => unawaited(_salir(PestanaConocimiento.match)),
+      alBiblioteca: _saliendo
+          ? null
+          : () => unawaited(_salir(PestanaConocimiento.biblioteca)),
     );
   }
 }

@@ -12,15 +12,19 @@ class ErrorCarga extends StatelessWidget {
   final Object error;
   final VoidCallback onReintentar;
 
+  /// Lo que se dice si no es de red.
+  final String? generico;
+
   const ErrorCarga({
     super.key,
     required this.error,
     required this.onReintentar,
+    this.generico,
   });
 
   @override
   Widget build(BuildContext context) => EstadoError(
-    texto: MensajesError.de(context, error),
+    texto: MensajesError.de(context, error, generico: generico),
     alReintentar: onReintentar,
   );
 }
