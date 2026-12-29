@@ -46,7 +46,8 @@ mira en todo el `.arb`).
   no», y no vuelve. Caduca a los 7 días. Sin nota, ni monedas, ni servidor. **No
   sale con los retos encendidos** (`retosActivos`) ni mirando un solo subtema.
 - **«Solo Farolas ✕»** (`servicios.soloSubtema`, `verSolo`): se llega desde una
-  tapada de la Biblioteca. No cambia «Tus temas».
+  tapada de la Biblioteca. No cambia «Tus temas»; guardar «Tus temas» sí lo quita. Con él
+  puesto, la carta sale antes que «¿Te acuerdas de esta idea?».
 - **Nunca se queda vacía:** cada `FinMatch` tiene su texto y su botón. Sin red,
   las guardadas en el móvil, si hay; y si el servidor tarda más de 4 s sin nada en la
   mano, se ofrecen mientras llega (`sin-conexion.md`).

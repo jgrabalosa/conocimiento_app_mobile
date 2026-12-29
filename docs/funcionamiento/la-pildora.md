@@ -93,7 +93,7 @@ identidad. Dentro de las tarjetas no hay estrellas, tejados ni manuscrita.
   con la letra del sistema (o la de «Aa») por encima de 1,3, 0,35. Se miden
   juntas: `escala del sistema × factor de «Aa»`.
 
-### Cómo lo lees («Aa»)
+### Tamaño y fondo («Aa»)
 
 - **Qué es.** Un `IconButton` (`lectura_ajustes`, `lecturaAjustes`,
   `LucideIcons.aLargeSmall`) en la barra de arriba de las tarjetas, justo antes
@@ -252,8 +252,10 @@ Flutter que lleva la app. Su animación no trae nada que ver: solo las marcas `p
   salir en otra. Lo tiene la que se ve; al cogerlo otra, la de antes se queda con una foto
   (`DibujoCompartido`).
 - **`EscenaPropia`** le pasa el tiempo, el paso y el dedo. El dibujo dice si se queda el dedo
-  (`baja`); si no lo quiere, el toque sigue. También dice qué se puede hacer (`pista`): vacía,
-  «Toca donde quieras para seguir».
+  (`baja`). También dice qué se puede hacer (`pista`): vacía, «Toca donde quieras para seguir».
+  Si no quiere el dedo, el toque sigue, menos en dos casos, como en las de Lottie: con el juego
+  sin empezar (fallar por poco no se lleva la tarjeta) y en los 0,7 s de después de jugar (si no,
+  no se ve qué ha pasado). Quien no quiera jugar toca la frase o «Siguiente».
 - **«Reducir movimiento»:** cada paso sale acabado; los juegos se mueven, porque los mueve el
   dedo.
 - **TalkBack** no entra en estos juegos. El texto y «Siguiente», sí, y jugar no es obligatorio.
@@ -261,8 +263,8 @@ Flutter que lleva la app. Su animación no trae nada que ver: solo las marcas `p
 ## ¿Tú qué crees?
 
 Una tarjeta `PREGUNTA` (opcional, una por píldora) detrás de la portada: la
-pregunta antes de contar nada. **No es un reto:** no hay respuesta buena, no da
-nada, se puede saltar y no sale del móvil.
+pregunta antes de contar nada. **No es un reto:** nadie pone nota (muchas sí tienen
+una buena, y la cuenta la píldora), no da nada, se puede saltar y no sale del móvil.
 
 - **Formato del texto** (`PreguntaPildora.de`): la pregunta (una o más líneas) y
   una línea `- opción | Autor` por opción (`| Autor` es opcional; el último `|`
@@ -272,7 +274,7 @@ nada, se puede saltar y no sale del móvil.
 - **Qué se guarda:** `_pregunta`, `_elegida` y `_sigue` viven en el estado de la
   pantalla. Ni se guardan ni se envían; la lectura es la de siempre.
 - **Pasar sin elegir** vale, igual que «Saltar» (que además borra lo elegido).
-  Se puede volver y cambiar: manda lo último y «¿Sigues ahí?» empieza de nuevo.
+  Se puede volver y cambiar: manda lo último y «¿Y ahora?» empieza de nuevo.
 - **Al final**, si hay algo elegido, `SigoPensando` va entre la idea y
   «Pruébalo hoy».
 - **Mal escrita** (sin pregunta o con menos de dos opciones) se salta como un
@@ -281,8 +283,11 @@ nada, se puede saltar y no sale del móvil.
 
 ## Lectura
 
-Cada vez que se llega al final se envía una. Se crea una vez (`clave` y hora) y
-los reintentos mandan la misma petición; un doble toque no envía dos. Va por la
+Cada vez que se llega al final se envía una: con «Terminar» o cerrando con la ✕ la última
+tarjeta ya contada (el «Atrás» del móvil no cuenta). Se crea una vez (`clave` y hora) y
+los reintentos mandan la misma petición; un doble toque no envía dos. Mientras se pasa de
+página, y en los primeros 0,6 s del final, los botones de abajo no hacen caso: si no, un
+toque de más se salta una tarjeta o el final. Con mala red se esperan 4 s y la cola sigue. Va por la
 cola (`docs/funcionamiento/cola-de-lecturas.md`): se guarda en el móvil y se
 envía; si no llega, la píldora acaba en el fin «guardada».
 
