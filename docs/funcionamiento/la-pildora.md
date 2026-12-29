@@ -21,7 +21,8 @@ calcula. Salir a medias no pregunta ni envía nada.
    **Ninguna portada sale vacía** (`DibujoPortada`, que usan también
    Match y la Biblioteca): sin dibujo, el mismo disco lleva el icono de
    su rama (`iconoDeRama(codigo)`: `mente` cerebro, `filosofia` templo, `finanzas` monedas,
-   `productividad` diana, lo demás un libro; en `sobreRama`, sin semántica). Un
+   `productividad` diana, lo demás un libro; sin semántica). El disco es siempre claro
+   (`discoDeRama`): la línea del dibujo sale oscura y sus rellenos no se borran. Un
    SVG que no se puede pintar sigue sin verse: `VisualPildora` lo oculta y no
    cae al icono.
 2. **Contenido** (`PaginaContenido`): antetítulo, titular, dibujo y texto. El
@@ -193,11 +194,13 @@ hay marcas o si el JSON está roto, es una tarjeta como las demás.
   deprisa, el paso de antes sale acabado, nunca a medias.
 - **La página** ocupa todo el alto (`ConMas.llena`): titular, escena a todo el ancho,
   un punto por paso, la frase y una línea que dice qué se puede tocar. **La frase va
-  pegada a su dibujo:** en un móvil alto, lo que sobra es algo más de cielo encima del
-  dibujo y, el resto, aire debajo de todo. Todas las frases ocupan su sitio, para que el dibujo no cambie de alto; con la
+  pegada a su dibujo:** en un móvil alto, lo que sobra es aire, casi todo debajo de
+  todo y algo entre el titular y el dibujo. Todas las frases ocupan su sitio, para que el dibujo no cambie de alto; con la
   letra muy grande, solo la de ahora.
-- **La escena es de noche** (`escenaDe`): se dibuja para un fondo oscuro. En un papel
-  claro lleva el suyo (`fondoEscena`); en uno oscuro, el del papel.
+- **La escena es siempre de noche, y de la misma** (`escenaDe`, `fondoEscena`): se
+  dibuja para ese fondo, y las de código tapan con él. Si no es el del papel, va en un
+  marco redondeado con margen (`_AltoEscena.margen`); si lo es (Profundidad, a juego), a
+  sangre.
 - **«Reducir movimiento»:** cada paso sale acabado, sin moverse.
 - **Abrir una animación cuesta:** se hace una vez por tarjeta, y la siguiente se
   prepara a los 600 ms de llegar a una.
@@ -251,7 +254,6 @@ Flutter que lleva la app. Su animación no trae nada que ver: solo las marcas `p
 - **`EscenaPropia`** le pasa el tiempo, el paso y el dedo. El dibujo dice si se queda el dedo
   (`baja`); si no lo quiere, el toque sigue. También dice qué se puede hacer (`pista`): vacía,
   «Toca donde quieras para seguir».
-- **Su noche es la suya** en cualquier papel: tapa con ella partes del dibujo.
 - **«Reducir movimiento»:** cada paso sale acabado; los juegos se mueven, porque los mueve el
   dedo.
 - **TalkBack** no entra en estos juegos. El texto y «Siguiente», sí, y jugar no es obligatorio.
