@@ -48,8 +48,8 @@ condición. Cuando la app quede en pausa, este fichero pasa a ser su
   68 ficheros y 854 tests (29-dic).
 
 **Lo que aún no se ha visto:** está instalada, pero sin probar a fondo; eso va cuando
-estén cargadas las píldoras. En staging hay dos, de ejemplo. Producción sigue en la V51:
-esta app no funciona contra ella.
+estén cargadas las píldoras. En staging están las 57 (sin los
+últimos cambios, que faltan por cargar). Producción está en la V55, sin píldoras.
 
 ## Las ramas
 
@@ -57,12 +57,12 @@ esta app no funciona contra ella.
 |---|---|---|
 | `wip-conocimiento` | la app con el rediseño, hasta el 25-dic | sí, con el core `v0.75.0` |
 | `wip-conocimiento-mejoras` | lo anterior y las mejoras. **Aquí se trabaja**, y aquí está la documentación al día | no: usa piezas del core que aún no tienen tag |
-| `wip-toque-a-toque` | la de mejoras y las píldoras toque a toque. Espera a que Quim las vea en su móvil para entrar en ella | no, por lo mismo |
-| `wip-prueba-toque` | la anterior sobre `wip-prueba-comun`, con el core más nuevo (`6225b1f`, de `wip-core-comun`): **la APK para verlas**. No se mergea nunca | sí |
-| `wip-prueba-comun` | la de mejoras y un commit que solo cambia el core (`pubspec.yaml` y `pubspec.lock`), por commit: `ff4c085`, de `wip-core-comun` | sí. **De aquí salen las APK.** No se mergea nunca |
+| `wip-toque-a-toque` | la de mejoras y las píldoras toque a toque. Espera a que Quim las vea en su móvil para entrar en ella | sí, con el core `v0.78.0` (30-dic) |
+| `wip-prueba-toque` | lo mismo que la anterior, sobre `wip-prueba-comun` y con el mismo core: **la APK para verlas**. No se mergea nunca | sí |
+| `wip-prueba-comun` | la de mejoras y un commit que solo cambia el core (`pubspec.yaml` y `pubspec.lock`), por commit: `ff4c085`, de `wip-core-comun` | sí. De aquí salió la APK del 28-dic. No se mergea nunca |
 
-Cuando el core tenga su versión nueva (la 0.77.0) y su tag, `wip-conocimiento-mejoras`
-pasa a pedirlo y se une a `wip-conocimiento`.
+El core ya tiene su tag (la `v0.77.0`, el 29-dic, y la `v0.78.0`, el 30): cuando Quim dé
+por buena `wip-toque-a-toque`, se une a `wip-conocimiento-mejoras` y esta a `wip-conocimiento`.
 
 ## Decisiones en vigor
 
@@ -124,14 +124,15 @@ En este orden:
    Firebase, el diálogo del permiso tras la primera píldora, que llega un aviso y que se
    mide.
 3. **Arreglar lo que salga**, de uno en uno.
-4. **El core con su versión y su tag** (0.77.0, con el sí de Quim) y, con él, las mejoras a
+4. **El core con su versión y su tag**, hecho (`v0.78.0`), y, con él, las mejoras a
    `wip-conocimiento` («Las ramas»). Sin eso la app no puede ir a `main`.
 5. **La APK en release**: con la clave de subida y su cliente de Google
    (`variantes-y-entornos.md`). Mirar que R8 no se lleva nada (el audio y las
    animaciones, lo primero).
 6. **`main`**: un PR en cada repo (app y backend), con un sí de Quim por cada uno.
-7. **Producción** (de la V52 a la V55, de una vez): con el sí de Quim, después de
-   verla bien en staging y antes de publicar.
+7. **Producción**: el servidor, hecho el 30-dic (V55, `docs/despliegue.md` de
+   `habitos-app`). Faltan las píldoras: importar el contenido, con el sí de Quim, después
+   de verlas bien en staging y antes de publicar.
 8. **Play**: con el sí de Quim. La ficha, los gráficos, las capturas, la declaración
    de datos y la prueba cerrada, sin empezar.
 9. **La voz, lo último.** El botón «Escuchar» está hecho y sale solo en las píldoras
