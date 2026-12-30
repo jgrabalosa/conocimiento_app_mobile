@@ -624,19 +624,19 @@ packages:
   norday_conocimiento_dibujos:
     dependency: "direct main"
     description:
-      path: "paquetes/dibujos_vacio"
-      relative: true
+      path: "/home/claude/paquete/norday_conocimiento_dibujos"
+      relative: false
     source: path
-    version: "0.0.0"
+    version: "0.1.0"
   norday_flutter_core:
     dependency: "direct main"
     description:
       path: "."
-      ref: 6225b1fe65f271ebf75753fcd399fa9834e1c5c4
-      resolved-ref: 6225b1fe65f271ebf75753fcd399fa9834e1c5c4
+      ref: "v0.78.0"
+      resolved-ref: e52d2b2c4d15c72509172b780f6c27f24c8c7c05
       url: "https://github.com/jgrabalosa/norday_flutter_core.git"
     source: git
-    version: "0.76.0"
+    version: "0.78.0"
   objective_c:
     dependency: transitive
     description:

@@ -86,9 +86,8 @@ la palabra entera, salvo lo ganado (`LineaGanado`, del core).
 
 - **`--flavor` siempre** (`produccion` o `prueba`, esta contra staging).
   `lib/entorno.dart` para la app si el flavor y la URL no cuadran: no se quita.
-- **El core va por tag.** El `pubspec.yaml` dice `v0.75.0`, pero **el código ya pide
-  el siguiente, que aún no tiene tag: así no compila.** Se compila desde
-  `wip-prueba-comun`, con ese core por commit (`docs/ESTADO.md`, «Las ramas»).
+- **El core va por tag.** En `wip-toque-a-toque`, `v0.78.0`: compila sola. Las
+  ramas de antes piden `v0.75.0` (`docs/ESTADO.md`, «Las ramas»).
 - `pubspec.lock` se versiona y de él solo cambian las líneas del core;
   `pubspec_overrides.yaml` no se commitea. Sin mover el lock:
   `flutter pub get --enforce-lockfile`.
