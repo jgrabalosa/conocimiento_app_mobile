@@ -48,8 +48,8 @@ Dos variantes, y siempre se indica una con `--flavor`: `produccion`
 (`com.norday.conocimiento.prueba`, «Conocimiento PRUEBA», contra staging). El
 detalle, en `docs/procedimientos/variantes-y-entornos.md`.
 
-**De qué rama.** Mientras el core que necesita no tenga su tag, la app solo compila
-desde `wip-prueba-comun` (el porqué, en `docs/ESTADO.md`, «Las ramas»).
+**De qué rama.** La APK de prueba, desde `wip-prueba-toque`; y con los dibujos de verdad al
+lado (`docs/procedimientos/los-dibujos-propios.md`). Las ramas, en `docs/ESTADO.md`.
 
 ```powershell
 flutter pub get --enforce-lockfile

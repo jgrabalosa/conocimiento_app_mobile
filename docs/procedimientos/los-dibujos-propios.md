@@ -34,7 +34,8 @@ sube**; `git checkout -- pubspec.lock` lo deja como estaba.
 
 - **Mirar que lleva los dibujos:** abrir El genio de la moneda y tocar «Repetir con otras
   mil». Sin ellos no falla nada: la tarjeta sale entera, con su dibujo quieto.
-- El clon de los dibujos, al día y en `main`.
+- El clon de los dibujos, al día y en la rama que toque: hoy, `wip-dibujos-repaso`; cuando
+  Quim la dé por buena, `main`.
 
 ## Si cambia el contrato
 

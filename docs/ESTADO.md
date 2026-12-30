@@ -1,4 +1,4 @@
-# Norday Conocimiento — estado (28-dic-2026)
+# Norday Conocimiento — estado (31-dic-2026)
 
 Aquí: en qué estado está, qué decisiones hay que respetar, qué falta y con qué
 condición. Cuando la app quede en pausa, este fichero pasa a ser su
@@ -10,11 +10,11 @@ condición. Cuando la app quede en pausa, este fichero pasa a ser su
   lleva cada rama, abajo. `main` tiene la de antes, sin nada de esto. Nunca publicada.
 - **Rediseñada del 22 al 23-dic-2026**: Match, Biblioteca, Nori y Menú; las medallas
   son logros; se lee sin conexión, y los retos, apagados.
-- **Su backend**, en la rama `wip-conocimiento` de `habitos-app`, hasta la V55 (la V54
-  es lo suyo; la V55, la seguridad de la cuenta, y va con Spring Boot 3.5.16).
-- **Instalada el 28-dic-2026** en el móvil de Quim: «Conocimiento PRUEBA»,
-  `wip-prueba-comun` `7e32bb5`, contra staging, que lleva desde ese día la V55 y el
-  mismo contrato. Es la primera APK con el rediseño.
+- **Su backend**, en `main` de `habitos-app` y en producción y staging desde el 30-dic, en
+  la V55 (la V54 es lo suyo; la V55, la seguridad de la cuenta).
+- **Instalada el 30-dic-2026** en el móvil de Quim: «Conocimiento PRUEBA»,
+  `wip-prueba-toque` `3c185c0`, contra staging, con las 57 píldoras de la primera versión y
+  sus dibujos. Sustituye a la del 28-dic (`7e32bb5`), la primera con el rediseño.
 - **Abrir sin esperar a la red y otras mejoras (25 y 26-dic)**, en
   `wip-conocimiento-mejoras`: la Biblioteca y las píldoras guardadas salen del móvil si
   el servidor tarda (`sin-conexion.md`); lo empezado, primero, y una sola fila de
@@ -30,11 +30,11 @@ condición. Cuando la app quede en pausa, este fichero pasa a ser su
   el dedo, con sus juegos y el dibujo a todo el ancho (`la-pildora.md`, «Toque a toque»).
   También las que llevan el dibujo hecho con código, que va en un repositorio privado y aquí
   es un hueco (`los-dibujos-propios.md`). Probada en tests con las 57 píldoras de la primera
-  versión (25 en Lottie y 32 con código); **sin ver en un móvil**.
+  versión (25 en Lottie y 32 con código).
 - **Lo que vio Quim al probarla (28 y 29-dic)**, en `wip-toque-a-toque`: Match como Tinder,
   con corazón y ✕, y la píldora por su portada (`las-pestanas.md`); el dibujo, al ritmo de su
-  frase y pegado a ella (`la-pildora.md`, «Toque a toque»). La app instalada no enseña los
-  dibujos hechos con código: deja un hueco. Pide APK nueva.
+  frase y pegado a ella (`la-pildora.md`, «Toque a toque»). Una APK anterior al 30-dic no
+  enseña los dibujos hechos con código: deja un hueco.
 - **Repaso a fondo (29-dic)**, en la misma rama: las 57 píldoras redibujadas en sus
   repositorios privados, la escena en su marco, portadas sobre disco claro, y arreglado lo que
   salió al usarla con prisa, sin red y con TalkBack (`test/uso_*_test.dart`).
@@ -45,20 +45,19 @@ condición. Cuando la app quede en pausa, este fichero pasa a ser su
 - **Firebase** (avisos, medición y errores) y el arranque propio: el código, puesto.
 - **Tests**: 51 ficheros `_test.dart`; 740 tests y `flutter analyze`, en verde el
   28-dic-2026 en un clon limpio de `wip-prueba-comun` `7e32bb5`. En `wip-toque-a-toque`,
-  68 ficheros y 854 tests (29-dic).
+  68 ficheros y 854 tests (30-dic, en un clon limpio, con el core `v0.78.0`).
 
-**Lo que aún no se ha visto:** está instalada, pero sin probar a fondo; eso va cuando
-estén cargadas las píldoras. En staging están las 57 (sin los
-últimos cambios, que faltan por cargar). Producción está en la V55, sin píldoras.
+**Lo que aún no se ha visto:** está instalada, y Quim la está probando a fondo desde el
+30-dic. En staging están las 57 al día. En producción, ninguna.
 
 ## Las ramas
 
 | Rama | Qué lleva | ¿Compila sola? |
 |---|---|---|
 | `wip-conocimiento` | la app con el rediseño, hasta el 25-dic | sí, con el core `v0.75.0` |
-| `wip-conocimiento-mejoras` | lo anterior y las mejoras. **Aquí se trabaja**, y aquí está la documentación al día | no: usa piezas del core que aún no tienen tag |
-| `wip-toque-a-toque` | la de mejoras y las píldoras toque a toque. Espera a que Quim las vea en su móvil para entrar en ella | sí, con el core `v0.78.0` (30-dic) |
-| `wip-prueba-toque` | lo mismo que la anterior, sobre `wip-prueba-comun` y con el mismo core: **la APK para verlas**. No se mergea nunca | sí |
+| `wip-conocimiento-mejoras` | lo anterior y las mejoras. Parada: lo nuevo va en la siguiente | no: pide el core `v0.75.0` y usa piezas de la `v0.77.0` |
+| `wip-toque-a-toque` | la de mejoras y las píldoras toque a toque. **Aquí se trabaja**, y aquí está la documentación al día. Espera a que Quim las vea en su móvil para entrar en ella | sí, con el core `v0.78.0` (30-dic) |
+| `wip-prueba-toque` | lo mismo que la anterior, sobre `wip-prueba-comun` y con el mismo core: **de aquí sale la APK**. No se mergea nunca | sí |
 | `wip-prueba-comun` | la de mejoras y un commit que solo cambia el core (`pubspec.yaml` y `pubspec.lock`), por commit: `ff4c085`, de `wip-core-comun` | sí. De aquí salió la APK del 28-dic. No se mergea nunca |
 
 El core ya tiene su tag (la `v0.77.0`, el 29-dic, y la `v0.78.0`, el 30): cuando Quim dé
@@ -115,9 +114,9 @@ variantes):
 
 En este orden:
 
-1. **Las píldoras, en staging.** No van en este repo: las escribe y las aprueba Quim en
+1. **Las píldoras, en staging**: hecho el 30-dic. No van en este repo: las aprueba Quim en
    el suyo y se cargan con `importar-contenido` (`docs/despliegue.md` de `habitos-app`).
-2. **Probarla a fondo en el móvil** (Quim), con ellas dentro: la entrada con sus cuatro ganchos,
+2. **Probarla a fondo en el móvil** (Quim, en marcha), con ellas dentro: la entrada con sus cuatro ganchos,
    Match con el dedo, una píldora entera, la Biblioteca, tocar una medalla y leer en modo
    avión; con mala red, que se abra al momento; al día siguiente de leer, «¿Te acuerdas
    de esta idea?»; después, las animaciones, el arranque y los bordes de la pantalla; y de
@@ -129,7 +128,7 @@ En este orden:
 5. **La APK en release**: con la clave de subida y su cliente de Google
    (`variantes-y-entornos.md`). Mirar que R8 no se lleva nada (el audio y las
    animaciones, lo primero).
-6. **`main`**: un PR en cada repo (app y backend), con un sí de Quim por cada uno.
+6. **`main`**: el PR de la app, con el sí de Quim. El del backend, hecho el 29-dic.
 7. **Producción**: el servidor, hecho el 30-dic (V55, `docs/despliegue.md` de
    `habitos-app`). Faltan las píldoras: importar el contenido, con el sí de Quim, después
    de verlas bien en staging y antes de publicar.
@@ -146,13 +145,14 @@ apagados.
 ## Cómo ponerse con ella
 
 1. **Entorno** (Windows, `C:\Dev\Conocimiento\conocimiento_app_mobile`): Flutter
-   3.44.4. Para leer y programar, `wip-conocimiento-mejoras`; para compilar,
-   `wip-prueba-comun` («Las ramas»).
+   3.44.4. Para leer y programar, `wip-toque-a-toque`; para la APK,
+   `wip-prueba-toque` («Las ramas»), con los dibujos de verdad
+   (`docs/procedimientos/los-dibujos-propios.md`).
 2. **Primera compilación**: `android/app/google-services.json`
    (`variantes-y-entornos.md`), `flutter pub get --enforce-lockfile` y
    `flutter gen-l10n`.
 3. **Pruebas**: `dart format lib test`, `flutter analyze`, `flutter test`.
 4. **En el móvil**: la APK `prueba` contra staging (`README.md`). Si `pub get` falla la
    primera vez tras cambiar el core: `git checkout -- pubspec.lock`, `flutter clean` y
-   otra vez.
+   otra vez. También si termina con `Failed to parse … package_graph.json`.
 5. **Cambiar el core**: `docs/procedimientos/tocar-el-paquete.md`.
