@@ -32,7 +32,7 @@ compatible con la del core.
 - **En local**: `pubspec_overrides.yaml` con la ruta al clon del core
   (`path: C:/Dev/Norday/norday_flutter_core`: no está al lado de este repo). No
   se commitea (está en `.gitignore`).
-- **Para una APK de prueba**: el core por commit en `wip-prueba-comun` (la rama de
+- **Para una APK de prueba**: el core por commit en la rama de prueba (hoy, `wip-prueba-toque`: la rama de
   trabajo más un commit con solo el `pubspec.yaml` y el `pubspec.lock`), que nunca se
   mergea. Para ponerla al día: unirle la rama de trabajo y, si el core ha cambiado, su
   commit en `ref` y `resolved-ref`. A `main` solo llega el core por tag.
