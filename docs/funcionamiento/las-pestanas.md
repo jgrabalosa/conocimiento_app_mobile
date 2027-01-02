@@ -24,6 +24,10 @@ mira en todo el `.arb`).
   poco alto o la letra por encima de 1,5 se va el dibujo, y lo que no quepa se
   desliza. No sabe nada de red: decide una sola vez y avisa **al salir** de la
   pantalla.
+- **El nombre del tema** (Quim, 2-ene), en una etiqueta arriba a la derecha de la
+  carta, encima del dibujo y sin quitarle sitio; crece con la letra del móvil hasta
+  1,35. Sin dibujo, es una línea encima de la cuenta. TalkBack lo lee una vez, con la
+  carta.
 - **Como Tinder** (Quim, 28-dic): dos botones redondos, la ✕ roja y el corazón verde,
   iguales en todas las identidades. La carta se arrastra con el dedo, gira, enseña su
   sello («¡Match!» o «No») y deja ver la siguiente debajo. Decide al pasar de 100

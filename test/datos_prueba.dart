@@ -23,13 +23,14 @@ PildoraResumen resumenPrueba({
   EstadoPildora estado = EstadoPildora.nueva,
   bool guardada = false,
   int nivel = 1,
+  RamaRef? rama = ramaPrueba,
 }) => PildoraResumen(
   id: id,
   titulo: titulo ?? 'Por qué bostezan las farolas',
   gancho: gancho ?? 'Una pregunta absurda con una respuesta que no lo es.',
   nivel: nivel,
   minutos: 2,
-  rama: ramaPrueba,
+  rama: rama,
   ruta: rutaRefPrueba,
   estado: estado,
   guardada: guardada,
@@ -93,9 +94,11 @@ TarjetaMatch tarjetaPrueba(
   String? portadaSvg,
   String? libro = 'La farola tranquila',
   String? autor = 'Ana Miga',
+  RamaRef? rama = ramaPrueba,
 }) => TarjetaMatch(
   pildora: resumenPrueba(
     id: id,
+    rama: rama,
     titulo: 'Píldora $id',
     gancho: 'Gancho $id: ¿por qué bostezan las farolas?',
   ),

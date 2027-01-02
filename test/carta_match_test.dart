@@ -1,21 +1,78 @@
+import 'dart:math' as math;
+
 import 'package:conocimiento_app_mobile/models/match.dart';
+import 'package:conocimiento_app_mobile/models/pildora.dart';
 import 'package:conocimiento_app_mobile/theme/color_rama.dart';
 import 'package:conocimiento_app_mobile/theme/icono_rama.dart';
 import 'package:conocimiento_app_mobile/widgets/carta_match.dart';
 import 'package:conocimiento_app_mobile/widgets/dibujo_portada.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'montaje.dart';
 
 final _gancho = find.textContaining('Gancho 7');
 final _si = find.byKey(const ValueKey('match_si'));
 final _no = find.byKey(const ValueKey('match_no'));
+final _categoria = find.byKey(const ValueKey('match_categoria'));
+final _dibujo = find.byType(DibujoPortada);
+final _disco = find.descendant(
+  of: _dibujo,
+  matching: find.byWidgetPredicate(
+    (w) => w is DecoratedBox && w.decoration is BoxDecoration,
+  ),
+);
+
+/// Los seis temas, como los manda el servidor.
+const _temas = [
+  RamaRef(id: 1, codigo: 'mente', nombre: 'Mente', color: '#8C7BD6'),
+  RamaRef(id: 2, codigo: 'filosofia', nombre: 'Filosofía', color: '#D9663F'),
+  RamaRef(
+    id: 3,
+    codigo: 'productividad',
+    nombre: 'Productividad',
+    color: '#2F9E9A',
+  ),
+  RamaRef(id: 4, codigo: 'finanzas', nombre: 'Finanzas', color: '#D4A843'),
+  RamaRef(id: 5, codigo: 'ciencia', nombre: 'Ciencia', color: '#5B8DEF'),
+  RamaRef(
+    id: 6,
+    codigo: 'cuerpo-salud',
+    nombre: 'Cuerpo y salud',
+    color: '#7DB04B',
+  ),
+];
+
+ShapeDecoration _pintura(WidgetTester tester) =>
+    tester.widget<DecoratedBox>(_categoria).decoration as ShapeDecoration;
+
+/// Lo que separa la etiqueta del disco, por su contorno de verdad. En negativo,
+/// lo que lo pisa.
+double _aire(WidgetTester tester) {
+  final disco = tester.getRect(_disco);
+  final contorno = _pintura(
+    tester,
+  ).shape.getOuterPath(tester.getRect(_categoria));
+  var menor = double.infinity;
+  for (final tramo in contorno.computeMetrics()) {
+    for (var d = 0.0; d < tramo.length; d += 0.5) {
+      final punto = tramo.getTangentForOffset(d)!.position;
+      menor = math.min(menor, (punto - disco.center).distance);
+    }
+  }
+  return menor - disco.width / 2;
+}
 
 Future<void> _salir(WidgetTester tester) async {
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 400));
 }
+
+/// Vacía la pantalla. Al cambiar de identidad con algo montado, el tema se anima
+/// y la letra que se ve aún es la de antes.
+Future<void> _vaciar(WidgetTester tester) =>
+    tester.pumpWidget(const SizedBox());
 
 void main() {
   late List<DecisionMatch> decisiones;
@@ -263,5 +320,262 @@ void main() {
     await tester.pump();
     final caja = tester.getRect(find.byType(SingleChildScrollView));
     expect(caja.contains(tester.getBottomLeft(libro)), isTrue);
+  });
+
+  group('la categoría', () {
+    testWidgets('arriba a la derecha, sin mover el dibujo ni el texto', (
+      tester,
+    ) async {
+      for (final identidad in identidadesPrueba) {
+        await _vaciar(tester);
+        await montar(
+          tester,
+          identidad: identidad,
+          tarjeta: tarjetaPrueba(
+            7,
+            rama: const RamaRef(id: 1, codigo: 'mente', color: '#8C7BD6'),
+          ),
+        );
+        expect(_categoria, findsNothing);
+        final dibujo = tester.getRect(_dibujo);
+        final gancho = tester.getRect(_gancho);
+
+        await montar(tester, identidad: identidad);
+        expect(
+          find.descendant(of: _categoria, matching: find.text('Mente')),
+          findsOneWidget,
+        );
+        expect(tester.getRect(_dibujo), dibujo, reason: identidad);
+        expect(tester.getRect(_gancho), gancho, reason: identidad);
+        // La carta va a 16 del borde de la pantalla, de 400.
+        final r = tester.getRect(_categoria);
+        expect(384 - r.right, inInclusiveRange(4, 16), reason: identidad);
+        expect(r.top - 16, inInclusiveRange(4, 16), reason: identidad);
+      }
+    });
+
+    testWidgets('sin tema, o sin nombre, la carta queda como antes', (
+      tester,
+    ) async {
+      for (final rama in [
+        null,
+        const RamaRef(id: 1),
+        const RamaRef(id: 1, nombre: '  '),
+      ]) {
+        for (final letra in [1.0, 2.0]) {
+          await montar(
+            tester,
+            letra: letra,
+            tarjeta: tarjetaPrueba(7, rama: rama),
+          );
+          expect(_categoria, findsNothing);
+          // La cuenta, el gancho y el libro: nada más.
+          expect(
+            find.descendant(
+              of: find.byType(SingleChildScrollView),
+              matching: find.byType(Text),
+            ),
+            findsNWidgets(3),
+          );
+        }
+      }
+    });
+
+    testWidgets('se lee sobre su fondo en las seis y en cada identidad', (
+      tester,
+    ) async {
+      for (final identidad in identidadesPrueba) {
+        await _vaciar(tester);
+        for (final rama in _temas) {
+          await montar(
+            tester,
+            identidad: identidad,
+            tarjeta: tarjetaPrueba(7, rama: rama),
+          );
+          final letra = tester.widget<Text>(find.text(rama.nombre));
+          expect(
+            contraste(letra.style!.color!, _pintura(tester).color!),
+            greaterThanOrEqualTo(4.5),
+            reason: '${rama.nombre} en $identidad',
+          );
+        }
+      }
+    });
+
+    testWidgets('se va con la carta, y la de debajo lleva la suya', (
+      tester,
+    ) async {
+      await montar(tester, siguiente: tarjetaPrueba(8, rama: _temas.last));
+      final antes = tester.getCenter(_categoria);
+      final dedo = await tester.startGesture(tester.getCenter(_gancho));
+      await dedo.moveBy(const Offset(60, 0));
+      await tester.pump();
+      expect(tester.getCenter(find.text('Mente')).dx, greaterThan(antes.dx));
+      expect(find.text('Cuerpo y salud'), findsOneWidget);
+      await dedo.up();
+      await _salir(tester);
+    });
+
+    testWidgets('TalkBack la lee una vez, con la carta y antes del subtema', (
+      tester,
+    ) async {
+      final lectura = tester.ensureSemantics();
+      for (final letra in [1.0, 2.0]) {
+        await montar(tester, letra: letra);
+        expect(
+          tester.getSemantics(_gancho).label,
+          allOf(
+            startsWith('Mente\nFarolas 3/12'),
+            contains('Gancho 7'),
+            contains('Ana Miga'),
+          ),
+          reason: '×$letra',
+        );
+        final todo = tester.semantics
+            .simulatedAccessibilityTraversal()
+            .map((n) => n.label)
+            .join('\n');
+        expect('Mente'.allMatches(todo), hasLength(1), reason: '×$letra');
+      }
+      lectura.dispose();
+    });
+
+    testWidgets('sin dibujo es una línea más, encima del subtema', (
+      tester,
+    ) async {
+      for (final identidad in identidadesPrueba) {
+        await _vaciar(tester);
+        for (final (tamano, letra) in [
+          (const Size(320, 640), 2.0),
+          (const Size(393, 420), 1.0),
+        ]) {
+          await montar(
+            tester,
+            identidad: identidad,
+            tamano: tamano,
+            letra: letra,
+            tarjeta: tarjetaPrueba(7, rama: _temas.last),
+          );
+          expect(_dibujo, findsNothing);
+          expect(_categoria, findsNothing);
+          final nombre = tester.getRect(find.text('Cuerpo y salud'));
+          final cuenta = tester.getRect(find.textContaining('Farolas 3/12'));
+          expect(nombre.bottom, lessThanOrEqualTo(cuenta.top));
+          expect(nombre.left, cuenta.left);
+          expect(tester.takeException(), isNull);
+        }
+      }
+    });
+  });
+
+  // Con las letras de verdad: en la de los tests cada letra es un cuadrado y todo
+  // mide de más.
+  group('la categoría, medida', () {
+    Future<void> montarMedida(
+      WidgetTester tester,
+      RamaRef rama, {
+      required String identidad,
+      required Size tamano,
+      double letra = 1,
+    }) async {
+      await _vaciar(tester);
+      await montar(
+        tester,
+        identidad: identidad,
+        tamano: tamano,
+        letra: letra,
+        tarjeta: tarjetaPrueba(7, rama: rama),
+      );
+      await tester.runAsync(GoogleFonts.pendingFonts);
+      await tester.pump();
+    }
+
+    testWidgets('no pisa el disco a 360 ni a 393; a 320, como mucho lo roza', (
+      tester,
+    ) async {
+      for (final identidad in identidadesPrueba) {
+        for (final ancho in [320.0, 360.0, 393.0]) {
+          for (final rama in _temas) {
+            final caso = '${rama.nombre} a $ancho en $identidad';
+            Future<void> conAlto(double alto) => montarMedida(
+              tester,
+              rama,
+              identidad: identidad,
+              tamano: Size(ancho, alto),
+            );
+            // El peor: el disco, todo lo ancho que puede ser y pegado arriba.
+            await conAlto(900);
+            final sobra = tester.getRect(_disco).top - 32;
+            await conAlto(900 - sobra * 2);
+            final disco = tester.getRect(_disco);
+            expect(disco.top, moreOrLessEquals(32, epsilon: 0.1), reason: caso);
+            expect(
+              disco.width,
+              moreOrLessEquals((ancho - 32) * 0.86, epsilon: 0.1),
+              reason: caso,
+            );
+            expect(
+              _aire(tester),
+              greaterThan(ancho < 360 ? -5 : 0),
+              reason: caso,
+            );
+          }
+        }
+      }
+    });
+
+    testWidgets('crece con la letra del móvil, hasta un tope', (tester) async {
+      for (final identidad in identidadesPrueba) {
+        Future<double> alto(double letra) async {
+          await montarMedida(
+            tester,
+            _temas.last,
+            identidad: identidad,
+            tamano: const Size(393, 800),
+            letra: letra,
+          );
+          return tester.getSize(find.text('Cuerpo y salud')).height;
+        }
+
+        final normal = await alto(1);
+        expect(await alto(1.3), greaterThan(normal * 1.2), reason: identidad);
+        expect(await alto(1.5), lessThan(normal * 1.45), reason: identidad);
+      }
+    });
+
+    testWidgets('dentro de la carta y sin tocar el texto, en cualquier móvil', (
+      tester,
+    ) async {
+      for (final identidad in identidadesPrueba) {
+        for (final ancho in [320.0, 360.0, 393.0]) {
+          for (final letra in [1.0, 1.3, 1.5]) {
+            for (final nombre in [
+              'Cuerpo y salud',
+              'Un tema con un nombre larguísimo que no cabe en ninguna carta',
+            ]) {
+              final caso = '$nombre a $ancho ×$letra en $identidad';
+              await montarMedida(
+                tester,
+                RamaRef(id: 9, nombre: nombre),
+                identidad: identidad,
+                tamano: Size(ancho, 640),
+                letra: letra,
+              );
+              expect(tester.takeException(), isNull, reason: caso);
+              final r = tester.getRect(_categoria);
+              expect(r.left, greaterThanOrEqualTo(16), reason: caso);
+              expect(r.right, lessThanOrEqualTo(ancho - 16), reason: caso);
+              expect(
+                r.bottom,
+                lessThan(
+                  tester.getRect(find.byType(SingleChildScrollView)).top,
+                ),
+                reason: caso,
+              );
+            }
+          }
+        }
+      }
+    });
   });
 }

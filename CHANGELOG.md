@@ -16,9 +16,10 @@ comparte las monedas, a Nori y las identidades. (Cómo se construyó, en
   cuenta»; Nori te pregunta «¿Cuál te cuento primero?», con una píldora de cada tema, y la
   que toques se abre. O que elija él. Sin cuenta se usa entera, y
   «Guarda a Nori» la pasa a una cuenta (si ya existe, junta lo de las dos).
-- **Match:** Nori te enseña una píldora, con su libro y su autor. Si te gusta, corazón:
-  se abre, y si la dejas para otro rato te espera en la Biblioteca. Si no, ✕ y sale otra.
-  Con los botones o arrastrando la carta. Si te has pasado de rápido, vuelve la anterior.
+- **Match:** Nori te enseña una píldora, con su libro, su autor y, arriba a la derecha,
+  el nombre de su tema. Si te gusta, corazón: se abre, y si la dejas para otro rato te
+  espera en la Biblioteca. Si no, ✕ y sale otra. Con los botones o arrastrando la carta.
+  Si te has pasado de rápido, vuelve la anterior.
 - **«¿Te acuerdas de esta idea?»:** al día siguiente, Match te pregunta por lo último
   que leíste. Lo intentas, miras la idea y sigues. Sin nota.
 - **La Biblioteca:** la colección de cada tema, con lo que has leído, lo que tienes

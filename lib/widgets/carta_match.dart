@@ -8,6 +8,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:norday_flutter_core/norday_flutter_core.dart';
 
 import '../l10n/app_localizations.dart';
+import '../models/json.dart';
 import '../models/match.dart';
 import '../theme/color_rama.dart';
 import '../theme/letra_lectura.dart';
@@ -337,12 +338,15 @@ class _BotonRedondo extends StatelessWidget {
   }
 }
 
-/// La portada en grande, sobre el color de su tema: el dibujo, su subtema con
-/// la cuenta, el gancho y el libro.
+/// La portada en grande, sobre el color de su tema: el dibujo, el nombre del
+/// tema en la esquina, su subtema con la cuenta, el gancho y el libro.
 class _Cartel extends StatelessWidget {
   const _Cartel({required this.tarjeta});
 
   final TarjetaMatch tarjeta;
+
+  /// El nombre de su tema. Sin él, no sale nada.
+  String? get _categoria => textoSinBlancos(tarjeta.pildora.rama?.nombre);
 
   @override
   Widget build(BuildContext context) {
@@ -359,8 +363,9 @@ class _Cartel extends StatelessWidget {
             final conDibujo =
                 caja.maxHeight >= 380 &&
                 MediaQuery.textScalerOf(context).scale(1) <= 1.5;
-            if (!conDibujo) return _letra(context, color);
-            return Column(
+            if (!conDibujo) return _letra(context, color, conDibujo: false);
+            final categoria = _categoria;
+            final cartel = Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // El dibujo, todo lo que deje el texto, que va abajo.
@@ -390,7 +395,24 @@ class _Cartel extends StatelessWidget {
                             ? 0.68
                             : 0.55),
                   ),
-                  child: _letra(context, color),
+                  child: _letra(context, color, conDibujo: true),
+                ),
+              ],
+            );
+            if (categoria == null) return cartel;
+            // Encima y no en la columna: no le quita sitio a nada.
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                cartel,
+                Positioned(
+                  top: AppSpacing.sm,
+                  left: AppSpacing.sm,
+                  right: AppSpacing.sm,
+                  child: Align(
+                    alignment: Alignment.topRight,
+                    child: _EtiquetaCategoria(nombre: categoria, rama: color),
+                  ),
                 ),
               ],
             );
@@ -401,24 +423,38 @@ class _Cartel extends StatelessWidget {
   }
 
   /// Lo que no quepa se desliza: no se corta.
-  Widget _letra(BuildContext context, Color color) => SingleChildScrollView(
-    padding: const EdgeInsets.all(AppSpacing.lg),
-    child: _texto(context, sobreRama(color)),
-  );
+  Widget _letra(BuildContext context, Color color, {required bool conDibujo}) =>
+      SingleChildScrollView(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: _texto(context, sobreRama(color), conDibujo: conDibujo),
+      );
 
-  Widget _texto(BuildContext context, Color tinta) {
+  Widget _texto(BuildContext context, Color tinta, {required bool conDibujo}) {
     final l = AppLocalizations.of(context)!;
     final letra = Theme.of(context).textTheme;
     final p = tarjeta.pildora;
     final s = tarjeta.subtema;
     final libro = [?tarjeta.libro, ?tarjeta.autor].join(' · ');
+    final categoria = _categoria;
     return Semantics(
       container: true,
       // Al salir otra, TalkBack la lee.
       liveRegion: true,
+      // Se lee aquí, con lo demás; la escrita, en la esquina o en su línea, no.
+      label: categoria,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Sin dibujo, una etiqueta en la esquina taparía el texto.
+          if (!conDibujo && categoria != null) ...[
+            ExcludeSemantics(
+              child: Text(
+                categoria,
+                style: letra.labelMedium?.copyWith(color: tinta),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+          ],
           Text(
             [
               if (s != null) l.subtemaCuenta(s.titulo, s.leidas, s.total),
@@ -437,6 +473,50 @@ class _Cartel extends StatelessWidget {
             Text(libro, style: letra.bodyMedium?.copyWith(color: tinta)),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// El nombre del tema, en la esquina de la carta. En el tono del disco, para que
+/// sean del mismo dibujo.
+class _EtiquetaCategoria extends StatelessWidget {
+  const _EtiquetaCategoria({required this.nombre, required this.rama});
+
+  final String nombre;
+  final Color rama;
+
+  @override
+  Widget build(BuildContext context) {
+    final fondo = discoDeRama(rama);
+    return ExcludeSemantics(
+      child: DecoratedBox(
+        key: const ValueKey('match_categoria'),
+        decoration: ShapeDecoration(
+          color: fondo,
+          shape: formaIdentidad(identidad(context), radio: AppRadius.capsula),
+          // Un filo del color de la carta: con letra grande roza el disco, que es
+          // del mismo tono, y sin él serían una sola mancha.
+          shadows: [BoxShadow(color: rama, spreadRadius: 2)],
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: AppSpacing.xs / 2,
+          ),
+          child: Text(
+            nombre,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            // Con tope, como el gancho: más grande taparía el dibujo.
+            textScaler: escalaTitular(context),
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+              color: sobreRama(fondo),
+              // Junta: «Cuerpo y salud» cabe a 360 sin pisar el disco.
+              letterSpacing: 0,
+            ),
+          ),
+        ),
       ),
     );
   }
