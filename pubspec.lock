@@ -624,10 +624,10 @@ packages:
   norday_conocimiento_dibujos:
     dependency: "direct main"
     description:
-      path: "/home/claude/paquete/norday_conocimiento_dibujos"
-      relative: false
+      path: "paquetes/dibujos_vacio"
+      relative: true
     source: path
-    version: "0.1.0"
+    version: "0.0.0"
   norday_flutter_core:
     dependency: "direct main"
     description:
